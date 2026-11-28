@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Blackwake_Outlaw",
   "displayName": "Blackwake Saber",
-  "description": "A weathered cutlass with a brass knuckle guard. Outlaw boarding crews carry them.",
+  "description": "A weathered cutlass with a brass knuckle guard. Outlaw boarding crews carry them. Its cuts keep bleeding.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 640.0,

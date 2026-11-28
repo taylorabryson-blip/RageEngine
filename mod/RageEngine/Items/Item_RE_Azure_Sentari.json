@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Azure_Sentari",
   "displayName": "Azure Corsair Saber",
-  "description": "A slim Sentari sabre. Its brass stirrup hilt is set with blue enamel.",
+  "description": "A slim Sentari sabre. Its brass stirrup hilt is set with blue enamel. Breaks the enemy's guard, so he can't parry for a moment.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 980.0,

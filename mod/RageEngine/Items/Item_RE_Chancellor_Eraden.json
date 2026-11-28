@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Chancellor_Eraden",
   "displayName": "Iron Chancellor Mace",
-  "description": "A flanged steel mace whose head is shaped like a crown. Carried by Eraden enforcers.",
+  "description": "A flanged steel mace whose head is shaped like a crown. Carried by Eraden enforcers. A solid blow knocks a man off his feet.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 820.0,

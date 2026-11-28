@@ -55,6 +55,15 @@ namespace RageEngine
                 if (cat.allAcceptedIDs == null) cat.allAcceptedIDs = new List<string>();
                 if (!cat.allAcceptedIDs.Contains(it.id)) { cat.allAcceptedIDs.Add(it.id); registered++; }
             }
+            // 0.56: drop shelf entries whose item no longer exists (old versions' ids): the game's shelf loop stops at the first one
+            int dropped = 0;
+            if (shop.shopContents.contents != null)
+                for (int i = shop.shopContents.contents.Count - 1; i >= 0; i--)
+                {
+                    var c = shop.shopContents.contents[i];
+                    if (c == null || c.referenceID == null || (c.referenceID.StartsWith("RE_") && (Catalog.GetData<ItemData>(c.referenceID, false) == null || IsRare55(c.referenceID))))
+                    { shop.shopContents.contents.RemoveAt(i); dropped++; }
+                }
             // what's on the shelves already
             var have = new HashSet<string>();
             if (shop.shopContents.contents != null) foreach (var c in shop.shopContents.contents) if (c != null && c.referenceID != null) have.Add(c.referenceID);
@@ -74,7 +83,7 @@ namespace RageEngine
                 shop.shopContents.AddItemContent(it);
                 added++;
             }
-            if (added > 0) Shop.RefreshContent();
+            if (added > 0 || dropped > 0) Shop.RefreshContent();
             Log($"shop: {added} Rage Engine item(s) put on the shelves ({registered} newly priced, {items.Count} for sale)");
         }
 

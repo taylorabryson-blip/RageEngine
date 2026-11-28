@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Tidebreaker_Sentari",
   "displayName": "Tidebreaker Trident",
-  "description": "A barbed Sentari trident with brass fittings, made for boarding and for the sea.",
+  "description": "A barbed Sentari trident with brass fittings, made for boarding and for the sea. A thrust drives the enemy back off balance.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 1150.0,

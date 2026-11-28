@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Briarhook_Wildfolk",
   "displayName": "Briarhook Axe",
-  "description": "A thorned ash haft and a hooked, bearded bit. The Wildfolk make them from what the forest gives.",
+  "description": "A thorned ash haft and a hooked, bearded bit. The Wildfolk make them from what the forest gives. The hook trips a man when it catches his leg, and the thorns tear.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 520.0,

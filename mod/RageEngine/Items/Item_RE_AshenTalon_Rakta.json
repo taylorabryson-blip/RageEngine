@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_AshenTalon_Rakta",
   "displayName": "Ashen Talon",
-  "description": "A curved Rakta short sword with an angular pommel and an ash-grey wrap.",
+  "description": "A curved Rakta short sword with an angular pommel and an ash-grey wrap. A poisoned edge: its wounds will not close.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 700.0,

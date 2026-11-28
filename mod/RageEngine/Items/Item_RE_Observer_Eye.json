@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Observer_Eye",
   "displayName": "Observer's Edge",
-  "description": "A black blade. In the open eye at its root a violet crystal floats, turning slowly.",
+  "description": "A black blade. In the open eye at its root a violet crystal floats, turning slowly. Its cut leaves the enemy slow and drowsy.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 1500.0,

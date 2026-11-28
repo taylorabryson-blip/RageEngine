@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_Glaive_Rakta",
   "displayName": "Redstone Glaive",
-  "description": "A long Rakta glaive. Crimson crystals are set in its collar.",
+  "description": "A long Rakta glaive. Crimson crystals are set in its collar. The long blade shoves the enemy back a step.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 1300.0,

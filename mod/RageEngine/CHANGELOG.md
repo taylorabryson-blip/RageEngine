@@ -1,5 +1,53 @@
 # Rage Engine changelog
 
+## 0.56
+**Crash fixes**
+- Stabbing with the toxin daggers (acid included), syringes and weapon oils.
+- Swinging swords and other metal weapons.
+- Loading into dungeons.
+- The Baron's shelves load all their items again.
+- If two copies of Rage Engine are installed, the older one turns itself off.
+
+**Faction weapons**
+- Each one now has its own hitbox, shaped to its blade, so it cuts where it looks like it should.
+- Each one has its own effect on a hit:
+  - **Blackwake Saber:** cuts keep bleeding.
+  - **Briarhook Axe:** the hook trips him when it catches a leg.
+  - **King's Oath:** every hit shakes his nerve.
+  - **Iron Chancellor:** a solid blow knocks him off his feet.
+  - **Observer's Edge:** the cut leaves him slow and drowsy.
+  - **Redstone Glaive:** shoves him back a step.
+  - **Ashen Talon:** poisoned edge, wounds that won't close.
+  - **Tidebreaker:** a thrust drives him back off balance.
+  - **Azure Corsair Saber:** breaks his guard, so he can't parry for a moment.
+  - **Dune King's Khopesh:** hit an arm or a hand and the hook rips the weapon out of it.
+- Faction NPCs carry the game's own weapons for their faction.
+
+**Treasure**
+- Each faction's treasure is only found in that faction's dungeons.
+- The Captain's Compass points to treasure chests as well as loose valuables.
+
+**Models**
+- Every Rage Engine model (organs, teeth, skull pieces, weapons, tools, treasures) now renders solid from every side.
+
+**Gore**
+- More organs, and much longer intestines.
+- A pierced heart kills within seconds. Pierced lungs kill slowly. Most other spills can be survived.
+- Gore setting (Gore tab): Rage Engine gore with the game's blood (default), your other gore/blood mod, or Rage Engine gore and blood.
+
+**Stealth and senses** (NPCs tab, "Realistic" by default)
+- Crouching hides you much better.
+- NPCs can't see behind them.
+- Sound doesn't carry through walls or across rooms.
+- One kill no longer alerts the whole level.
+- Show NPC senses (off by default): draws each NPC's sight cone and hearing range, green to red by how alert he is.
+
+**Also**
+- Health bars can show the number inside the bar (Rage tab, "Bar number").
+- Injecting yourself tells you what it did and how long it lasts, and tells you when it wears off.
+- Female NPCs use female voices.
+- Removed the red wound rings, the Style preset and the punch damage slider.
+
 ## 0.55
 **Ten new faction weapons** (vanilla handling: each is built on one of the game's own weapons, so it grips, swings and cuts like it):
 - **Outlaws:** Blackwake Saber, a cutlass with a brass knuckle guard.

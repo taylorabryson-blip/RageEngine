@@ -125,7 +125,7 @@ namespace RageEngine
             public float[] muscles = new float[2 * (int)Mu.Count]; public bool musclesDirty, gripBlockL, gripBlockR, eyesWereShut;
             public float holdFatigueL, holdFatigueR, agonyUntil, eyesShutUntil; public int blindEyes;
             public bool impaled49; public int stuckReach49;
-            public float jawDmg51, nextBump51, nextLife51, aimedFor51, nextAim51, brutalSeen51 = -100f, nextBody51, nextLick51, nextNod51, lookedAt51, morale51 = 1f; public int bumps51, wounds51; public RagdollPart lastWoundPart51; public HashSet<Creature> bodiesSeen51;   // 0.51
+            public float perkAt56; public float jawDmg51, nextBump51, nextLife51, aimedFor51, nextAim51, brutalSeen51 = -100f, nextBody51, nextLick51, nextNod51, lookedAt51, morale51 = 1f; public int bumps51, wounds51; public RagdollPart lastWoundPart51; public HashSet<Creature> bodiesSeen51;   // 0.51
             
             public float energyAt50, brain50, concussUntil50, throatPunchAt50 = -10f, shockEnd50, nextDumb50, fireAt50, burnTime50, nextChar50, fireOutAt50, flingPeak50, flingAt50, nextFloat50; public Vector3 energyPt50, flingDir50; public RagdollPart energyPart50; public int charMarks50; public bool energyBig50, shockScarred50, ash50, fireDecided50, fireWins50, fireRoll50;   // 0.50
              public float heldAt49 = -10f, nextReach49, nextTaunt49, nextFearVoice49, nextKnife49, forceFall47, mustFall49, downSince49, lowDrop49; public bool loadoutDone47; public float nextDodge47, nextPickup47, nextShare47;   // 0.47
@@ -578,6 +578,7 @@ namespace RageEngine
             Guard("pressure", () => PressureHit(s, part, hit.contactPoint, hit.damageStruct.damageType, severity));
             Guard("woundpaint", () => PaintWound(s, hit, part, severity));
             Guard("toxin", () => ToxinHit(s, hit, part));
+            Guard("perk56", () => Perk56(s, hit, part, t, severity));
             Guard("device", () => DeviceHit(s, hit, part));
             Guard("gore25", () => Gore25Hit(s, hit, part, t, severity));
             Guard("gore42", () => Gore42Hit(s, hit, part, t, severity));

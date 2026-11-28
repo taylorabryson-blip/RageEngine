@@ -6,7 +6,7 @@
   "version": 4,
   "localizationId": "RE_KingsOath_Eraden",
   "displayName": "King's Oath",
-  "description": "A gilt royal longsword with blue enamel. Eraden officers swear their oath on it.",
+  "description": "A gilt royal longsword with blue enamel. Eraden officers swear their oath on it. Every hit shakes the enemy's nerve.",
   "author": "Rage Engine",
   "valueType": "Gold",
   "value": 1400.0,
