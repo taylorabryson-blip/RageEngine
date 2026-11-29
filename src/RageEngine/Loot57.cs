@@ -2,7 +2,7 @@
 //   CHESTS       Outpost and Dalgarian-ruin chests, side rooms and what enemies drop roll our serums, super serums,
 //                toxin daggers, oils, noisemakers and faction weapons, at the chances in DropRates57 (higher tier = better).
 //   NPCS         Each faction's fighters sometimes carry that faction's own Rage Engine weapon (8 in 100).
-//   DUNGEONS     Each dungeon hides its own faction's treasure (as 0.56), and - rarely - one of four secret finds,
+//   DUNGEONS     Each dungeon hides its own faction's treasure (as 0.56), and - rarely - one of nine secret finds,
 //                more often the harder the dungeon.
 //   FACTION MAPS The gold reward of a faction map is, very rarely, a faction weapon, treasure or secret find instead.
 // All chances are per roll of the game's own tables (a chest rolls a few times).
@@ -17,7 +17,9 @@ namespace RageEngine
     {
         const float Kit57 = 0.08f;
 
-        internal static readonly string[] Secrets57 = { "RE_Secret_Starheart", "RE_Secret_Crown", "RE_Secret_WormTooth", "RE_Secret_BlackPearl" };
+        internal static readonly string[] Secrets57 = { "RE_Secret_Starheart", "RE_Secret_Crown", "RE_Secret_WormTooth", "RE_Secret_BlackPearl", "RE_Secret_ClockHeart", "RE_Secret_AntlerCrown", "RE_Secret_Watcher", "RE_Secret_DragonSeal", "RE_Secret_SkullGoblet" };
+        /// each faction's own secret (index = FactionOf56 tag): twice as likely in its own dungeons
+        static readonly string[] OwnSecret57 = { null, "RE_Secret_Crown", "RE_Secret_SkullGoblet", "RE_Secret_AntlerCrown", "RE_Secret_Watcher", "RE_Secret_DragonSeal", "RE_Secret_BlackPearl", "RE_Secret_WormTooth" };
         static readonly string[] Noise57Ids = { "RE_Bell_Eraden", "RE_Pouch_Outlaw", "RE_Rattle_Wildfolk", "RE_Fork_Eye", "RE_Conch_Rakta", "RE_Pipe_Sentari" };
 
         /// Chance (0-1) per roll for each group, by table kind and tier. Rows: main T0..T3, side T0..T3.
@@ -106,7 +108,7 @@ namespace RageEngine
             int tier = TierGuess57();
             float chance = tier >= 4 ? 0.02f : tier == 3 ? 0.01f : 0.006f;
             if (Random.value >= chance) return;
-            string own = faction == 1 ? "RE_Secret_Crown" : faction == 7 ? "RE_Secret_WormTooth" : faction == 6 ? "RE_Secret_BlackPearl" : null;
+            string own = faction > 0 && faction < OwnSecret57.Length ? OwnSecret57[faction] : null;
             var pool = new List<string>(Secrets57); if (own != null) pool.Add(own);
             string pick = pool[Random.Range(0, pool.Count)];
             rareWant55.Insert(0, pick);

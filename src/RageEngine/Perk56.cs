@@ -10,6 +10,9 @@
 //   Azure Saber       - breaks his guard, so he can't parry for a moment
 //   Khopesh           - the hook rips the weapon out of his hand (hit the arm or hand)
 //   Sandworm Fang     - (0.57, Khar-Tib) the Dust-amber half blinds him for a moment; the worm teeth tear
+//   Gutter Cleaver    - (0.57b, Outlaws) chops deep and knocks him back
+//   Thornspine Spear  - (0.57b, Wildfolk) the barbs stay in: he bleeds and limps
+//   Veilcutter        - (0.57b, The Eye) puts visions in his head
 using ThunderRoad;
 using UnityEngine;
 using Effect = ThunderRoad.BrainModuleHitReaction.PushBehaviour.Effect;
@@ -18,6 +21,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
+        static readonly object ThornSlow57 = new object();
         void Perk56(NpcState s, CollisionInstance hit, RagdollPart part, RagdollPart.Type t, float severity)
         {
             var c = s.creature;
@@ -80,6 +84,20 @@ namespace RageEngine
                         Guard("fang.later", () => StartCoroutine56(3.1f, () => { if (s.creature == c) UpdateVision(s); }));
                     }
                     break;
+                case "RE_GutterCleaver_Outlaw":                                                 // 0.57b: chops deep, knocks him back
+                    s.bleedRate += 0.4f * bleedingRate;
+                    if (standing) Stagger(s, away, severity > 1f ? Effect.StaggerFull : Effect.StaggerMedium, t);
+                    break;
+                case "RE_Thornspine_Wildfolk":                                                  // 0.57b: barbs stay in: bleeds and limps
+                    if (type != DamageType.Pierce) { done = false; break; }
+                    s.bleedRate += 0.3f * bleedingRate;
+                    { var cc = c; Guard("thorn.slow", () => { cc.locomotion.globalMoveSpeedMultiplier.Remove(ThornSlow57); cc.locomotion.globalMoveSpeedMultiplier.Add(ThornSlow57, 0.65f); });
+                      StartCoroutine56(7f, () => Guard("thorn.slow.off", () => { if (cc != null) cc.locomotion.globalMoveSpeedMultiplier.Remove(ThornSlow57); })); }
+                    break;
+                case "RE_Veilcutter_Eye":                                                       // 0.57b: visions
+                    if (!sharp) { done = false; break; }
+                    ApplyCompound(s, Comp.Hallucinatory, 0.4f, hit.contactPoint);
+                    break;
                 default: done = false; break;
             }
             if (done)
@@ -90,7 +108,8 @@ namespace RageEngine
                 string snd = it.data.id == "RE_Chancellor_Eraden" || it.data.id == "RE_Khopesh_KharTib" ? "NRE_MetalBang"
                            : it.data.id == "RE_Tidebreaker_Sentari" || it.data.id == "RE_Glaive_Rakta" ? "NRE_HeavyImpact"
                            : it.data.id == "RE_Observer_Eye" || it.data.id == "RE_AshenTalon_Rakta" || it.data.id == "RE_KingsOath_Eraden" ? "NRE_Fuse"
-                           : it.data.id == "RE_SandwormFang_KharTib" ? "NRE_BoneCrunch" : "NRE_GoreTear";
+                           : it.data.id == "RE_SandwormFang_KharTib" || it.data.id == "RE_Thornspine_Wildfolk" ? "NRE_BoneCrunch"
+                           : it.data.id == "RE_Veilcutter_Eye" ? "NRE_Fuse" : it.data.id == "RE_GutterCleaver_Outlaw" ? "NRE_HeavyImpact" : "NRE_GoreTear";
                 Sfx.PlayAt(snd, hit.contactPoint, 0.55f);
             }
         }

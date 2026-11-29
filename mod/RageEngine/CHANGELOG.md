@@ -1,5 +1,13 @@
 # Rage Engine changelog
 
+## 0.58
+- **Dodging, like Update 5:** fighters who see your weapon coming duck under high swings, lean out of mid ones, step aside from thrusts or jump back, using the game's own dodge animations. Skilled men dodge more; tired, hurt and drunk men less, and never twice in a row. (NPC AI tab, "Dodging (Update 5)", on by default.)
+- **Three new faction weapons** (every faction now has two):
+  - **Gutter Cleaver** (Outlaws): chops deep and knocks him back.
+  - **Thornspine Spear** (Wildfolk): the barbs stay in the wound, so he bleeds and limps.
+  - **Veilcutter** (The Eye): a cut puts visions in his head.
+- **Five new secret finds** (nine in all): the **Clockwork Heart**, **Antler Crown**, **Eye of the Watcher**, **Dragon Seal of Rakta** and **Gilded Skull Goblet**. In a faction's own dungeon, its own secret is twice as likely.
+
 ## 0.57
 **NPC AI** (new "NPC AI" tab - everything about how NPCs think, in one place)
 - NPCs patrol with the game's own patrol: about half of the NPCs standing at a post walk a short round near it and come back, facing where they walk. The rest keep guard.
