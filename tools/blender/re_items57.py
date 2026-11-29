@@ -29,7 +29,7 @@ M57 = {}
 def m57(key):
     if key in M57: return M57[key]
     f = {
-        'bone': lambda: matimg('bone57', T4('bone.png'), 0.55),
+        'bone': lambda: matimg('bone57', T4('bone.png'), 0.5),
         'steel': lambda: matimg('steel57', T('steel_old.png'), 0.35, metal=0.95),
         'carapace': lambda: matcol('carapace', (0.10, 0.055, 0.03), 0.22, 0.0),
         'wrap': lambda: matimg('wrap57', T4('leather_wrap.png'), 0.7),
@@ -71,21 +71,21 @@ SC = {}
 # cutting side, a guard of two desert-beetle wing cases, a bone pommel with a Dust-amber set in it.
 reset()
 def w_fang(t):
-    base = 5.6 - 1.4 * t
-    return base * (1.0 if t < 0.78 else max(0.0, 1 - (t - 0.78) / 0.22) ** 0.85)
-fang = blade('fang', 5.0, 66.0, w_fang, curve=0.0011, single=True, th=(1.7, 0.55), ns=56, tipclip=0.6)
+    base = 7.0 - 3.2 * t ** 0.8                                                       # a tooth: broad root, long taper
+    return base * (1.0 if t < 0.8 else max(0.0, 1 - (t - 0.8) / 0.2) ** 0.8)
+fang = blade('fang', 5.0, 66.0, w_fang, curve=0.0016, single=True, th=(2.1, 0.5), ns=60, tipclip=0.4)
 # little worm teeth along the spine near the base, raked back
 teeth = []
 for k in range(5):
     y = 8.0 + k * 4.2; h = 1.5 - 0.18 * k
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=0.55 - 0.05 * k, radius2=0.0, depth=h)
     bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.radians(180 + 35), 4, 'X'), verts=bm.verts)
-    zs = -0.0011 * ((y - 5.0) ** 2)
+    zs = -0.0016 * ((y - 5.0) ** 2)
     bmesh.ops.translate(bm, vec=Vector((0, y, zs - h * 0.32)), verts=bm.verts)
     teeth.append(obj_from_bm('tooth', bm))
 # the steel edge: the same blade a little wider and thin, so only its edge shows past the bone
 def w_edge(t): return w_fang(t) + (0.55 if t < 0.97 else 0.55 * max(0.0, 1 - (t - 0.97) / 0.03))
-edge = blade('edge', 6.0, 64.6, w_edge, curve=0.0011, single=True, th=(0.42, 0.18), ns=56, tipclip=0.6)
+edge = blade('edge', 6.0, 64.6, w_edge, curve=0.0016, single=True, th=(0.42, 0.18), ns=60, tipclip=0.4)
 for v in edge.data.vertices:
     if v.co.y < 7.0: v.co.y = 7.0
 grp = grip('grip', -9.5, 3.8, 1.5, 0.86)
@@ -144,23 +144,25 @@ SC['khopesh'] = fin('RE_Khopesh_', [(kbone, 'Bone', True, m57('bone')), (ksteel,
                                      (kgold, 'Gold', True, m57('gold')), (ktq, 'Turquoise', False, m57('turq')), (grp, 'Grip', True, m57('wrap'))])
 
 # ============================================================================================ STATUS ICONS (float over a man's head)
-# skull: cranium, brow, cheekbones, upper teeth row and a jaw; eye sockets and the nose cut in. About 4.5 cm tall.
-cran = sphere('cran', 2.0, (0, 0, 0.6), 32, 16, (0.92, 1.0, 0.95))
-face = sphere('face', 1.55, (0, -0.85, -0.55), 28, 14, (0.95, 0.75, 0.85))
-cheekL = sphere('chk', 0.55, (-1.05, -1.25, -0.55), 14, 8); cheekR = sphere('chk', 0.55, (1.05, -1.25, -0.55), 14, 8)
-skull = cran
-for part in (face, cheekL, cheekR): boolean(skull, part, 'UNION')
+# skull: cranium, cheekbones, deep eye sockets, an inverted-heart nose, a U-shaped jaw with two rows of teeth. ~4.5 cm.
+skull = sphere('cran', 2.0, (0, 0, 0.6), 40, 20, (0.92, 1.0, 0.95))
+for part in (sphere('face', 1.45, (0, -0.75, -0.5), 32, 16, (0.95, 0.85, 0.8)),
+             sphere('chk', 0.5, (-1.05, -1.2, -0.45), 16, 8), sphere('chk', 0.5, (1.05, -1.2, -0.45), 16, 8)):
+    boolean(skull, part, 'UNION')
 for sx in (-1, 1):
-    boolean(skull, sphere('eye', 0.6, (sx * 0.68, -1.85, -0.05), 20, 10, (1.0, 1.0, 1.1)))
-bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=3, radius1=0.38, radius2=0.0, depth=0.9)
-bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.radians(180), 4, 'X'), verts=bm.verts); bmesh.ops.translate(bm, vec=Vector((0, -2.0, -0.75)), verts=bm.verts)
+    boolean(skull, sphere('eye', 0.74, (sx * 0.72, -1.62, 0.02), 24, 12, (1.0, 1.25, 1.08)))
+bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=3, radius1=0.44, radius2=0.0, depth=1.6)
+bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.radians(90), 4, 'X'), verts=bm.verts)
+bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.radians(180), 4, 'Y'), verts=bm.verts)
+bmesh.ops.translate(bm, vec=Vector((0, -1.75, -0.78)), verts=bm.verts)
 boolean(skull, obj_from_bm('nose', bm))
-teeth = [box('tooth', (0.26, 0.3, 0.42), (x * 0.3, -1.72 + abs(x) * 0.07, -1.45), 0.05, 2) for x in (-2, -1, 0, 1, 2)]
-jaw = sweep('jaw', [(x, -1.0 - 0.7 * math.cos(x / 1.45 * math.pi / 2), -1.95 - 0.1 * (1 - abs(x) / 1.45)) for x in [-1.35 + 2.7 * i / 16 for i in range(17)]],
-            lambda t: [(-0.25, -0.22), (0.25, -0.22), (0.25, 0.22), (-0.25, 0.22)], up=Vector((0, 0, 1)))
-jteeth = [box('jt', (0.24, 0.26, 0.34), (x * 0.3, -1.66 + abs(x) * 0.07, -1.78), 0.05, 2) for x in (-2, -1, 0, 1, 2)]
-skull = join('Skull', [skull] + teeth + [jaw] + jteeth)
-skull.data.transform(Matrix.Rotation(math.radians(-8), 4, 'X'))
+jaw = sphere('jaw', 1.3, (0, -0.65, -1.7), 32, 16, (1.0, 0.9, 0.5))
+boolean(jaw, sphere('jawcut', 1.05, (0, -0.35, -1.45), 24, 12, (0.95, 0.95, 0.75)))
+boolean(jaw, box('jawtop', (4, 4, 2), (0, 0, -0.55)))
+teeth = [box('tooth', (0.27, 0.3, 0.44), (x * 0.3, -1.62 + abs(x) * 0.09, -1.42), 0.05, 2) for x in (-2, -1, 0, 1, 2)]
+jteeth = [box('jt', (0.25, 0.28, 0.36), (x * 0.3, -1.56 + abs(x) * 0.09, -1.8), 0.05, 2) for x in (-2, -1, 0, 1, 2)]
+skull = join('Skull', [skull, jaw] + teeth + jteeth)
+skull.data.transform(Matrix.Rotation(math.radians(-6), 4, 'X'))
 box_uv(skull, 0.3)
 SC['icons'] = fin('RE_Icon_', [(skull, 'Skull', True, m57('icon'))])
 # drop: a fat teardrop, point up. About 3.5 cm tall.

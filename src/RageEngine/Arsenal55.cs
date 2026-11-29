@@ -35,7 +35,7 @@ namespace RageEngine
 
         static readonly Color Gold55 = new Color(0.84f, 0.66f, 0.28f), Brass55 = new Color(0.62f, 0.44f, 0.22f), Steel55 = new Color(0.72f, 0.74f, 0.76f),
                               Dark55 = new Color(0.12f, 0.12f, 0.14f), Enamel55 = new Color(0.08f, 0.2f, 0.62f), Violet55 = new Color(0.55f, 0.2f, 0.95f),
-                              Bone57 = new Color(0.86f, 0.8f, 0.68f), Carapace57 = new Color(0.12f, 0.07f, 0.04f);
+                              Bone57 = new Color(0.8f, 0.72f, 0.58f), Carapace57 = new Color(0.12f, 0.07f, 0.04f);
 
         internal const string HollowEyeId55 = "RE_HollowEye_Crystal", CompassId55 = "RE_Compass_Captain";
 
