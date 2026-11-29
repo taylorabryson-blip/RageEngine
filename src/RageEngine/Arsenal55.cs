@@ -34,7 +34,8 @@ namespace RageEngine
         }
 
         static readonly Color Gold55 = new Color(0.84f, 0.66f, 0.28f), Brass55 = new Color(0.62f, 0.44f, 0.22f), Steel55 = new Color(0.72f, 0.74f, 0.76f),
-                              Dark55 = new Color(0.12f, 0.12f, 0.14f), Enamel55 = new Color(0.08f, 0.2f, 0.62f), Violet55 = new Color(0.55f, 0.2f, 0.95f);
+                              Dark55 = new Color(0.12f, 0.12f, 0.14f), Enamel55 = new Color(0.08f, 0.2f, 0.62f), Violet55 = new Color(0.55f, 0.2f, 0.95f),
+                              Bone57 = new Color(0.86f, 0.8f, 0.68f), Carapace57 = new Color(0.12f, 0.07f, 0.04f);
 
         internal const string HollowEyeId55 = "RE_HollowEye_Crystal", CompassId55 = "RE_Compass_Captain";
 
@@ -65,9 +66,12 @@ namespace RageEngine
             new Def55("RE_Azure_Sentari", "Sentari", Fit55.Blade, 3,
                 new Part55("RE_Azure_Blade", "blade_eu.png", Steel55, 0.85f), new Part55("RE_Azure_Brass", "bronze.png", Brass55, 0.7f, true), new Part55("RE_Azure_Enamel", null, Enamel55, 0.9f),
                 new Part55("RE_Azure_Grip", "rayskin.png", new Color(0.86f, 0.84f, 0.78f), 0.5f)),
-            new Def55("RE_Khopesh_KharTib", "Khar-Tib", Fit55.Blade, 3,
-                new Part55("RE_Khopesh_Bronze", "bronze_kt.png", new Color(0.69f, 0.45f, 0.24f), 0.7f), new Part55("RE_Khopesh_Gold", "gold.png", Gold55, 0.8f),
-                new Part55("RE_Khopesh_Turquoise", null, new Color(0.1f, 0.62f, 0.6f), 0.85f), new Part55("RE_Khopesh_Grip", "leather_wrap.png", Dark55, 0.3f, true)),
+            new Def55("RE_Khopesh_KharTib", "Khar-Tib", Fit55.Blade, 3,                               // 0.57: remade Kharese - bone and steel
+                new Part55("RE_Khopesh_Bone", "bone.png", Bone57, 0.45f, true), new Part55("RE_Khopesh_Steel", "steel_old.png", Steel55, 0.6f), new Part55("RE_Khopesh_Carapace", null, Carapace57, 0.85f),
+                new Part55("RE_Khopesh_Gold", "gold.png", Gold55, 0.8f), new Part55("RE_Khopesh_Turquoise", null, new Color(0.1f, 0.62f, 0.6f), 0.85f), new Part55("RE_Khopesh_Grip", "leather_wrap.png", Dark55, 0.3f, true)),
+            new Def55("RE_SandwormFang_KharTib", "Khar-Tib", Fit55.Blade, 3,                          // 0.57
+                new Part55("RE_SandwormFang_Bone", "bone.png", Bone57, 0.45f, true), new Part55("RE_SandwormFang_Steel", "steel_old.png", Steel55, 0.6f), new Part55("RE_SandwormFang_Carapace", null, Carapace57, 0.85f),
+                new Part55("RE_SandwormFang_Grip", "leather_wrap.png", Dark55, 0.3f, true), new Part55("RE_SandwormFang_Amber", null, new Color(1f, 0.55f, 0.12f), 0.95f, false, 2.4f)),
             // ---- treasures
             new Def55("RE_Coin_Contraband", "Outlaws", Fit55.Treasure, 3, new Part55("RE_Coin_Face", "coin_contraband.png", Gold55, 0.75f), new Part55("RE_Coin_Rim", "gold.png", Gold55, 0.8f)),
             new Def55("RE_Signet_Royal", "Eraden", Fit55.Treasure, 3, new Part55("RE_Signet_Gold", "gold.png", Gold55, 0.8f), new Part55("RE_Signet_Crest", "signet_crest.png", Enamel55, 0.85f)),
@@ -77,6 +81,11 @@ namespace RageEngine
             new Def55("RE_Pearl_Captain", "Sentari", Fit55.Treasure, 4, new Part55("RE_Pearl_Shell", "shell.png", new Color(0.9f, 0.84f, 0.73f), 0.6f), new Part55("RE_Pearl_Pearl", null, new Color(0.93f, 0.92f, 0.88f), 0.95f, false, 0.35f),
                 new Part55("RE_Pearl_Hinge", "bronze.png", Brass55, 0.7f, true)),
             new Def55("RE_Sunstone_Celestial", "Khar-Tib", Fit55.Treasure, 4, new Part55("RE_Sunstone_Bronze", "bronze_kt.png", new Color(0.69f, 0.45f, 0.24f), 0.7f), new Part55("RE_Sunstone_Stone", null, new Color(1f, 0.55f, 0.1f), 0.9f, false, 2.2f)),
+            // ---- 0.57 secret finds: worth a fortune to the Baron
+            new Def55("RE_Secret_Starheart", "Dalgarian", Fit55.Treasure, 4, new Part55("RE_Secret_Starheart_Bronze", "bronze.png", Brass55, 0.75f, true), new Part55("RE_Secret_Starheart_Core", null, new Color(0.35f, 0.85f, 1f), 0.95f, false, 3f)),
+            new Def55("RE_Secret_Crown", "Eraden", Fit55.Treasure, 4, new Part55("RE_Secret_Crown_Gold", "gold.png", Gold55, 0.85f), new Part55("RE_Secret_Crown_Gems", null, new Color(0.75f, 0.03f, 0.06f), 0.95f, false, 0.6f)),
+            new Def55("RE_Secret_WormTooth", "Khar-Tib", Fit55.Treasure, 4, new Part55("RE_Secret_WormTooth_Bone", "bone.png", Bone57, 0.5f, true), new Part55("RE_Secret_WormTooth_Gold", "gold.png", Gold55, 0.85f)),
+            new Def55("RE_Secret_BlackPearl", "Sentari", Fit55.Treasure, 4, new Part55("RE_Secret_BlackPearl_Silver", "silver.png", new Color(0.78f, 0.8f, 0.82f), 0.85f), new Part55("RE_Secret_BlackPearl_Pearl", null, new Color(0.02f, 0.02f, 0.03f), 0.97f, false, 0.15f)),
             // ---- rare finds (hand tools on the potion base, like the NPC Spawner)
             new Def55(HollowEyeId55, "The Eye", Fit55.Grip, 4, new Part55("RE_HollowEye_Bronze", "gunmetal.png", Dark55, 0.7f), new Part55("RE_HollowEye_Shell", null, Violet55, 0.95f, false, 1.2f),
                 new Part55("RE_HollowEye_Core", null, Violet55, 0.9f, false, 3f)),
@@ -168,6 +177,7 @@ namespace RageEngine
                 else if (a.def.id == CompassId55) { var aa = a; Guard("compass", () => Compass55(aa, now, dt)); }
             }
             Guard("rare55", () => TickRare55(now));
+            Guard("rewards57", () => TickRewards57(now));
             // the loot tables: again every 20 s (a catalog refresh would drop them) and straight away when "NPC weapons" changes
             if (now >= nextLoot55) { nextLoot55 = now + 20f; InjectLoot55(); }
         }
@@ -504,7 +514,7 @@ namespace RageEngine
             new Kit55(new[] { "tribal", "wildfolk", "druid" }, "RE_Briarhook_Wildfolk"),
             new Kit55(new[] { "rakta", "raike" }, "RE_Glaive_Rakta", "RE_AshenTalon_Rakta"),
             new Kit55(new[] { "sentari", "sentara" }, "RE_Tidebreaker_Sentari", "RE_Azure_Sentari"),
-            new Kit55(new[] { "khartib", "khar-tib", "khar_tib" }, "RE_Khopesh_KharTib"),
+            new Kit55(new[] { "khartib", "khar-tib", "khar_tib", "kharese" }, "RE_Khopesh_KharTib", "RE_SandwormFang_KharTib"),
         };
         static readonly string[] NotKits55 = { "bow", "staff", "small", "dagger", "offhand", "shield", "quiver", "arrow", "shop", "throw" };
         static readonly Dictionary<string, string[]> Treasure55 = new Dictionary<string, string[]>
@@ -522,7 +532,7 @@ namespace RageEngine
             List<LootTable> tables = null;
             Guard("loot55.list", () => tables = Catalog.GetDataList<LootTable>());
             if (tables == null) return;
-            bool kits = false;                                                                          // 0.56: no Rage Engine weapons in NPC kits (they come back when the weapons are rebuilt)
+            bool kits = true;                                                                           // 0.57: back - each faction carries only its own (own hitboxes now)
             int added = 0, removed = 0, kitTables = 0, rackTables = 0, treasureTables = 0;
             foreach (var lt in tables)
             {
@@ -548,16 +558,18 @@ namespace RageEngine
                     {
                         if (!Array.Exists(kit.keys, k => low.Contains(k))) continue;
                         foreach (var r in kit.ids)
-                            changed |= kits ? AddDrop55(lvl, r, total * 0.12f, ref added) : RemoveDrop55(lvl, r, ref removed);
+                            changed |= kits ? AddDrop55(lvl, r, total * Kit57 / Mathf.Max(1, kit.ids.Length), ref added) : RemoveDrop55(lvl, r, ref removed);
                         kitTables++;
                     }
                     if (low.Length == 7 && low.StartsWith("weapont") && char.IsDigit(low[6]))
                     {
                         int tier = low[6] - '0';
                         foreach (var d in Defs55)
-                            if (d.fit == Fit55.Blade && d.tier == tier) changed |= kits ? AddDrop55(lvl, d.id, total * 0.04f, ref added) : RemoveDrop55(lvl, d.id, ref removed);
+                            if (d.fit == Fit55.Blade && d.tier == tier) changed |= RemoveDrop55(lvl, d.id, ref removed);   // 0.57: generic tables stay vanilla - only factions carry ours
                     }
                 }
+                // 0.57: chests, side rooms and enemy drops in outposts and Dalgarian ruins
+                changed |= Chest57(low, lvl, ref added);
                 if (changed) { var t = lt; Guard("loot55.refresh", () => t.OnCatalogRefresh()); }
             }
             kitsOn55 = kits;
@@ -612,6 +624,7 @@ namespace RageEngine
                 if (Random.value < 0.05f) rareWant55.Add(CompassId55);
                 var own = FactionTreasure56[top];
                 if (own != null) { if (Random.value < 0.45f) rareWant55.Add(own); if (Random.value < 0.15f) rareWant55.Add(own); }
+                SecretRoll57(top);                                                                          // 0.57
                 rareUntil55 = now + 900f;
                 Log($"dungeon: {FactionName56[top]} - hidden this run: {(rareWant55.Count > 0 ? string.Join(", ", rareWant55) : "nothing special")}");
                 return;

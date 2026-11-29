@@ -106,7 +106,7 @@ namespace RageEngine
             wounds49.Add(new Wound49 { c = c, part = part, local = part.transform.InverseTransformPoint(p), region = region, at = Time.time, life = life });
         }
 
-        sealed class Held49 { public GameObject go; public RagdollHand hand; public float at; }
+        sealed class Held49 { public GameObject go; public RagdollHand hand; public float at; public Wound49 w; public Vector3 p; public bool torn = true, spine; public string name; public float nextBuzz; }
         readonly Held49[] held49 = new Held49[2];
         readonly bool[] gripWas49 = new bool[2];
 
@@ -131,6 +131,7 @@ namespace RageEngine
                 if (h != null)
                 {
                     if (h.go == null) { held49[k] = null; continue; }
+                    if (!h.torn) { var hh0 = h; int kk = k; bool g0 = grip; Guard("pull57", () => Pull57(hh0, kk, g0)); continue; }   // 0.57: still in him - it comes out as you pull
                     if (!grip) { Release49(k); continue; }
                     if (Time.time - h.at < 0.5f && hand.grabbedHandle is HandleRagdoll) { var hh = hand; Guard("ungrab", () => hh.UnGrab(false)); }   // the game grabbed his body too
                     continue;
@@ -197,14 +198,47 @@ namespace RageEngine
                 if (name == "RE_Organ_Heart") takenFrom49[c] = taken | 1;
             }
             if (go == null) return;
-            // in your hand
+            // 0.57: in your grip but still in him - it stays in the wound and slides out as you pull your hand away,
+            // and tears loose about a hand-span out (Pull57). Let go before that and it slips back in.
             var rbH = go.GetComponent<Rigidbody>(); if (rbH != null) rbH.isKinematic = true;
             foreach (var col in go.GetComponentsInChildren<Collider>()) col.enabled = false;
-            go.transform.SetParent(hand.transform, true);
-            Vector3 palm = hand.grip != null ? hand.grip.position : hand.transform.position;
-            go.transform.position = palm;
-            held49[k] = new Held49 { go = go, hand = hand, at = Time.time };
+            go.transform.position = p;
+            held49[k] = new Held49 { go = go, hand = hand, at = Time.time, w = w, p = p, torn = false, spine = spine, name = name };
             w.taken++;
+            Sfx.Play("NRE_Squelch", w.part.transform, 0.7f, 0.8f);
+            TryGet(c, out var s0); if (s0 != null) { s0.pain = 1f; Scream(s0, false); }
+        }
+
+        /// 0.57: each frame while it's still attached.
+        void Pull57(Held49 h, int k, bool grip)
+        {
+            var w = h.w; var hand = h.hand;
+            if (w == null || w.part == null || w.c == null || hand == null) { h.torn = true; return; }
+            Vector3 wp = w.part.transform.TransformPoint(w.local);
+            Vector3 palm = hand.grip != null ? hand.grip.position : hand.transform.position;
+            if (!grip)
+            {   // let go: it slips back in
+                Object.Destroy(h.go); held49[k] = null; w.taken = Mathf.Max(0, w.taken - 1);
+                if (h.name == "RE_Organ_Heart" && takenFrom49.TryGetValue(w.c, out int tk)) takenFrom49[w.c] = tk & ~1;
+                if (h.spine && takenFrom49.TryGetValue(w.c, out int tk2)) takenFrom49[w.c] = tk2 & ~2;
+                return;
+            }
+            float d = Vector3.Distance(wp, palm);
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(d / 0.22f));
+            h.go.transform.position = Vector3.Lerp(wp, palm, t * 0.85f);
+            h.go.transform.rotation = Quaternion.Slerp(h.go.transform.rotation, hand.transform.rotation, 0.15f);
+            if (Time.time >= h.nextBuzz) { h.nextBuzz = Time.time + 0.12f; Haptics.Pulse(hand.side, 0.25f + 0.6f * t, 1); if (Random.value < 0.35f) RageEngineScript.Blood(w.part.transform); }
+            if (d < 0.22f) return;
+            // torn loose
+            h.torn = true;
+            h.go.transform.SetParent(hand.transform, true);
+            h.go.transform.position = palm;
+            RipOut57(w, hand, h.p, h.spine, h.name);
+        }
+
+        void RipOut57(Wound49 w, RagdollHand hand, Vector3 p, bool spine, string name)
+        {
+            var c = w.c;
             // the body
             Stamp(c, p, 0.08f, "torn_flesh", 1f);
             for (int i = 0; i < 4; i++) Guard("blood", () => RageEngineScript.Blood(w.part.transform));

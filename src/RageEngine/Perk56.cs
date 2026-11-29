@@ -9,6 +9,7 @@
 //   Tidebreaker       - a thrust drives him back off balance
 //   Azure Saber       - breaks his guard, so he can't parry for a moment
 //   Khopesh           - the hook rips the weapon out of his hand (hit the arm or hand)
+//   Sandworm Fang     - (0.57, Khar-Tib) the Dust-amber half blinds him for a moment; the worm teeth tear
 using ThunderRoad;
 using UnityEngine;
 using Effect = ThunderRoad.BrainModuleHitReaction.PushBehaviour.Effect;
@@ -70,6 +71,15 @@ namespace RageEngine
                     Guard("khopesh", () => hh.UnGrab(false));
                     break;
                 }
+                case "RE_SandwormFang_KharTib":                                                 // 0.57: Dust-amber in the eyes, worm teeth tear
+                    s.bleedRate += 0.25f * bleedingRate;
+                    if (sharp && Has(t, RagdollPart.Type.Head | RagdollPart.Type.Neck | RagdollPart.Type.Torso))
+                    {
+                        s.eyesShutUntil = Mathf.Max(s.eyesShutUntil, now + 3f); UpdateVision(s);
+                        SetMelee(s, false, now + 1.2f); s.lookAt = c.transform.position + Vector3.down; s.lookUntil = now + 1.5f;
+                        Guard("fang.later", () => StartCoroutine56(3.1f, () => { if (s.creature == c) UpdateVision(s); }));
+                    }
+                    break;
                 default: done = false; break;
             }
             if (done)

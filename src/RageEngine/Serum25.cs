@@ -71,6 +71,18 @@ namespace RageEngine
             return false;
         }
 
+        /// 0.57: what's in him can kill him (lethal poisons, killer serums) - he gets the skull.
+        static bool Deadly57(NpcState s)
+        {
+            if (s.tox >= 0)
+            {
+                var t = (Tox)s.tox;
+                if (t == Tox.Neurotoxin || t == Tox.Paralytic || t == Tox.Hemotoxin || t == Tox.Acid) return true;
+            }
+            foreach (var f in s.bioFx) if (f.comp == Comp.Rot || f.comp == Comp.Neurostatic || f.comp == Comp.MotorShutdown) return true;
+            return false;
+        }
+
         // ------------------------------------------------------------------ 0.1 s tick
         void TickSerum25(NpcState s, float now)
         {
@@ -93,12 +105,16 @@ namespace RageEngine
             else
             {
                 Color mc = flash ? s.injectColor : col;
+                // 0.57: a 3D icon - a skull when what's in him can kill him, a drop for everything else
+                bool deadly = !flash && Deadly57(s);
+                if (s.fxMark != null && s.fxSkull57 != deadly && BoneModels.Get(deadly ? "RE_Icon_Skull" : "RE_Icon_Drop") != null) { Object.Destroy(s.fxMark); s.fxMark = null; }
                 if (s.fxMark == null)
                 {
-                    var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                    Object.Destroy(go.GetComponent<Collider>());
-                    go.name = "RageEngine_StatusMark";
-                    s.fxMark = go;
+                    var mesh = BoneModels.Get(deadly ? "RE_Icon_Skull" : "RE_Icon_Drop");
+                    GameObject go;
+                    if (mesh != null) { go = new GameObject("RageEngine_StatusMark"); go.AddComponent<MeshFilter>().sharedMesh = mesh; var r0 = go.AddComponent<MeshRenderer>(); r0.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                    else { go = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(go.GetComponent<Collider>()); go.name = "RageEngine_StatusMark"; }
+                    s.fxMark = go; s.fxSkull57 = deadly; s.fxIcon57 = mesh != null;
                 }
                 var mr = s.fxMark.GetComponent<MeshRenderer>();
                 // 0.56: the marker owns ONE material and is recoloured in place. 0.55 destroyed and replaced the
@@ -109,10 +125,20 @@ namespace RageEngine
                 if (mr.sharedMaterial != s.fxMarkMat56) mr.sharedMaterial = s.fxMarkMat56;
                 float pulse = flash ? 1.6f + 1.2f * (s.injectFlashUntil - now) : 1f + 0.22f * Mathf.Sin(now * 7f);
                 if (now < s.regenGlowUntil) pulse *= 1.3f;
-                s.fxMark.transform.position = c.ragdoll.headPart.transform.position + Vector3.up * 0.32f;
-                s.fxMark.transform.localScale = Vector3.one * 0.055f * pulse;
+                s.fxMark.transform.position = c.ragdoll.headPart.transform.position + Vector3.up * (0.34f + 0.015f * Mathf.Sin(now * 2.2f));
                 var cam = Camera.main;
-                if (cam != null) s.fxMark.transform.rotation = Quaternion.LookRotation(s.fxMark.transform.position - cam.transform.position);
+                if (s.fxIcon57)
+                {   // the model is real size (about 4 cm): it bobs and turns slowly to face you
+                    s.fxMark.transform.localScale = Vector3.one * (1.15f + 0.12f * (pulse - 1f));
+                    Vector3 toCam = cam != null ? Vector3.ProjectOnPlane(cam.transform.position - s.fxMark.transform.position, Vector3.up) : Vector3.forward;
+                    if (toCam.sqrMagnitude < 1e-4f) toCam = Vector3.forward;
+                    s.fxMark.transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up) * Quaternion.Euler(0f, 25f * Mathf.Sin(now * 1.3f), 0f);
+                }
+                else
+                {
+                    s.fxMark.transform.localScale = Vector3.one * 0.055f * pulse;
+                    if (cam != null) s.fxMark.transform.rotation = Quaternion.LookRotation(s.fxMark.transform.position - cam.transform.position);
+                }
             }
             // ---- regeneration
             if (!c.isKilled && RegenActive(s)) TickRegen25(s, now);
