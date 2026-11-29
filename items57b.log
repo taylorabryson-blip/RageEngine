@@ -1,0 +1,170 @@
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Fra:1 Mem:17.40M (Peak 17.40M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Feather.001
+Fra:1 Mem:17.42M (Peak 17.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Lashing.001
+Fra:1 Mem:17.54M (Peak 17.54M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Bone.003
+Fra:1 Mem:17.58M (Peak 17.58M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Blade.002
+Fra:1 Mem:17.60M (Peak 17.60M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Pole.001
+Fra:1 Mem:17.66M (Peak 17.66M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Glass.001
+Fra:1 Mem:17.71M (Peak 17.71M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | grip.003
+Fra:1 Mem:17.75M (Peak 17.75M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Iron.004
+Fra:1 Mem:17.79M (Peak 17.79M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | grip.002
+Fra:1 Mem:17.83M (Peak 17.83M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Iron.003
+Fra:1 Mem:17.90M (Peak 17.90M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Blade.003
+Fra:1 Mem:18.09M (Peak 18.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:17.09M (Peak 18.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:17.09M (Peak 18.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:17.09M (Peak 18.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:17.09M (Peak 18.09M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:17.18M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:17.18M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:17.18M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:17.18M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:17.18M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:17.18M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:17.19M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:17.19M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:17.19M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:17.19M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:17.31M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:17.53M (Peak 18.09M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:17.53M (Peak 18.09M) | Time:00:00.00 | Mem:0.23M, Peak:0.23M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:17.53M (Peak 18.09M) | Time:00:00.00 | Mem:0.23M, Peak:0.23M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:17.53M (Peak 18.09M) | Time:00:00.00 | Mem:0.48M, Peak:0.48M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:17.53M (Peak 18.09M) | Time:00:00.00 | Mem:0.75M, Peak:1.00M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:17.53M (Peak 18.09M) | Time:00:00.00 | Mem:0.75M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:17.81M (Peak 18.09M) | Time:00:00.00 | Mem:0.75M, Peak:1.00M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:17.81M (Peak 18.09M) | Time:00:00.00 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:17.81M (Peak 18.09M) | Time:00:00.00 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:17.81M (Peak 18.09M) | Time:00:00.00 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:17.81M (Peak 18.09M) | Time:00:00.00 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Images | Loading ash.png
+Fra:1 Mem:18.81M (Peak 18.81M) | Time:00:00.00 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Images | Loading feather.png
+Fra:1 Mem:19.81M (Peak 19.81M) | Time:00:00.00 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Images | Loading walnut.png
+Fra:1 Mem:20.81M (Peak 20.81M) | Time:00:00.01 | Mem:1.03M, Peak:1.03M | Scene, ViewLayer | Updating Images | Loading steel_old.png
+Fra:1 Mem:21.82M (Peak 21.82M) | Time:00:00.01 | Mem:2.03M, Peak:2.03M | Scene, ViewLayer | Updating Images | Loading iron.png
+Fra:1 Mem:22.82M (Peak 22.82M) | Time:00:00.01 | Mem:3.03M, Peak:3.03M | Scene, ViewLayer | Updating Images | Loading blackblade.png
+Fra:1 Mem:23.82M (Peak 23.82M) | Time:00:00.01 | Mem:4.03M, Peak:4.03M | Scene, ViewLayer | Updating Images | Loading leather_wrap.png
+Fra:1 Mem:24.82M (Peak 24.82M) | Time:00:00.01 | Mem:5.03M, Peak:5.03M | Scene, ViewLayer | Updating Images | Loading leather.png
+Fra:1 Mem:25.82M (Peak 25.82M) | Time:00:00.02 | Mem:6.03M, Peak:6.03M | Scene, ViewLayer | Updating Images | Loading gunmetal.png
+Fra:1 Mem:26.82M (Peak 26.82M) | Time:00:00.02 | Mem:7.03M, Peak:7.03M | Scene, ViewLayer | Updating Images | Loading bone.png
+Fra:1 Mem:27.82M (Peak 27.82M) | Time:00:00.02 | Mem:11.03M, Peak:11.03M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:27.82M (Peak 27.82M) | Time:00:00.02 | Mem:11.03M, Peak:11.03M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:27.82M (Peak 27.82M) | Time:00:00.02 | Mem:11.11M, Peak:11.11M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:27.82M (Peak 27.82M) | Time:00:00.02 | Mem:11.11M, Peak:11.11M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:27.90M (Peak 27.90M) | Time:00:00.03 | Mem:11.19M, Peak:11.19M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:27.90M (Peak 27.90M) | Time:00:00.03 | Mem:11.19M, Peak:11.19M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:27.91M (Peak 27.91M) | Time:00:00.03 | Mem:11.11M, Peak:11.19M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:27.91M (Peak 27.91M) | Time:00:00.03 | Mem:11.20M, Peak:11.20M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:27.91M (Peak 27.91M) | Time:00:00.03 | Mem:11.20M, Peak:11.20M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:27.91M (Peak 27.91M) | Time:00:00.03 | Mem:11.20M, Peak:11.20M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:27.91M (Peak 27.91M) | Time:00:00.03 | Mem:11.20M, Peak:11.20M | Scene, ViewLayer | Sample 0/64
+Fra:1 Mem:141.92M (Peak 141.92M) | Time:00:00.17 | Remaining:00:09.33 | Mem:125.21M, Peak:125.21M | Scene, ViewLayer | Sample 1/64
+Fra:1 Mem:189.92M (Peak 261.93M) | Time:00:16.89 | Mem:125.21M, Peak:125.21M | Scene, ViewLayer | Sample 64/64
+Fra:1 Mem:189.92M (Peak 261.93M) | Time:00:16.89 | Mem:125.21M, Peak:125.21M | Scene, ViewLayer | Finished
+Saved: '/home/runner/work/RageEngine/RageEngine/out/weapons57b_preview.png'
+Time: 00:17.00 (Saving: 00:00.11)
+
+Fra:1 Mem:17.77M (Peak 17.77M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Bronze.001
+Fra:1 Mem:17.77M (Peak 17.77M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Wood.001
+Fra:1 Mem:18.13M (Peak 18.13M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gems.001
+Fra:1 Mem:18.16M (Peak 18.16M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gold.003
+Fra:1 Mem:18.35M (Peak 18.35M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Bone.004
+Fra:1 Mem:18.57M (Peak 18.57M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Bone.003
+Fra:1 Mem:18.65M (Peak 18.65M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Beads.001
+Fra:1 Mem:18.69M (Peak 18.69M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Iron.003
+Fra:1 Mem:18.75M (Peak 18.75M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Orb.001
+Fra:1 Mem:18.85M (Peak 18.85M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Iris.001
+Fra:1 Mem:18.95M (Peak 18.95M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Pupil.001
+Fra:1 Mem:18.97M (Peak 18.97M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Jade.001
+Fra:1 Mem:19.00M (Peak 19.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gold.002
+Fra:1 Mem:19.23M (Peak 19.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:18.13M (Peak 19.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:18.13M (Peak 19.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:18.13M (Peak 19.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:18.13M (Peak 19.23M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:18.22M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:18.22M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:18.22M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:18.22M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:18.22M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:18.22M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:18.23M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:18.23M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:18.23M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:18.23M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:18.49M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:18.92M (Peak 19.23M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:18.92M (Peak 19.23M) | Time:00:00.00 | Mem:0.44M, Peak:0.44M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:18.92M (Peak 19.23M) | Time:00:00.00 | Mem:0.44M, Peak:0.44M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:18.92M (Peak 19.23M) | Time:00:00.00 | Mem:0.97M, Peak:0.97M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:18.92M (Peak 19.23M) | Time:00:00.00 | Mem:1.61M, Peak:2.14M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:18.92M (Peak 19.23M) | Time:00:00.00 | Mem:1.61M, Peak:2.14M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:19.53M (Peak 19.53M) | Time:00:00.00 | Mem:1.61M, Peak:2.14M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:19.53M (Peak 19.53M) | Time:00:00.00 | Mem:2.22M, Peak:2.22M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:19.53M (Peak 19.53M) | Time:00:00.00 | Mem:2.22M, Peak:2.22M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:19.53M (Peak 19.53M) | Time:00:00.00 | Mem:2.22M, Peak:2.22M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:19.53M (Peak 19.53M) | Time:00:00.00 | Mem:2.22M, Peak:2.22M | Scene, ViewLayer | Updating Images | Loading gunmetal.png
+Fra:1 Mem:20.53M (Peak 20.53M) | Time:00:00.00 | Mem:2.22M, Peak:2.22M | Scene, ViewLayer | Updating Images | Loading gold.png
+Fra:1 Mem:22.53M (Peak 22.53M) | Time:00:00.00 | Mem:2.22M, Peak:2.22M | Scene, ViewLayer | Updating Images | Loading wood.png
+Fra:1 Mem:23.54M (Peak 23.54M) | Time:00:00.01 | Mem:3.22M, Peak:3.22M | Scene, ViewLayer | Updating Images | Loading bone.png
+Fra:1 Mem:24.54M (Peak 24.54M) | Time:00:00.01 | Mem:4.22M, Peak:4.22M | Scene, ViewLayer | Updating Images | Loading jade.png
+Fra:1 Mem:25.54M (Peak 25.54M) | Time:00:00.01 | Mem:8.22M, Peak:8.22M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:25.54M (Peak 25.54M) | Time:00:00.01 | Mem:8.22M, Peak:8.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:25.54M (Peak 25.54M) | Time:00:00.01 | Mem:8.30M, Peak:8.30M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:25.54M (Peak 25.54M) | Time:00:00.01 | Mem:8.30M, Peak:8.30M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.47M, Peak:8.47M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.47M, Peak:8.47M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.39M, Peak:8.47M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.47M, Peak:8.47M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.47M, Peak:8.47M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.47M, Peak:8.47M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:25.71M (Peak 25.71M) | Time:00:00.01 | Mem:8.47M, Peak:8.47M | Scene, ViewLayer | Sample 0/64
+Fra:1 Mem:139.73M (Peak 139.73M) | Time:00:00.40 | Remaining:00:24.56 | Mem:122.48M, Peak:122.48M | Scene, ViewLayer | Sample 1/64
+Fra:1 Mem:187.73M (Peak 259.73M) | Time:00:32.20 | Mem:122.48M, Peak:122.48M | Scene, ViewLayer | Sample 64/64
+Fra:1 Mem:187.73M (Peak 259.73M) | Time:00:32.20 | Mem:122.48M, Peak:122.48M | Scene, ViewLayer | Finished
+Saved: '/home/runner/work/RageEngine/RageEngine/out/secrets57b_preview.png'
+Time: 00:32.32 (Saving: 00:00.11)
+
+Warning: No mesh data to join
+wrote RE_GutterCleaver_Blade 314 verts 628 tris
+wrote RE_GutterCleaver_Grip 66 verts 128 tris
+wrote RE_GutterCleaver_Iron 1114 verts 2192 tris
+RE_GUTTERCLEAVER_ tris 2948
+wrote RE_Thornspine_Pole 194 verts 380 tris
+wrote RE_Thornspine_Bone 364 verts 666 tris
+wrote RE_Thornspine_Lashing 708 verts 1392 tris
+wrote RE_Thornspine_Feather 112 verts 216 tris
+RE_THORNSPINE_ tris 2654
+Warning: No mesh data to join
+wrote RE_Veilcutter_Blade 400 verts 796 tris
+wrote RE_Veilcutter_Iron 374 verts 736 tris
+wrote RE_Veilcutter_Grip 146 verts 288 tris
+wrote RE_Veilcutter_Glass 336 verts 664 tris
+RE_VEILCUTTER_ tris 2484
+Warning: No mesh data to join
+wrote RE_Secret_ClockHeart_Bronze 1917 verts 3694 tris
+wrote RE_Secret_ClockHeart_Core 266 verts 528 tris
+RE_SECRET_CLOCKHEART_ tris 4222
+wrote RE_Secret_AntlerCrown_Wood 2362 verts 4576 tris
+wrote RE_Secret_AntlerCrown_Bone 400 verts 768 tris
+wrote RE_Secret_AntlerCrown_Beads 372 verts 720 tris
+RE_SECRET_ANTLERCROWN_ tris 6064
+Warning: No mesh data to join
+Warning: No mesh data to join
+Warning: No mesh data to join
+wrote RE_Secret_Watcher_Iron 258 verts 496 tris
+wrote RE_Secret_Watcher_Orb 762 verts 1520 tris
+wrote RE_Secret_Watcher_Iris 192 verts 380 tris
+wrote RE_Secret_Watcher_Pupil 48 verts 92 tris
+RE_SECRET_WATCHER_ tris 2488
+Warning: No mesh data to join
+wrote RE_Secret_DragonSeal_Jade 96 verts 188 tris
+wrote RE_Secret_DragonSeal_Gold 488 verts 928 tris
+RE_SECRET_DRAGONSEAL_ tris 1116
+Warning: No mesh data to join
+wrote RE_Secret_SkullGoblet_Bone 1264 verts 2532 tris
+wrote RE_Secret_SkullGoblet_Gold 489 verts 940 tris
+wrote RE_Secret_SkullGoblet_Gems 52 verts 96 tris
+RE_SECRET_SKULLGOBLET_ tris 3568
+ITEMS57B DONE
+
+Blender quit
