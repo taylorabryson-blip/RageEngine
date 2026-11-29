@@ -135,10 +135,10 @@ namespace RageEngine
                 float dist = Vector3.Distance(e.transform.position, p);
                 if (dt == DamageType.Pierce && dist < 0.04f && severity >= 0.3f) { PopEye42(s, i, !projectileHit34, "a blade in the eye"); return; }
                 if (dt == DamageType.Slash && dist < 0.035f && severity >= 0.5f) { PopEye42(s, i, false, "cut across the eye"); return; }
-                if (dt == DamageType.Blunt && dist < 0.045f && severity >= 1.0f)
+                if (dt == DamageType.Blunt && dist < 0.06f && severity >= 0.7f)                  // 0.57: a bit easier to land
                 {
                     s.eyeDmg[i] += severity * (bareHit34 ? 0.8f : 1f);
-                    if (s.eyeDmg[i] >= 1.9f * Mathf.Sqrt(Tough33(s))) { PopEye42(s, i, true, "beaten out"); return; }
+                    if (s.eyeDmg[i] >= 1.4f * Mathf.Sqrt(Tough33(s))) { PopEye42(s, i, true, "beaten out"); return; }
                 }
             }
         }

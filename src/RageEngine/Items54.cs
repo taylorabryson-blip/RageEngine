@@ -77,6 +77,7 @@ namespace RageEngine
                     if (kind >= 0 && !makers54.ContainsKey(it)) { var i2 = it; Guard("noise.dress", () => DressNoise54(i2, kind)); }
                     else if (it.data.id == MirrorId54 && !mirrors54.ContainsKey(it)) { var i2 = it; Guard("mirror.dress", () => DressMirror54(i2)); }
                 }
+                Guard("tools57", KeepTools57);
                 List<Item> gone = null;
                 foreach (var kv in makers54) if (kv.Key == null) (gone ??= new List<Item>()).Add(kv.Key);
                 foreach (var kv in mirrors54) if (kv.Key == null) (gone ??= new List<Item>()).Add(kv.Key);
@@ -122,7 +123,7 @@ namespace RageEngine
             new Kind54 { name = "Rakta conch horn", heard = "Heard a war horn", sound = "NRE_Conch", loop = false, useSeconds = 3.6f, landSeconds = 0f, radius = 30f, tag = 5, faction = new[] { "rakta", "raike" } },
             new Kind54 { name = "Sentari bosun's pipe", heard = "Heard a whistle", sound = "NRE_BosunPipe", loop = false, useSeconds = 3.2f, landSeconds = 0f, radius = 22f, tag = 6, faction = new[] { "sentari", "sentara" } } };
 
-        sealed class Noise54 { public Item it; public int kind; public Transform model, swing; public Light glow; public AudioSource src; public float startAt = -1f, until = -1f, nextEmit, speed, nextBuzz, nextDance; }
+        sealed class Noise54 { public Item it; public int kind; public Transform model, swing; public Light glow; public AudioSource src; public float startAt = -1f, until = -1f, nextEmit, speed, nextBuzz, nextDance; public Vector3 basePos = Vector3.zero, baseScale = Vector3.one; public Quaternion baseRot = Quaternion.identity; }
         static readonly Dictionary<Item, Noise54> makers54 = new Dictionary<Item, Noise54>();
         static readonly Dictionary<int, int> factionTag54 = new Dictionary<int, int>();
 
@@ -199,6 +200,8 @@ namespace RageEngine
                 g.transform.SetParent(root, false); g.transform.localScale = Vector3.one * 0.07f;
                 g.GetComponent<Renderer>().sharedMaterial = Mats.Make(new Color(0.6f, 0.42f, 0.22f), 0.6f);
             }
+            else Fit57(it, root);
+            n.basePos = root.localPosition; n.baseScale = root.localScale; n.baseRot = root.localRotation;
         }
 
         static void SoundNoise54(Noise54 n, float seconds)
@@ -221,7 +224,7 @@ namespace RageEngine
             n.until = -1f; n.startAt = -1f;
             if (n.src != null) n.src.Stop();
             if (n.swing != null && n.kind == 0) n.swing.localRotation = Quaternion.identity;
-            if (n.model != null) { n.model.localPosition = Vector3.zero; n.model.localScale = Vector3.one; if (n.kind != 3) n.model.localRotation = Quaternion.identity; }
+            if (n.model != null) { n.model.localPosition = n.basePos; n.model.localScale = n.baseScale; if (n.kind != 3) n.model.localRotation = n.baseRot; }
             if (n.glow != null) n.glow.intensity = 0.4f;
         }
 
@@ -241,13 +244,13 @@ namespace RageEngine
             switch (n.kind)
             {
                 case 0: if (n.swing != null) n.swing.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 2f * 4.5f) * 24f); break;   // the clapper
-                case 1: if (n.model != null) { float b = Mathf.Abs(Mathf.Sin(t * 18f)) * Mathf.Exp(-t * 1.5f); n.model.localScale = new Vector3(1f + 0.05f * b, 1f - 0.07f * b, 1f + 0.05f * b); } break;   // coins shifting in the purse
-                case 2: if (n.model != null) n.model.localRotation = Quaternion.Euler(Mathf.Sin(t * 31f) * 7f, 0f, Mathf.Sin(t * 23f) * 9f); break;   // the shake
+                case 1: if (n.model != null) { float b = Mathf.Abs(Mathf.Sin(t * 18f)) * Mathf.Exp(-t * 1.5f); n.model.localScale = Vector3.Scale(n.baseScale, new Vector3(1f + 0.05f * b, 1f - 0.07f * b, 1f + 0.05f * b)); } break;   // coins shifting in the purse
+                case 2: if (n.model != null) n.model.localRotation = n.baseRot * Quaternion.Euler(Mathf.Sin(t * 31f) * 7f, 0f, Mathf.Sin(t * 23f) * 9f); break;   // the shake
                 case 4: case 5:
-                    if (n.model != null) n.model.localPosition = Random.insideUnitSphere * (n.kind == 4 ? 0.0009f : 0.0004f);                         // the breath through it
+                    if (n.model != null) n.model.localPosition = n.basePos + Random.insideUnitSphere * (n.kind == 4 ? 0.0009f : 0.0004f);                         // the breath through it
                     break;
                 default:
-                    if (n.model != null) n.model.localPosition = Random.insideUnitSphere * 0.0006f * Mathf.Exp(-t * 0.4f);                              // the fork hums
+                    if (n.model != null) n.model.localPosition = n.basePos + Random.insideUnitSphere * 0.0006f * Mathf.Exp(-t * 0.4f);                              // the fork hums
                     if (n.glow != null) n.glow.intensity = 0.4f + 1.6f * Mathf.Exp(-t * 0.5f) * (0.75f + 0.25f * Mathf.Sin(t * 20f));
                     break;
             }
@@ -292,6 +295,29 @@ namespace RageEngine
                 g.GetComponent<Renderer>().sharedMaterial = Mats.Make(new Color(0.6f, 0.42f, 0.22f), 0.6f);
             }
             instance?.DrawMirror54(m);
+            Fit57(it, root);
+        }
+
+        // 0.57: our tools sit in your hand by their own grip and have their own hitboxes; the base's model stays hidden
+        static readonly Dictionary<Item, (Transform root, Swap56 sw)> toolFit57 = new Dictionary<Item, (Transform, Swap56)>();
+        static void Fit57(Item it, Transform root)
+        {
+            Swap56 sw = null; bool ok = false;
+            Guard("tool.fit57", () => ok = SmallFit57(it, root, true, out sw));
+            toolFit57[it] = (root, ok ? sw : null);
+            if (ok) Log($"{it.data.id}: held by its own grip, own hitbox ({sw.ours.Count} boxes)");
+        }
+        static void KeepTools57()
+        {
+            List<Item> gone = null;
+            foreach (var kv in toolFit57)
+            {
+                var it = kv.Key; if (it == null) { (gone ??= new List<Item>()).Add(it); continue; }
+                if (kv.Value.sw != null) KeepOff56(kv.Value.sw);
+                var root = kv.Value.root;
+                foreach (var r in it.GetComponentsInChildren<MeshRenderer>(true)) if (r != null && r.enabled && (root == null || !r.transform.IsChildOf(root))) r.enabled = false;
+            }
+            if (gone != null) foreach (var g in gone) toolFit57.Remove(g);
         }
 
         void TickMirror54(Mirror54 m, float now)

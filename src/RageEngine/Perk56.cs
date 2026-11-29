@@ -72,7 +72,17 @@ namespace RageEngine
                 }
                 default: done = false; break;
             }
-            if (done) { s.perkAt56 = now + 0.8f; Log($"{WhoIs(s)}: {it.data.displayName} effect"); }
+            if (done)
+            {
+                s.perkAt56 = now + 0.8f; Log($"{WhoIs(s)}: {it.data.displayName} effect");
+                // 0.57: you feel it land - a kick in the hand and the weapon's own sound
+                var hh = it.mainHandler; if (hh != null && hh.creature != null && hh.creature.isPlayer) Haptics.Pulse(hh.side, 0.8f, 2);
+                string snd = it.data.id == "RE_Chancellor_Eraden" || it.data.id == "RE_Khopesh_KharTib" ? "NRE_MetalBang"
+                           : it.data.id == "RE_Tidebreaker_Sentari" || it.data.id == "RE_Glaive_Rakta" ? "NRE_HeavyImpact"
+                           : it.data.id == "RE_Observer_Eye" || it.data.id == "RE_AshenTalon_Rakta" || it.data.id == "RE_KingsOath_Eraden" ? "NRE_Fuse"
+                           : it.data.id == "RE_SandwormFang_KharTib" ? "NRE_BoneCrunch" : "NRE_GoreTear";
+                Sfx.PlayAt(snd, hit.contactPoint, 0.55f);
+            }
         }
     }
 }

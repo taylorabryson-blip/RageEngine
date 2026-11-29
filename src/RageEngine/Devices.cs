@@ -311,7 +311,7 @@ namespace RageEngine
                         if ((col.ClosestPoint(mouth) - mouth).sqrMagnitude < 0.045f * 0.045f) { touch = true; break; }
                     }
                     if (!touch) continue;
-                    CoatItem(w, (Tox)d.tox, 6);
+                    OilCoat57(w, (Tox)d.tox);                                               // 0.57: 3 hits; same oil twice = for good; another oil = mixed
                     d.uses--; d.nextOil = now + 1.2f;
                     SetFill(d, d.uses / 3f);
                     if (d.uses <= 0) d.state = DevState.Empty;

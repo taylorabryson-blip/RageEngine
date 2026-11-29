@@ -107,7 +107,7 @@ namespace RageEngine
                 float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue; int cnt = 0;
                 foreach (var p in verts) { if (p.z < z0 || p.z > z1) continue; cnt++; x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y); }
                 if (cnt < 3) continue;
-                boxes.Add((new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(Mathf.Max(0.008f, x1 - x0), Mathf.Max(0.008f, y1 - y0), (z1 - z0) * 1.02f), (z0 + z1) * 0.5f));
+                boxes.Add((new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(Mathf.Max(0.012f, x1 - x0), Mathf.Max(0.012f, y1 - y0), (z1 - z0) * 1.05f), (z0 + z1) * 0.5f));   // 0.57: a little thicker - fast swings went through
             }
             if (boxes.Count == 0) return false;
             // each slice goes into the base's collider group that covered the same stretch of the weapon (handle / blade)
@@ -148,6 +148,30 @@ namespace RageEngine
                 foreach (var col in cg.colliders) if (col != null) col.enabled = false;
                 cg.colliders.Clear(); cg.colliders.AddRange(ours);
             }
+            // ---- 0.57: one long box over the whole blade for the cutting points that answer to ONE collider (the game's
+            //      slash points do: they were still pointing at the switched-off base blade, so cuts only shoved)
+            Collider edgeBox = null;
+            {
+                float bx0 = float.MaxValue, bx1 = float.MinValue, by0 = float.MaxValue, by1 = float.MinValue, bz0 = float.MaxValue, bz1 = float.MinValue;
+                foreach (var bx in boxes)
+                {
+                    if (bx.z < gripB.max.z) continue;
+                    bx0 = Mathf.Min(bx0, bx.c.x - bx.size.x * 0.5f); bx1 = Mathf.Max(bx1, bx.c.x + bx.size.x * 0.5f);
+                    by0 = Mathf.Min(by0, bx.c.y - bx.size.y * 0.5f); by1 = Mathf.Max(by1, bx.c.y + bx.size.y * 0.5f);
+                    bz0 = Mathf.Min(bz0, bx.c.z - bx.size.z * 0.5f); bz1 = Mathf.Max(bz1, bx.c.z + bx.size.z * 0.5f);
+                }
+                ColliderGroup eg = null; foreach (var kv in made) if (kv.Value.Contains(tipBox)) eg = kv.Key;
+                if (bz1 > bz0 && eg != null && tipBox != null)
+                {
+                    var go = new GameObject("RE_Hitbox_Edge"); go.layer = tipBox.gameObject.layer;
+                    go.transform.SetParent(eg.transform, true);
+                    go.transform.position = root.TransformPoint(new Vector3((bx0 + bx1) * 0.5f, (by0 + by1) * 0.5f, (bz0 + bz1) * 0.5f)); go.transform.rotation = root.rotation;
+                    var gl = eg.transform.lossyScale; go.transform.localScale = new Vector3(1f / Mathf.Max(0.01f, gl.x), 1f / Mathf.Max(0.01f, gl.y), 1f / Mathf.Max(0.01f, gl.z));
+                    var eb = go.AddComponent<BoxCollider>(); eb.size = new Vector3(Mathf.Max(0.012f, bx1 - bx0) * 0.9f, Mathf.Max(0.012f, by1 - by0), (bz1 - bz0)); eb.sharedMaterial = tipBox.sharedMaterial;
+                    sw.ours.Add(go); edgeBox = eb;
+                    if (eg.colliders != null) eg.colliders.Add(eb);
+                }
+            }
             // ---- damage points: stab point on our tip, cutting points moved along our blade, stab depth = our blade
             float ourBlade = all.max.z - gripB.max.z, baseBlade = Mathf.Max(0.05f, baseHi - 0.12f);
             if (it.collisionHandlers != null)
@@ -168,7 +192,12 @@ namespace RageEngine
                             dm.penetrationLength = Mathf.Clamp(dm.penetrationLength * (ourBlade / baseBlade), 0.02f, Mathf.Max(0.05f, ourBlade));
                             if (dm.isColliderOnly && tipBox != null) dm.colliderOnly = tipBox;
                         }
-                        else dt.position = root.TransformPoint(new Vector3(0f, 0f, gripLocal.z + Mathf.Lerp(ourLo, ourHi, frac))) + lateral;
+                        else
+                        {
+                            dt.position = root.TransformPoint(new Vector3(0f, 0f, gripLocal.z + Mathf.Lerp(ourLo, ourHi, frac))) + lateral;
+                            if (dm.isColliderOnly && edgeBox != null && (dm.colliderOnly == null || sw.vanilla.Contains(dm.colliderOnly) || !dm.colliderOnly.enabled)) dm.colliderOnly = edgeBox;
+                        }
+                        if (pierce && dm.isColliderOnly && dm.colliderOnly != null && !dm.colliderOnly.enabled && tipBox != null) dm.colliderOnly = tipBox;
                         if (dm.colliderGroup != null && made.ContainsKey(dm.colliderGroup) == false && dm.isColliderOnly == false)
                         {
                             // its group lost all its colliders: give it the blade slices (the ones past the grip)
@@ -208,7 +237,19 @@ namespace RageEngine
         /// Treasures and hand tools: real size, centred on the item (tools: our grip part on the game's grip), one box per part.
         static bool RebuildSmall56(Item it, Arm55 a)
         {
-            var root = a.root;
+            bool ok = SmallFit57(it, a.root, a.def.fit == Fit55.Grip, out var sw);
+            a.s = 1f; a.swap = sw;
+            if (ok) Log($"{a.def.id}: own hitbox - {sw.ours.Count} boxes");
+            return ok;
+        }
+
+        static readonly string[] ToolGrip57 = { "_Handle", "_Grip", "_Bone", "_Wrap", "_Wood" };
+
+        /// 0.57: shared by the treasures / rare finds and the noisemakers / mirror: real size, our grip part centred on the
+        /// game's grip (or the model centred where the base was), the base's colliders off and one box per part of ours.
+        static bool SmallFit57(Item it, Transform root, bool grip, out Swap56 swOut)
+        {
+            swOut = null;
             if (it.colliderGroups == null || it.colliderGroups.Count == 0) return false;
             ColliderGroup cg = null; Collider sample = null;
             foreach (var g0 in it.colliderGroups) if (g0 != null && g0.colliders != null && g0.colliders.Count > 0) { cg = g0; foreach (var c in g0.colliders) if (c != null) { sample = c; break; } if (sample != null) break; }
@@ -216,12 +257,12 @@ namespace RageEngine
             if (!BoundsOf56(RootVerts56(root), out var all)) return false;
             var ls = it.transform.lossyScale;
             root.localScale = new Vector3(1f / Mathf.Max(0.01f, ls.x), 1f / Mathf.Max(0.01f, ls.y), 1f / Mathf.Max(0.01f, ls.z));
-            root.localRotation = Quaternion.identity; a.s = 1f;
+            root.localRotation = Quaternion.identity;
             var h = MainHandle56(it);
-            if (a.def.fit == Fit55.Grip && h != null)
+            if (grip && h != null)
             {
                 Bounds gb = default; bool got = false;
-                foreach (var suf in GripParts56) if (BoundsOf56(RootVerts56(root, suf), out gb)) { got = true; break; }
+                foreach (var suf in ToolGrip57) if (BoundsOf56(RootVerts56(root, suf), out gb)) { got = true; break; }
                 Vector3 gl = got ? gb.center : all.center;
                 root.position = h.transform.position - root.rotation * gl;
             }
@@ -233,7 +274,7 @@ namespace RageEngine
                 root.position = c0 - root.rotation * all.center;
             }
             var ours = new List<Collider>();
-            var sw = a.swap = Remember56(it);
+            var sw = swOut = Remember56(it);
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null) continue;
@@ -245,11 +286,10 @@ namespace RageEngine
                 var box = go.AddComponent<BoxCollider>(); box.size = Vector3.Max(pb.size, Vector3.one * 0.006f); box.sharedMaterial = sample.sharedMaterial; sw.ours.Add(go);
                 ours.Add(box);
             }
-            if (ours.Count == 0) { Restore56(sw); a.swap = null; return false; }
+            if (ours.Count == 0) { Restore56(sw); swOut = null; return false; }
             foreach (var g0 in it.colliderGroups) if (g0 != null && g0.colliders != null) { foreach (var c in g0.colliders) if (c != null) c.enabled = false; if (g0 != cg) g0.colliders.Clear(); }
             cg.colliders.Clear(); cg.colliders.AddRange(ours);
             Guard("hitbox.com", () => it.ResetCenterOfMass());
-            Log($"{a.def.id}: own hitbox - {ours.Count} boxes, {all.size.x * 100f:0}x{all.size.y * 100f:0}x{all.size.z * 100f:0} cm");
             return true;
         }
     }

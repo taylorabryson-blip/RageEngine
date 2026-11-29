@@ -49,7 +49,7 @@ namespace RageEngine
         // 0.25.1: coat buttons removed from the menu - use the toxin oils / toxin daggers in the item book
         public static void CoatTerror(string _) => CoatHeld(Tox.Terror);
 
-        sealed class Coat { public Tox tox; public int charges; public Transform bead; public float nextDrip; public Vector3 tipLocal; }
+        sealed class Coat { public Tox tox; public int charges; public Transform bead; public float nextDrip; public Vector3 tipLocal; public int tox2 = -1; public int coats57 = 1; }
         static readonly Dictionary<Item, Coat> coats = new Dictionary<Item, Coat>();
         static float nextCoatScan;
 
@@ -94,6 +94,34 @@ namespace RageEngine
             bead.GetComponent<MeshRenderer>().sharedMaterial = Mats.Make(ToxColor[(int)t], 0.95f);
             c.bead = bead.transform;
             coats[it] = c;
+        }
+
+        /// 0.57: an oil coat lasts 3 hits. The same oil again on a coated blade soaks in for good; a different oil
+        /// mixes with what's on it (every hit carries both, 3 hits).
+        static void OilCoat57(Item w, Tox t)
+        {
+            if (coats.TryGetValue(w, out var c) && c != null)
+            {
+                if (c.charges == int.MaxValue && c.tox == t) { Notify($"{ToxName[(int)t]} is already in this blade for good"); return; }
+                if (c.tox == t && c.tox2 < 0)
+                {
+                    c.charges = int.MaxValue; c.coats57++;
+                    Notify($"{ToxName[(int)t]} has soaked into the blade - it's poisoned for good");
+                    Log($"{w.data?.id}: {ToxName[(int)t]} permanent");
+                    return;
+                }
+                if (c.tox != t)
+                {
+                    int keep = (int)c.tox; bool forever = c.charges == int.MaxValue;
+                    CoatItem(w, t, forever ? int.MaxValue : 3);
+                    var n = coats[w]; n.tox2 = keep;
+                    Notify($"{ToxName[keep]} and {ToxName[(int)t]} mixed on the blade{(forever ? "" : " - 3 hits")}");
+                    Log($"{w.data?.id}: mixed {ToxName[keep]} + {ToxName[(int)t]}");
+                    return;
+                }
+            }
+            CoatItem(w, t, 3);
+            Notify($"{ToxName[(int)t]} on the blade - 3 hits (coat it again for good)");
         }
 
         /// Every frame-ish: book daggers coat themselves; coated tips drip.
@@ -141,8 +169,16 @@ namespace RageEngine
             var col = hit.sourceCollider;
             var it = col != null ? col.GetComponentInParent<Item>() : null;
             if (it == null || !coats.TryGetValue(it, out var c)) return;
-            if (c.charges != int.MaxValue && --c.charges <= 0) { coats.Remove(it); if (c.bead != null) Object.Destroy(c.bead.gameObject); }
-            Envenom(s, c.tox, type == DamageType.Pierce ? 1.2f : 0.8f, part, hit.contactPoint);
+            if (Time.time - s.coatHitAt57 < 0.5f && s.coatHitItem57 == it) return;              // 0.57: one swing = one hit off the coat
+            s.coatHitAt57 = Time.time; s.coatHitItem57 = it;
+            if (c.charges != int.MaxValue && --c.charges <= 0)
+            {
+                coats.Remove(it); if (c.bead != null) Object.Destroy(c.bead.gameObject);
+                if (it.mainHandler != null && it.mainHandler.creature != null && it.mainHandler.creature.isPlayer) Notify("The oil on your blade is used up");
+            }
+            float dose = type == DamageType.Pierce ? 1.2f : 0.8f;
+            if (c.tox2 >= 0) Envenom2_57(s, (Tox)c.tox2, dose * 0.8f, part, hit.contactPoint);   // mixed: the older oil rides along
+            Envenom(s, c.tox, dose, part, hit.contactPoint);
         }
 
         void Envenom(NpcState s, Tox t, float dose, RagdollPart part, Vector3 point)
@@ -154,8 +190,36 @@ namespace RageEngine
             s.toxPart = part; s.toxLocal = part.transform.InverseTransformPoint(point);
             Log($"{WhoIs(s)} poisoned: {ToxName[(int)t]} (dose {s.toxDose:0.0})");
             if (t == Tox.Hemotoxin) s.bleedRate += 0.35f * dose * bleedingRate;
-            if (t == Tox.Acid) Stamp(c, point, 0.04f, "burn");
+            if (t == Tox.Acid) { Stamp(c, point, 0.05f, "burn"); Sfx.Play("NRE_Fuse", part.transform, 0.45f, 0.7f); }
             MarkInjected(s, ToxColor[(int)t], point);
+            // 0.57: he feels it go in - flinches, looks at it and grabs the spot
+            if (Time.time >= s.toxReactAt57 && c.ragdoll.state == Ragdoll.State.Standing && !s.knockedOut)
+            {
+                s.toxReactAt57 = Time.time + 3f;
+                Guard("tox.flinch", () => Flinch(s, point, 0.7f));
+                s.lookAt = point; s.lookUntil = Time.time + 1.6f;
+                if (!s.clutching) StartClutch(s, part, point, null, false, false);
+                if (s.clutching) s.clutchUntil = Time.time + (t == Tox.Acid ? 3f : 1.6f);
+                Guard("tox.face", () => c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Pain, 0, null));
+                if (t == Tox.Acid) Scream(s, false); else Speak(s, "pain");
+            }
+        }
+
+        /// 0.57: a second poison from a mixed coat - its quick part lands now (the slow part belongs to the main one).
+        void Envenom2_57(NpcState s, Tox t, float dose, RagdollPart part, Vector3 point)
+        {
+            var c = s.creature; if (c == null || c.isKilled) return;
+            switch (t)
+            {
+                case Tox.Hemotoxin: s.bleedRate += 0.35f * dose * bleedingRate; break;
+                case Tox.Acid: Stamp(c, point, 0.05f, "burn"); Guard("acid2", () => c.Damage(4f * dose)); s.pain = 1f; break;
+                case Tox.Sedative: s.drunk = Mathf.Min(1.4f, s.drunk + 0.35f * dose); break;
+                case Tox.Neurotoxin: s.drunk = Mathf.Min(1.2f, s.drunk + 0.2f * dose); SetMelee(s, false, Time.time + 1.5f * dose); break;
+                case Tox.Paralytic: s.weakArmLUntil = s.weakArmRUntil = Mathf.Max(s.weakArmLUntil, Time.time + 6f * dose); break;
+                case Tox.Terror: Morale51(s, 0.3f * dose, "terror"); break;
+                case Tox.Berserk: s.rushUntil = Mathf.Max(s.rushUntil, Time.time + 8f * dose); break;
+            }
+            Log($"{WhoIs(s)}: mixed in {ToxName[(int)t]}");
         }
 
         static readonly object ToxHandler = new object();
@@ -165,13 +229,13 @@ namespace RageEngine
             if (s.tox < 0) return;
             var c = s.creature;
             if (c.isKilled) { s.tox = -1; return; }
-            float speed = 0.6f + 0.4f * s.toxDose;                            // more dose, faster
+            float speed = (0.6f + 0.4f * s.toxDose) * (s.tox == (int)Tox.Acid ? 2.2f : 1f);   // more dose, faster; 0.57: acid works fast
             float t = (now - s.toxStart) * speed / Mathf.Lerp(1f, 1.6f, s.hpK);   // big HP NPCs fight it longer
             var tox = (Tox)s.tox;
             Vector3 wound = s.toxPart != null ? s.toxPart.transform.TransformPoint(s.toxLocal) : c.transform.position + Vector3.up;
             var head = c.ragdoll.headPart;
             bool fx = now >= s.toxNext;
-            if (fx) s.toxNext = now + 1.4f;
+            if (fx) s.toxNext = now + (s.tox == (int)Tox.Acid ? 0.5f : 1.4f);
 
             switch (tox)
             {
@@ -253,11 +317,12 @@ namespace RageEngine
                         if (Random.value < 0.35f) Scream(s, false);
                         if (Random.value < 0.15f && s.toxPart != null) SpawnChunks(wound, (wound - s.toxPart.transform.position).normalized, 1, 1f, 0.5f, c);
                         if (!s.clutching && s.toxPart != null) StartClutch(s, s.toxPart, wound, null, false, false);
-                        float dmg = 1.6f * s.toxDose;
+                        float dmg = 2.2f * s.toxDose;                                               // 0.57: every half second
+                        if (Random.value < 0.3f) Convulse(s, 0.25f);                                // writhing from the burn
                         if (!toxinsKill) dmg = Mathf.Min(dmg, Mathf.Floor(c.currentHealth - 1f));
                         if (dmg >= 1f) Guard("acid", () => c.Damage(dmg));
                     }
-                    if (t > 30f) EndToxin(s, "the acid has burned out");
+                    if (t > 22f) EndToxin(s, "the acid has burned out");
                     break;
 
                 case Tox.Berserk:
