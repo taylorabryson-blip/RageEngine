@@ -51,7 +51,9 @@ namespace ThunderRoad
         public enum Gender { None, Male, Female } public Gender gender;
         public void SpawnAsync(Vector3 position, float rotationY, Transform parent = null, bool pooled = true, WayPoint[] waypoints = null, Action<Creature> callback = null) { }
     }
-    public class WayPoint : MonoBehaviour { }
+    public class WayPoint : MonoBehaviour { public bool turnToDirection; public float turnSpeedRatio; public Vector2 waitMinMaxDuration; public bool playAnimation; public string animationId; public string actionBehaviorTreeID; public Transform target; }
+    public class SpawnableArea { }
+    public class NoiseManager : MonoBehaviour { public class Noise { } public static bool isActive; public static Noise AddNoise(Vector3 position, float volume, object source = null) => null; }
     public class CreatureTable : CatalogData
     {
         public class Drop { public string referenceID; public bool overrideFaction; public int factionID; }
@@ -297,7 +299,7 @@ namespace ThunderRoad
         public State state;
         public BrainData instance;
         public enum Stagger { None = 0, LightAndMedium = 1, Full = 2 }
-        public Stagger currentStagger; public bool isAttacking, isDodging, isDefending; public Creature currentTarget;
+        public Stagger currentStagger; public bool isAttacking, isDodging, isDefending; public Creature currentTarget; public bool isUnconscious;
         public void SetState(State newState) { }
         public void Load(string brainId) { }
         public void Stop() { }
@@ -333,6 +335,7 @@ namespace ThunderRoad
     }
     public class BrainModuleDefense : BrainData.Module { public bool parryEnabled; public float aboutToBeHitTiming, parryDetectionRadius, positionSpeed, rotationSpeed, parryAdjustSpeed, armSpringMultiplier;
         public bool dodgeEnabled, sideDodgeEnabled; public Vector2 minMaxDodgeCooldown; public float defenseMaxDistance, heldDefenseMinRadius, heldDefenseMaxRadius, dynamicHeightOffset, parryHorizontalMaxAngle, shieldRiposteChance, riposteBlockRequirement, nextAllowedDodgeTime; }
+    public class BrainModulePatrol : BrainData.Module { public WayPoint[] waypoints; public int targetWaypointIndex; }
     public class BrainModuleDetection : BrainData.Module { public float sightDetectionHorizontalFov, sightDetectionVerticalFov, hearMaxDistance, hearRememberDuration, alertednessLossPerSec; public bool canHear; public float crouchingMultiplier, enemyInFOVIncrease, acquireSharedTargetDelay, detectAlertednessThreshold, alertednessLevel, maxAlertednessValue; public AnimationCurve distanceMultCurve; }
     public class BrainModuleMove : BrainData.Module { public bool allowMove; public float navReachDistance;
         public ThunderRoad.AI.State UpdateMoveCycle(Vector3 targetPosition, float targetMinRadius, float targetMaxRadius, float moveSpeedRatio, float runSpeedRatio, float targetRadiusAngle, bool unobstructedPathFirst, float repathMinDelay, float repathMaxDelay) => default;
@@ -405,7 +408,7 @@ namespace ThunderRoad
         public static List<Creature> allActive;
         public WaveData.Group spawnGroup;
         public bool countTowardsMaxAlive;
-        public int factionId;
+        public int factionId; public SpawnableArea currentArea;
         public Transform jaw;
         public Transform centerEyes;
         public float spawnTime;

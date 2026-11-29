@@ -16,7 +16,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(51)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(20)]
         [ModOption("Show NPC senses", "Debug: a cone for how far and wide each NPC sees and a ring on the floor for how far he hears. Green = calm, yellow = suspicious, red = he knows where you are.", defaultValueIndex = 0)]
         public static bool showSenses56 = false;
 
@@ -159,6 +159,7 @@ namespace RageEngine
             return lr;
         }
 
+        static readonly Color[] VizCol57 = { new Color(0.2f, 0.9f, 0.3f), new Color(1f, 0.85f, 0.1f), new Color(1f, 0.15f, 0.1f) };
         void TickSenses56()
         {
             if (!showSenses56)
@@ -180,13 +181,17 @@ namespace RageEngine
                 Guard("viz.read", () =>
                 {
                     fov = d.sightDetectionHorizontalFov; hear = d.hearMaxDistance;
-                    alert = d.maxAlertednessValue > 0.01f ? d.alertednessLevel / d.maxAlertednessValue : 0f;
+                    float thr = d.detectAlertednessThreshold > 0.01f ? d.detectAlertednessThreshold : d.maxAlertednessValue;   // 0.57: how close he is to spotting you
+                    alert = thr > 0.01f ? d.alertednessLevel / thr : 0f;
                     var cv = d.distanceMultCurve;
                     if (cv != null && cv.length > 0) { range = cv.keys[cv.length - 1].time; for (float x = 0f; x < range; x += 0.5f) if (cv.Evaluate(x) <= 0.05f) { range = x; break; } }
                 });
-                int st = -1; Guard("viz.state", () => st = (int)c.brain.state);
-                int lvl = st == (int)Brain.State.Combat || st == (int)Brain.State.Alert || alert > 0.66f ? 2 : st == (int)Brain.State.Investigate || alert > 0.2f ? 1 : 0;
-                if (lvl != v.lvl) { v.lvl = lvl; v.cone.sharedMaterial = vizMats56[lvl]; v.ring.sharedMaterial = vizMats56[lvl]; }
+                int st = -1; bool tgt = false; Guard("viz.state", () => { st = (int)c.brain.state; tgt = c.brain.currentTarget != null; });
+                // 0.57: red only when he's actually after you; yellow when something has his attention; green otherwise
+                int lvl = st == (int)Brain.State.Combat || (tgt && st != (int)Brain.State.Idle && st != (int)Brain.State.Patrol) ? 2
+                        : st == (int)Brain.State.Investigate || st == (int)Brain.State.Alert || alert > 0.35f ? 1 : 0;
+                if (s.knockedOut || s.passedOut) lvl = 0;
+                if (lvl != v.lvl) { v.lvl = lvl; v.cone.sharedMaterial = vizMats56[lvl]; v.ring.sharedMaterial = vizMats56[lvl]; var col = VizCol57[lvl]; v.cone.startColor = v.cone.endColor = col; v.ring.startColor = v.ring.endColor = col; }
                 range = Mathf.Clamp(range, 2f, 60f); hear = Mathf.Clamp(hear, 0.5f, 80f);
                 // sight cone, flat at eye height
                 Vector3 eye = head.transform.position;

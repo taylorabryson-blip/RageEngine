@@ -158,20 +158,21 @@ namespace RageEngine
             float eff = severity * wild;
             Vector3 flat = Vector3.ProjectOnPlane(dir, Vector3.up);
             flat = flat.sqrMagnitude > 0.01f ? flat.normalized : -c.transform.forward;
-            MaybeStumble(s, flat, eff / thr * 0.65f / Tough33(s));                                       // 0.19: stumbles when already off balance
+            MaybeStumble(s, flat, eff / thr * 0.65f / Tough33(s) / (fist ? 1.4f : 1f));                                       // 0.19: stumbles when already off balance
 
             // 4) punch-drunk meter: clean blunt shots to the head build up; full = they drop
             if (blunt)
             {
                 float where = head ? 1f : neck ? 0.6f : trunk ? 0.12f : 0f;
-                float gainDaze = where * Mathf.Clamp(severity / 0.5f, 0.4f, 1.5f) / Mathf.Max(1f, punchesToDrop);
+                float gainDaze = where * Mathf.Clamp(severity / 0.5f, 0.4f, 1.5f) / Mathf.Max(1f, punchesToDrop) / (fist ? 1.5f : 1f);   // 0.57: fists take more
                 if (s.glassJaw) gainDaze *= 2f;
                 s.daze += gainDaze * adren;
             }
             // 0.20 knockout: enough head trauma and they're out cold for good
-            if (blunt && (head || neck) && (s.daze >= 1.35f || (s.drunk >= 1.25f && eff >= knockdownForce * thr * 0.5f) || eff >= knockdownForce * thr * 1.5f * (s.glassJaw ? 0.6f : 1f)))
+            float fk57 = fist ? 1.6f : 1f;                                                          // 0.57: a punch has to be a lot bigger than a weapon blow to floor him
+            if (blunt && (head || neck) && (s.daze >= 1.35f || (s.drunk >= 1.25f && eff >= knockdownForce * thr * 0.5f * fk57) || eff >= knockdownForce * thr * 1.5f * fk57 * (s.glassJaw ? 0.6f : 1f)))
             { Knockout(s, flat, fist || PlayerTarget() != null && Vector3.Distance(PlayerTarget().position, point) < 2.5f); return; }
-            if (s.daze >= 1f || eff >= knockdownForce * thr * (s.glassJaw ? 0.6f : 1f))
+            if (s.daze >= 1f || eff >= knockdownForce * thr * fk57 * (s.glassJaw ? 0.6f : 1f))
             {
                 s.daze = 0.25f;
                 Fall(s, flat, Mathf.Max(eff, 1.5f));

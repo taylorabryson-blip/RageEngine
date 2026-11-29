@@ -77,7 +77,8 @@ namespace RageEngine
             int n = 0;
             foreach (var o in MyOptions())
             {
-                if (!saved.TryGetValue(OptKey(o), out int idx) || idx == o.currentValueIndex || idx < 0) continue;
+                if (!saved.TryGetValue(OptKey(o), out int idx) && !(o.category == "NPC AI" && saved.TryGetValue("NPCs|" + o.name, out idx))) continue;   // 0.57: AI options moved to their own tab
+                if (idx == o.currentValueIndex || idx < 0) continue;
                 try { o.Apply(idx); o.RefreshUI(); n++; }
                 catch (System.Exception e) { Debug.Log($"[RageEngine] setting '{o.name}' not restored: {e.Message}"); }
             }

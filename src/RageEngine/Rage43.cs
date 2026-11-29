@@ -23,7 +23,7 @@ namespace RageEngine
     {
         // ------------------------------------------------------------------ settings
         public static ModOptionString[] despValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Subtle", null, "1"), new ModOptionString("Normal", null, "2"), new ModOptionString("Intense", null, "3") };
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(16)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(12)]
         [ModOption("Desperation", "How often badly hurt NPCs beg, hesitate, back off, call for help or turn defiant (body language and real voices).", valueSourceName = nameof(despValues), defaultValueIndex = 2)]
         public static string desperation = "2";
         static float DespK => desperation == "0" ? 0f : desperation == "1" ? 0.5f : desperation == "3" ? 1.8f : 1f;

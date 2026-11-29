@@ -77,9 +77,13 @@ namespace RageEngine
             if (Time.time - lastCastAt < 1.5f) return;                                           // your spells
             bool down = st == Ragdoll.State.Destabilized || st == Ragdoll.State.Inert;
             if (!down) { s.downSince49 = 0f; return; }
+            // 0.57: he can only be caught in the moment he starts to go (the first half second). Once he's on the
+            //       floor the game's own get-up does it - forcing him upright from lying down is what left NPCs
+            //       straining and failing to stand.
             bool fresh = prev == Ragdoll.State.Standing;
             if (fresh)
             {
+                s.downSince49 = Time.time;
                 if (HpFrac(c) < DropLine49)
                 {
                     bool hit = Time.time < s.allowFallUntil || Time.time - s.bigHitAt < 1.2f || Time.time - s.powerHitAt < 1f;
@@ -87,15 +91,10 @@ namespace RageEngine
                     if (hit) { Speak(s, "attackmelee"); Log($"{WhoIs(s)}: hangs on ({HpFrac(c) * 100f:0}% HP)"); }
                 }
             }
-            else
-            {
-                if (Time.time < s.lowDrop49) return;                                 // he lost the roll: let him lie a moment
-                if (s.downSince49 <= 0f) { s.downSince49 = Time.time; return; }
-                if (Time.time - s.downSince49 < 1.2f) return;                       // something else put him down: get him up
-            }
-            if (!Grounded521(c)) { s.downSince49 = 0f; return; }                    // 0.52.1: never stand him up mid-air (that froze NPCs in the air)
+            else if (s.downSince49 <= 0f || Time.time - s.downSince49 > 0.5f || Time.time < s.lowDrop49) return;
+            if (!Grounded521(c)) return;                                            // 0.52.1: never mid-air; 0.57: try again next frame while the window lasts
             if (Time.time - s.blockWindowStart > 3f) { s.blockWindowStart = Time.time; s.blockedFalls = 0; }
-            if (++s.blockedFalls > 120) return;
+            if (++s.blockedFalls > 3) return;
             Guard("antifall", () => rag.SetState(Ragdoll.State.Standing));
             s.prevState = Ragdoll.State.Standing; s.downSince49 = 0f;
             Log($"{c.name}: kept on his feet");

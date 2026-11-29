@@ -24,21 +24,21 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(46)]
-        [ModOption("Dungeon patrols", "Story Mode dungeons: NPCs standing at their post walk short rounds, stop to look around or talk, then go back. Anything that alerts them ends it.", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(7)]
+        [ModOption("Dungeon patrols", "About half the NPCs standing at a post walk a short round near it with the game's own patrol, stop a while at each point and come back. The rest keep guard.", defaultValueIndex = 1)]
         public static bool patrols54 = true;
 
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(47)]
-        [ModOption("Noises draw NPCs", "Idle NPCs walk over to check fights, things you throw, anything breaking and the faction noisemakers. They only get a rough idea where it came from and still have to see you.", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(6)]
+        [ModOption("Noises draw NPCs", "Things you throw, anything that breaks and the faction noisemakers make noise the game's own AI goes to check. It still has to see you.", defaultValueIndex = 1)]
         public static bool noises54 = true;
 
         public static ModOptionString[] fovValues54 = { new ModOptionString("Realistic", null, "real"), new ModOptionString("Game default", null, "game"), new ModOptionString("Narrow", null, "narrow"), new ModOptionString("Wide", null, "wide") };
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(48)]
-        [ModOption("NPC field of view", "Realistic: the game's own detection made human - about 120 degrees, crouching hides you much better, they calm down faster and don't all know where you are at once. Narrow (about 100) / Wide (about 160) change only the width.", valueSourceName = nameof(fovValues54), defaultValueIndex = 0)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(4)]
+        [ModOption("NPC field of view", "Realistic: the game's own detection made human - about 120 degrees (nothing behind them), crouching hides you much better, they calm down faster, and a room doesn't share one alert - each man has to see or hear you himself. Narrow (about 100) / Wide (about 160) change only the width.", valueSourceName = nameof(fovValues54), defaultValueIndex = 0)]
         public static string fov54 = "real";
 
         public static ModOptionString[] hearValues54 = { new ModOptionString("Realistic", null, "real"), new ModOptionString("Game default", null, "game"), new ModOptionString("Short", null, "short"), new ModOptionString("Long", null, "long") };
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(49)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(5)]
         [ModOption("NPC hearing", "How far NPCs hear fights and noises. Realistic: a bit less than the game's own, and never through walls - only round through a door.", valueSourceName = nameof(hearValues54), defaultValueIndex = 0)]
         public static string hear54 = "real";
 
@@ -57,15 +57,7 @@ namespace RageEngine
         {
             float now = Time.time;
             TickLoose54(now);
-            // walking NPCs get their move refreshed every frame (that's how the game's own AI drives it)
-            for (int i = 0; i < MaxTracked; i++)
-            {
-                var s = pool[i];
-                if (!s.active || !s.walking54 || s.move54 == null || s.creature == null) continue;
-                var m = s.move54; var to = s.patTo54; bool hurry = s.urgent54 && s.pat54 == Check54;
-                float sp = s.pat54 == Check54 ? (hurry ? 0.9f : 0.5f) : 0.3f, run = hurry ? 0.6f : 0f;      // his own faction's signal: he runs
-                Guard("patrol.move", () => m.UpdateMoveCycle(to, 0.3f, 0.9f, sp, run, 360f, false, 1f, 2f));
-            }
+            // 0.57: no walking of our own any more - the game's patrol and investigation move them, facing forward
             if (now < nextPatrolTick54) return;
             nextPatrolTick54 = now + 0.25f;
             if (now >= nextDungeonCheck54) { nextDungeonCheck54 = now + 5f; bool d = false; Guard("dungeon54", () => d = Level.IsDungeon); dungeon54 = d; }
@@ -78,11 +70,13 @@ namespace RageEngine
                 var s = pool[i];
                 if (!s.active || s.creature == null || s.life54 != LifeOf54(s.creature)) continue;
                 var c = s.creature;
+                Guard("unc57", () => Unconscious57(s));
                 if (c.isKilled) { StopWalk54(s); continue; }
                 if (!Mods54(s)) continue;
                 if (s.percKey54 != key) { s.percKey54 = key; Senses54(s); }
-                if (pc != null && (c.transform.position - pc.transform.position).sqrMagnitude > 45f * 45f) { StopWalk54(s); continue; }
-                Patrol54(s, now, ref walking);
+                Guard("room57", () => Room57(s));
+                StopWalk54(s);
+                Guard("patrol57", () => Patrol57(s, now));
             }
         }
 
@@ -256,6 +250,12 @@ namespace RageEngine
         static readonly Dictionary<Item, float> fast54 = new Dictionary<Item, float>();
         static readonly List<Item> fastScratch54 = new List<Item>();
         static int sweep54;
+        static bool ThrownByYou57(Item it)
+        {
+            var pc = Player.local != null ? Player.local.creature : null; if (pc == null) return false;
+            bool y = false; Guard("thrown57", () => y = it.lastHandler != null && it.lastHandler.creature == pc);
+            return y;
+        }
 
         void TickLoose54(float now)
         {
@@ -281,6 +281,7 @@ namespace RageEngine
                     fast54.Remove(it);
                     float mass = 1f; Guard("loose.mass", () => mass = it.physicBody.mass);
                     Emit(it.transform.position, Mathf.Clamp(3f + mass * 2f + Mathf.Min(last, 12f) * 0.6f, 3f, 16f), Stim.Impact);
+                    if (ThrownByYou57(it)) Noise57(it.transform.position, Mathf.Clamp(0.35f + mass * 0.15f + Mathf.Min(last, 12f) * 0.04f, 0.35f, 1f));   // 0.57: the game's AI goes to look
                 }
                 else if (sp < 1f) fast54.Remove(it);
                 else fast54[it] = Mathf.Max(sp, last * 0.9f);
@@ -293,6 +294,7 @@ namespace RageEngine
             if (!modEnabled || !noises54 || b == null) return;
             Vector3 at = b.transform.position;
             Emit(at, 18f, Stim.Impact);
+            Noise57(at, 1f);                                                                    // 0.57: the game's AI goes to look
         }
     }
 }

@@ -236,7 +236,7 @@ namespace RageEngine
             bool sounding = n.startAt >= 0f && now < n.until;
             if (!sounding) { if (n.startAt >= 0f) StopNoise54(n); return; }
             // everyone in earshot hears it; its own faction knows the signal (hearing is separate from sight)
-            if (now >= n.nextEmit) { n.nextEmit = now + 0.8f; Emit(it.transform.position, k.radius, Stim.Noise, null, k.tag); }
+            if (now >= n.nextEmit) { n.nextEmit = now + 0.8f; Emit(it.transform.position, k.radius, Stim.Noise, null, k.tag); Noise57(it.transform.position, Mathf.Clamp01(k.radius / 20f)); }   // 0.57: the game's AI comes to look
             float t = now - n.startAt;
             switch (n.kind)
             {

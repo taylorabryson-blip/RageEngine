@@ -13,7 +13,7 @@ namespace RageEngine
     public partial class RageEngineScript
     {
         public static ModOptionString[] varyValues55 = { new ModOptionString("Dungeons", null, "dungeons"), new ModOptionString("Everywhere", null, "all"), new ModOptionString("Off", null, "off") };
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(50)]
+        [ModOptionCategory("NPC AI", 3), ModOptionOrder(8)]
         [ModOption("Random NPC stats", "Each NPC rolls Weak, Normal, Tough or Elite: his health (about half to three times), a little of his speed, size and skill. Elites never run. Dungeons: only in Crystal Hunt dungeons.", valueSourceName = nameof(varyValues55), defaultValueIndex = 0)]
         public static string vary55 = "dungeons";
 
