@@ -241,6 +241,7 @@ namespace RageEngine
             var c = s.creature;
             if (c.isKilled || s.knockedOut || s.surrendered || s.ally || c.ragdoll.state != Ragdoll.State.Standing) return;
             // ---- skilled fighters step back out of a big incoming swing
+            if (Dodge57(s, now)) { s.nextDodge47 = now + 1.5f; return; }                       // 0.57: the game's own dodge animations
             if (now >= s.nextDodge47 && s.prof43 >= 0.5f && IncomingSwing43(c))
             {
                 s.nextDodge47 = now + Random.Range(1.5f, 3f);

@@ -334,7 +334,7 @@ namespace ThunderRoad
         public void StartThrow(Transform target, bool grabRock, ThunderRoad.AI.Action.AttackThrow node = null, float aimDelay = -1f) { }
     }
     public class BrainModuleDefense : BrainData.Module { public bool parryEnabled; public float aboutToBeHitTiming, parryDetectionRadius, positionSpeed, rotationSpeed, parryAdjustSpeed, armSpringMultiplier;
-        public bool dodgeEnabled, sideDodgeEnabled; public Vector2 minMaxDodgeCooldown; public float defenseMaxDistance, heldDefenseMinRadius, heldDefenseMaxRadius, dynamicHeightOffset, parryHorizontalMaxAngle, shieldRiposteChance, riposteBlockRequirement, nextAllowedDodgeTime; }
+        public bool dodgeEnabled, sideDodgeEnabled; public Vector2 minMaxDodgeCooldown; public virtual void TryToDodge(Vector3 velocity, float hitHeight, Vector3 targetDir) { } public bool canDodge => false; public float defenseMaxDistance, heldDefenseMinRadius, heldDefenseMaxRadius, dynamicHeightOffset, parryHorizontalMaxAngle, shieldRiposteChance, riposteBlockRequirement, nextAllowedDodgeTime; }
     public class BrainModulePatrol : BrainData.Module { public WayPoint[] waypoints; public int targetWaypointIndex; }
     public class BrainModuleDetection : BrainData.Module { public float sightDetectionHorizontalFov, sightDetectionVerticalFov, hearMaxDistance, hearRememberDuration, alertednessLossPerSec; public bool canHear; public float crouchingMultiplier, enemyInFOVIncrease, acquireSharedTargetDelay, detectAlertednessThreshold, alertednessLevel, maxAlertednessValue; public AnimationCurve distanceMultCurve; }
     public class BrainModuleMove : BrainData.Module { public bool allowMove; public float navReachDistance;
