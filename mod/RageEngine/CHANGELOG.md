@@ -1,5 +1,54 @@
 # Rage Engine changelog
 
+## 0.57
+**NPC AI** (new "NPC AI" tab - everything about how NPCs think, in one place)
+- NPCs patrol with the game's own patrol: about half of the NPCs standing at a post walk a short round near it and come back, facing where they walk. The rest keep guard.
+- Things you throw, anything that breaks and the faction noisemakers make real noise: the game's own AI goes to look. It still has to see you.
+- A dungeon room no longer shares one alert. Each NPC has to see or hear you himself, or see a friend who's fighting you.
+- A knocked-out or passed-out man is out cold to the game too: his friends can't tell where you are from him.
+- NPCs only get caught in the moment they start to fall. Once they're on the floor they get up the game's own way (no more straining and failing to stand).
+- Punches take more to floor a man. Weapon hits are unchanged.
+- Show NPC senses: green when calm, yellow when something has his attention, red only when he's after you.
+- NPC life (RDR2-style) is always on.
+
+**Weapons**
+- Cutting and stabbing work with the faction weapons' own blades - cuts and stabs go in instead of shoving.
+- Hitboxes are a little thicker, so fast swings don't pass through.
+- You feel each weapon's effect land: a kick in the hand and its own sound.
+- New Khar-Tib weapon, the **Sandworm Fang**: a sand worm's tooth with a steel edge set into it. The Dust-amber in the pommel half blinds a man for a moment; the worm teeth on the spine tear.
+- The Dune King's Khopesh is remade the Kharese way: a steel crescent braced with sand worm bone, a beetle-shell disc in the hilt.
+- Each faction's fighters sometimes carry that faction's own Rage Engine weapon.
+
+**Items**
+- Everything can go in your inventory: serums, toxin daggers, weapons, tools.
+- Tools sit in your hand by their own grip: tuning fork, rattle, bell, mirror. They have their own hitboxes too.
+- Serums are cheaper: serums 180, super serums 320, toxin daggers 240, oils 90.
+- Every serum does something for you when you inject yourself:
+  - **Neurostatic:** your hits jolt men off balance.
+  - **Static Charge:** your hits shock and stagger.
+  - **Rot:** your hits rot them.
+  - **Hallucinatory:** your hits make them panic.
+  - **Bloodhound:** you see every NPC's sight and hearing.
+  - **Featherweight:** no fall damage.
+  - **Verdant** and **Deep Sleep:** heal you.
+  - **Cryo-Sleep** and **Motor Shutdown:** make you hard to hurt.
+- Oils last 3 hits. Coat the same oil twice and it soaks in for good. Coat a different oil over it and they mix: every hit carries both.
+- Acid works fast, and a poisoned man reacts: he flinches, grabs the spot and grimaces.
+- A floating 3D icon shows what's in a man: a skull when it can kill him, a drop for everything else, in the poison's colour.
+
+**Loot**
+- Rage Engine items turn up in outpost and Dalgarian chests, side rooms and enemy drops: serums, super serums, toxin daggers, oils, noisemakers, faction weapons and the Captain's Compass. Harder places drop better things.
+- Four secret finds, worth a fortune to the Baron: the **Starheart of Dalgaria**, the **Crown of the First King**, the **Worm King's Tooth** and the **Abyssal Black Pearl**. About a 1 in 100 chance per dungeon, more in harder dungeons.
+- Faction maps: the gold reward is, very rarely, a faction weapon, treasure or secret find instead.
+
+**Gore**
+- Organs come out the way you pull them: they stay in the wound as you draw your hand back and tear loose about a hand-span out. Let go first and they slip back in.
+- Hold an arm or a leg and press the spell button on that hand to snap it.
+- Eyes pop more easily from heavy blows.
+- Disembowelled men don't vomit.
+- Lightning scars only mark skin, never armour or clothes.
+- Removed punching through the chest.
+
 ## 0.56
 **Crash fixes**
 - Stabbing with the toxin daggers (acid included), syringes and weapon oils.
