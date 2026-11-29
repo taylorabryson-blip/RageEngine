@@ -162,7 +162,7 @@ namespace RageEngine
         static readonly Color[] VizCol57 = { new Color(0.2f, 0.9f, 0.3f), new Color(1f, 0.85f, 0.1f), new Color(1f, 0.15f, 0.1f) };
         void TickSenses56()
         {
-            if (!showSenses56)
+            if (!showSenses56 && !SelfSees57)                                                         // 0.57: Bloodhound in you shows them too
             {
                 if (viz56.Count > 0) { foreach (var v in viz56.Values) { if (v.cone != null) Object.Destroy(v.cone.gameObject); if (v.ring != null) Object.Destroy(v.ring.gameObject); } viz56.Clear(); }
                 return;

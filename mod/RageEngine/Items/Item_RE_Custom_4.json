@@ -23,7 +23,7 @@
   "pooledCount": 0,
   "androidPooledCount": 0,
   "type": "Weapon",
-  "allowedStorage": "Container",
+  "allowedStorage": "Inventory, Container",
   "despawnOnStoredInInventory": false,
   "isStackable": false,
   "consumableId": null,

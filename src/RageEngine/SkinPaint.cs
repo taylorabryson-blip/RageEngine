@@ -132,11 +132,16 @@ namespace RageEngine
             }
         }
 
+        static readonly string[] Apparel57 = { "armor", "armour", "plate", "leather", "cloth", "mail", "apparel", "helm", "hood", "robe", "tunic", "gambeson", "brigandine", "boot", "glove", "gauntlet", "pauldron", "spaulder", "vambrace", "cuirass", "cuisse", "greave", "shirt", "pant", "trouser", "coat", "cape", "civilian", "carapace", "scale" };
         static bool LooksLikeSkin(SkinnedMeshRenderer r)
         {
             string n = r.name.ToLowerInvariant();
             if (n.Contains("hair") || n.Contains("beard") || n.Contains("eye") || n.Contains("lash") || n.Contains("mouth") || n.Contains("vfx")) return false;
             if (n.Contains("civilian") || n.Contains("cloth") || n.Contains("armor") || n.Contains("legs") || n.Contains("feet")) return false;
+            // 0.57: judged by the material too - armour and clothes never get skin marks (lightning scars were landing on armour)
+            var mat = r.sharedMaterial; string m = mat != null ? mat.name.ToLowerInvariant() : "";
+            foreach (var w in Apparel57) if (n.Contains(w) || m.Contains(w)) return false;
+            if (m.Contains("human")) return m.Contains("head") || m.Contains("body") || m.Contains("hand") || m.Contains("torso") || m.Contains("skin") || m.Contains("male");
             return n.Contains("head") || n.Contains("chest") || n.Contains("body") || n.Contains("hand") || n.Contains("skin");
         }
 

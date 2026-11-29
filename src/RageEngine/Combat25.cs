@@ -154,7 +154,7 @@ namespace RageEngine
             if ((c.ragdoll.headPart.transform.position - pc.transform.position).sqrMagnitude > 2.5f) { s.mouthT = 0f; return; }
             var ce = c.centerEyes; var head = c.ragdoll.headPart;
             Vector3 mouth = ce.position - ce.up * 0.085f + ce.forward * 0.07f;
-            int onHead = 0; bool covering = false, trigger = false, snapPress = false; RagdollHand cover = null;
+            int onHead = 0; bool covering = false, trigger = false, snapPress = false; RagdollHand cover = null; RagdollPart limbSnap = null; RagdollHand limbHand = null;
             for (int hi = 0; hi < 2; hi++)
             {
                 var h = hi == 0 ? pc.handLeft : pc.handRight;
@@ -166,6 +166,14 @@ namespace RageEngine
                 if (hi == 0) s.neckGrabL = holdsNeck; else s.neckGrabR = holdsNeck;
                 // a press of the spell button that started after he was grabbed (polled every frame in PollCastInput)
                 if (holdsNeck) { onHead++; if (castDownAt[hi] > s.neckGrabAt + 0.1f && castDownAt[hi] > now - 0.35f && castDownAt[hi] > s.neckSnapUsedAt) { snapPress = true; s.neckSnapUsedAt = castDownAt[hi]; } }
+                // 0.57: hold an arm or a leg and press the spell button on that hand - you snap it
+                bool holdsLimb = hr != null && hr.ragdollPart != null && hr.ragdollPart.ragdoll == c.ragdoll && !holdsNeck && LimbOf(hr.ragdollPart.type) != 0;
+                if (holdsLimb)
+                {
+                    if (s.limbPart57[hi] != hr.ragdollPart) { s.limbPart57[hi] = hr.ragdollPart; s.limbGrabAt57[hi] = now; }
+                    if (castDownAt[hi] > s.limbGrabAt57[hi] + 0.1f && castDownAt[hi] > now - 0.35f && castDownAt[hi] > s.limbSnapUsed57) { limbSnap = hr.ragdollPart; limbHand = h; s.limbSnapUsed57 = castDownAt[hi]; }
+                }
+                else s.limbPart57[hi] = null;
                 if (h.grabbedHandle != null) continue;                                   // mouth cover = an open, empty hand
                 Vector3 palm = h.transform.position + h.PalmDir.normalized * 0.03f;
                 if ((palm - mouth).sqrMagnitude < 0.075f * 0.075f)
@@ -173,6 +181,19 @@ namespace RageEngine
                     covering = true; cover = h;
                     bool tr = false; Guard("input", () => tr = h.playerHand != null && h.playerHand.controlHand != null && h.playerHand.controlHand.usePressed);
                     trigger |= tr;
+                }
+            }
+            // ---- 0.57: limb snap by hand
+            if (limbSnap != null && fracturesEnabled && grabBreaks)
+            {
+                var lt = LimbOf(limbSnap.type);
+                if (Has(s.brokenParts, lt)) { Sfx.Play("NRE_BoneCrunch", limbSnap.transform, 0.5f, 0.9f); Scream(s, true); s.pain = 1f; }   // already broken: grinding it
+                else if (Tank(s)) { Sfx.Play("NRE_BoneCrunch", limbSnap.transform, 0.35f, 0.7f); Log($"{WhoIs(s)}: you wrench his limb - it doesn't give (super soldier)"); }
+                else
+                {
+                    if (breakHaptics && limbHand != null) Haptics.Pulse(limbHand.side, 1f, 2);
+                    Fracture(s, limbSnap, limbSnap.transform.position, 2f, Random.value < 0.35f);
+                    Log($"{WhoIs(s)}: you SNAP his {limbSnap.type} with your hands");
                 }
             }
             // ---- neck snap: hold the neck or head, press the spell (cast) button on that hand

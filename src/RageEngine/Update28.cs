@@ -133,6 +133,7 @@ namespace RageEngine
         void Vomit(NpcState s)
         {
             var c = s.creature;
+            if (s.gutsOut44 || s.gutImpaled || c == null || c.isKilled || s.knockedOut || s.passedOut) return;   // 0.57: not with his guts out, not out cold
             s.gutShots = 1.5f; s.nextVomit = Time.time + 12f;
             s.vomitUntil = Time.time + 2.2f; s.nextVomitSpurt = 0f;
             s.daze = Mathf.Max(s.daze, 0.7f);
