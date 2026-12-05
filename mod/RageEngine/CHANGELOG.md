@@ -1,5 +1,9 @@
 # Rage Engine changelog
 
+## 0.60
+- **Guns don't knock NPCs back:** a bullet from any gun, mod guns included, still wounds, breaks bones and kills, but it no longer throws a man across the room, alive or dead. He flinches and keeps his feet unless the shot drops him.
+- **NPCs use guns:** some fighters carry a gun instead of their weapon. They raise it, aim, take their time and fire in short bursts, then fight with it like any weapon once you're close. Any gun in your game works, mod guns included, and any NPC who picks a gun up off the floor can shoot it too. (NPCs tab, "NPC guns": Off, Some or Lots. Some is the default.)
+
 ## 0.59 - Madlu Update (1.4)
 - **Works with Blade & Sorcery 1.4, the Madlu Update.** Rage Engine's maps sit on the 1.4 world map, its voices work with 1.4's voices, and its models stay looking right with 1.4's new materials.
 - **Taunts have sound:** NPCs shout their own battle calls and war cries when they taunt you.

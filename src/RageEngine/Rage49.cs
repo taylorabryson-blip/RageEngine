@@ -553,6 +553,8 @@ namespace RageEngine
             if (pendingKill49.Count > 0) TickPendingKill49();
             Guard("music50", TickWaveMusic50);
             Guard("gest59", Gestures59);
+            Guard("guncalm60", GunCalm60);
+            Guard("gunaim60", GunAim60);
             Frame51();
         }
     }
