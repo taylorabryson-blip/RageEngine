@@ -39,8 +39,8 @@ jobs:
           else echo "MISSING sound: heartbeat" | tee -a build.log; fi
           # painting a target: the hammer of a real revolver being cocked
           if fs https://freesound.org/s/402790/ /tmp/au/cock.mp3; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.mp3 -ac 1 -ar 44100 -af "silenceremove=start_periods=1:start_threshold=-38dB" /tmp/au/cock.wav
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.wav -t 0.5 -af "loudnorm=I=-15:TP=-1,afade=t=out:st=0.38:d=0.12" -c:a pcm_s16le $S/DE_Paint.wav && vol $S/DE_Paint.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.mp3 -ac 1 -ar 44100 -af "silenceremove=start_periods=1:start_threshold=-18dB" /tmp/au/cock.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.wav -af "atrim=0:0.4,loudnorm=I=-15:TP=-1,afade=t=out:st=0.3:d=0.1" -ac 1 -ar 44100 -c:a pcm_s16le $S/DE_Paint.wav && vol $S/DE_Paint.wav
             echo "DE_Paint: \"Cocking a small revolver\" by acidsnowflake of Freesound.org https://freesound.org/s/402790/ - CC0" >> /tmp/au/credits.txt
           else echo "MISSING sound: paint" | tee -a build.log; fi
           # going in / coming out: a real rope swoosh, slowed down (in) and played backwards (out)
