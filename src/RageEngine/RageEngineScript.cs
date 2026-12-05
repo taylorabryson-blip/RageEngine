@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.58";
+        public const string Version = "0.59";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -125,7 +125,7 @@ namespace RageEngine
             public float[] muscles = new float[2 * (int)Mu.Count]; public bool musclesDirty, gripBlockL, gripBlockR, eyesWereShut;
             public float holdFatigueL, holdFatigueR, agonyUntil, eyesShutUntil; public int blindEyes;
             public bool impaled49; public int stuckReach49;
-            public bool fxSkull57, fxIcon57; public float dodgeAt57, lastDodge57; public float perkAt56, selfHitAt57, coatHitAt57, toxReactAt57; public Item coatHitItem57; public RagdollPart[] limbPart57 = new RagdollPart[2]; public float[] limbGrabAt57 = new float[2]; public float limbSnapUsed57; public GameObject wp57; public bool pat57Tried, unc57; public float jawDmg51, nextBump51, nextLife51, aimedFor51, nextAim51, brutalSeen51 = -100f, nextBody51, nextLick51, nextNod51, lookedAt51, morale51 = 1f; public int bumps51, wounds51; public RagdollPart lastWoundPart51; public HashSet<Creature> bodiesSeen51;   // 0.51
+            public bool fxSkull57, fxIcon57; public float dodgeAt57, lastDodge57, dodgeCheck59, yankAt59; public int dodgeKind59; public Vector3 yankRef59; public float perkAt56, selfHitAt57, coatHitAt57, toxReactAt57; public Item coatHitItem57; public RagdollPart[] limbPart57 = new RagdollPart[2]; public float[] limbGrabAt57 = new float[2]; public float limbSnapUsed57; public GameObject wp57; public bool pat57Tried, unc57; public float jawDmg51, nextBump51, nextLife51, aimedFor51, nextAim51, brutalSeen51 = -100f, nextBody51, nextLick51, nextNod51, lookedAt51, morale51 = 1f; public int bumps51, wounds51; public RagdollPart lastWoundPart51; public HashSet<Creature> bodiesSeen51;   // 0.51
             
             public float energyAt50, brain50, concussUntil50, throatPunchAt50 = -10f, shockEnd50, nextDumb50, fireAt50, burnTime50, nextChar50, fireOutAt50, flingPeak50, flingAt50, nextFloat50; public Vector3 energyPt50, flingDir50; public RagdollPart energyPart50; public int charMarks50; public bool energyBig50, shockScarred50, ash50, fireDecided50, fireWins50, fireRoll50;   // 0.50
              public float heldAt49 = -10f, nextReach49, nextTaunt49, nextFearVoice49, nextKnife49, forceFall47, mustFall49, downSince49, lowDrop49; public bool loadoutDone47; public float nextDodge47, nextPickup47, nextShare47;   // 0.47

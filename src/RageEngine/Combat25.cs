@@ -172,6 +172,8 @@ namespace RageEngine
                 {
                     if (s.limbPart57[hi] != hr.ragdollPart) { s.limbPart57[hi] = hr.ragdollPart; s.limbGrabAt57[hi] = now; }
                     if (castDownAt[hi] > s.limbGrabAt57[hi] + 0.1f && castDownAt[hi] > now - 0.35f && castDownAt[hi] > s.limbSnapUsed57) { limbSnap = hr.ragdollPart; limbHand = h; s.limbSnapUsed57 = castDownAt[hi]; }
+                    // 0.59: or just wrench it - a hard, fast yank or twist against the joint snaps it too
+                    else if (limbSnap == null && Yank59(s, h, hr.ragdollPart, now)) { limbSnap = hr.ragdollPart; limbHand = h; s.limbSnapUsed57 = now; }
                 }
                 else s.limbPart57[hi] = null;
                 if (h.grabbedHandle != null) continue;                                   // mouth cover = an open, empty hand

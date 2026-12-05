@@ -633,7 +633,7 @@ namespace RageEngine
                 float beck = 0.5f + 0.5f * Mathf.Sin(now * 9f);                                              // 0.49: "come on" curl
                 a.position = s.despPose43 == 1 ? h - Vector3.up * 0.35f + right * sg * 0.22f + fwd * 0.42f
                            : s.despPose43 == 2 ? h + Vector3.up * 0.05f + right * sg * 0.1f + fwd * 0.12f
-                           : s.despPose43 == 4 ? h - Vector3.up * (0.3f + 0.04f * beck) + right * sg * 0.2f + fwd * (0.3f + 0.16f * beck)
+                           : s.despPose43 == 4 || s.despPose43 == 7 ? h - Vector3.up * (0.3f + 0.04f * beck) + right * sg * 0.2f + fwd * (0.3f + 0.16f * beck)
                            : s.despPose43 == 5 ? h - Vector3.up * 0.32f + right * sg * 0.55f + fwd * 0.12f
                            : s.despPose43 == 6 ? h - Vector3.up * (0.3f + 0.12f * Mathf.Sin(now * 17f + sg)) + right * sg * (0.08f + 0.06f * Mathf.Sin(now * 13f)) + fwd * 0.2f
                            : h - Vector3.up * 0.15f + right * sg * 0.2f + fwd * 0.48f;

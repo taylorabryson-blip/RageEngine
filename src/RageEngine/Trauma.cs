@@ -17,7 +17,8 @@ namespace RageEngine
             Guard("voice", () =>
             {
                 var speak = s.creature.brain.instance?.GetModule<BrainModuleSpeak>(false);
-                if (speak != null) { speak.Play(dialogId, true, false); Log($"{s.creature.name} says '{dialogId}'"); }
+                string line = speak != null ? Line59(speak, dialogId) : null;                     // 0.59: the voice's own line for it
+                if (speak != null && line != null) { speak.Play(line, true, false); Log($"{s.creature.name} says '{line}'"); }
                 else Log($"{s.creature.name} has no speak module - can't voice '{dialogId}'");
             });
         }

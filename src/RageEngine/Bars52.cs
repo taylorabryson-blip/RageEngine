@@ -17,14 +17,14 @@ namespace RageEngine
         [ModOption("Health bars", "Health bars over NPCs' heads.", valueSourceName = nameof(barShowValues), defaultValueIndex = 0)]
         public static string barShow52 = "off";
 
-        public static ModOptionString[] barStyleValues = { new ModOptionString("Classic", null, "classic"), new ModOptionString("Slim", null, "slim"), new ModOptionString("Segmented", null, "seg"), new ModOptionString("Souls", null, "souls") };
+        public static ModOptionString[] barStyleValues = { new ModOptionString("Classic", null, "classic"), new ModOptionString("Slim", null, "slim"), new ModOptionString("Segmented", null, "seg"), new ModOptionString("Souls", null, "souls"), new ModOptionString("Warlord", null, "warlord") };
         [ModOptionCategory("Rage", 0), ModOptionOrder(61)]
-        [ModOption("Bar style", "Classic: framed with a damage chip. Slim: a thin line. Segmented: 10 blocks. Souls: wide, with a slow yellow damage trail.", valueSourceName = nameof(barStyleValues), defaultValueIndex = 0)]
+        [ModOption("Bar style", "Classic: framed with a damage chip. Slim: a thin line. Segmented: 10 blocks. Souls: wide, with a slow yellow damage trail. Warlord: a heavy gold-trimmed bar that pulses when he's nearly dead.", valueSourceName = nameof(barStyleValues), defaultValueIndex = 0)]
         public static string barStyle52 = "classic";
 
-        public static ModOptionString[] barColorValues = { new ModOptionString("By health", null, "hp"), new ModOptionString("Red", null, "red"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Blue", null, "blue"), new ModOptionString("White", null, "white") };
+        public static ModOptionString[] barColorValues = { new ModOptionString("By health", null, "hp"), new ModOptionString("Red", null, "red"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Blue", null, "blue"), new ModOptionString("White", null, "white"), new ModOptionString("Green", null, "green"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("By faction", null, "faction"), new ModOptionString("Rainbow", null, "rainbow") };
         [ModOptionCategory("Rage", 0), ModOptionOrder(62)]
-        [ModOption("Bar color", "By health fades green to red as they get hurt.", valueSourceName = nameof(barColorValues), defaultValueIndex = 0)]
+        [ModOption("Bar color", "By health fades green to red as they get hurt. By faction: each faction's own colour. Rainbow: slowly cycles.", valueSourceName = nameof(barColorValues), defaultValueIndex = 0)]
         public static string barColor52 = "hp";
 
         public static ModOptionString[] barSizeValues = { new ModOptionString("Small", null, "0.7"), new ModOptionString("Normal", null, "1"), new ModOptionString("Large", null, "1.4") };
@@ -39,7 +39,7 @@ namespace RageEngine
 
         sealed class Bar52
         {
-            public GameObject root; public Transform frame, bg, chip, fill, num; public readonly List<Transform> ticks = new List<Transform>();
+            public GameObject root; public Transform frame, bg, chip, fill, num, trim; public readonly List<Transform> ticks = new List<Transform>();
             public Mesh numMesh; public string numKey;
             public string style, size; public float chipHp = 1f, shownHp = 1f, deadAt = -1f, lastHp = 1f, hurtAt = -100f; public int life;   // 0.54: whose bar
             public MaterialPropertyBlock mpb = new MaterialPropertyBlock();
@@ -81,6 +81,8 @@ namespace RageEngine
             var t = b.root.transform;
             b.frame = Quad52(t, "frame"); b.bg = Quad52(t, "bg"); b.chip = Quad52(t, "chip"); b.fill = Quad52(t, "fill");
             if (b.style == "seg") for (int i = 1; i < 10; i++) b.ticks.Add(Quad52(t, "tick"));
+            if (b.style == "warlord") { b.trim = Quad52(t, "trim"); for (int i = 1; i < 4; i++) b.ticks.Add(Quad52(t, "tick")); }   // 0.59: gold trim, quarter marks
+            else b.trim = null;
         }
 
         static void Dims52(string style, out float w, out float h, out float pad)
@@ -90,14 +92,24 @@ namespace RageEngine
                 case "slim": w = 0.42f; h = 0.014f; pad = 0.004f; break;
                 case "seg": w = 0.46f; h = 0.05f; pad = 0.008f; break;
                 case "souls": w = 0.62f; h = 0.034f; pad = 0.006f; break;
+                case "warlord": w = 0.58f; h = 0.048f; pad = 0.012f; break;
                 default: w = 0.46f; h = 0.055f; pad = 0.009f; break;
             }
         }
 
-        static Color FillColor52(float hp)
+        static Color FillColor52(float hp, Creature c = null)
         {
             switch (barColor52)
             {
+                case "green": return new Color(0.2f, 0.78f, 0.25f);
+                case "yellow": return new Color(0.98f, 0.85f, 0.15f);
+                case "gold": return new Color(0.85f, 0.65f, 0.2f);
+                case "purple": return new Color(0.55f, 0.25f, 0.9f);
+                case "pink": return new Color(0.98f, 0.4f, 0.7f);
+                case "cyan": return new Color(0.15f, 0.85f, 0.9f);
+                case "crimson": return new Color(0.55f, 0.02f, 0.08f);
+                case "rainbow": return Color.HSVToRGB(Mathf.Repeat(Time.time * 0.12f + (c != null ? (c.GetInstanceID() & 255) / 255f : 0f), 1f), 0.8f, 0.95f);
+                case "faction": return FactionColor59(c, hp);
                 case "red": return new Color(0.78f, 0.06f, 0.06f);
                 case "orange": return new Color(0.95f, 0.45f, 0.05f);
                 case "blue": return new Color(0.15f, 0.45f, 0.95f);
@@ -140,9 +152,9 @@ namespace RageEngine
                 if (!show) continue;
                 // animate: fill eases, chip trails (souls: slow and yellow)
                 b.shownHp = Mathf.MoveTowards(b.shownHp, hp, dt * 2.5f);
-                bool souls = b.style == "souls";
+                bool souls = b.style == "souls", lord = b.style == "warlord";
                 if (b.chipHp < b.shownHp) b.chipHp = b.shownHp;
-                else if (now - b.hurtAt > (souls ? 0.8f : 0.35f)) b.chipHp = Mathf.MoveTowards(b.chipHp, b.shownHp, dt * (souls ? 0.35f : 0.9f));
+                else if (now - b.hurtAt > (souls || lord ? 0.8f : 0.35f)) b.chipHp = Mathf.MoveTowards(b.chipHp, b.shownHp, dt * (souls ? 0.35f : lord ? 0.5f : 0.9f));
                 Dims52(b.style, out float w, out float h, out float pad);
                 var t = b.root.transform;
                 t.position = pos;
@@ -153,12 +165,19 @@ namespace RageEngine
                 b.bg.localPosition = new Vector3(0f, 0f, 0.0015f); b.bg.localScale = new Vector3(w, h, 1f);
                 b.chip.localScale = new Vector3(Mathf.Max(0.0001f, w * b.chipHp), h, 1f); b.chip.localPosition = new Vector3(-w * 0.5f + w * b.chipHp * 0.5f, 0f, 0.001f);
                 b.fill.localScale = new Vector3(Mathf.Max(0.0001f, w * b.shownHp), h, 1f); b.fill.localPosition = new Vector3(-w * 0.5f + w * b.shownHp * 0.5f, 0f, 0.0005f);
-                for (int j = 0; j < b.ticks.Count; j++) { b.ticks[j].localScale = new Vector3(0.004f, h, 1f); b.ticks[j].localPosition = new Vector3(-w * 0.5f + w * (j + 1) / 10f, 0f, 0f); }
+                int marks = b.ticks.Count + 1;
+                for (int j = 0; j < b.ticks.Count; j++) { b.ticks[j].localScale = new Vector3(marks == 4 ? 0.003f : 0.004f, marks == 4 ? h * 0.5f : h, 1f); b.ticks[j].localPosition = new Vector3(-w * 0.5f + w * (j + 1) / marks, marks == 4 ? -h * 0.25f : 0f, 0f); }
                 float fade = b.deadAt > 0f ? Mathf.Clamp01(1f - (now - b.deadAt) / 1.2f) : 1f;
                 Tint52(b.frame, b.mpb, b.style == "slim" ? new Color(0f, 0f, 0f, 0.6f * fade) : new Color(0.02f, 0.02f, 0.02f, 0.85f * fade));
                 Tint52(b.bg, b.mpb, new Color(0.12f, 0.03f, 0.03f, 0.9f * fade));
-                Tint52(b.chip, b.mpb, souls ? new Color(0.95f, 0.75f, 0.15f, fade) : new Color(0.95f, 0.95f, 0.95f, 0.85f * fade));
-                Tint52(b.fill, b.mpb, FillColor52(b.shownHp) * new Color(1f, 1f, 1f, fade));
+                Tint52(b.chip, b.mpb, souls ? new Color(0.95f, 0.75f, 0.15f, fade) : b.style == "warlord" ? new Color(0.95f, 0.35f, 0.1f, 0.9f * fade) : new Color(0.95f, 0.95f, 0.95f, 0.85f * fade));
+                float pulse = b.style == "warlord" && b.shownHp < 0.25f && b.shownHp > 0f ? 0.7f + 0.3f * Mathf.Abs(Mathf.Sin(now * 6f)) : 1f;
+                Tint52(b.fill, b.mpb, FillColor52(b.shownHp, c) * new Color(pulse, pulse, pulse, fade));
+                if (b.trim != null)
+                {
+                    b.trim.localPosition = new Vector3(0f, 0f, 0.0025f); b.trim.localScale = new Vector3(w + pad * 2f + 0.012f, h + pad * 2f + 0.012f, 1f);
+                    Tint52(b.trim, b.mpb, new Color(0.78f, 0.6f, 0.22f, 0.95f * fade));
+                }
                 foreach (var tk in b.ticks) Tint52(tk, b.mpb, new Color(0.02f, 0.02f, 0.02f, fade));
                 Guard("bar.num", () => Number56(b, c, h, fade));
             }
@@ -221,6 +240,24 @@ namespace RageEngine
             b.num.localRotation = Quaternion.identity;                                               // same facing as the bar's quads (wound clockwise toward you)
             b.num.localScale = new Vector3(px7, px7, 1f);
             Tint52(b.num, b.mpb, new Color(1f, 1f, 1f, fade));
+        }
+
+        /// 0.59: each faction's colour for the bar (1 Eraden, 2 Outlaws, 3 Wildfolk, 4 Eye, 5 Rakta, 6 Sentari, 7 Khar-Tib, Madlu).
+        static Color FactionColor59(Creature c, float hp)
+        {
+            int f = c != null ? FactionOf56(c) : 0;
+            if (f == 0 && c != null && (FactionName28(c.factionId) ?? "").ToLowerInvariant().Contains("madlu")) return new Color(0.2f, 0.85f, 0.75f);
+            switch (f)
+            {
+                case 1: return new Color(0.25f, 0.45f, 0.9f);
+                case 2: return new Color(0.85f, 0.45f, 0.12f);
+                case 3: return new Color(0.3f, 0.7f, 0.2f);
+                case 4: return new Color(0.6f, 0.25f, 0.85f);
+                case 5: return new Color(0.8f, 0.08f, 0.1f);
+                case 6: return new Color(0.1f, 0.55f, 0.75f);
+                case 7: return new Color(0.9f, 0.72f, 0.3f);
+                default: return Color.HSVToRGB(Mathf.Lerp(0f, 0.33f, Mathf.Clamp01(hp * 1.15f - 0.05f)), 0.85f, 0.85f);
+            }
         }
     }
 }

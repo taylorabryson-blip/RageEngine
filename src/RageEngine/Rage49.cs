@@ -495,12 +495,12 @@ namespace RageEngine
             if (Random.value > chance) return;
             Speak(s, "taunt");
             bool armed = HasRealWeapon42(s);
-            int pose = armed ? 4 : (Random.value < 0.5f ? 4 : 5);           // 4 = "come on" beckon, 5 = arms out "hit me"
+            int pose = armed ? 7 : (Random.value < 0.5f ? 4 : 5);           // 4 = "come on" beckon, 5 = arms out "hit me", 7 = 0.59 weapon raised + beckon
             SetMelee(s, false, now + 1.8f);
             Gesture43(s, pose, Random.Range(1.6f, 2.4f));
             Guard("face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Angry, 0, null));
             AddTag(s, Tag.Anger, 6f, 0.5f);
-            Log($"{WhoIs(s)}: taunts you ({(pose == 4 ? "come on" : "hit me")})");
+            Log($"{WhoIs(s)}: taunts you ({(pose == 4 ? "come on" : pose == 7 ? "brandishes" : "hit me")})");
         }
 
         // ================================================================== fear / surrender voices (voice-pack aware)
@@ -523,7 +523,8 @@ namespace RageEngine
                     {
                         var l = new List<string>();
                         foreach (var dl in vd.dialogs) if (dl != null && !string.IsNullOrEmpty(dl.id) && fearRx49.IsMatch(dl.id)) l.Add(dl.id);
-                        fearIds49[vd] = ids = l.ToArray();
+                        ids = l.ToArray();
+                        if (vd.dialogs.Count > 0) fearIds49[vd] = ids;                                  // 0.59: voices load lazily now - look again later
                         if (ids.Length > 0) Debug.Log($"[RageEngine] voice '{vd.id}': fear/surrender lines -> {string.Join(", ", ids)}");
                     }
                     if (ids.Length > 0) { speak.Play(ids[Random.Range(0, ids.Length)], true, false); played = true; return; }
@@ -540,6 +541,7 @@ namespace RageEngine
             var c = s.creature;
             if (c.isKilled) return;
             Taunt49(s, now);
+            DodgeCheck59(s, now);
             MapReach49(s, now);
             if ((s.fleeing || s.surrendered) && !s.knockedOut && now >= s.nextFearVoice49) FearVoice49(s);
         }
@@ -550,6 +552,7 @@ namespace RageEngine
             Guard("rip", TickRip49);
             if (pendingKill49.Count > 0) TickPendingKill49();
             Guard("music50", TickWaveMusic50);
+            Guard("gest59", Gestures59);
             Frame51();
         }
     }

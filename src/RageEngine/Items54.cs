@@ -116,9 +116,9 @@ namespace RageEngine
         // ================================================================== FACTION NOISEMAKERS
         sealed class Kind54 { public string name, heard, sound; public bool loop; public float useSeconds, landSeconds, radius; public int tag; public string[] faction; }
         static readonly Kind54[] Kinds54 = {
-            new Kind54 { name = "Eraden hand bell", heard = "Heard a bell", sound = "NRE_HandBell", loop = true, useSeconds = 4f, landSeconds = 2.5f, radius = 20f, tag = 1, faction = new[] { "eraden", "kingdom", "knight" } },
-            new Kind54 { name = "Outlaw coin pouch", heard = "Heard coins", sound = "NRE_Coins", loop = false, useSeconds = 1.6f, landSeconds = 1.6f, radius = 13f, tag = 2, faction = new[] { "outlaw", "bandit", "pirate" } },
-            new Kind54 { name = "Wildfolk bone rattle", heard = "Heard a rattle", sound = "NRE_Rattle", loop = true, useSeconds = 3f, landSeconds = 1.5f, radius = 15f, tag = 3, faction = new[] { "wildfolk", "wild", "druid" } },
+            new Kind54 { name = "Eraden hand bell", heard = "Heard a bell", sound = "NRE_HandBell", loop = true, useSeconds = 4f, landSeconds = 2.5f, radius = 20f, tag = 1, faction = new[] { "eraden", "kingdom", "knight", "soldier" } },
+            new Kind54 { name = "Outlaw coin pouch", heard = "Heard coins", sound = "NRE_Coins", loop = false, useSeconds = 1.6f, landSeconds = 1.6f, radius = 13f, tag = 2, faction = new[] { "outlaw", "bandit", "pirate", "rogue" } },
+            new Kind54 { name = "Wildfolk bone rattle", heard = "Heard a rattle", sound = "NRE_Rattle", loop = true, useSeconds = 3f, landSeconds = 1.5f, radius = 15f, tag = 3, faction = new[] { "wildfolk", "wild", "druid", "gladiator", "tribal" } },
             new Kind54 { name = "Eye resonance fork", heard = "Heard a ringing", sound = "NRE_Resonance", loop = false, useSeconds = 6f, landSeconds = 4f, radius = 24f, tag = 4, faction = new[] { "eye", "cult" } },
             new Kind54 { name = "Rakta conch horn", heard = "Heard a war horn", sound = "NRE_Conch", loop = false, useSeconds = 3.6f, landSeconds = 0f, radius = 30f, tag = 5, faction = new[] { "rakta", "raike" } },
             new Kind54 { name = "Sentari bosun's pipe", heard = "Heard a whistle", sound = "NRE_BosunPipe", loop = false, useSeconds = 3.2f, landSeconds = 0f, radius = 22f, tag = 6, faction = new[] { "sentari", "sentara" } } };

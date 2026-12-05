@@ -109,7 +109,7 @@ namespace RageEngine
                         {
                             var m = r.sharedMaterial;
                             if (m == null || m.shader == null || !Usable(m.shader.name)) continue;
-                            baseMat = new Material(m); Report("game item material '" + m.name + "' shader '" + m.shader.name + "'", baseMat); return baseMat;
+                            baseMat = new Material(m); NoGlow59(baseMat); Report("game item material '" + m.name + "' shader '" + m.shader.name + "'", baseMat); return baseMat;
                         }
                     }
                 if (mode == 1)
@@ -117,7 +117,7 @@ namespace RageEngine
                     {
                         var m = r.sharedMaterial;
                         if (m == null || m.shader == null || !Usable(m.shader.name)) continue;
-                        baseMat = new Material(m); Report("level material '" + m.name + "' shader '" + m.shader.name + "'", baseMat); return baseMat;
+                        baseMat = new Material(m); NoGlow59(baseMat); Report("level material '" + m.name + "' shader '" + m.shader.name + "'", baseMat); return baseMat;
                     }
             }
             // 2) URP Lit
@@ -134,6 +134,18 @@ namespace RageEngine
             vertexColorShader = true;
             Report("Sprites/Default (unlit, vertex colour)", baseMat);
             return baseMat;
+        }
+
+        /// 0.59: 1.4's Lit-Dynamic materials can glow and pulse; a copy of one must not bring that onto our models.
+        static void NoGlow59(Material m)
+        {
+            try
+            {
+                m.DisableKeyword("_EMISSION");
+                foreach (var n in new[] { "_EmissionColor", "_EmissionColor2", "_EmissiveColor" }) if (m.HasProperty(n)) m.SetColor(n, Color.black);
+                foreach (var n in new[] { "_EmissionMap", "_EmissiveMap" }) if (m.HasProperty(n)) m.SetTexture(n, null);
+            }
+            catch { }
         }
 
         static bool Usable(string shader)

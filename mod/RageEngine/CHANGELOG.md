@@ -1,5 +1,16 @@
 # Rage Engine changelog
 
+## 0.59 - Madlu Update (1.4)
+- **Works with Blade & Sorcery 1.4, the Madlu Update.** Rage Engine's maps sit on the 1.4 world map, its voices work with 1.4's voices, and its models stay looking right with 1.4's new materials.
+- **Taunts have sound:** NPCs shout their own battle calls and war cries when they taunt you.
+- **Taunts have moves:** an armed man raises his weapon and shakes it at you while his free hand waves you in. Unarmed men wave you in or spread their arms. Gestures are smoother.
+- **NPCs say all their lines:** pain cries, choking gasps and alerts now play their own voice lines.
+- **Ducking works:** fighters duck under high swings much more reliably, and dodge a little faster. If a dodge doesn't start, they jump back instead.
+- **Break bones with your hands:** grab an arm or a leg and wrench it hard, and it snaps. You can still press the spell button while you hold it.
+- **Factions are recognised properly:** Eraden soldiers, Wildfolk, Rakta, Sentari and Khar-Tib are all told apart now. Their noisemakers, treasures and dungeon finds go with the right people.
+- **New health bar style:** Warlord, a heavy gold-trimmed bar that pulses when he's nearly dead.
+- **More bar colours:** Green, Yellow, Gold, Purple, Pink, Cyan, Crimson, By faction (each faction's own colour) and Rainbow.
+
 ## 0.58
 - **Dodging, like Update 5:** fighters who see your weapon coming duck under high swings, lean out of mid ones, step aside from thrusts or jump back, using the game's own dodge animations. Skilled men dodge more; tired, hurt and drunk men less, and never twice in a row. (NPC AI tab, "Dodging (Update 5)", on by default.)
 - **Three new faction weapons** (every faction now has two):

@@ -49,10 +49,18 @@ namespace RageEngine
             Guard("dodge57", () =>
             {
                 bool en = d.dodgeEnabled, side = d.sideDodgeEnabled;
+                var curve = d.dodgeChanceCurve; float spd = d.dodgeSpeed;
                 d.dodgeEnabled = true; d.sideDodgeEnabled = true; d.nextAllowedDodgeTime = 0f;
-                d.TryToDodge(v, p.y, (at - p).normalized);
+                d.dodgeChanceCurve = Always59;                                            // 0.59: we already rolled the chance - the game's own roll on top made it rare
+                if (spd < 1.15f) d.dodgeSpeed = Mathf.Lerp(1.1f, 1.35f, skill);           // quick enough to beat the blade
+                // a high swing (head height) is aimed a touch higher, so the game picks its duck rather than a step back
+                float head = c.ragdoll.headPart != null ? c.ragdoll.headPart.transform.position.y : at.y + 0.45f;
+                float hy = p.y > at.y + 0.2f ? Mathf.Max(p.y, head + 0.05f) : p.y;
+                d.TryToDodge(v, hy, (at - p).normalized);
                 done = c.brain.isDodging;
+                d.dodgeChanceCurve = curve; d.dodgeSpeed = spd;
                 d.dodgeEnabled = en; d.sideDodgeEnabled = side;
+                if (!done) { s.dodgeCheck59 = now + 0.15f; done = true; s.dodgeKind59 = p.y > at.y + 0.2f ? 1 : 0; }   // the animator starts it next frame - checked then
             });
             if (!done) return false;
             s.lastDodge57 = now; s.dodgeAt57 = now + Random.Range(1.2f, 2.2f);
