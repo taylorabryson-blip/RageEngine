@@ -2,6 +2,7 @@ name: Build Rage Engine
 on:
   push:
     branches: [main, dev]
+    paths-ignore: ['src/Deadeye/**', 'mod/Deadeye/**', 'build/Deadeye.csproj', '.github/workflows/deadeye.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,0 +1,77 @@
+name: Build Deadeye
+on:
+  push:
+    branches: [deadeye, main]
+    paths: ['src/Deadeye/**', 'mod/Deadeye/**', 'build/Deadeye.csproj', 'src/ThunderRoadStub/**', '.github/workflows/deadeye.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: deadeye
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile
+        run: |
+          set -o pipefail
+          dotnet build build/Deadeye.csproj -c Release -o out -clp:NoSummary 2>&1 | tee build.log
+      - name: Sounds (real recordings, fetched at build time)
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
+          ffmpeg -version | head -1 | tee -a build.log
+          S=mod/Deadeye/Sounds; mkdir -p /tmp/au; : > /tmp/au/credits.txt
+          fs() { u=$(curl -fsSL --max-time 40 -A "Mozilla/5.0" "$1" | grep -o 'https://cdn.freesound.org/previews/[^"]*-hq.mp3' | head -1)
+                 [ -n "$u" ] && curl -fsSL --max-time 60 -A "Mozilla/5.0" -o "$2" "$u"; }
+          vol() { ffmpeg -nostdin -hide_banner -i "$1" -af volumedetect -f null - 2>&1 | grep -o "mean_volume: [-0-9.]* dB" | sed "s|^|$(basename $1) |" | tee -a build.log; }
+          # heartbeat: a real recording of a heartbeat (mics on the chest), 8 s loop
+          if fs https://freesound.org/s/535478/ /tmp/au/heart.mp3; then
+            ffmpeg -nostdin -loglevel error -y -ss 12 -t 8 -i /tmp/au/heart.mp3 -ac 1 -ar 44100 -af "highpass=f=25,lowpass=f=500,loudnorm=I=-17:TP=-1.5,afade=t=in:d=0.04,afade=t=out:st=7.94:d=0.06" -c:a pcm_s16le $S/DE_Heartbeat.wav && vol $S/DE_Heartbeat.wav
+            echo "DE_Heartbeat: \"Heartbeat\" by Moulaythami of Freesound.org https://freesound.org/s/535478/ - CC BY 4.0" >> /tmp/au/credits.txt
+          elif fs https://freesound.org/s/485076/ /tmp/au/heart2.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/heart2.mp3 -ac 1 -ar 44100 -af "loudnorm=I=-17:TP=-1.5" -c:a pcm_s16le $S/DE_Heartbeat.wav && vol $S/DE_Heartbeat.wav
+            echo "DE_Heartbeat: \"Heartbeat, Regular, Single, 01-01, LOOP.wav\" by InspectorJ (www.jshaw.co.uk) of Freesound.org https://freesound.org/s/485076/ - CC BY 4.0" >> /tmp/au/credits.txt
+          else echo "MISSING sound: heartbeat" | tee -a build.log; fi
+          # painting a target: the hammer of a real revolver being cocked
+          if fs https://freesound.org/s/402790/ /tmp/au/cock.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.mp3 -ac 1 -ar 44100 -af "silenceremove=start_periods=1:start_threshold=-38dB" /tmp/au/cock.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.wav -t 0.5 -af "loudnorm=I=-15:TP=-1,afade=t=out:st=0.38:d=0.12" -c:a pcm_s16le $S/DE_Paint.wav && vol $S/DE_Paint.wav
+            echo "DE_Paint: \"Cocking a small revolver\" by acidsnowflake of Freesound.org https://freesound.org/s/402790/ - CC0" >> /tmp/au/credits.txt
+          else echo "MISSING sound: paint" | tee -a build.log; fi
+          # going in / coming out: a real rope swoosh, slowed down (in) and played backwards (out)
+          if fs https://freesound.org/s/77938/ /tmp/au/rope.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/rope.mp3 -ac 1 -af "asetrate=44100*0.5,aresample=44100,lowpass=f=2600,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.05,afade=t=out:st=2.1:d=0.45" -t 2.55 -c:a pcm_s16le $S/DE_Enter.wav && vol $S/DE_Enter.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/rope.mp3 -ac 1 -af "areverse,asetrate=44100*0.75,aresample=44100,lowpass=f=3500,loudnorm=I=-17:TP=-1.5,afade=t=in:d=0.15,afade=t=out:st=1.45:d=0.25" -t 1.7 -c:a pcm_s16le $S/DE_Exit.wav && vol $S/DE_Exit.wav
+            echo "DE_Enter, DE_Exit: rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed / reversed)" >> /tmp/au/credits.txt
+          else echo "MISSING sound: enter/exit" | tee -a build.log; fi
+          ls -la $S | tee -a build.log
+          { echo; echo "# Downloaded at build time"; sed 's/^/- /' /tmp/au/credits.txt; } >> mod/Deadeye/SOUND_CREDITS.md
+      - name: Package
+        run: |
+          VER=$(grep -oP 'Version = "\K[0-9.]+' src/Deadeye/DeadeyeScript.cs)
+          echo "VER=$VER" >> $GITHUB_ENV
+          mkdir -p dist/Deadeye && cp -r mod/Deadeye/. dist/Deadeye/ && cp out/Deadeye.dll dist/Deadeye/
+          rm -f dist/Deadeye/ThunderRoad.dll
+          sed -i "s/\"ModVersion\": \"[^\"]*\"/\"ModVersion\": \"$VER\"/" dist/Deadeye/manifest.json
+          cd dist && zip -qr ../Deadeye-$VER.zip Deadeye && cd .. && ls -la Deadeye-$VER.zip | tee -a build.log
+          unzip -l Deadeye-$VER.zip | tee -a build.log
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete deadeye-latest --yes --cleanup-tag || true
+          gh release create deadeye-latest Deadeye-$VER.zip --title "Deadeye $VER" --target ${{ github.sha }} --latest=false --notes "Deadeye $VER for Blade & Sorcery: Nomad. Download Deadeye-$VER.zip and install it like Rage Engine (Mobile VR Station, or copy the Deadeye folder into Android/data/com.Warpfrog.BladeAndSorcery/files/Mods)."
+      - name: Keep the build log on the deadeye-log branch
+        if: always()
+        run: |
+          git config user.name "deadeye-ci"; git config user.email "ci@users.noreply.github.com"
+          mkdir -p /tmp/log && cp build.log /tmp/log/ 2>/dev/null || echo "no log" > /tmp/log/build.log
+          echo "${{ job.status }} $(date -u) $GITHUB_SHA" > /tmp/log/status.txt
+          [ -f out/Deadeye.dll ] && cp out/Deadeye.dll /tmp/log/ || true
+          ls Deadeye-*.zip 2>/dev/null && cp Deadeye-*.zip /tmp/log/ || true
+          git checkout --orphan deadeye-log && git rm -rqf . && cp /tmp/log/* . && git add -A && git commit -qm "deadeye build $GITHUB_SHA" && git push -f origin deadeye-log
