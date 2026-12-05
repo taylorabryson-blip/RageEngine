@@ -10,7 +10,8 @@ namespace Deadeye
     internal static class Visuals
     {
         static bool urp;
-        static Material screenMat, dotMat, xMat, lineMat;
+        static Material screenMat, dotMat, xMat, lineMat, glowMat;
+        static Texture2D glowTex;
         static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
         static Material backMat, fullMat, emptyMat;
         static Transform screen; static Renderer screenR;
@@ -18,7 +19,7 @@ namespace Deadeye
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
 
         // ------------------------------------------------------------------ materials & textures
-        static Material Make(string name, bool multiply, int queue, Texture tex)
+        static Material Make(string name, bool multiply, int queue, Texture tex, bool additive = false)
         {
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
             urp = sh != null && sh.isSupported;
@@ -31,7 +32,7 @@ namespace Deadeye
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 // multiply: out = dst * (1 - a + a*color)  (color is premultiplied by us) ; normal: alpha blend
                 m.SetFloat("_SrcBlend", multiply ? (float)BlendMode.DstColor : (float)BlendMode.SrcAlpha);
-                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_DstBlend", additive ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
                 m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
                 m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
                 m.SetFloat("_ZWrite", 0f);
@@ -129,6 +130,15 @@ namespace Deadeye
             backMat = Make("CoreBack", false, 3996, backTex);
             fullMat = Make("ChamberFull", false, 3998, fullTex);
             emptyMat = Make("ChamberEmpty", false, 3997, emptyTex);
+            // weak spot highlight: a soft glowing patch laid over the body part (additive, like Red Dead's lit-up crit zones)
+            glowTex = Draw("Glow", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v);
+                float soft = Mathf.Pow(Mathf.Clamp01(1f - r), 1.7f);
+                float body = 1f - Smooth(0.45f, 0.8f, r);
+                return Mathf.Clamp01(0.55f * soft + 0.5f * body * body);
+            });
+            glowMat = Make("Glow", false, 3985, glowTex, true);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = Make("Spot", false, 3990, dotTex);
             xMat = Make("Paint", false, 3995, xTex);
@@ -196,27 +206,59 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ quads (spots, X's, bursts, the wrist core)
-        internal sealed class Quad { public Transform t; public Renderer r; public bool x; }
-        static readonly Stack<Quad> freeDots = new Stack<Quad>(), freeXs = new Stack<Quad>();
+        internal sealed class Quad { public Transform t; public Renderer r; public int k; }
+        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring
 
-        internal static Quad Get(bool x)
+        internal static Quad Get(bool x) => Get(x ? 1 : 0);
+        internal static Quad Get(int k)
         {
             EnsureAssets();
-            var st = x ? freeXs : freeDots;
+            var st = free[k];
             while (st.Count > 0) { var q = st.Pop(); if (q.t != null) { q.t.gameObject.SetActive(true); return q; } }
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = x ? "Deadeye_X" : "Deadeye_Spot";
+            go.name = k == 1 ? "Deadeye_X" : k == 2 ? "Deadeye_Glow" : k == 3 ? "Deadeye_Reticle" : "Deadeye_Spot";
             Object.Destroy(go.GetComponent<Collider>());
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = x ? xMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             go.transform.SetParent(Root(), false);
-            return new Quad { t = go.transform, r = r, x = x };
+            return new Quad { t = go.transform, r = r, k = k };
         }
         internal static void Put(Quad q)
         {
             if (q == null || q.t == null) return;
             q.t.gameObject.SetActive(false);
-            (q.x ? freeXs : freeDots).Push(q);
+            free[q.k].Push(q);
+        }
+
+        /// A highlight patch facing you, stretched w x h and lined up with the body (up = the body part's "up").
+        internal static void PlacePatch(Quad q, Vector3 pos, float w, float h, Vector3 up, Color c, Transform cam)
+        {
+            Vector3 fwd = pos - cam.position;
+            Vector3 u = Vector3.ProjectOnPlane(up, fwd); if (u.sqrMagnitude < 1e-5f) u = cam.up;
+            q.t.position = pos;
+            q.t.rotation = Quaternion.LookRotation(fwd, u);
+            q.t.localScale = new Vector3(w, h, 1f);
+            Tint(q.r, c);
+        }
+
+        // ------------------------------------------------------------------ aim lines (level III): a faint line from what you paint with
+        static readonly LineRenderer[] aim = new LineRenderer[2];
+        internal static void AimLine(int i, bool show, Vector3 a, Vector3 b, Color c)
+        {
+            if (!show) { if (aim[i] != null) aim[i].enabled = false; return; }
+            EnsureAssets();
+            if (aim[i] == null)
+            {
+                var go = new GameObject("Deadeye_Aim" + i); go.transform.SetParent(Root(), false);
+                var lr = go.AddComponent<LineRenderer>();
+                lr.sharedMaterial = lineMat; lr.positionCount = 2; lr.useWorldSpace = true; lr.numCapVertices = 2;
+                lr.shadowCastingMode = ShadowCastingMode.Off; lr.receiveShadows = false;
+                lr.startWidth = 0.004f; lr.endWidth = 0.0015f;
+                aim[i] = lr;
+            }
+            aim[i].enabled = true;
+            aim[i].SetPosition(0, a); aim[i].SetPosition(1, b);
+            Tint(aim[i], c);
         }
 
         internal static void Place(Quad q, Vector3 pos, float size, Color c, Transform cam, float spin = 0f)
@@ -343,6 +385,7 @@ namespace Deadeye
         {
             if (screen != null) Object.Destroy(screen.gameObject);
             screen = null; screenR = null;
+            AimLine(0, false, default, default, default); AimLine(1, false, default, default, default);
             foreach (var b in bursts) Put(b.q); bursts.Clear();
             foreach (var s in streaks) if (s.lr != null) { s.lr.gameObject.SetActive(false); freeLines.Push(s.lr); }
             streaks.Clear();

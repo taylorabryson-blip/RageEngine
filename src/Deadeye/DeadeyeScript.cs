@@ -11,7 +11,7 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -122,6 +122,7 @@ namespace Deadeye
             Guard("settings", Settings.Tick);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("input", PollActivation);
+            Guard("guns", Guns.Tick);
             Guard("state", TickState);
             if (state != State.Idle) Guard("marks", () => Marks.Tick(state == State.Active));
         }
@@ -135,6 +136,7 @@ namespace Deadeye
 
         public override void ScriptFixedUpdate()
         {
+            if (modEnabled) Guard("guns.fixed", Guns.Fixed);
             if (state != State.Idle || Marks.Busy) Guard("homing", Marks.Fixed);
         }
 
@@ -306,7 +308,10 @@ namespace Deadeye
             if (time != EventTime.OnEnd || hit == null || applying || !modEnabled) return;
             Guard("crit", () =>
             {
-                if (!PlayerSource(hit, out var weapon)) return;
+                bool gun = Guns.IsGunHit(hit, out bool playerGun);
+                if (gun) Guns.Jolt(c);                                   // bullets jolt, they don't launch
+                bool fromPlayer = PlayerSource(hit, out _) || playerGun;
+                if (!fromPlayer) return;
                 Marks.NotePlayerHit(c);
                 if (state != State.Active && !(state == State.Releasing && Marks.Releasing)) return;
                 float dmg = hit.damageStruct.damage;
@@ -316,7 +321,7 @@ namespace Deadeye
                 {
                     // level I: every hit in Deadeye lands harder
                     if (dmg > 0.5f && !c.isKilled) c.Damage(dmg * 0.25f * StrikePower);
-                    if (Level >= 2 && part != null) Marks.TryCrit(c, part, hit.contactPoint, dmg, weapon);
+                    if (Level >= 2 && part != null) Marks.TryCrit(c, part, hit.contactPoint, dmg, gun);
                 }
                 finally { applying = false; }
             });

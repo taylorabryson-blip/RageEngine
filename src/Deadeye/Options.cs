@@ -74,21 +74,41 @@ namespace Deadeye
         public static string paintColor = "red";
 
         // ---- mastery ----
-        public static ModOptionString[] paintWithValues = { new ModOptionString("Hand or weapon", null, "hand"), new ModOptionString("Your eyes", null, "eyes") };
+        public static ModOptionString[] paintModeValues = { new ModOptionString("Hold use button + aim", null, "hold"), new ModOptionString("Just aim", null, "auto") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(20)]
-        [ModOption("Paint with", "Level III. Hand or weapon: point your weapon (or your hand) at a weak spot to paint it. Your eyes: look at it.", valueSourceName = nameof(paintWithValues), defaultValueIndex = 0)]
+        [ModOption("Paint by", "Level III. Hold use button + aim: hold the spell/use button with anything in your hand and sweep it over the glowing spots - each one gets an X. Just aim: point at a spot for a moment. With a gun you always just aim (its trigger shoots).", valueSourceName = nameof(paintModeValues), defaultValueIndex = 0)]
+        public static string paintMode = "hold";
+
+        public static ModOptionString[] paintWithValues = { new ModOptionString("Hand or weapon", null, "hand"), new ModOptionString("Your eyes", null, "eyes") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(21)]
+        [ModOption("Paint with", "Level III. Hand or weapon: what you hold (or your hand) points at the spot. Your eyes: look at it (and hold the use button if painting by holding).", valueSourceName = nameof(paintWithValues), defaultValueIndex = 0)]
         public static string paintWith = "hand";
 
+        public static ModOptionString[] aimHelpValues = { new ModOptionString("Light", null, "4"), new ModOptionString("Strong", null, "8"), new ModOptionString("Max", null, "13") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(22)]
+        [ModOption("Aim help", "How close you have to be to a glowing spot for it to count. Once you're on a spot it sticks.", valueSourceName = nameof(aimHelpValues), defaultValueIndex = 1)]
+        public static string aimHelp = "8";
+        internal static float AimHelp => F(aimHelp, 8f);
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(23)]
+        [ModOption("Aim lines", "A faint line from what you're holding, so you can see where it points.", defaultValueIndex = 1)]
+        public static bool aimLines = true;
+
         public static ModOptionString[] releaseValues = { new ModOptionString("Hit every paint", null, "all"), new ModOptionString("Only guide thrown & shot weapons", null, "guide") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(21)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(24)]
         [ModOption("When Deadeye ends", "Level III. Hit every paint: every paint left gets struck as time comes back, with whatever you're holding. Only guide: paints only steer what you throw or shoot.", valueSourceName = nameof(releaseValues), defaultValueIndex = 0)]
         public static string release = "all";
 
         public static ModOptionString[] powerValues = { new ModOptionString("Light", null, "0.6"), new ModOptionString("Normal", null, "1"), new ModOptionString("Brutal", null, "1.5") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(22)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(25)]
         [ModOption("Strike power", "How hard Deadeye strikes and criticals hit. Scales with the NPC's health, so it works with Rage Engine's tougher NPCs too.", valueSourceName = nameof(powerValues), defaultValueIndex = 1)]
         public static string power = "1";
         internal static float StrikePower => F(power, 1f);
+
+        public static ModOptionString[] gunValues = { new ModOptionString("Realistic (jolt, no flying)", null, "real"), new ModOptionString("Game default", null, "game") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(26)]
+        [ModOption("Gun hits", "Works with gun mods. Realistic: a bullet jolts the NPC instead of launching him across the room. Always on, in or out of Deadeye.", valueSourceName = nameof(gunValues), defaultValueIndex = 0)]
+        public static string gunHits = "real";
 
         // ---- sound / hud ----
         public static ModOptionString[] heartValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Quiet", null, "0.4"), new ModOptionString("Normal", null, "0.75"), new ModOptionString("Loud", null, "1") };
