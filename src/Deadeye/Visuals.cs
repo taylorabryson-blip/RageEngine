@@ -11,7 +11,8 @@ namespace Deadeye
     {
         static bool urp;
         static Material screenMat, dotMat, xMat, lineMat;
-        static Texture2D vignetteTex, dotTex, xTex;
+        static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
+        static Material backMat, fullMat, emptyMat;
         static Transform screen; static Renderer screenR;
         static Transform root;
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
@@ -105,6 +106,29 @@ namespace Deadeye
                 float bar = Mathf.Max(1f - Smooth(w1, w1 + 0.05f, a), 1f - Smooth(w2, w2 + 0.05f, b));
                 return bar * lim;
             });
+            // the Deadeye core: a revolver cylinder - a dark cylinder face and six chambers that empty as Deadeye drains
+            backTex = Draw("CoreBack", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u);
+                float flute = 0.04f * Mathf.Cos(a * 6f + Mathf.PI / 6f);              // the cylinder's fluted edge
+                float edge = 1f - Smooth(0.86f + flute, 0.9f + flute, r);
+                float pin = Smooth(0.07f, 0.1f, r);
+                return edge * (0.55f + 0.45f * pin);
+            });
+            fullTex = Draw("ChamberFull", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u);
+                float rough = 0.04f * Mathf.Sin(a * 7f) + 0.025f * Mathf.Sin(a * 13f + 1f);   // hand-brushed edge
+                return 1f - Smooth(0.72f + rough, 0.8f + rough, r);
+            });
+            emptyTex = Draw("ChamberEmpty", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v);
+                return (1f - Smooth(0.06f, 0.11f, Mathf.Abs(r - 0.66f))) * 0.9f;
+            });
+            backMat = Make("CoreBack", false, 3996, backTex);
+            fullMat = Make("ChamberFull", false, 3998, fullTex);
+            emptyMat = Make("ChamberEmpty", false, 3997, emptyTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = Make("Spot", false, 3990, dotTex);
             xMat = Make("Paint", false, 3995, xTex);
@@ -206,12 +230,12 @@ namespace Deadeye
         internal static float SizeAt(float dist) => Mathf.Clamp(0.03f + dist * 0.011f, 0.035f, 0.32f);
 
         // bursts: a spot that blows up and fades (a hit lands, a paint resolves)
-        sealed class Burst { public Quad q; public Vector3 pos; public Color c; public float t0, dur, size; }
-        static readonly List<Burst> bursts = new List<Burst>();
+        sealed class BurstFx { public Quad q; public Vector3 pos; public Color c; public float t0, dur, size; }
+        static readonly List<BurstFx> bursts = new List<BurstFx>();
         internal static void Burst(Vector3 pos, Color c, float size, bool x)
         {
             if (bursts.Count > 24) return;
-            bursts.Add(new Burst { q = Get(x), pos = pos, c = c, t0 = Time.unscaledTime, dur = 0.32f, size = size });
+            bursts.Add(new BurstFx { q = Get(x), pos = pos, c = c, t0 = Time.unscaledTime, dur = 0.32f, size = size });
         }
 
         // streaks: a thin line from your hand to the spot a strike lands on
@@ -256,35 +280,63 @@ namespace Deadeye
             }
         }
 
-        // ------------------------------------------------------------------ the Deadeye core on the back of your left hand
-        const int Segs = 20;
-        static readonly Quad[] ring = new Quad[Segs];
-        static Quad center;
-        static bool ringShown;
+        // ------------------------------------------------------------------ the Deadeye core on the back of your left hand: a revolver cylinder
+        const int Chambers = 6;
+        static Transform coreRoot; static Renderer backR; static readonly Renderer[] fullR = new Renderer[Chambers], emptyR = new Renderer[Chambers];
+        static Transform[] chamberT = new Transform[Chambers];
+        static float coreSpin, shownSpin, lastValue = -1f;
+
+        static Renderer CoreQuad(string name, Material m, Transform parent)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = name;
+            Object.Destroy(go.GetComponent<Collider>());
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            go.transform.SetParent(parent, false);
+            return r;
+        }
+
+        static void BuildCore()
+        {
+            EnsureAssets();
+            var go = new GameObject("Deadeye_Core"); go.transform.SetParent(Root(), false); coreRoot = go.transform;
+            backR = CoreQuad("Back", backMat, coreRoot); backR.transform.localScale = Vector3.one * 0.07f;
+            for (int i = 0; i < Chambers; i++)
+            {
+                var holder = new GameObject("Chamber" + i).transform; holder.SetParent(coreRoot, false);
+                float ang = (90f - 360f * i / Chambers) * Mathf.Deg2Rad;
+                holder.localPosition = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), -0.001f) * 0.021f;
+                chamberT[i] = holder;
+                emptyR[i] = CoreQuad("Empty", emptyMat, holder); emptyR[i].transform.localScale = Vector3.one * 0.016f;
+                fullR[i] = CoreQuad("Full", fullMat, holder); fullR[i].transform.localScale = Vector3.one * 0.016f; fullR[i].transform.localPosition = new Vector3(0f, 0f, -0.0005f);
+            }
+        }
 
         internal static void Meter(float value, bool show)
         {
             var pl = Player.local;
             show &= DeadeyeScript.modEnabled && DeadeyeScript.wristCore && pl != null && pl.creature != null && pl.creature.handLeft != null && pl.head != null && pl.head.cam != null;
-            if (!show) { if (ringShown) { for (int i = 0; i < Segs; i++) if (ring[i] != null) ring[i].t.gameObject.SetActive(false); if (center != null) center.t.gameObject.SetActive(false); ringShown = false; } return; }
+            if (!show) { if (coreRoot != null && coreRoot.gameObject.activeSelf) coreRoot.gameObject.SetActive(false); lastValue = -1f; return; }
+            if (coreRoot == null) BuildCore();
+            coreRoot.gameObject.SetActive(true);
             var cam = pl.head.cam.transform; var hand = pl.creature.handLeft;
             Vector3 pos = hand.transform.position - hand.PalmDir * 0.05f;
-            Vector3 toCam = (cam.position - pos).normalized;
-            var rot = Quaternion.LookRotation(-toCam, cam.up);
+            // the cylinder turns a click each time a chamber empties or fills, like a revolver
+            int full = Mathf.Clamp(Mathf.CeilToInt(value * Chambers - 0.001f), 0, Chambers);
+            if (lastValue >= 0f && full != Mathf.Clamp(Mathf.CeilToInt(lastValue * Chambers - 0.001f), 0, Chambers)) coreSpin += 60f;
+            lastValue = value;
+            shownSpin = Mathf.MoveTowards(shownSpin, coreSpin, Time.unscaledDeltaTime * 700f);
+            coreRoot.position = pos;
+            coreRoot.rotation = Quaternion.LookRotation(pos - cam.position, cam.up) * Quaternion.Euler(0f, 0f, shownSpin);
             var mc = DeadeyeScript.MarkColor();
-            for (int i = 0; i < Segs; i++)
+            Tint(backR, new Color(0.07f, 0.06f, 0.06f, 0.85f));
+            for (int i = 0; i < Chambers; i++)
             {
-                if (ring[i] == null || ring[i].t == null) ring[i] = Get(false);
-                ring[i].t.gameObject.SetActive(true);
-                float ang = (90f - 360f * i / Segs) * Mathf.Deg2Rad;
-                Vector3 p = pos + rot * new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f) * 0.03f;
-                bool lit = i < Mathf.CeilToInt(value * Segs - 0.01f);
-                Place(ring[i], p, 0.011f, lit ? new Color(mc.r, mc.g, mc.b, 0.95f) : new Color(0.08f, 0.08f, 0.08f, 0.5f), cam);
+                float fill = Mathf.Clamp01(value * Chambers - i);              // the last chamber dims as it drains
+                fullR[i].enabled = fill > 0.01f;
+                if (fill > 0.01f) Tint(fullR[i], new Color(mc.r, mc.g, mc.b, 0.25f + 0.75f * fill));
+                fullR[i].transform.localScale = Vector3.one * 0.016f * (0.7f + 0.3f * fill);
+                Tint(emptyR[i], new Color(mc.r * 0.55f, mc.g * 0.55f, mc.b * 0.55f, 0.6f));
             }
-            if (center == null || center.t == null) center = Get(false);
-            center.t.gameObject.SetActive(true);
-            Place(center, pos, 0.02f, new Color(mc.r, mc.g, mc.b, 0.25f + 0.75f * value), cam, Time.unscaledTime * 30f);
-            ringShown = true;
         }
 
         internal static void Teardown()
