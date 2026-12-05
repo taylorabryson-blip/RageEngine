@@ -39,8 +39,11 @@ jobs:
           else echo "MISSING sound: heartbeat" | tee -a build.log; fi
           # painting a target: the hammer of a real revolver being cocked
           if fs https://freesound.org/s/402790/ /tmp/au/cock.mp3; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.mp3 -ac 1 -ar 44100 -af "silenceremove=start_periods=1:start_threshold=-18dB" /tmp/au/cock.wav
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.wav -af "atrim=0:0.4,loudnorm=I=-15:TP=-1,afade=t=out:st=0.3:d=0.1" -ac 1 -ar 44100 -c:a pcm_s16le $S/DE_Paint.wav && vol $S/DE_Paint.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/cock.mp3 -ac 1 -ar 44100 -c:a pcm_s16le /tmp/au/cock.wav
+            # cut around the loudest click (the hammer locking back)
+            ST=$(python3 -c "import wave,struct;w=wave.open('/tmp/au/cock.wav');n=w.getnframes();d=struct.unpack('<%dh'%n,w.readframes(n));i=max(range(n),key=lambda k:abs(d[k]));print(max(0,i/44100-0.04))")
+            echo "paint click at $ST s" | tee -a build.log
+            ffmpeg -nostdin -loglevel error -y -ss $ST -t 0.38 -i /tmp/au/cock.wav -af "loudnorm=I=-15:TP=-1,afade=t=in:d=0.005,afade=t=out:st=0.28:d=0.1" -c:a pcm_s16le $S/DE_Paint.wav && vol $S/DE_Paint.wav
             echo "DE_Paint: \"Cocking a small revolver\" by acidsnowflake of Freesound.org https://freesound.org/s/402790/ - CC0" >> /tmp/au/credits.txt
           else echo "MISSING sound: paint" | tee -a build.log; fi
           # going in / coming out: a real rope swoosh, slowed down (in) and played backwards (out)
