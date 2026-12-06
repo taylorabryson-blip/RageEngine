@@ -1,6 +1,6 @@
-# Nihil Force 0.1
+# Nihil Force 0.2
 
-Pick **Nihil Force** in the spell wheel. No crystal or skill tree needed: the mod adds it to your spells.
+Get the **Nihil Crystal Core** (black): item book > Crystals in Sandbox, or pick the **Nihil Force** starting kit in Crystal Hunt. Absorb it and **Nihil Force** is in your spell wheel (it has its own page in the skill tree).
 
 | While charged | What happens |
 |---|---|

@@ -1,37 +1,72 @@
-# Builds the Nihil spell from the game's own 1.4 Gravity spell JSON (base_spell_gravity.json, from the BasSDK).
-# The spell keeps the Gravity class (a class the game is known to load), but every vanilla effect and force is
-# switched off: Nihil Force draws its own look and does its own work from the C# script while the spell is charging.
-import json, os
+# Builds Nihil Force's catalog JSON from the game's own 1.4 JSON (base_*.json, from the BasSDK):
+#  - Spells/Spell_Nihil.json       the spell (the vanilla Gravity spell with its forces off; every effect id is kept
+#                                  valid, Nihil hides the vanilla visuals at runtime and draws its own)
+#  - SkillTrees/SkillTree_NihilForce.json   a skill tree of its own, the same way Deadeye's tree works on Nomad
+#  - Items/Item_Crystal_CrystalNihilT1.json a black crystal core that unlocks it
+#  - Containers/...                         a Crystal Hunt starting kit with the Nihil crystal
+import json, os, copy
 here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.join(here, '..', '..', 'mod', 'Nihil', 'Spells')
-os.makedirs(out, exist_ok=True)
-s = json.load(open(os.path.join(here, 'base_spell_gravity.json'), encoding='utf-8-sig'))
+out = os.path.join(here, '..', '..', 'mod', 'Nihil')
+def load(n): return json.load(open(os.path.join(here, n), encoding='utf-8-sig'))
+def save(rel, obj):
+    p = os.path.join(out, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(obj, open(p, 'w', encoding='utf-8'), indent=2)
+def col(r, g, b, a=1.0): return {"r": r, "g": g, "b": b, "a": a}
 
+TREE, CRYSTAL = "NihilForce", "CrystalNihilT1"
+
+# ---------------------------------------------------------------- the spell
+s = load('base_spell_gravity.json')
 s.update({
     "id": "Nihil", "groupPath": "Nihil Force",
-    # no vanilla push, bubble, slam, imbue or throw
+    # forces off: no push, no slam, no imbue, no throw (all effect ids stay valid vanilla ids)
     "pushMaxForce": 0.0, "pushForceOnPlayer": 0.0, "upwardsForceLerpOnPlayer": 0.0, "playerLocomotionDeactivate": 0.0,
     "pushLevel": {"x": 0.0, "y": 0.0}, "minChargeToPushCreature": 99.0, "pushStatusForce": 0.0, "pushStatusExtension": 0.0,
-    "pushEffectId": "", "dualPushEffectId": "", "pushStatusEffectId": "",
-    "imbueHitEffectId": "", "imbueHitItemEffectId": "", "imbueHitRagdollEffectId": "", "imbueStatusEffectId": "",
-    "staffSlamStatusEffectId": "", "staffSlamPlayerEffect": "", "staffSlamMinForce": 0.0, "staffSlamMaxForce": 0.0,
+    "staffSlamMinForce": 0.0, "staffSlamMaxForce": 0.0, "allowEnemySelfSlam": False,
+    "gripCastStatusDuration": 0.0, "imbueEnabled": False, "allowThrow": False,
     "modules": [],
-    # Nihil's orb is drawn by the mod, so the vanilla gravity orb, sparks and flourishes are off
-    "chargeEffectId": "", "readyEffectId": "", "readyMinorEffectId": "", "fingerEffectId": "", "dotEffectId": "",
-    "allowThrow": False, "throwEffectId": "", "allowSpray": False,
-    "gripCastEffectId": "", "gripCastStatusEffectId": "", "gripCastStatusDuration": 0.0,
-    "imbueEnabled": False, "imbueBladeEffectId": "", "imbueCrystalEffectId": "", "imbueNaaEffectId": "", "imbueTransferEffectId": "",
-    "staffSlamCollisionEffectId": "", "allowEnemySelfSlam": False,
-    "chargeSpeed": 0.9, "chargeSpeedPerSkill": 0.0, "chargeMinHaptic": 0.02, "chargeMaxHaptic": 0.12,
-    # the wheel and the book: always yours, never in a skill tree, never sold or dropped
-    "wheelDisplayName": "Nihil Force", "hasOrder": True, "order": 90, "Order": 90,
-    "aiCastType": "CastSimple", "aiCastMaxDistance": 0.0,
-    "castDescription": "Hold it near someone and the void drinks them in. Swipe up: the dead rise for you. Left: black flame. Right: dust. Down: send your risen. Palm to your eyes: Void Sight.",
+    "chargeSpeedPerSkill": 0.0,
+    # its own tree, always the first (and only) skill in it
+    "wheelDisplayName": "Nihil Force", "skillTreeDisplayName": "Nihil Force",
+    "castDescription": "Hold it near someone and the darkness drinks them in. Swipe up: the dead rise for you. Left: black flame. Right: dust. Down: send your risen. Palm to your eyes: Void Sight.",
+    "description": "The power of nothing. Hold it near someone and the darkness drinks them in. Swipe up: the dead rise for you. Left: black flame. Right: dust. Down: send your risen. Palm to your eyes: Void Sight.",
     "imbueDescription": "", "slamDescription": "",
-    "skillTreeDisplayName": "Nihil Force", "description": "The power of nothing.",
-    "primarySkillTreeId": "", "secondarySkillTreeId": "", "isTierBlocker": False, "isDefaultSkill": True,
-    "showInTree": False, "hideInSkillMenu": True, "canSpawnAsReward": False, "allowInRouletteMode": False,
-    "combatSkill": False, "requiredSkills": [], "tier": 0, "videoAddress": "", "costOverride": 0,
+    "primarySkillTreeId": TREE, "secondarySkillTreeId": "", "tier": 0, "isTierBlocker": True,
+    "showInTree": True, "hideInSkillMenu": False, "isDefaultSkill": False, "requiredSkills": [],
+    "videoAddress": "", "canSpawnAsReward": True,
 })
-json.dump(s, open(os.path.join(out, 'Spell_Nihil.json'), 'w', encoding='utf-8'), indent=2)
-print('wrote Spell_Nihil.json')
+save('Spells/Spell_Nihil.json', s)
+
+# ---------------------------------------------------------------- the tree (black)
+BLACK, EMIT = col(0.03, 0.03, 0.035), col(0.25, 0.25, 0.27)
+t = load('base_tree.json')
+t.update({"id": TREE, "localizationGroupID": None, "displayName": "Nihil Force",
+          "description": "The power of nothing. Darkness in your hand: it drinks people in, raises the dead to fight for you, burns with black flame and turns anything to dust.",
+          "maxTier": 0, "showInInfuser": True, "color": BLACK, "emissionColor": EMIT, "crystalItemId": CRYSTAL,
+          "tierBlockers": ["Nihil"]})
+save('SkillTrees/SkillTree_NihilForce.json', t)
+
+# ---------------------------------------------------------------- the crystal (black, grey glints)
+c = load('base_crystal_t1.json')
+c.update({"id": CRYSTAL, "groupPath": "Nihil Force", "localizationId": None,
+          "displayName": "Nihil Crystal Core", "description": "A crystal core holding nothing at all. Absorb it to learn Nihil Force.", "author": "Rage Engine"})
+for m in c["modules"]:
+    if m.get("$type", "").startswith("ThunderRoad.ItemModuleCrystal"):
+        m.update({"treeName": TREE, "overrideCrystalColors": True,
+                  "baseColor": col(0.01, 0.01, 0.012), "internalColor": col(0.05, 0.05, 0.055), "animatedColor": col(0.35, 0.35, 0.37),
+                  "emissionColor": EMIT, "linkVfxColor": col(0.4, 0.4, 0.42), "mergeVfxColor": col(0.4, 0.4, 0.42),
+                  "higherTierCrystalId": ""})
+save('Items/Item_Crystal_%s.json' % CRYSTAL, c)
+
+# ---------------------------------------------------------------- Crystal Hunt starting kit: the Body kit with the Nihil crystal
+kit = load('base_container.json')
+kit.update({"id": "CrystalHuntStartingEquipmentNihil", "displayName": "Nihil Force starting equipment", "description": "The Nihil crystal core."})
+contents = []
+for x in kit["containerContents"]:
+    x = copy.deepcopy(x)
+    if x.get("referenceID") == "CrystalBodyT1": x["referenceID"] = CRYSTAL
+    if "mergeKey" in x: x["mergeKey"] = "nf" + x["mergeKey"][2:]
+    contents.append(x)
+kit["containerContents"] = contents
+save('Containers/Container_CrystalHuntStartingEquipmentNihil.json', kit)
+print("ok: spell, tree, crystal, kit")

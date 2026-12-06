@@ -1,4 +1,5 @@
-// Nihil Force for Blade & Sorcery: Nomad - the power of nothing. A spell in your spell wheel (no crystal, no tree).
+// Nihil Force for Blade & Sorcery: Nomad - the power of nothing. Absorb the Nihil crystal core (or pick the Nihil Force
+// starting kit in Crystal Hunt) and the spell is in your wheel.
 // Charge it and the void sits in your palm. Hold it near someone and it drinks them in. Gestures while charged:
 //   up = Rise (the dead stand up for you)   left = Ignite (black flame)   right = Dust   down = Command your risen
 //   palm to your eyes = Void Sight (see through walls + danger sense)
@@ -13,7 +14,7 @@ namespace Nihil
 {
     public sealed partial class NihilScript : ThunderScript
     {
-        public const string Version = "0.1.2";
+        public const string Version = "0.2.0";
         public const string SpellId = "Nihil";
         internal static NihilScript instance;
         internal static string modFolder;
@@ -90,19 +91,38 @@ namespace Nihil
             Guard("fx", Fx.Late);
         }
 
-        /// Nihil is always in your wheel: if the player doesn't have the spell yet, give it to them.
-        static bool granted;
+        /// Reports once what loaded, then keeps Nihil in the player's spells (the crystal unlocks it too).
+        static bool granted, reported;
+        static bool InCatalog(string category, string id)
+        {
+            try { var list = Catalog.GetDataList((Category)Enum.Parse(typeof(Category), category)); if (list != null) foreach (var d in list) if (d != null && d.id == id) return true; } catch { }
+            return false;
+        }
         static void Grant()
         {
+            if (!reported)
+            {
+                var sp = Catalog.GetData<SkillData>(SpellId, false);
+                if (sp == null) return;                                                     // catalog not ready yet
+                reported = true;
+                Log($"catalog: spell Nihil={(sp != null)} ({sp?.GetType().Name}), tree NihilForce={InCatalog("SkillTree", "NihilForce")}, crystal={Catalog.GetData<ItemData>("CrystalNihilT1", false) != null}");
+            }
+            Guard("starterkit", StarterKit.TryAdd);
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) { granted = false; return; }
-            if (c.HasSkill(SpellId)) { granted = true; return; }
-            bool ok = false;
-            var m = c.GetType().GetMethod("TryAddSkill", new[] { typeof(string) });
-            if (m != null) { var r = m.Invoke(c, new object[] { SpellId }); ok = r is bool b && b; }
-            if (!ok) { var m2 = c.GetType().GetMethod("AddSkill", new[] { typeof(string) }); if (m2 != null) { m2.Invoke(c, new object[] { SpellId }); ok = true; } }
-            if (ok && !granted) Log("Nihil Force added to the spell wheel");
-            granted = ok;
+            if (c.HasSkill(SpellId)) { if (!granted) Log("player has Nihil Force"); granted = true; return; }
+            var data = Catalog.GetData<SkillData>(SpellId, false);
+            foreach (var m in c.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if (m.Name != "TryAddSkill" && m.Name != "AddSkill") continue;
+                var ps = m.GetParameters(); if (ps.Length == 0) continue;
+                object first = ps[0].ParameterType == typeof(string) ? (object)SpellId : ps[0].ParameterType.IsInstanceOfType(data) ? data : null;
+                if (first == null) continue;
+                var args = new object[ps.Length]; args[0] = first;
+                for (int i = 1; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : (ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);
+                try { m.Invoke(c, args); } catch (Exception e) { Log($"{m.Name}: {e.InnerException?.Message ?? e.Message}"); continue; }
+                if (c.HasSkill(SpellId)) { Log($"Nihil Force added to your spells ({m.Name})"); granted = true; return; }
+            }
         }
 
         // ------------------------------------------------------------------ reflection: the spell caster on each hand
@@ -194,6 +214,7 @@ namespace Nihil
             Sfx.Hum(ch, Mathf.Max(Powers.PullStrength(left), Powers.PullStrength(right)));
         }
 
+        static bool loggedCaster;
         static void TickHand(HandState hs, RagdollHand hand, object caster, Transform head)
         {
             hs.hand = hand;
@@ -203,9 +224,11 @@ namespace Nihil
             bool firing = Get(caster, "isFiring") is bool f && f;
             float charge = Get(spell, "currentCharge") is float ch ? ch : 0f;
             bool nihil = id == SpellId && firing;
+            if (!loggedCaster && caster != null && spell != null) { loggedCaster = true; Log($"caster ok: spell={id} firing={firing} charge={charge:0.00} source={(Get(caster, "magicSource") != null)}"); }
             if (!nihil) { if (hs.casting) { hs.Reset(); } return; }
 
             var src = Get(caster, "magicSource") as Transform;
+            Guard("hidevanilla", () => HideVanilla(spell));
             hs.casting = true; hs.charge = charge;
             hs.orbPos = src != null ? src.position : hand.transform.position;
             Vector3 palm = Vector3.zero; try { palm = hand.PalmDir; } catch { }
@@ -215,6 +238,35 @@ namespace Nihil
 
             var g = hs.Track(head, Time.unscaledTime);
             if (g != Gesture.None) { Log($"{hs.side} hand: {g}"); Powers.Do(g, hs, head); }
+        }
+
+        /// The spell is the game's Gravity spell underneath; its purple orb and sparks are hidden so only Nihil's darkness shows.
+        static readonly Dictionary<Type, List<FieldInfo>> effectFields = new Dictionary<Type, List<FieldInfo>>();
+        static void HideVanilla(object spell)
+        {
+            if (spell == null) return;
+            var t = spell.GetType();
+            if (!effectFields.TryGetValue(t, out var list))
+            {
+                list = new List<FieldInfo>();
+                for (var tt = t; tt != null; tt = tt.BaseType)
+                    foreach (var f in tt.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                        if (f.FieldType.Name == "EffectInstance") list.Add(f);
+                effectFields[t] = list;
+                Log($"hiding {list.Count} vanilla effects on {t.Name}");
+            }
+            foreach (var f in list)
+            {
+                var ei = f.GetValue(spell); if (ei == null) continue;
+                if (!(Get(ei, "effects") is System.Collections.IEnumerable effects)) continue;
+                foreach (var e in effects)
+                {
+                    if (!(e is Component comp) || comp == null) continue;
+                    foreach (var r in comp.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                    foreach (var l in comp.GetComponentsInChildren<Light>(true)) l.enabled = false;
+                    foreach (var a in comp.GetComponentsInChildren<AudioSource>(true)) a.mute = true;
+                }
+            }
         }
 
         static void LateOrbs()
