@@ -67,6 +67,19 @@ namespace Deadeye
             r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb);
         }
 
+        static Texture2D LoadPng(string file)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(DeadeyeScript.modFolder)) return null;
+                string p = System.IO.Path.Combine(DeadeyeScript.modFolder, "Textures", file);
+                if (!System.IO.File.Exists(p)) return null;
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, name = "Deadeye_" + file };
+                return ImageConversion.LoadImage(t, System.IO.File.ReadAllBytes(p)) ? t : null;
+            }
+            catch (System.Exception e) { DeadeyeScript.Log("texture " + file + ": " + e.Message); return null; }
+        }
+
         static float Smooth(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3f - 2f * t); }
 
         /// Rows = angle from the view centre (0..180 deg). White in the middle, darker toward the edges.
@@ -156,9 +169,8 @@ namespace Deadeye
             segTex = Draw("Segment", (u, v) =>
             {
                 float r = Mathf.Sqrt(u * u + v * v), ang = Mathf.Atan2(u, v) * Mathf.Rad2Deg;      // 0 = straight up
-                float rough = 0.025f * Mathf.Sin(ang * 0.9f + r * 40f) + 0.015f * Mathf.Sin(r * 90f);
-                float band = (1f - Smooth(0.9f + rough, 0.96f + rough, r)) * Smooth(0.62f + rough, 0.68f + rough, r);
-                float arc = 1f - Smooth(11.5f + rough * 40f, 13.5f + rough * 40f, Mathf.Abs(ang));
+                float band = (1f - Smooth(0.92f, 0.95f, r)) * Smooth(0.66f, 0.69f, r);
+                float arc = 1f - Smooth(12f, 13.2f, Mathf.Abs(ang));
                 return band * arc;
             });
             centreTex = Draw("CoreCentre", (u, v) =>
@@ -166,7 +178,8 @@ namespace Deadeye
                 float r = Mathf.Sqrt(u * u + v * v);
                 return 1f - Smooth(0.48f, 0.56f, r);
             });
-            centreMat = MakeOnTop("CoreCentre", 4021, centreTex);
+            var eye = LoadPng("DE_CoreEye.png");
+            centreMat = MakeOnTop("CoreCentre", 4021, eye != null ? eye : centreTex);
             segMat = MakeOnTop("Segment", 4021, segTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = MakeOnTop("Spot", 4018, dotTex);
@@ -402,8 +415,8 @@ namespace Deadeye
             }
             if (centre == null || centre.t == null) centre = Get(5);
             centre.t.gameObject.SetActive(true);
-            var cc = DeadeyeScript.LethalColor(); cc.a = (0.4f + 0.6f * value) * coreFade;
-            Place(centre, pos, 0.04f, cc, cam, 0f);
+            var cc = Color.Lerp(dark, lit, 0.35f + 0.65f * value); cc.a = coreFade;
+            Place(centre, pos, 0.046f, cc, cam, 0f);
             coreShown = true;
         }
 
