@@ -502,6 +502,7 @@ function editMod(id){
       {key:'links',label:'Videos, Shorts and pages',type:'textarea',rows:4,lines:true,hint:'One link per line: YouTube videos, Shorts, the mod.io page. They show as buttons. Optional label: Trailer | https://youtu.be/...'},
       {key:'features',label:'What it does',type:'textarea',rows:5,lines:true,hint:'One per line. Leave empty to skip.'},
       {key:'repo',label:'GitHub repo for automatic builds (optional)',hint:'Like yourname/ModName. Its releases show up as builds, newest first.'},
+      {key:'tag',label:'Release tag (optional)',hint:'Only for a repo that holds several mods. The tag of this mod\'s releases, like latest. Leave empty to match zip files named after the mod.'},
       {key:'platform',label:'Platform'},{key:'gameVersion',label:'Game version it is built for'},{key:'compat',label:'Works with (optional)',type:'textarea',rows:2}],
     onSave:function(v){v.links=parseLinks(v.links);v.repo=v.repo.replace(/^https?:\/\/github\.com\//i,'').replace(/\/+$/,'');if(m){Object.assign(m,v);}else{v.id=uid('m');v.shots=[];v.releases=[];state.mods.push(v);}},
     onDelete:m?function(){(m.shots||[]).forEach(function(s){delete state.images[s];});state.mods=state.mods.filter(function(x){return x!==m;});}:null});
@@ -632,23 +633,39 @@ async function publish(){
   }
   ui.busy=false;render();
 }
+/* Several mods can share one repo (each on its own release tag), so every
+   release is kept with its tag and zip name, and each mod picks its own:
+   by its "tag" setting (comma-separated tags) or, without one, by zip files
+   named after the mod (RageEngine-0.61.zip for Rage Engine). */
+function relVersion(x){
+  var tag=String(x.tag_name||''),num=String(x.name||'').match(/\d+(?:\.\d+)+/);
+  return (/latest$/i.test(tag)&&num)?num[0]:(tag||x.name||'build');
+}
+function modReleases(m,list){
+  var tags=String(m.tag||'').split(',').map(function(t){return t.trim();}).filter(Boolean);
+  if(tags.length){return list.filter(function(x){return tags.indexOf(x.tag)>=0;});}
+  var key=String(m.name||'').replace(/[^A-Za-z0-9]/g,'').toLowerCase();
+  var own=list.filter(function(x){return key&&String(x.file||'').replace(/[^A-Za-z0-9]/g,'').toLowerCase().indexOf(key)===0;});
+  return own.length?own:list;
+}
 async function loadReleases(){
   var jobs=state.mods.filter(function(m){return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(m.repo||'');}).map(async function(m){
     try{
-      var key='hub-rel-'+m.repo,c=null;
+      var key='hub-rel2-'+m.repo,c=null;
       try{c=JSON.parse(sessionStorage.getItem(key)||'null');}catch(e){}
       if(!c||Date.now()-c.t>600000){
         var r=await fetch(API+'/repos/'+m.repo+'/releases?per_page=30',{headers:{'Accept':'application/vnd.github+json'}});
         if(!r.ok){throw new Error('releases');}
         c={t:Date.now(),list:(await r.json()).filter(function(x){return !x.draft;}).map(function(x){
           var assets=x.assets||[],zip=assets.filter(function(a){return /\.zip$/i.test(a.name);})[0]||assets[0];
-          return {id:'gh'+x.id,auto:true,version:x.tag_name||x.name||'build',channel:x.prerelease?'pre':'stable',date:String(x.published_at||x.created_at||'').slice(0,10),
+          return {id:'gh'+x.id,auto:true,tag:x.tag_name||'',file:zip?zip.name:'',version:relVersion(x),channel:x.prerelease?'pre':'stable',
+            date:String(x.published_at||x.created_at||'').slice(0,10),at:String(x.published_at||x.created_at||''),
             url:zip?zip.browser_download_url:x.html_url,
             notes:String(x.body||'').split('\n').map(function(t){return t.replace(/^\s*[-*#]+\s*/,'').trim();}).filter(Boolean).slice(0,12)};
-        })};
+        }).sort(function(a,b){return b.at.localeCompare(a.at);})};
         try{sessionStorage.setItem(key,JSON.stringify(c));}catch(e){}
       }
-      ui.gh[m.id]=c.list;
+      ui.gh[m.id]=modReleases(m,c.list);
     }catch(e){ui.gh[m.id]=ui.gh[m.id]||[];}
   });
   await Promise.all(jobs);
