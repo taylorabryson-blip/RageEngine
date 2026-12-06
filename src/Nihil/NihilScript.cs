@@ -213,9 +213,9 @@ namespace Nihil
             var pl = Player.local; var c = pl != null ? pl.creature : null;
             var cam = Fx.Cam;
             if (c == null || cam == null) { left.Reset(); right.Reset(); both.Reset(); Merged = false; Sfx.Hum(0f, 0f); RestoreVanilla(); return; }
-            var mana = c.mana; var head = cam.transform;
-            var gl = TickHand(left, c.handLeft, Get(mana, "casterLeft"), head);
-            var gr = TickHand(right, c.handRight, Get(mana, "casterRight"), head);
+            var head = cam.transform;
+            var gl = TickHand(left, c.handLeft, head);
+            var gr = TickHand(right, c.handRight, head);
             if (!left.casting && !right.casting) RestoreVanilla();
 
             // merge: both charged, hands together for a quarter second; stays merged until they part
@@ -247,19 +247,16 @@ namespace Nihil
         }
 
         static bool loggedCaster;
-        static Gesture TickHand(HandState hs, RagdollHand hand, object caster, Transform head)
+        static Gesture TickHand(HandState hs, RagdollHand hand, Transform head)
         {
             hs.hand = hand;
-            if (caster == null) { var cc = Get(hand, "caster"); caster = cc; }
-            var spell = Get(caster, "spellInstance");
-            string id = Get(spell, "id") as string;
-            bool firing = Get(caster, "isFiring") is bool f && f;
-            float charge = Get(spell, "currentCharge") is float ch ? ch : 0f;
+            var ci = ReadCaster(hs.side, hand);
+            var spell = ci.spell; string id = ci.id; bool firing = ci.firing; float charge = ci.charge;
             bool nihil = id == SpellId && firing;
-            if (!loggedCaster && caster != null && spell != null) { loggedCaster = true; Log($"caster ok: spell={id} firing={firing} charge={charge:0.00} source={(Get(caster, "magicSource") != null)}"); }
+            if (!loggedCaster && ci.caster != null && spell != null) { loggedCaster = true; Log($"caster ok ({(disabled.Contains("caster.typed") ? "reflection" : "typed")}): spell={id} firing={firing} charge={charge:0.00} source={(ci.src != null)}"); }
             if (!nihil) { if (hs.casting) { hs.Reset(); } return Gesture.None; }
 
-            var src = Get(caster, "magicSource") as Transform;
+            var src = ci.src;
             Guard("hidevanilla", () => HideVanilla(spell));
             hs.casting = true; hs.charge = charge;
             hs.orbPos = src != null ? src.position : hand.transform.position;
@@ -309,17 +306,51 @@ namespace Nihil
             }
         }
 
+        static readonly HandState[] allHands = { left, right, both };      // no new array every frame (Quest GC)
+
+        /// What a hand's spell caster is doing. Reads the game's SpellCaster directly (fast, compiled against the stub);
+        /// if this game version renamed any of it, "caster.typed" switches itself off and the old reflection path takes over.
+        internal struct CastInfo { public object caster, spell; public string id; public bool firing; public float charge; public Transform src; }
+        internal static CastInfo ReadCaster(Side side, RagdollHand hand)
+        {
+            var ci = new CastInfo();
+            var c = Player.local != null ? Player.local.creature : null;
+            if (!disabled.Contains("caster.typed"))
+            {
+                try { ReadTyped(c, side, hand, ref ci); return ci; }        // no lambda here: this runs every frame
+                catch (Exception e) when (e is MissingMethodException || e is MissingFieldException || e is TypeLoadException || e is MissingMemberException)
+                { disabled.Add("caster.typed"); Debug.LogWarning($"[Nihil] typed caster read off, using reflection ({e.Message})"); ci = new CastInfo(); }
+            }
+            object caster = Get(c != null ? c.mana : null, side == Side.Left ? "casterLeft" : "casterRight") ?? Get(hand, "caster");
+            var spell = Get(caster, "spellInstance");
+            ci.caster = caster; ci.spell = spell; ci.id = Get(spell, "id") as string;
+            ci.firing = Get(caster, "isFiring") is bool f && f;
+            ci.charge = Get(spell, "currentCharge") is float ch ? ch : 0f;
+            ci.src = Get(caster, "magicSource") as Transform;
+            return ci;
+        }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void ReadTyped(Creature c, Side side, RagdollHand hand, ref CastInfo ci)
+        {
+            SpellCaster sc = null;
+            if (c != null && c.mana != null) sc = side == Side.Left ? c.mana.casterLeft : c.mana.casterRight;
+            if (sc == null && hand != null) sc = hand.caster;
+            ci.caster = sc; if (sc == null) return;
+            var sp = sc.spellInstance;
+            ci.spell = sp; ci.id = sp != null ? sp.id : null; ci.firing = sc.isFiring; ci.src = sc.magicSource;
+            ci.charge = sp is SpellCastCharge ch ? ch.currentCharge : 0f;
+        }
+
         static void LateOrbs()
         {
             // the orb follows the hand after the physics/IK step, so it doesn't lag a frame behind
-            foreach (var hs in new[] { left, right, both })
+            foreach (var hs in allHands)
             {
                 if (hs.orb == null) continue;
                 hs.orb.pull = Powers.PullStrength(hs);
                 if (!hs.casting) { hs.orb.on = false; continue; }
                 if (hs == both) { hs.orb.pos = (left.orb != null ? left.orb.pos : hs.orbPos) * 0.5f + (right.orb != null ? right.orb.pos : hs.orbPos) * 0.5f; continue; }
-                var caster = Get(Player.local?.creature?.mana, hs.side == Side.Left ? "casterLeft" : "casterRight");
-                var src = Get(caster, "magicSource") as Transform;
+                var src = ReadCaster(hs.side, hs.hand).src;
                 if (src != null) hs.orb.pos = src.position;
             }
         }

@@ -233,6 +233,7 @@ namespace ThunderRoad
         public Creature creature;
         public Handle grabbedHandle;
         public PlayerHand playerHand;
+        public SpellCaster caster;
         public Transform grip;
         public Vector3 PalmDir => default; public Vector3 PointDir => default; public Vector3 ThumbDir => default;
         public void UnGrab(bool throwing) { }
@@ -328,7 +329,25 @@ namespace ThunderRoad
         public static void SetFreeClimb(bool active) { } public static void SetPlayerFallDamage(bool active) { } public static void SetInfiniteFocus(bool active) { }
         public static void SetInfiniteImbue(bool active) { } public static void SetPlayerInvincibility(bool active) { }
     }
-    public class Mana : ThunderBehaviour { public static bool infiniteFocus; public float currentFocus { get; set; } public float MaxFocus => 0f; }
+    public class Mana : ThunderBehaviour
+    {
+        public static bool infiniteFocus; public float currentFocus { get; set; } public float MaxFocus => 0f;
+        public SpellCaster casterLeft, casterRight;                                   // one caster per hand
+        public bool ConsumeFocus(float amount) => false;                              // false when there isn't enough focus
+    }
+    // Spells (Nihil Force): what a hand is casting and how charged it is
+    public class SpellData : SkillData { }
+    public class SpellCastData : SpellData { public SpellCaster spellCaster; }
+    public class SpellCastCharge : SpellCastData { public float currentCharge; }
+    public class SpellCaster : ThunderBehaviour
+    {
+        public SpellCastData spellInstance;
+        public bool isFiring;
+        public Transform magicSource;
+        public RagdollHand ragdollHand;
+        public Mana mana;
+        public void Fire(bool active) { }
+    }
     public class BrainModuleThrow : BrainModuleRanged
     {
         public void StartThrow(Transform target, bool grabRock, ThunderRoad.AI.Action.AttackThrow node = null, float aimDelay = -1f) { }
@@ -398,6 +417,7 @@ namespace ThunderRoad
     public class Creature : ThunderEntity
     {
         public Mana mana;
+        public Animator animator;
         public void Despawn(float delay) { }
         public void Teleport(Vector3 position, Quaternion rotation) { }
         public bool HasSkill(string id) => false;
