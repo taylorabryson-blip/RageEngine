@@ -9,7 +9,7 @@ namespace Deadeye
 {
     internal static class Marks
     {
-        internal enum Kind { Head, Heart, KneeL, KneeR, HandL, HandR }
+        internal enum Kind { Head, Heart, KneeL, KneeR, HandL, HandR, World }
 
         sealed class Spot
         {
@@ -18,6 +18,7 @@ namespace Deadeye
             public Vector3 anchor, shown;
             public bool valid, painted, consumed; public int order; public float hover, paintedAt;
             public Item homing;
+            public bool world; public Vector3 worldPos;          // a mark on anything (a wall, a crystal, a lever): throws fly there
         }
         sealed class Target
         {
@@ -42,7 +43,9 @@ namespace Deadeye
             if (held.Count > 64) held.Clear();
         }
         static float nextScan, nextThrowScan, lingerUntil;
-        const int MaxPaints = 8, MaxTargets = 14;
+        const int MaxTargets = 14;
+        static int MaxPaints => DeadeyeScript.Executioner ? 12 : 8;
+        static readonly List<Spot> worldSpots = new List<Spot>();
 
         static bool On => DeadeyeScript.state == DeadeyeScript.State.Active;
         static bool Lingering => !On && Time.unscaledTime < lingerUntil;
@@ -63,11 +66,12 @@ namespace Deadeye
         internal static void Clear()
         {
             foreach (var tg in targets.Values) foreach (var s in tg.spots) Hide(s);
+            foreach (var w in worldSpots) Hide(w); worldSpots.Clear();
             targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear(); bullets.Clear(); bounces.Clear();
             HideAim(); lingerUntil = 0f;
         }
 
-        internal static void OnBegin() { if (!Lingering) { paints.Clear(); } nextScan = 0f; seen.Clear(); }
+        internal static void OnBegin() { if (!Lingering) { paints.Clear(); foreach (var w in worldSpots) Hide(w); worldSpots.Clear(); } nextScan = 0f; seen.Clear(); }
 
         /// Deadeye is over: your marks stay up for a few seconds so what you throw next still locks on.
         internal static void OnEnd(bool hard)
@@ -99,11 +103,33 @@ namespace Deadeye
             return tg;
         }
 
+        /// Where a mark is right now. World marks don't belong to anyone; body marks need their NPC alive and tracked.
+        static bool TryLocate(Spot s, Vector3 from)
+        {
+            if (s.world) { Locate(s, null, from); return true; }
+            if (s.c == null || s.c.isKilled || !targets.TryGetValue(s.c, out var tg)) return false;
+            Locate(s, tg, from); return s.valid;
+        }
+        static bool Open(Spot s) => !s.consumed && s.homing == null && (s.world || (s.c != null && !s.c.isKilled));
+        internal static bool WasMarked(Creature c)
+        {
+            if (c == null || !targets.TryGetValue(c, out var tg)) return false;
+            foreach (var s in tg.spots) if (s.painted) return true;
+            return false;
+        }
+
         static bool Armed(RagdollHand h) => h != null && h.grabbedHandle != null && h.grabbedHandle.item != null;
 
         static void Locate(Spot s, Target tg, Vector3 camPos)
         {
             s.valid = false;
+            if (s.world)
+            {
+                s.anchor = s.worldPos;
+                Vector3 tc = camPos - s.anchor; float dd = tc.magnitude;
+                s.shown = dd > 0.01f ? s.anchor + tc / dd * Mathf.Min(0.12f, dd * 0.5f) : s.anchor;
+                s.valid = true; return;
+            }
             if (s.part == null || s.part.transform == null) return;
             float pull;
             switch (s.kind)
@@ -206,12 +232,33 @@ namespace Deadeye
                 var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
                 bool gun = it != null && Guns.IsGun(it);
                 bool mark = gun ? spellEdge : trigEdge;
-                if (!mark || best == null || paints.Count >= MaxPaints) continue;
+                if (!mark || paints.Count >= MaxPaints) continue;
+                if (best == null) { best = WorldMark(o, d, pl); if (best == null) continue; }
                 best.painted = true; best.order = paints.Count; best.paintedAt = Time.unscaledTime;
                 paints.Add(best); onSpot[i] = null;
                 Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * best.order);
                 ch.HapticShort(0.45f);
             }
+        }
+
+        // Nothing lit where you aim: mark the spot itself - a wall, a crystal, a lever - and what you throw goes there.
+        static Spot WorldMark(Vector3 o, Vector3 d, Player pl)
+        {
+            var hits = Physics.RaycastAll(o, d, 80f, ~0, QueryTriggerInteraction.Ignore);
+            if (hits == null || hits.Length == 0) return null;
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var h in hits)
+            {
+                if (h.collider == null || h.distance < 0.3f) continue;
+                var cr = h.collider.GetComponentInParent<Creature>();
+                if (cr != null && cr.isPlayer) continue;                                         // your own body
+                var it = h.collider.GetComponentInParent<Item>();
+                if (it != null && (it.mainHandler != null || lastSeenHeld(it) > Time.unscaledTime - 0.5f)) continue;   // what you're holding
+                var w = new Spot { world = true, kind = Kind.World, worldPos = h.point + h.normal * 0.05f };
+                worldSpots.Add(w);
+                return w;
+            }
+            return null;
         }
 
         static Spot Aimed(Vector3 o, Vector3 d, Vector3 camPos, Spot current)
@@ -298,6 +345,19 @@ namespace Deadeye
                     }
                     else Hide(s);
                 }
+            foreach (var s in worldSpots)
+            {
+                if (show && s.painted && !s.consumed)
+                {
+                    Locate(s, null, cam.position);
+                    if (s.x == null) s.x = Visuals.Get(true);
+                    float u = Mathf.Clamp01((now - s.paintedAt) / 0.14f);
+                    var c = pc; c.a = On ? 1f : Mathf.Clamp01((lingerUntil - now) / 1f) * 0.9f + 0.1f;
+                    Visuals.Place(s.x, s.shown, Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.3f * Mathf.Lerp(2.2f, 1f, u), c, cam, Mathf.Lerp(-35f, 0f, u));
+                }
+                else Hide(s);
+            }
+            worldSpots.RemoveAll(s => s.consumed && s.x == null);
             Visuals.TickEffects(cam);
         }
 
@@ -346,7 +406,7 @@ namespace Deadeye
         static void FindThrows()
         {
             var all = Item.allActive; if (all == null) return;
-            bool havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
+            bool havePaints = false; foreach (var s in paints) if (Open(s)) { havePaints = true; break; }
             foreach (var it in all)
             {
                 if (it == null || it.mainHandler != null || seen.Contains(it) || it.physicBody == null) continue;
@@ -362,10 +422,9 @@ namespace Deadeye
                 Spot best = null, first = null; float bestAng = 20f;
                 foreach (var s in paints)
                 {
-                    if (s.consumed || s.homing != null || s.c == null || s.c.isKilled) continue;
+                    if (!Open(s)) continue;
                     if (first == null) first = s;
-                    if (!targets.TryGetValue(s.c, out var tg)) continue;
-                    Locate(s, tg, it.transform.position);
+                    if (!TryLocate(s, it.transform.position)) continue;
                     float a = Vector3.Angle(v, s.anchor - it.transform.position);
                     if (a < bestAng) { bestAng = a; best = s; }
                 }
@@ -373,12 +432,12 @@ namespace Deadeye
                 if (best == null) continue;
                 best.homing = it; homing[it] = best; homingSince[it] = Time.unscaledTime;
                 if (bullet) bullets.Add(it); else bullets.Remove(it);
-                havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
+                havePaints = false; foreach (var s in paints) if (Open(s)) { havePaints = true; break; }
             }
             if (seen.Count > 256) seen.Clear();
         }
 
-        // ------------------------------------------------------------------ ricochet (tier 3 side skill): a throw that kills its mark flies on to the next one
+        // ------------------------------------------------------------------ Lockdown (tier 3 side skill): a throw that takes down its mark swaps straight to the next one
         // Only things you threw (bullets stop where they hit). Up to 3 jumps per throw; it waits a moment for the kill to land.
         sealed class Bounce_ { public Item it; public Creature c; public float at; public int hops; }
         static readonly List<Bounce_> bounces = new List<Bounce_>();
@@ -387,7 +446,7 @@ namespace Deadeye
 
         static void Bounce(Item it, Creature c)
         {
-            if (!DeadeyeScript.Ricochet || it == null || c == null || bullets.Contains(it)) return;
+            if (!DeadeyeScript.Lockdown || it == null || c == null || bullets.Contains(it)) return;
             hopsOf.TryGetValue(it, out int hops);
             if (hops >= MaxHops) return;
             foreach (var b in bounces) if (b.it == it) return;
@@ -395,14 +454,14 @@ namespace Deadeye
         }
 
         static readonly List<Bounce_> bounceDone = new List<Bounce_>();
-        static void TickRicochet()
+        static void TickLockdown()
         {
             bounceDone.Clear();
             float now = Time.unscaledTime;
             foreach (var b in bounces)
             {
                 if (b.it == null || b.it.mainHandler != null || b.it.physicBody == null || now - b.at > 0.6f) { bounceDone.Add(b); continue; }
-                if (b.c == null || !b.c.isKilled) continue;                         // not dead (yet): no ricochet
+                if (b.c == null || !b.c.isKilled) continue;                         // not dead (yet): no lockdown
                 bounceDone.Add(b);
                 Spot next = null; float bestD = float.MaxValue; Vector3 p = b.it.transform.position;
                 foreach (var s in paints)
@@ -414,7 +473,7 @@ namespace Deadeye
                 }
                 if (next == null) continue;
                 var it = b.it;
-                DeadeyeScript.Guard("ricochet.free", () => { if (it.isPenetrating) it.FullyUnpenetrate(); });
+                DeadeyeScript.Guard("lockdown.free", () => { if (it.isPenetrating) it.FullyUnpenetrate(); });
                 Vector3 dir = (next.anchor - p).normalized;
                 it.physicBody.velocity = dir * 16f;
                 next.homing = it; homing[it] = next; homingSince[it] = now;
@@ -429,23 +488,22 @@ namespace Deadeye
         static readonly List<Item> done = new List<Item>();
         internal static void Fixed()
         {
-            if (bounces.Count > 0) TickRicochet();
+            if (bounces.Count > 0) TickLockdown();
             if (homing.Count == 0) return;
             done.Clear();
             float dt = Time.fixedDeltaTime;
             foreach (var kv in homing)
             {
                 var it = kv.Key; var s = kv.Value;
-                if (it == null || s == null || s.c == null || s.consumed || !targets.TryGetValue(s.c, out var tg))
+                if (it == null || s == null || s.consumed || !TryLocate(s, it != null ? it.transform.position : Vector3.zero))
                 {
-                    if (s != null) { s.homing = null; if (s.consumed && it != null) Bounce(it, s.c); }     // a crit took the mark: it may fly on
+                    if (s != null) { s.homing = null; if (s.consumed && it != null && s.c != null) Bounce(it, s.c); }     // a crit took the mark: it may fly on
                     done.Add(it); continue;
                 }
                 bool timeout = Time.unscaledTime - homingSince[it] > 4f;
-                Locate(s, tg, it.transform.position);
                 if (it.mainHandler != null || timeout || !s.valid || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < 2f))
                 {
-                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) { s.consumed = true; paints.Remove(s); Bounce(it, s.c); }
+                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) { s.consumed = true; paints.Remove(s); if (s.c != null) Bounce(it, s.c); }
                     else s.homing = null;
                     done.Add(it); continue;
                 }

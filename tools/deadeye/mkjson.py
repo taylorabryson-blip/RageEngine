@@ -22,9 +22,12 @@ skills = [
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
     ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, lethal spots show in red and injury spots in yellow. Hits on them are critical: red ones kill, yellow ones cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
-    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, your bullets fly to your marks and one trigger pull covers any marks they missed.", "HomingRedirection"),
+    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Aim at nothing lit and you mark the spot itself (a wall, a crystal). Anything you throw flies to your next mark. Holding a gun, your bullets fly to your marks and one trigger pull covers any marks they missed.", "HomingRedirection"),
     ("DeadeyeQuickDraw", 1, False, ["DeadeyeMarked"], "Quick Draw", "Draw a gun from one of your holsters and Deadeye starts by itself for 3 seconds. Needs a quarter of your core.", "PrecisionFocus"),
-    ("DeadeyeRicochet", 2, False, ["DeadeyeMastery"], "Ricochet", "Something you throw that kills its mark flies on to your next mark, up to three times.", "HomingRedirection"),
+    ("DeadeyeLockdown", 2, False, ["DeadeyeMastery"], "Lockdown", "Something you throw that takes down its mark swaps straight to your next mark, up to three times.", "HomingRedirection"),
+    ("DeadeyeSixthSense", 0, False, ["DeadeyeCore"], "Sixth Sense", "In Deadeye you see enemies through walls, and anyone about to attack you pulses white.", "CombatFocus"),
+    ("DeadeyeDeadCalm", 1, False, ["DeadeyeMarked"], "Dead Calm", "In Deadeye, hits you take drain your core first: each hit is cut by three quarters while the core can pay for it.", "FocusedReflexes"),
+    ("DeadeyeExecutioner", 2, False, ["DeadeyeMastery"], "Executioner", "Up to 12 marks instead of 8, and every kill on a marked enemy gives core back.", "RangedExpertise"),
 ]
 base = load('base_skill.json')
 for sid, tier, blocker, req, name, desc, icon in skills:
