@@ -2,7 +2,7 @@
   "Name": "Deadeye",
   "Description": "Red Dead style Deadeye with its own crystal and skill tree. Your slow-mo becomes Deadeye: the world goes dark, enemies light up with lethal spots in red and injury spots in yellow, and you move faster than the world. At Mastery, hold the spell button and sweep across enemies to mark them - anything you throw or shoot locks on. Settings: just the colors and effects (Mod Options > Deadeye). Works on its own or with Rage Engine.",
   "Author": "Rage Engine",
-  "ModVersion": "0.3.0",
+  "ModVersion": "0.4.0",
   "GameVersion": "1.0.0.0",
   "Thumbnail": "thumbnail.png"
 }

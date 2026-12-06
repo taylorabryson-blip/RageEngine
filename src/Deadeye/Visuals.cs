@@ -134,11 +134,11 @@ namespace Deadeye
             glowTex = Draw("Glow", (u, v) =>
             {
                 float r = Mathf.Sqrt(u * u + v * v);
-                float soft = Mathf.Pow(Mathf.Clamp01(1f - r), 1.7f);
-                float body = 1f - Smooth(0.45f, 0.8f, r);
-                return Mathf.Clamp01(0.55f * soft + 0.5f * body * body);
+                float soft = Mathf.Pow(Mathf.Clamp01(1f - r), 1.4f);
+                float core = 1f - Smooth(0.15f, 0.65f, r);
+                return Mathf.Clamp01(0.7f * soft + 0.45f * core);
             });
-            glowMat = Make("Glow", false, 3985, glowTex, true);
+            glowMat = Make("Glow", false, 4012, glowTex, true);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = Make("Spot", false, 4018, dotTex);
             xMat = Make("Paint", false, 4020, xTex);
@@ -253,7 +253,7 @@ namespace Deadeye
                 var lr = go.AddComponent<LineRenderer>();
                 lr.sharedMaterial = lineMat; lr.positionCount = 2; lr.useWorldSpace = true; lr.numCapVertices = 2;
                 lr.shadowCastingMode = ShadowCastingMode.Off; lr.receiveShadows = false;
-                lr.startWidth = 0.004f; lr.endWidth = 0.0015f;
+                lr.startWidth = 0.009f; lr.endWidth = 0.004f;
                 aim[i] = lr;
             }
             aim[i].enabled = true;

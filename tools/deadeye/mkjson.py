@@ -49,3 +49,19 @@ for t in (1, 2, 3):
                       "higherTierCrystalId": "CrystalDeadeyeT%d" % (t + 1) if t < 3 else ""})
     save('Items/Item_Crystal_CrystalDeadeyeT%d.json' % t, c)
 print("ok")
+
+# Crystal Hunt starter kit: the game's Body kit with the Deadeye crystal and a pouch of throwing daggers
+kit = load('base_container.json')
+kit.update({"id": "CrystalHuntStartingEquipmentDeadeye", "displayName": "Deadeye starting equipment", "description": "Deadeye crystal core and throwing daggers."})
+contents = []
+for x in kit["containerContents"]:
+    x = copy.deepcopy(x)
+    if x.get("referenceID") == "CrystalBodyT1": x["referenceID"] = "CrystalDeadeyeT1"
+    if "mergeKey" in x: x["mergeKey"] = "de" + x["mergeKey"][2:]
+    contents.append(x)
+def inv(ref, q, key): return {"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": q, "state": None, "customDataList": None, "mergeKey": key, "referenceID": ref}
+contents.append(inv("DaggerQuiver", 1, "de0a0001"))
+contents.append(inv("ThrowablesDagger", 6, "de0a0002"))
+kit["containerContents"] = contents
+save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
+print("kit ok")

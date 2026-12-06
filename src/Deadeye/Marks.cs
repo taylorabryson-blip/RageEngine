@@ -32,6 +32,14 @@ namespace Deadeye
         static readonly Dictionary<Item, Spot> homing = new Dictionary<Item, Spot>();
         static readonly Dictionary<Item, float> homingSince = new Dictionary<Item, float>();
         static readonly HashSet<Item> seen = new HashSet<Item>();
+        static readonly Dictionary<Item, float> held = new Dictionary<Item, float>();
+        static float lastSeenHeld(Item it) => held.TryGetValue(it, out var t) ? t : -10f;
+        static void NoteHeld(Player pl)
+        {
+            foreach (var h in new[] { pl.creature.handRight, pl.creature.handLeft })
+                if (h != null && h.grabbedHandle != null && h.grabbedHandle.item != null) held[h.grabbedHandle.item] = Time.unscaledTime;
+            if (held.Count > 64) held.Clear();
+        }
         static float nextScan, nextThrowScan, lingerUntil;
         const int MaxPaints = 6, MaxTargets = 10;
 
@@ -118,7 +126,8 @@ namespace Deadeye
                     }
             }
             Vector3 toCam = camPos - s.anchor; float d = toCam.magnitude;
-            s.shown = d > 0.01f ? s.anchor + toCam / d * Mathf.Min(pull, d * 0.5f) : s.anchor;
+            pull = Mathf.Max(pull + 0.25f, d * 0.08f);                       // well in front of the body, so it's never hidden in it
+            s.shown = d > 0.01f ? s.anchor + toCam / d * Mathf.Min(pull, d * 0.6f) : s.anchor;
             s.valid = true;
         }
 
@@ -127,6 +136,7 @@ namespace Deadeye
         {
             var pl = Player.local; if (pl == null || pl.creature == null || pl.head == null || pl.head.cam == null) return;
             var cam = pl.head.cam.transform; float now = Time.unscaledTime;
+            NoteHeld(pl);
             if (!active && !Lingering && homing.Count == 0) { if (paints.Count > 0 || targets.Count > 0) Clear(); return; }
             if (active && DeadeyeScript.Level >= 3)
             {
@@ -181,8 +191,8 @@ namespace Deadeye
                 if (!SpellHeld(h)) { Visuals.AimLine(i, false, default, default, default); continue; }
                 any = true;
                 AimOf(h, out var o, out var d);
-                var lc = DeadeyeScript.MarkColor(); lc.a = 0.45f;
-                Visuals.AimLine(i, true, o, o + d * 3f, lc);
+                var lc = DeadeyeScript.MarkColor(); lc.a = 0.55f;
+                Visuals.AimLine(i, DeadeyeScript.markingLine, o, o + d * 3f, lc);
                 foreach (var tg in targets.Values)
                 {
                     if (!tg.visible) continue;
@@ -230,7 +240,7 @@ namespace Deadeye
                         if (s.x == null) s.x = Visuals.Get(true);
                         float u = Mathf.Clamp01((now - s.paintedAt) / 0.14f);
                         var c = pc; c.a = On ? 1f : Mathf.Clamp01((lingerUntil - now) / 1f) * 0.9f + 0.1f;
-                        Visuals.Place(s.x, s.shown, Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.25f * Mathf.Lerp(2.2f, 1f, u), c, cam, Mathf.Lerp(-35f, 0f, u));
+                        Visuals.Place(s.x, s.shown, Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.6f * Mathf.Lerp(2.2f, 1f, u), c, cam, Mathf.Lerp(-35f, 0f, u));
                     }
                     else Hide(s);
                 }
@@ -285,7 +295,7 @@ namespace Deadeye
             bool havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
             foreach (var it in all)
             {
-                if (it == null || !it.isFlying || it.mainHandler != null || seen.Contains(it) || it.physicBody == null) continue;
+                if (it == null || it.mainHandler != null || seen.Contains(it) || it.physicBody == null) continue;
                 var lh = it.lastHandler;
                 bool thrown = lh != null && lh.creature != null && lh.creature.isPlayer;
                 bool bullet = !thrown && Guns.FromPlayersGun(it);
@@ -293,8 +303,8 @@ namespace Deadeye
                 Vector3 v = it.physicBody.velocity;
                 if (v.sqrMagnitude < 9f) continue;                  // a real throw, not a drop
                 seen.Add(it);
-                if (thrown && On) it.physicBody.velocity = v * DeadeyeScript.ThrowSpeedUp;      // your arm is quicker than the world in Deadeye
-                if (!havePaints) continue;
+                if (thrown && Time.unscaledTime - lastSeenHeld(it) > 1.5f) continue;          // an old item lying around, not a throw
+                if (!havePaints) { if (thrown && On) it.physicBody.velocity = v * DeadeyeScript.ThrowSpeedUp; continue; }   // your arm is quicker than the world in Deadeye
                 Spot best = null, first = null; float bestAng = 20f;
                 foreach (var s in paints)
                 {
@@ -325,19 +335,20 @@ namespace Deadeye
                 if (it == null || s == null || s.c == null || s.consumed || !targets.TryGetValue(s.c, out var tg)) { if (s != null) s.homing = null; done.Add(it); continue; }
                 bool timeout = Time.unscaledTime - homingSince[it] > 4f;
                 Locate(s, tg, it.transform.position);
-                if (!it.isFlying || it.mainHandler != null || timeout || !s.valid)
+                if (it.mainHandler != null || timeout || !s.valid || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < 2f))
                 {
-                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.7f) { s.consumed = true; paints.Remove(s); }
+                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) { s.consumed = true; paints.Remove(s); }
                     else s.homing = null;
                     done.Add(it); continue;
                 }
                 var rb = it.physicBody.rigidBody; if (rb == null) { done.Add(it); continue; }
-                Vector3 v = rb.velocity, to = s.anchor - rb.worldCenterOfMass; float dist = to.magnitude;
-                float speed = Mathf.Max(v.magnitude, Mathf.Clamp(dist * 3f, 10f, 22f));
-                float turn = speed > 30f ? 80f : 24f;
-                Vector3 dir = Vector3.RotateTowards(v.normalized, to / Mathf.Max(0.01f, dist), turn * dt, 0f);
-                rb.velocity = dir * speed - Physics.gravity * dt;      // a lock-on doesn't drop
-                if (it.flyDirRef != null) rb.MoveRotation(Quaternion.FromToRotation(it.flyDirRef.forward, dir) * rb.rotation);
+                // a true lock-on: it flies straight to the mark at a steady speed, whatever the throw was
+                Vector3 to = s.anchor - rb.worldCenterOfMass; float dist = to.magnitude;
+                if (dist < 0.05f) continue;
+                Vector3 dir = to / dist;
+                float speed = Mathf.Clamp(dist * 5f, 14f, 30f);
+                rb.velocity = Vector3.Lerp(rb.velocity, dir * speed, 0.6f) - Physics.gravity * dt;
+                if (it.flyDirRef != null) rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.FromToRotation(it.flyDirRef.forward, dir) * rb.rotation, 0.5f));
             }
             foreach (var it in done) { homing.Remove(it); if (it != null) homingSince.Remove(it); }
         }

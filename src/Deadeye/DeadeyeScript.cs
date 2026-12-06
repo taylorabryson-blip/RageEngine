@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.3.0";
+        public const string Version = "0.4.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -130,10 +130,12 @@ namespace Deadeye
             });
         }
 
+        static float nextKitTry;
         // ------------------------------------------------------------------ main loop
         public override void ScriptUpdate()
         {
             Guard("skills", TickSkills);
+            if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); }
             Guard("settings", Settings.Tick);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);

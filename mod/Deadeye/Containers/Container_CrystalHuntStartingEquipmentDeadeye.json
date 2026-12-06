@@ -1,0 +1,127 @@
+{
+  "$type": "ThunderRoad.ContainerData, ThunderRoad",
+  "id": "CrystalHuntStartingEquipmentDeadeye",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 1,
+  "groupPath": "Player/CrystalHunt",
+  "displayName": "Deadeye starting equipment",
+  "description": "Deadeye crystal core and throwing daggers.",
+  "containerContents": [
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "dea2d00b",
+      "referenceID": "ApparelShirt01"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "deee569d",
+      "referenceID": "ApparelRuggedTrousers"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de152aac",
+      "referenceID": "ApparelCivilianHandR"
+    },
+    {
+      "$type": "ThunderRoad.SpellContent, ThunderRoad",
+      "mergeKey": "deb81b49",
+      "referenceID": "Telekinesis"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStatePlaced, ThunderRoad",
+        "position": {
+          "x": 35.792,
+          "y": 2.264,
+          "z": -54.695
+        },
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "kinematic": false,
+        "levelId": "Home",
+        "lastSpawnTime": 0.0
+      },
+      "customDataList": null,
+      "mergeKey": "dec391aa",
+      "referenceID": "CrystalDeadeyeT1"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": null,
+      "mergeKey": "deb75c93",
+      "referenceID": "Journal"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": null,
+      "mergeKey": "de6862da",
+      "referenceID": "ZiplineWheel01"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStatePlaced, ThunderRoad",
+        "position": {
+          "x": 35.561,
+          "y": 2.2531,
+          "z": -54.076
+        },
+        "rotation": {
+          "x": -0.612372458,
+          "y": 0.612372458,
+          "z": -0.353553355,
+          "w": 0.353553355
+        },
+        "kinematic": false,
+        "levelId": "Home",
+        "lastSpawnTime": 0.0
+      },
+      "customDataList": null,
+      "mergeKey": "def2d156",
+      "referenceID": "DaggerAntique"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": null,
+      "mergeKey": "de0a0001",
+      "referenceID": "DaggerQuiver"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 6,
+      "state": null,
+      "customDataList": null,
+      "mergeKey": "de0a0002",
+      "referenceID": "ThrowablesDagger"
+    }
+  ]
+}

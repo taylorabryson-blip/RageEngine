@@ -19,7 +19,10 @@ namespace Deadeye
             public Creature c; public readonly List<Copy> copies = new List<Copy>();
             public readonly List<Transform> stubs = new List<Transform>();
             public bool visible; public float nextLos; public float weight;     // weight: fades in/out
+            public bool solidBuilt;
+            public readonly List<GlowPart> glows = new List<GlowPart>();
         }
+        sealed class GlowPart { public RagdollPart part; public RagdollPart child; public Zone zone; public float width; public Visuals.Quad q; }
 
         static readonly Dictionary<Creature, Lit> lit = new Dictionary<Creature, Lit>();
         static Material glowMat, lethalMat, injuryMat;
@@ -62,9 +65,56 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ build the copies for one NPC
+        static RagdollPart Chest(Ragdoll rd)
+        {
+            RagdollPart chest = null;
+            foreach (var p in rd.parts) if (p != null && p.type == RagdollPart.Type.Torso && (chest == null || p.transform.position.y > chest.transform.position.y)) chest = p;
+            return chest;
+        }
+
+        static Zone ZoneOfPart(RagdollPart p, RagdollPart chest)
+        {
+            var t = p.type;
+            if (t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck || p == chest) return Zone.Lethal;
+            if (t == RagdollPart.Type.Torso) return Zone.None;
+            return Zone.Injury;
+        }
+
+        /// Glow look: a soft radial glow over every body part, stretched along arms and legs.
         static Lit Build(Creature c)
         {
             var rd = c.ragdoll; if (rd == null || rd.parts == null) return null;
+            var L = new Lit { c = c };
+            var chest = Chest(rd);
+            foreach (var p in rd.parts)
+            {
+                if (p == null) continue;
+                RagdollPart child = null;
+                foreach (var q in rd.parts) if (q != null && q.parentPart == p && q.type == p.type) { child = q; break; }      // the next segment of the same limb
+                if (child == null && (p.type == RagdollPart.Type.LeftArm || p.type == RagdollPart.Type.RightArm || p.type == RagdollPart.Type.LeftLeg || p.type == RagdollPart.Type.RightLeg))
+                    foreach (var q in rd.parts) if (q != null && q.parentPart == p) { child = q; break; }                  // forearm -> hand, shin -> foot
+                float w;
+                switch (p.type)
+                {
+                    case RagdollPart.Type.Head: w = 0.34f; break;
+                    case RagdollPart.Type.Neck: w = 0.2f; break;
+                    case RagdollPart.Type.Torso: w = 0.46f; break;
+                    case RagdollPart.Type.LeftLeg: case RagdollPart.Type.RightLeg: w = 0.24f; break;
+                    case RagdollPart.Type.LeftFoot: case RagdollPart.Type.RightFoot: w = 0.18f; break;
+                    case RagdollPart.Type.LeftHand: case RagdollPart.Type.RightHand: w = 0.17f; break;
+                    default: w = 0.2f; break;
+                }
+                L.glows.Add(new GlowPart { part = p, child = child, zone = ZoneOfPart(p, chest), width = w });
+            }
+            if (DeadeyeScript.ZoneSolid) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
+            return L.glows.Count > 0 ? L : null;
+        }
+
+        /// Solid look: copies of the NPC's own meshes, one per zone.
+        static void BuildSolid(Lit L)
+        {
+            L.solidBuilt = true;
+            var c = L.c; var rd = c.ragdoll; if (rd == null || rd.parts == null) return;
             Ensure();
             // which body part owns each mesh bone
             var owner = new Dictionary<Transform, Zone>();
@@ -80,9 +130,8 @@ namespace Deadeye
                 else z = Zone.Injury;
                 owner[p.meshBone] = z;
             }
-            if (owner.Count == 0) return null;
+            if (owner.Count == 0) return;
 
-            var L = new Lit { c = c };
             var stubFor = new Dictionary<Transform, Transform>();
             Transform Stub(Transform bone)
             {
@@ -122,7 +171,6 @@ namespace Deadeye
                 }
                 L.copies.Add(cp);
             }
-            return L.copies.Count > 0 ? L : null;
         }
 
         static SkinnedMeshRenderer Clone(SkinnedMeshRenderer src, Transform[] bones, Material mat)
@@ -153,6 +201,7 @@ namespace Deadeye
                 if (cp.injury != null) Object.Destroy(cp.injury.gameObject);
             }
             foreach (var s in L.stubs) if (s != null) Object.Destroy(s.gameObject);
+            foreach (var gp in L.glows) if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; }
         }
 
         internal static void Forget(Creature c)
@@ -189,13 +238,31 @@ namespace Deadeye
                 L.weight = Mathf.MoveTowards(L.weight, want, dt * 5f);
                 float w = L.weight * fade;
                 bool show = w > 0.01f;
+                bool solid = DeadeyeScript.ZoneSolid;
+                if (solid && show && !L.solidBuilt) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
+                // glow look
+                foreach (var gp in L.glows)
+                {
+                    bool on = show && !solid && gp.part != null && gp.part.transform != null && !gp.part.isSliced;
+                    Color col = level >= 2 && gp.zone == Zone.Lethal ? le : level >= 2 && gp.zone == Zone.Injury ? inj : g;
+                    if (on && col.a <= 0f) on = false;
+                    if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
+                    if (gp.q == null) gp.q = Visuals.Get(2);
+                    Vector3 a = gp.part.transform.position, b = gp.child != null && gp.child.transform != null ? gp.child.transform.position : a;
+                    float len = Vector3.Distance(a, b);
+                    Vector3 mid = (a + b) * 0.5f, up = len > 0.02f ? (b - a) / len : Vector3.up;
+                    float h = Mathf.Max(gp.width, len * 1.35f);
+                    float k = gp.zone == Zone.Lethal && level >= 2 ? 0.95f : gp.zone == Zone.Injury && level >= 2 ? 0.8f : 0.55f;
+                    Vector3 toCam = (cam.position - mid).normalized;
+                    Visuals.PlacePatch(gp.q, mid + toCam * 0.06f, gp.width, h, up, new Color(col.r, col.g, col.b, k * w), cam);
+                }
                 foreach (var cp in L.copies)
                 {
                     if (cp.src == null) continue;
                     bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
-                    Set(cp.glow, show && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.42f * w), cp.src);
-                    Set(cp.lethal, show && srcOn && level >= 2, new Color(le.r, le.g, le.b, 0.78f * w), cp.src);
-                    Set(cp.injury, show && srcOn && level >= 2, new Color(inj.r, inj.g, inj.b, 0.66f * w), cp.src);
+                    Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.42f * w), cp.src);
+                    Set(cp.lethal, show && solid && srcOn && level >= 2, new Color(le.r, le.g, le.b, 0.78f * w), cp.src);
+                    Set(cp.injury, show && solid && srcOn && level >= 2, new Color(inj.r, inj.g, inj.b, 0.66f * w), cp.src);
                 }
             }
             if (dead != null) foreach (var c in dead) { if (lit.TryGetValue(c, out var L)) Destroy(L); lit.Remove(c); }

@@ -39,24 +39,34 @@ namespace Deadeye
         [ModOption("Injury spots", "Arms and legs - hits here cripple and disarm.", valueSourceName = nameof(injuryValues), defaultValueIndex = 0)]
         public static string injuryColor = "yellow";
 
+        public static ModOptionString[] zoneStyleValues = { new ModOptionString("Glow", null, "glow"), new ModOptionString("Solid", null, "solid") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(4)]
+        [ModOption("Zone look", "Glow: a soft glow over each body part. Solid: the zones are painted right onto the body.", valueSourceName = nameof(zoneStyleValues), defaultValueIndex = 0)]
+        public static string zoneStyle = "glow";
+        internal static bool ZoneSolid => zoneStyle == "solid";
+
         public static ModOptionString[] markValues = {
             new ModOptionString("Red", null, "red"), new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(4)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(5)]
         [ModOption("Marks", "The X on a marked target.", valueSourceName = nameof(markValues), defaultValueIndex = 0)]
         public static string markColor = "red";
 
         public static ModOptionString[] edgeValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Light", null, "0.4"), new ModOptionString("Normal", null, "0.65"), new ModOptionString("Heavy", null, "0.85") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(5)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(6)]
+        [ModOption("Marking line", "The line from your hand while you hold the spell button to mark.", defaultValueIndex = 1)]
+        public static bool markingLine = true;
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(7)]
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(6)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(8)]
         [ModOption("Heartbeat", "The heartbeat you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;
 
         // ------------------------------------------------------------------ fixed tuning (not in the menu)
         internal const float HeartVolume = 0.75f;
-        internal const float AimAreaMetres = 1.1f;        // aim help: how far off a spot (in metres at the target) still counts
+        internal const float AimAreaMetres = 1.5f;        // aim help: how far off a spot (in metres at the target) still counts
         internal const float PlayerSpeedUp = 1.45f;       // you move this much faster while Deadeye is on
         internal const float ThrowSpeedUp = 1.35f;        // things you throw in Deadeye leave your hand this much faster
         internal static float CoreSeconds => Level >= 3 ? 15f : Level == 2 ? 12f : 10f;
