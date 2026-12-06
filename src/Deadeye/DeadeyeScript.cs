@@ -1,7 +1,7 @@
-// Deadeye for Blade & Sorcery: Nomad - Red Dead style Deadeye: the world slows, turns amber, your heart pounds,
-// weak spots light up and (at Mastery) you paint them and let it all go at once.
-// A standalone mod. Works on its own; when Rage Engine is installed its hit reactions take every Deadeye strike.
-// Uses only game API already verified against the real ThunderRoad.dll (the shared ThunderRoadStub).
+// Deadeye for Blade & Sorcery: Nomad - Red Dead style Deadeye, unlocked through its own crystal / skill tree.
+// Your slow-mo becomes Deadeye: the world goes dark, enemies light up with their lethal (red) and injury (yellow) zones,
+// you move faster than the world, and at Mastery you mark targets and everything you throw or shoot locks on.
+// Works on its own; with Rage Engine installed its hit reactions handle every hit.
 using System;
 using System.Collections.Generic;
 using ThunderRoad;
@@ -9,15 +9,16 @@ using UnityEngine;
 
 namespace Deadeye
 {
+    /// The Deadeye skills (loaded from Skills/Skill_Deadeye*.json). They hold no logic: Deadeye checks which ones you own.
+    public class DeadeyeSkill : SkillData { }
+
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
-        internal static bool rageEngine;      // Rage Engine is loaded: its HitDirector reacts to our strikes
 
-        // ------------------------------------------------------------------ guards
         static readonly HashSet<string> disabled = new HashSet<string>();
         internal static void Guard(string feature, Action a)
         {
@@ -31,6 +32,25 @@ namespace Deadeye
             }
         }
         internal static void Log(string m) => Debug.Log("[Deadeye] " + m);
+
+        // ------------------------------------------------------------------ the skill tree
+        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery";
+        internal static int Level;               // 0 = no Deadeye, 1 = Deadeye, 2 = Marked, 3 = Mastery
+        internal static bool ColdBlood, SteadyHand;
+        static bool treeLoaded; static float nextSkillCheck;
+
+        static void TickSkills()
+        {
+            if (Time.unscaledTime < nextSkillCheck) return;
+            nextSkillCheck = Time.unscaledTime + 0.5f;
+            var c = Player.local != null ? Player.local.creature : null;
+            if (c == null) return;
+            treeLoaded = Catalog.GetData<SkillData>(SkCore, false) != null;
+            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = true; return; }      // tree didn't load: everything on, so the mod still works
+            Level = c.HasSkill(SkMastery) ? 3 : c.HasSkill(SkMarked) ? 2 : c.HasSkill(SkCore) ? 1 : 0;
+            ColdBlood = c.HasSkill(SkColdBlood);
+            SteadyHand = c.HasSkill(SkSteady);
+        }
 
         // ------------------------------------------------------------------ lifecycle
         public override void ScriptLoaded(ModManager.ModData modData)
@@ -46,18 +66,12 @@ namespace Deadeye
         {
             base.ScriptEnable();
             instance = this;
-            Guard("detect", () =>
-            {
-                if (ModManager.loadedMods == null) return;
-                foreach (var m in ModManager.loadedMods)
-                    if (m != null && m.Name != null && m.Name.IndexOf("Rage Engine", StringComparison.OrdinalIgnoreCase) >= 0) rageEngine = true;
-            });
             Guard("events.kill", () => EventManager.onCreatureKill += OnKill);
             Guard("events.spawn", () => EventManager.onCreatureSpawn += OnSpawn);
             Guard("events.despawn", () => EventManager.onCreatureDespawn += OnDespawn);
             Guard("events.unload", () => EventManager.onLevelUnload += OnLevelUnload);
             Guard("hook.existing", () => { if (Creature.allActive != null) foreach (var c in Creature.allActive) Hook(c); });
-            Log($"Deadeye {Version} enabled (Rage Engine {(rageEngine ? "found" : "not installed")})");
+            Log($"Deadeye {Version} enabled");
         }
 
         public override void ScriptDisable()
@@ -67,19 +81,21 @@ namespace Deadeye
             Guard("events.despawn", () => EventManager.onCreatureDespawn -= OnDespawn);
             Guard("events.unload", () => EventManager.onLevelUnload -= OnLevelUnload);
             foreach (var c in new List<Creature>(hooked)) Unhook(c);
-            ForceEnd(true);
+            End(true);
             base.ScriptDisable();
         }
 
         void OnLevelUnload(LevelData level, LevelData.Mode mode, EventTime t)
         {
             if (t != EventTime.OnStart) return;
-            ForceEnd(true);
-            hooked.Clear();
+            End(true);
+            Marks.Clear();
+            Highlight.ClearAll();
+            hooked.Clear(); handlers.Clear();
             Visuals.Teardown();
         }
 
-        // ------------------------------------------------------------------ creature hooks (critical hits)
+        // ------------------------------------------------------------------ creature hooks
         static readonly HashSet<Creature> hooked = new HashSet<Creature>();
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
@@ -99,6 +115,7 @@ namespace Deadeye
             if (handlers.TryGetValue(c, out var h)) { try { c.OnDamageEvent -= h; } catch { } handlers.Remove(c); }
             hooked.Remove(c);
             Marks.Forget(c);
+            Highlight.Forget(c);
         }
 
         void OnKill(Creature c, Player p, CollisionInstance hit, EventTime t)
@@ -108,51 +125,44 @@ namespace Deadeye
             {
                 bool ours = p != null || Marks.RecentlyHitByPlayer(c);
                 Marks.Forget(c);
-                if (!ours || !modEnabled) return;
-                float gain = Level >= 3 ? 0.3f : Level == 2 ? 0.22f : 0.15f;
-                if (state == State.Active) gain *= 0.5f;                 // a kill mid-Deadeye still feeds it, a little
-                Core.Add(gain);
+                Highlight.Forget(c);
+                if (ours && ColdBlood && Level >= 1) Core.Add(state == State.Active ? 0.12f : 0.25f);
             });
         }
 
         // ------------------------------------------------------------------ main loop
         public override void ScriptUpdate()
         {
-            if (!modEnabled) { if (state != State.Idle) ForceEnd(false); return; }
+            Guard("skills", TickSkills);
             Guard("settings", Settings.Tick);
             Guard("core", () => Core.Tick(state == State.Active));
-            Guard("input", PollActivation);
-            Guard("guns", Guns.Tick);
             Guard("state", TickState);
-            if (state != State.Idle) Guard("marks", () => Marks.Tick(state == State.Active));
+            Guard("guns", Guns.Tick);
+            Guard("marks", () => Marks.Tick(state == State.Active));
         }
 
         public override void ScriptLateUpdate()
         {
-            Guard("visuals", () => Visuals.Late(Intensity));
-            if (state != State.Idle || Marks.Busy) Guard("marks.late", Marks.Late);
-            Guard("meter", () => Visuals.Meter(Core.Shown, state != State.Idle || Time.unscaledTime < Core.showUntil));
+            Guard("visuals", () => Visuals.Late(fade));
+            Guard("highlight", () => Highlight.Late(state == State.Active, fade));
+            Guard("marks.late", Marks.Late);
+            Guard("wrist", () => Visuals.Wrist(Core.Value, Level >= 1));
         }
 
         public override void ScriptFixedUpdate()
         {
-            if (modEnabled) Guard("guns.fixed", Guns.Fixed);
-            if (state != State.Idle || Marks.Busy) Guard("homing", Marks.Fixed);
+            Guard("calm", Guns.Fixed);
+            Guard("homing", Marks.Fixed);
         }
 
-        // ------------------------------------------------------------------ the Deadeye state machine
-        internal enum State { Idle, Active, Releasing }
-        internal enum Owner { None, Own, Game }
+        // ------------------------------------------------------------------ state: your slow-mo becomes Deadeye
+        internal enum State { Idle, Active }
         internal static State state = State.Idle;
-        internal static Owner owner = Owner.None;
-        static float fade;                       // 0..1 screen effect strength (real time)
+        static float fade;
         internal static float Intensity => fade;
-        static float stateSince;
-        static AnimationCurve curve;
-
+        static float foreignSince = -1f, foreignFocus; static bool thisSlowmoSeen;
         static TimeManager.SlowMotionState lastSlow = TimeManager.SlowMotionState.Disabled;
-        static float foreignSince = -1f, foreignFocus;
-        static bool ownSlowmo;                   // we called SetSlowMotion and it is still ours
+        static bool speedAdded;
 
         static Mana PlayerMana => Player.local != null && Player.local.creature != null ? Player.local.creature.mana : null;
 
@@ -160,134 +170,70 @@ namespace Deadeye
         {
             float now = Time.unscaledTime, dt = Time.unscaledDeltaTime;
             var slow = TimeManager.slowMotionState;
-
-            // screen effect fades in fast, out a touch slower
-            float target = state == State.Idle ? 0f : 1f;
+            float target = state == State.Active ? 1f : 0f;
             fade = Mathf.MoveTowards(fade, target, dt * (target > fade ? 4.5f : 2.8f));
-            Sfx.Heartbeat(state != State.Idle ? fade : 0f);
+            Sfx.Heartbeat(heartbeat ? fade : 0f);
 
-            switch (state)
+            if (slow == TimeManager.SlowMotionState.Disabled) thisSlowmoSeen = false;
+            if (state == State.Idle)
             {
-                case State.Idle:
-                    // "Game slow-mo becomes Deadeye": the player's own slow-mo (it drains focus) turns into Deadeye
-                    if (UseGameSlowmo && slow != TimeManager.SlowMotionState.Disabled && !ownSlowmo)
+                // the player's own slow-mo drains focus (or focus is infinite); a Rage moment or Boxer's slow-mo doesn't
+                if (Level >= 1 && slow != TimeManager.SlowMotionState.Disabled && slow != TimeManager.SlowMotionState.Stopping && !thisSlowmoSeen)
+                {
+                    if (lastSlow == TimeManager.SlowMotionState.Disabled || foreignSince < 0f) { foreignSince = now; var m = PlayerMana; foreignFocus = m != null ? m.currentFocus : 0f; }
+                    if (now - foreignSince > 0.08f)
                     {
-                        if (lastSlow == TimeManager.SlowMotionState.Disabled) { foreignSince = now; var m = PlayerMana; foreignFocus = m != null ? m.currentFocus : 0f; }
-                        if (foreignSince > 0f && now - foreignSince > 0.08f)
+                        var m = PlayerMana;
+                        bool drains = m != null && m.currentFocus < foreignFocus - 0.0001f;
+                        bool infinite = false; try { infinite = Mana.infiniteFocus; } catch { }
+                        if (drains || infinite)
                         {
-                            var m = PlayerMana;
-                            bool focusDrains = m != null && m.currentFocus < foreignFocus - 0.0001f;
-                            bool infinite = false; try { infinite = Mana.infiniteFocus; } catch { }
-                            if (focusDrains || infinite) { Begin(Owner.Game); foreignSince = -1f; }
-                            else if (now - foreignSince > 0.6f) foreignSince = -1f;   // someone else's slow-mo (a Rage moment, Boxer) - leave it alone
+                            thisSlowmoSeen = true; foreignSince = -1f;
+                            if (Core.Value >= 0.08f) Begin();
+                            else { Sfx.Play2D("DE_Paint", 0.5f, 0.7f); Core.showUntil = now + 2f; }
                         }
+                        else if (now - foreignSince > 0.6f) { thisSlowmoSeen = true; foreignSince = -1f; }
                     }
-                    else foreignSince = -1f;
-                    break;
-
-                case State.Active:
-                    if (owner == Owner.Game)
-                    {
-                        if (slow == TimeManager.SlowMotionState.Disabled || slow == TimeManager.SlowMotionState.Stopping) Release("slow-mo ended");
-                    }
-                    else
-                    {
-                        if (Core.Value <= 0f && !InfiniteCore) Release("core empty");
-                        else if (slow == TimeManager.SlowMotionState.Disabled && now - stateSince > 0.5f) { ownSlowmo = false; Release("slow-mo stopped"); }
-                    }
-                    break;
-
-                case State.Releasing:
-                    if (!Marks.Releasing) Exit();
-                    break;
+                }
+                else foreignSince = -1f;
+            }
+            else
+            {
+                if (slow == TimeManager.SlowMotionState.Disabled || slow == TimeManager.SlowMotionState.Stopping) End(false);
+                else if (Core.Value <= 0f) End(false);                 // core empty: Deadeye fades, plain slow-mo carries on
+                else if (Level < 1) End(false);
             }
             lastSlow = slow;
         }
 
-        internal static void Begin(Owner who)
+        static void Begin()
         {
             if (state != State.Idle) return;
-            state = State.Active; owner = who; stateSince = Time.unscaledTime;
-            if (who == Owner.Own)
-            {
-                if (curve == null) curve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
-                if (TimeManager.slowMotionState == TimeManager.SlowMotionState.Disabled)
-                {
-                    TimeManager.SetSlowMotion(true, SlowScale, curve, null, true, false);
-                    ownSlowmo = true;
-                }
-            }
-            Core.OnBegin();
+            state = State.Active;
             Marks.OnBegin();
             Sfx.Play2D("DE_Enter", 0.9f);
             Haptic(0.5f);
-            Log($"Deadeye on ({who}, level {Level})");
-        }
-
-        internal static void Release(string why)
-        {
-            if (state != State.Active) return;
-            state = State.Releasing; stateSince = Time.unscaledTime;
-            Marks.BeginRelease();
-            Log("release: " + why);
-        }
-
-        static void Exit()
-        {
-            state = State.Idle;
-            if (ownSlowmo)
+            Guard("speed", () =>
             {
-                ownSlowmo = false;
-                if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion);
-            }
-            owner = Owner.None;
-            Marks.OnEnd();
-            Sfx.Play2D("DE_Exit", 0.8f);
-            Core.showUntil = Time.unscaledTime + 2.5f;
+                var loco = Player.local != null ? Player.local.locomotion : null;
+                if (loco != null && loco.globalMoveSpeedMultiplier != null) { loco.globalMoveSpeedMultiplier.Add(instance, PlayerSpeedUp); speedAdded = true; }
+            });
+            Log($"Deadeye on (level {Level})");
         }
 
-        internal static void ForceEnd(bool hard)
+        static void End(bool hard)
         {
+            if (speedAdded)
+            {
+                speedAdded = false;
+                Guard("speed", () => { var loco = Player.local != null ? Player.local.locomotion : null; if (loco != null && loco.globalMoveSpeedMultiplier != null) loco.globalMoveSpeedMultiplier.Remove(instance); });
+            }
             if (state == State.Idle) { if (hard) { fade = 0f; Sfx.Heartbeat(0f); } return; }
-            Marks.Abort();
-            state = State.Releasing;
-            Exit();
+            state = State.Idle;
+            Marks.OnEnd(hard);
+            if (!hard) Sfx.Play2D("DE_Exit", 0.8f);
+            Core.showUntil = Time.unscaledTime + 2.5f;
             if (hard) { fade = 0f; Sfx.Heartbeat(0f); }
-        }
-
-        // ------------------------------------------------------------------ temple tap: empty hand at the side of your head + trigger
-        static readonly bool[] trigWas = new bool[2];
-        static float lastToggle;
-
-        void PollActivation()
-        {
-            if (!UseTempleTap) return;
-            var pl = Player.local; if (pl == null || pl.creature == null || pl.head == null || pl.head.cam == null) return;
-            var cam = pl.head.cam.transform;
-            for (int s = 0; s < 2; s++)
-            {
-                var hand = s == 0 ? pl.creature.handRight : pl.creature.handLeft;
-                if (hand == null || hand.playerHand == null || hand.playerHand.controlHand == null) continue;
-                bool trig = hand.playerHand.controlHand.usePressed;
-                bool edge = trig && !trigWas[s];
-                trigWas[s] = trig;
-                if (!edge || hand.grabbedHandle != null) continue;
-                Vector3 local = cam.InverseTransformPoint(hand.transform.position);
-                // beside the temple: a little to the side, about eye height, not in front of the face
-                bool atTemple = Mathf.Abs(local.x) > 0.04f && Mathf.Abs(local.x) < 0.24f && local.y > -0.10f && local.y < 0.14f && local.z > -0.14f && local.z < 0.12f;
-                if (!atTemple || Time.unscaledTime - lastToggle < 0.4f) continue;
-                lastToggle = Time.unscaledTime;
-                if (state == State.Idle)
-                {
-                    if (Core.Value >= 0.12f || InfiniteCore) Begin(Owner.Own);
-                    else { Sfx.Play2D("DE_Paint", 0.5f, 0.7f); hand.playerHand.controlHand.HapticShort(0.2f); Core.showUntil = Time.unscaledTime + 2f; }
-                }
-                else if (state == State.Active)
-                {
-                    if (owner == Owner.Game) { Guard("slowmo.stop", TimeManager.StopSlowMotion); Release("temple tap"); }
-                    else Release("temple tap");
-                }
-            }
         }
 
         internal static void Haptic(float k)
@@ -301,49 +247,63 @@ namespace Deadeye
             });
         }
 
-        // ------------------------------------------------------------------ critical hits during Deadeye
+        // ------------------------------------------------------------------ hits
+        // In slow-mo you move fast compared to the world, and the game turns that speed straight into damage and push.
+        // So any hit you land while time is slowed is brought back to what the same swing/throw/shot would do at normal speed.
         static bool applying;
+        sealed class Pending { public float before, intended; }
+        static readonly Dictionary<Creature, Pending> pending = new Dictionary<Creature, Pending>();
+
         static void OnNpcDamaged(Creature c, CollisionInstance hit, EventTime time)
         {
-            if (time != EventTime.OnEnd || hit == null || applying || !modEnabled) return;
-            Guard("crit", () =>
+            if (hit == null || applying) return;
+            Guard("hit", () =>
             {
                 bool gun = Guns.IsGunHit(hit, out bool playerGun);
-                if (gun) Guns.Jolt(c);                                   // bullets jolt, they don't launch
-                bool fromPlayer = PlayerSource(hit, out _) || playerGun;
+                bool fromPlayer = PlayerSource(hit) || playerGun;
+                float ts = Time.timeScale;
+                if (time == EventTime.OnStart)
+                {
+                    if (gun) { if (hit.damageStruct.pushLevel > 0) hit.damageStruct.pushLevel = 0; Guns.Calm(c, 3f); }
+                    if (fromPlayer && ts < 0.95f)
+                    {
+                        float k = Mathf.Clamp(ts * 1.6f, 0.4f, 1f);
+                        hit.damageStruct.damage *= k;
+                        hit.impactVelocity *= Mathf.Clamp(ts * 1.3f, 0.3f, 1f);
+                        if (hit.damageStruct.pushLevel > 1) hit.damageStruct.pushLevel = 1;
+                        pending[c] = new Pending { before = c.currentHealth, intended = Mathf.Max(0f, hit.damageStruct.damage) };
+                        Guns.Calm(c, gun ? 3f : 4.5f);
+                    }
+                    return;
+                }
+                // OnEnd
+                if (pending.TryGetValue(c, out var pd))
+                {
+                    pending.Remove(c);
+                    float lost = pd.before - c.currentHealth;
+                    if (!c.isKilled && lost > pd.intended + 0.5f) c.currentHealth = pd.before - pd.intended;   // the game used the raw number: give the rest back
+                }
                 if (!fromPlayer) return;
                 Marks.NotePlayerHit(c);
-                if (state != State.Active && !(state == State.Releasing && Marks.Releasing)) return;
-                float dmg = hit.damageStruct.damage;
+                if (state != State.Active || Level < 2) return;
                 var part = hit.damageStruct.hitRagdollPart;
+                if (part == null || c.isKilled) return;
                 applying = true;
-                try
-                {
-                    // level I: every hit in Deadeye lands harder
-                    if (dmg > 0.5f && !c.isKilled) c.Damage(dmg * 0.25f * StrikePower);
-                    if (Level >= 2 && part != null) Marks.TryCrit(c, part, hit.contactPoint, dmg, gun);
-                }
+                try { Marks.Crit(c, part, hit.contactPoint, hit.damageStruct.damage, gun); }
                 finally { applying = false; }
             });
         }
 
-        /// Damage from Deadeye itself (strikes, crits) - our own damage handler ignores it.
-        internal static void ApplyDamage(Creature c, CollisionInstance ci)
-        {
-            applying = true;
-            try { c.Damage(ci); } finally { applying = false; }
-        }
         internal static void ApplyDamage(Creature c, float amount)
         {
             applying = true;
             try { c.Damage(amount); } finally { applying = false; }
         }
 
-        internal static bool PlayerSource(CollisionInstance hit, out Item item)
+        internal static bool PlayerSource(CollisionInstance hit)
         {
-            item = null;
             var col = hit.sourceCollider; if (col == null) return false;
-            item = col.GetComponentInParent<Item>();
+            var item = col.GetComponentInParent<Item>();
             if (item != null)
             {
                 var h = item.mainHandler != null ? item.mainHandler : item.lastHandler;

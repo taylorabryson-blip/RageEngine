@@ -1,26 +1,22 @@
-# Deadeye 0.2.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.3.0 (Blade & Sorcery: Nomad)
 
-Red Dead style Deadeye. Time slows, the world turns amber, your heart pounds.
+Red Dead style Deadeye, with its own crystal and skill tree.
 
-## Turning it on
-- **Your slow-mo becomes Deadeye** (default). Your focus bar is the Deadeye core. Turn slow-mo off to let go.
-- **Temple tap:** an empty hand beside your head + trigger. Deadeye gets its own core (ring on the back of your left hand). Tap again to let go.
-- Pick one or both: Mod Options > Deadeye > Activate with.
+## Getting it
+- Skill tree **Deadeye** with three Deadeye crystal cores (small, normal, great). Infuse them like any crystal; in Sandbox, turn the skills on like the game's own trees.
+- If the tree can't load, everything is on, so the mod still works.
 
-## Levels
-- **I - Steady:** slow time, the Deadeye look and heartbeat, every hit lands 25% harder.
-- **II - Marked:** weak spots glow on the bodies of enemies you can see: head, throat, heart. Hit one in Deadeye for a critical. Kills and criticals refill the core.
-- **III - Mastery:** everything above, plus knees (drop him) and weapon hands (disarm).
-  - **Paint:** hold the spell/use button with anything in your hand and sweep it over the glowing spots. Each one you cross gets a red X (up to 6). Aim help pulls you onto the nearest spot and holds it.
-  - **Lock on:** throw anything and it flies to your next X. Arrows and bolts too.
-  - **Guns:** aim at a spot for a moment to paint it; every shot you fire in Deadeye goes to your next X.
-  - **Let go:** when Deadeye ends, every X left gets hit, one after another (with a gun, it fans the hammer).
+## Skills
+- **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core on your wrist (next to your health and focus).
+- **Cold Blood** (tier 1): kills and critical hits refill the core.
+- **Marked** (tier 2): lethal spots (head, neck, chest) show in red, injury spots (arms, legs) in yellow. Red hits kill, yellow hits cripple and disarm.
+- **Steady Hand** (tier 2): the core lasts half again as long.
+- **Mastery** (tier 3): hold the spell button and sweep what you're holding across enemies to mark them. Anything you throw or shoot locks on to your marks. Marks stay up for 4 seconds after Deadeye ends.
 
-## Guns (any gun mod)
-Bullets jolt NPCs instead of launching them across the room (Mod Options > Deadeye > Gun hits). Always on, in or out of Deadeye.
+Nothing is ever fired for you: only what you actually throw or shoot goes to a mark.
 
-## Colors
-World color, color strength, dark edges, weak spot color and painted X color are all in Mod Options > Deadeye. Your settings are saved in Deadeye_settings.txt.
+## Hits in slow-mo
+Anything you hit with while time is slowed hits like it would at normal speed (the game turns your extra speed into damage and push, so guns and punches sent NPCs flying).
 
-## With Rage Engine
-Works on its own. With Rage Engine installed every Deadeye strike and critical goes through Rage Engine's hit reactions, injuries and gore. Deadeye damage scales with the NPC's health, so it works with Rage Engine's NPC HP.
+## Settings (Mod Options > Deadeye)
+World, Enemy glow, Lethal spots, Injury spots, Marks, Dark edges, Heartbeat.

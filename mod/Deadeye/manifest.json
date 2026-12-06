@@ -1,8 +1,8 @@
 {
   "Name": "Deadeye",
-  "Description": "Red Dead style Deadeye for Blade & Sorcery: Nomad. Time slows, the world turns amber, your heart pounds.\nLevel I Steady: slow time and hit harder. Level II Marked: weak spots glow on every enemy's body (head, throat, heart) - hit them for criticals, kills and crits refill your core. Level III Mastery: hold the use button and sweep over weak spots to paint a red X on them (knees and weapon hands too), anything you throw locks on to your paints, every gunshot goes to your next X, and when Deadeye ends every paint left gets hit.\nUse your normal slow-mo (it becomes Deadeye) or tap your temple with an empty hand + trigger. Works with any weapon, bare hands, bows, throws and gun mods (bullets jolt NPCs instead of launching them).\nCustomize the world color, weak spot color and X color in Mod Options > Deadeye. Works on its own; with Rage Engine every strike gets its full hit reactions.",
+  "Description": "Red Dead style Deadeye with its own crystal and skill tree. Your slow-mo becomes Deadeye: the world goes dark, enemies light up with lethal spots in red and injury spots in yellow, and you move faster than the world. At Mastery, hold the spell button and sweep across enemies to mark them - anything you throw or shoot locks on. Settings: just the colors and effects (Mod Options > Deadeye). Works on its own or with Rage Engine.",
   "Author": "Rage Engine",
-  "ModVersion": "0.2.0",
+  "ModVersion": "0.3.0",
   "GameVersion": "1.0.0.0",
   "Thumbnail": "thumbnail.png"
 }

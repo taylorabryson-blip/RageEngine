@@ -97,57 +97,65 @@ namespace Deadeye
             return gun;
         }
 
-        // ------------------------------------------------------------------ no flying from bullets
-        static readonly Dictionary<Creature, float> joltUntil = new Dictionary<Creature, float>();
-        internal static void Jolt(Creature c)
+        // ------------------------------------------------------------------ no flying: for a moment after a hit, body parts can't move faster than a real hit would push them
+        sealed class CalmWin { public float until, cap; }
+        static readonly Dictionary<Creature, CalmWin> calm = new Dictionary<Creature, CalmWin>();
+        internal static void Calm(Creature c, float cap)
         {
-            if (c == null || DeadeyeScript.gunHits != "real") return;
-            joltUntil[c] = Time.unscaledTime + 0.45f;
+            if (c == null) return;
+            if (calm.TryGetValue(c, out var w)) { w.until = Time.unscaledTime + 0.4f; w.cap = Mathf.Min(w.cap, cap); }
+            else calm[c] = new CalmWin { until = Time.unscaledTime + 0.4f, cap = cap };
         }
 
         static readonly List<Creature> over = new List<Creature>();
         internal static void Fixed()
         {
-            if (joltUntil.Count == 0) return;
+            if (calm.Count == 0) return;
             over.Clear();
             float now = Time.unscaledTime;
-            foreach (var kv in joltUntil)
+            foreach (var kv in calm)
             {
                 var c = kv.Key;
-                if (c == null || now > kv.Value || c.ragdoll == null || c.ragdoll.parts == null) { over.Add(c); continue; }
-                // a bullet hit may jolt a body ~3 m/s at most; any more came from a gun mod's huge push
-                const float Cap = 3.2f, SpinCap = 10f;
+                if (c == null || now > kv.Value.until || c.ragdoll == null || c.ragdoll.parts == null) { over.Add(c); continue; }
+                float cap = kv.Value.cap, spin = cap * 3f;
                 foreach (var p in c.ragdoll.parts)
                 {
                     if (p == null || p.physicBody == null) continue;
                     var pb = p.physicBody;
                     Vector3 v = pb.velocity;
-                    if (v.sqrMagnitude > Cap * Cap) pb.velocity = v.normalized * Cap;
+                    if (v.sqrMagnitude > cap * cap) pb.velocity = v.normalized * cap;
                     Vector3 w = pb.angularVelocity;
-                    if (w.sqrMagnitude > SpinCap * SpinCap) pb.angularVelocity = w.normalized * SpinCap;
+                    if (w.sqrMagnitude > spin * spin) pb.angularVelocity = w.normalized * spin;
                 }
             }
-            foreach (var c in over) joltUntil.Remove(c);
+            foreach (var c in over) calm.Remove(c);
         }
 
-        // ------------------------------------------------------------------ trigger pulls on a gun you hold
+        // ------------------------------------------------------------------ trigger pulls on a gun you hold (so we know a ray gun's hit is yours)
         static readonly bool[] was = new bool[2];
+        internal static float LastShot => lastPlayerShot;
         internal static void Tick()
         {
             var pl = Player.local; if (pl == null || pl.creature == null) return;
             for (int s = 0; s < 2; s++)
             {
                 var h = s == 0 ? pl.creature.handRight : pl.creature.handLeft;
-                bool down = false; Item gun = null;
+                bool down = false;
                 if (h != null && h.playerHand != null && h.playerHand.controlHand != null && h.grabbedHandle != null && h.grabbedHandle.item != null && IsGun(h.grabbedHandle.item))
-                { gun = h.grabbedHandle.item; down = h.playerHand.controlHand.usePressed; }
-                if (down && !was[s])
-                {
-                    lastPlayerShot = Time.unscaledTime;
-                    if (DeadeyeScript.state == DeadeyeScript.State.Active) Marks.GunShot(pl, gun);
-                }
+                    down = h.playerHand.controlHand.usePressed;
+                if (down && !was[s]) lastPlayerShot = Time.unscaledTime;
                 was[s] = down;
             }
+        }
+
+        /// A new fast projectile that just left the barrel of a gun you're holding (gun mods spawn bullets with no thrower).
+        internal static bool FromPlayersGun(Item it)
+        {
+            if (it == null || it.physicBody == null) return false;
+            if (Time.unscaledTime - lastPlayerShot > 0.5f) return false;
+            var g = HeldGun(Player.local != null ? Player.local.creature : null); if (g == null || it == g) return false;
+            Barrel(g, out var o, out _);
+            return Vector3.Distance(it.transform.position, o) < 3f && it.physicBody.velocity.sqrMagnitude > 400f;
         }
     }
 }

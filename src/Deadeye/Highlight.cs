@@ -1,0 +1,263 @@
+// Deadeye - lights up enemies on their actual bodies: the whole body glows, lethal zones (head, neck, chest) in red,
+// injury zones (arms, legs) in yellow. Each zone is a copy of the NPC's own skinned meshes drawn over him with an unlit
+// colour; in a zone's copy, every bone outside the zone is swapped for a zero-size stand-in, so those parts shrink away and
+// only the zone is left. No mesh data is read, so it works on any NPC, clothes and armour included.
+using System.Collections.Generic;
+using ThunderRoad;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Deadeye
+{
+    internal static class Highlight
+    {
+        enum Zone { None = 0, Lethal = 1, Injury = 2 }
+
+        sealed class Copy { public SkinnedMeshRenderer src, glow, lethal, injury; }
+        sealed class Lit
+        {
+            public Creature c; public readonly List<Copy> copies = new List<Copy>();
+            public readonly List<Transform> stubs = new List<Transform>();
+            public bool visible; public float nextLos; public float weight;     // weight: fades in/out
+        }
+
+        static readonly Dictionary<Creature, Lit> lit = new Dictionary<Creature, Lit>();
+        static Material glowMat, lethalMat, injuryMat;
+        static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+        const int MaxLit = 8;
+        static float nextScan;
+
+        static Material Make(string n, int queue)
+        {
+            var sh = Shader.Find("Universal Render Pipeline/Unlit");
+            bool urp = sh != null && sh.isSupported;
+            if (!urp) sh = Shader.Find("Sprites/Default");
+            var m = new Material(sh) { name = "Deadeye_" + n, renderQueue = queue };
+            if (urp)
+            {
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.SetFloat("_Cull", 2f);                                   // back faces off
+                m.SetFloat("_ZTest", (float)CompareFunction.LessEqual);    // only where the NPC is actually seen
+            }
+            return m;
+        }
+
+        static void Ensure()
+        {
+            if (glowMat != null) return;
+            // drawn after the darkened world (queue 4000) so they stay bright
+            glowMat = Make("Glow", 4010); lethalMat = Make("Lethal", 4012); injuryMat = Make("Injury", 4011);
+        }
+
+        static bool Skip(SkinnedMeshRenderer r)
+        {
+            if (r == null || r.sharedMesh == null) return true;
+            string n = r.name.ToLowerInvariant();
+            return n.Contains("eye") || n.Contains("lash") || n.Contains("brow") || n.Contains("teeth") || n.Contains("tongue") || n.Contains("deadeye");
+        }
+
+        // ------------------------------------------------------------------ build the copies for one NPC
+        static Lit Build(Creature c)
+        {
+            var rd = c.ragdoll; if (rd == null || rd.parts == null) return null;
+            Ensure();
+            // which body part owns each mesh bone
+            var owner = new Dictionary<Transform, Zone>();
+            RagdollPart chest = null;
+            foreach (var p in rd.parts) if (p != null && p.type == RagdollPart.Type.Torso && (chest == null || p.transform.position.y > chest.transform.position.y)) chest = p;
+            foreach (var p in rd.parts)
+            {
+                if (p == null || p.meshBone == null) continue;
+                Zone z;
+                var t = p.type;
+                if (t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck || p == chest) z = Zone.Lethal;
+                else if (t == RagdollPart.Type.Torso) z = Zone.None;
+                else z = Zone.Injury;
+                owner[p.meshBone] = z;
+            }
+            if (owner.Count == 0) return null;
+
+            var L = new Lit { c = c };
+            var stubFor = new Dictionary<Transform, Transform>();
+            Transform Stub(Transform bone)
+            {
+                if (stubFor.TryGetValue(bone, out var s)) return s;
+                var go = new GameObject("Deadeye_Stub");
+                s = go.transform; s.SetParent(bone, false); s.localPosition = Vector3.zero; s.localRotation = Quaternion.identity; s.localScale = Vector3.zero;
+                stubFor[bone] = s; L.stubs.Add(s);
+                return s;
+            }
+            Zone ZoneOf(Transform b)
+            {
+                for (var t = b; t != null && t != c.transform; t = t.parent) if (owner.TryGetValue(t, out var z)) return z;
+                return Zone.None;
+            }
+
+            foreach (var src in c.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                if (Skip(src)) continue;
+                var bones = src.bones; if (bones == null || bones.Length == 0) continue;
+                var zones = new Zone[bones.Length];
+                bool anyL = false, anyI = false;
+                for (int i = 0; i < bones.Length; i++) { zones[i] = bones[i] != null ? ZoneOf(bones[i]) : Zone.None; anyL |= zones[i] == Zone.Lethal; anyI |= zones[i] == Zone.Injury; }
+
+                var cp = new Copy { src = src };
+                cp.glow = Clone(src, bones, glowMat);
+                if (anyL)
+                {
+                    var b = new Transform[bones.Length];
+                    for (int i = 0; i < bones.Length; i++) b[i] = zones[i] == Zone.Lethal || bones[i] == null ? bones[i] : Stub(bones[i]);
+                    cp.lethal = Clone(src, b, lethalMat);
+                }
+                if (anyI)
+                {
+                    var b = new Transform[bones.Length];
+                    for (int i = 0; i < bones.Length; i++) b[i] = zones[i] == Zone.Injury || bones[i] == null ? bones[i] : Stub(bones[i]);
+                    cp.injury = Clone(src, b, injuryMat);
+                }
+                L.copies.Add(cp);
+            }
+            return L.copies.Count > 0 ? L : null;
+        }
+
+        static SkinnedMeshRenderer Clone(SkinnedMeshRenderer src, Transform[] bones, Material mat)
+        {
+            var go = new GameObject("Deadeye_" + mat.name);
+            var t = go.transform; t.SetParent(src.transform.parent, false);
+            t.localPosition = src.transform.localPosition; t.localRotation = src.transform.localRotation; t.localScale = src.transform.localScale;
+            var r = go.AddComponent<SkinnedMeshRenderer>();
+            r.sharedMesh = src.sharedMesh;
+            r.rootBone = src.rootBone;
+            r.bones = bones;
+            int n = Mathf.Max(1, src.sharedMesh.subMeshCount);
+            var mats = new Material[n]; for (int i = 0; i < n; i++) mats[i] = mat;
+            r.sharedMaterials = mats;
+            r.updateWhenOffscreen = true;
+            r.quality = src.quality;
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.enabled = false;
+            return r;
+        }
+
+        static void Destroy(Lit L)
+        {
+            foreach (var cp in L.copies)
+            {
+                if (cp.glow != null) Object.Destroy(cp.glow.gameObject);
+                if (cp.lethal != null) Object.Destroy(cp.lethal.gameObject);
+                if (cp.injury != null) Object.Destroy(cp.injury.gameObject);
+            }
+            foreach (var s in L.stubs) if (s != null) Object.Destroy(s.gameObject);
+        }
+
+        internal static void Forget(Creature c)
+        {
+            if (c == null || !lit.TryGetValue(c, out var L)) return;
+            Destroy(L); lit.Remove(c);
+        }
+        internal static void ClearAll()
+        {
+            foreach (var L in lit.Values) Destroy(L);
+            lit.Clear();
+        }
+
+        internal static bool IsVisible(Creature c) => c != null && lit.TryGetValue(c, out var L) && L.visible;
+
+        // ------------------------------------------------------------------ every frame
+        internal static void Late(bool active, float fade)
+        {
+            var pl = Player.local;
+            if (pl == null || pl.creature == null || pl.head == null || pl.head.cam == null) return;
+            var cam = pl.head.cam.transform; float now = Time.unscaledTime, dt = Time.unscaledDeltaTime;
+            int level = DeadeyeScript.Level;
+
+            if (active && now >= nextScan) { nextScan = now + 0.25f; Scan(pl, cam); }
+
+            Color g = DeadeyeScript.GlowColor(), le = DeadeyeScript.LethalColor(), inj = DeadeyeScript.InjuryColor();
+            bool glowOn = g.a > 0f;
+            List<Creature> dead = null;
+            foreach (var kv in lit)
+            {
+                var L = kv.Value; var c = kv.Key;
+                if (c == null || c.isKilled || !c.gameObject.activeInHierarchy) { (dead ??= new List<Creature>()).Add(c); continue; }
+                float want = active && L.visible ? 1f : 0f;
+                L.weight = Mathf.MoveTowards(L.weight, want, dt * 5f);
+                float w = L.weight * fade;
+                bool show = w > 0.01f;
+                foreach (var cp in L.copies)
+                {
+                    if (cp.src == null) continue;
+                    bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
+                    Set(cp.glow, show && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.42f * w), cp.src);
+                    Set(cp.lethal, show && srcOn && level >= 2, new Color(le.r, le.g, le.b, 0.78f * w), cp.src);
+                    Set(cp.injury, show && srcOn && level >= 2, new Color(inj.r, inj.g, inj.b, 0.66f * w), cp.src);
+                }
+            }
+            if (dead != null) foreach (var c in dead) { if (lit.TryGetValue(c, out var L)) Destroy(L); lit.Remove(c); }
+        }
+
+        static void Set(SkinnedMeshRenderer r, bool on, Color col, SkinnedMeshRenderer src)
+        {
+            if (r == null) return;
+            if (r.enabled != on) r.enabled = on;
+            if (!on) return;
+            r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", col); mpb.SetColor("_Color", col); r.SetPropertyBlock(mpb);
+            // faces move with blend shapes: copy them so the overlay sits exactly on the face
+            var m = src.sharedMesh; int n = m != null ? m.blendShapeCount : 0;
+            for (int i = 0; i < n; i++) r.SetBlendShapeWeight(i, src.GetBlendShapeWeight(i));
+        }
+
+        // ------------------------------------------------------------------ who gets lit: enemies you can see, any distance
+        static void Scan(Player pl, Transform cam)
+        {
+            var all = Creature.allActive; if (all == null) return;
+            Vector3 cp = cam.position, fwd = cam.forward;
+            int me = pl.creature.factionId;
+            foreach (var c in all)
+            {
+                if (c == null || c.isPlayer || c.isKilled || !c.loaded || c.factionId == me || c.ragdoll == null || c.ragdoll.headPart == null) continue;
+                Vector3 hp = c.ragdoll.headPart.transform.position, d = hp - cp; float dist = d.magnitude;
+                bool inView = Vector3.Dot(fwd, d / Mathf.Max(0.01f, dist)) > 0.2f;
+                lit.TryGetValue(c, out var L);
+                if (L == null)
+                {
+                    if (!inView || lit.Count >= MaxLit) continue;
+                    DeadeyeScript.Guard("highlight.build", () => { L = Build(c); });
+                    if (L == null) continue;
+                    lit[c] = L;
+                }
+                if (!inView) { L.visible = false; continue; }
+                if (now() >= L.nextLos) { L.nextLos = now() + 0.25f; L.visible = Sight.Clear(cp + fwd * 0.25f, c, dist); }
+            }
+        }
+        static float now() => Time.unscaledTime;
+    }
+
+    /// Can you see this NPC? Checks the head and the chest, so half-cover still counts.
+    internal static class Sight
+    {
+        internal static bool Clear(Vector3 from, Creature c, float dist)
+        {
+            if (c.ragdoll == null || c.ragdoll.headPart == null) return false;
+            if (Line(from, c.ragdoll.headPart.transform.position, c, dist)) return true;
+            foreach (var p in c.ragdoll.parts) if (p != null && p.type == RagdollPart.Type.Torso && Line(from, p.transform.position, c, dist)) return true;
+            return false;
+        }
+        static bool Line(Vector3 from, Vector3 to, Creature c, float dist)
+        {
+            if (!Physics.Linecast(from, to, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
+            if (hit.distance > Vector3.Distance(from, to) - 0.5f) return true;
+            var hc = hit.collider.GetComponentInParent<Creature>();
+            if (hc == c) return true;
+            if (hc != null && hc.isPlayer) return true;
+            var it = hit.collider.GetComponentInParent<Item>();
+            if (it != null && ((it.mainHandler != null && it.mainHandler.creature != null && it.mainHandler.creature.isPlayer) || it.isFlying)) return true;
+            return false;
+        }
+    }
+}

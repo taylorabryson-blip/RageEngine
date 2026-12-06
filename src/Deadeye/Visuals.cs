@@ -129,7 +129,7 @@ namespace Deadeye
             });
             backMat = Make("CoreBack", false, 3996, backTex);
             fullMat = Make("ChamberFull", false, 3998, fullTex);
-            emptyMat = Make("ChamberEmpty", false, 3997, emptyTex);
+            emptyMat = Make("ChamberEmpty", false, 4019, emptyTex);
             // weak spot highlight: a soft glowing patch laid over the body part (additive, like Red Dead's lit-up crit zones)
             glowTex = Draw("Glow", (u, v) =>
             {
@@ -140,9 +140,9 @@ namespace Deadeye
             });
             glowMat = Make("Glow", false, 3985, glowTex, true);
             screenMat = Make("Screen", true, 4000, vignetteTex);
-            dotMat = Make("Spot", false, 3990, dotTex);
-            xMat = Make("Paint", false, 3995, xTex);
-            lineMat = Make("Streak", false, 3992, null);
+            dotMat = Make("Spot", false, 4018, dotTex);
+            xMat = Make("Paint", false, 4020, xTex);
+            lineMat = Make("Streak", false, 4016, null);
         }
 
         internal static void SettingsChanged() { if (vignetteTex != null) BuildVignette(); }
@@ -198,7 +198,7 @@ namespace Deadeye
                 screen.localPosition = Vector3.zero; screen.localRotation = Quaternion.identity; screen.localScale = Vector3.one * 0.22f;
             }
             screenR.enabled = true;
-            float s = 0.8f; float.TryParse(DeadeyeScript.colorStrength, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s);
+            float s = 1f;
             var tint = Color.Lerp(Color.white, DeadeyeScript.WorldTint(), s);
             float a = Mathf.SmoothStep(0f, 1f, k);
             if (urp) SetColor(screenMat, new Color(tint.r * a, tint.g * a, tint.b * a, a));
@@ -322,63 +322,75 @@ namespace Deadeye
             }
         }
 
-        // ------------------------------------------------------------------ the Deadeye core on the back of your left hand: a revolver cylinder
-        const int Chambers = 6;
-        static Transform coreRoot; static Renderer backR; static readonly Renderer[] fullR = new Renderer[Chambers], emptyR = new Renderer[Chambers];
-        static Transform[] chamberT = new Transform[Chambers];
-        static float coreSpin, shownSpin, lastValue = -1f;
+        // ------------------------------------------------------------------ the Deadeye core on your wrist, under the game's own health/focus
+        // Shown exactly when the game shows your wrist stats (the game's WristStats component, read by name), as a row of
+        // small diamonds that empty as Deadeye drains.
+        const int Pips = 6;
+        static readonly Quad[] pips = new Quad[Pips];
+        static bool pipsShown;
+        static readonly List<MonoBehaviour> wrists = new List<MonoBehaviour>();
+        static System.Reflection.FieldInfo shownF, distF;
+        static Creature wristOwner; static float nextWristFind;
 
-        static Renderer CoreQuad(string name, Material m, Transform parent)
+        static void FindWrists(Creature pc)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = name;
-            Object.Destroy(go.GetComponent<Collider>());
-            var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
-            go.transform.SetParent(parent, false);
-            return r;
-        }
-
-        static void BuildCore()
-        {
-            EnsureAssets();
-            var go = new GameObject("Deadeye_Core"); go.transform.SetParent(Root(), false); coreRoot = go.transform;
-            backR = CoreQuad("Back", backMat, coreRoot); backR.transform.localScale = Vector3.one * 0.07f;
-            for (int i = 0; i < Chambers; i++)
+            if (pc == wristOwner && (wrists.Count > 0 || Time.unscaledTime < nextWristFind)) return;
+            wristOwner = pc; wrists.Clear(); nextWristFind = Time.unscaledTime + 5f;
+            foreach (var mb in pc.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                var holder = new GameObject("Chamber" + i).transform; holder.SetParent(coreRoot, false);
-                float ang = (90f - 360f * i / Chambers) * Mathf.Deg2Rad;
-                holder.localPosition = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), -0.001f) * 0.021f;
-                chamberT[i] = holder;
-                emptyR[i] = CoreQuad("Empty", emptyMat, holder); emptyR[i].transform.localScale = Vector3.one * 0.016f;
-                fullR[i] = CoreQuad("Full", fullMat, holder); fullR[i].transform.localScale = Vector3.one * 0.016f; fullR[i].transform.localPosition = new Vector3(0f, 0f, -0.0005f);
+                if (mb == null || mb.GetType().Name != "WristStats") continue;
+                wrists.Add(mb);
+                if (shownF == null) { shownF = mb.GetType().GetField("isShown"); distF = mb.GetType().GetField("distanceFromEyes"); }
             }
         }
 
-        internal static void Meter(float value, bool show)
+        static bool WristUp(Player pl, out Vector3 wrist, out float dist)
+        {
+            wrist = default; dist = 0.25f;
+            FindWrists(pl.creature);
+            foreach (var w in wrists)
+            {
+                if (w == null || !w.isActiveAndEnabled) continue;
+                bool shown = shownF != null && (bool)shownF.GetValue(w);
+                if (!shown) continue;
+                wrist = w.transform.position; if (distF != null) dist = (float)distF.GetValue(w);
+                return true;
+            }
+            if (wrists.Count > 0 && shownF != null) return false;
+            // no WristStats found: same rule the game uses - wrist within 31 cm of your eyes and turned toward them
+            var cam = pl.head.cam.transform;
+            foreach (var h in new[] { pl.creature.handLeft, pl.creature.handRight })
+            {
+                if (h == null) continue;
+                Vector3 to = cam.position - h.transform.position;
+                if (to.magnitude > 0.31f) continue;
+                if (Vector3.Angle(-h.PalmDir, to) < 40f || Vector3.Angle(h.PalmDir, to) < 40f) { wrist = h.transform.position; return true; }
+            }
+            return false;
+        }
+
+        internal static void Wrist(float value, bool owned)
         {
             var pl = Player.local;
-            show &= DeadeyeScript.modEnabled && DeadeyeScript.wristCore && pl != null && pl.creature != null && pl.creature.handLeft != null && pl.head != null && pl.head.cam != null;
-            if (!show) { if (coreRoot != null && coreRoot.gameObject.activeSelf) coreRoot.gameObject.SetActive(false); lastValue = -1f; return; }
-            if (coreRoot == null) BuildCore();
-            coreRoot.gameObject.SetActive(true);
-            var cam = pl.head.cam.transform; var hand = pl.creature.handLeft;
-            Vector3 pos = hand.transform.position - hand.PalmDir * 0.05f;
-            // the cylinder turns a click each time a chamber empties or fills, like a revolver
-            int full = Mathf.Clamp(Mathf.CeilToInt(value * Chambers - 0.001f), 0, Chambers);
-            if (lastValue >= 0f && full != Mathf.Clamp(Mathf.CeilToInt(lastValue * Chambers - 0.001f), 0, Chambers)) coreSpin += 60f;
-            lastValue = value;
-            shownSpin = Mathf.MoveTowards(shownSpin, coreSpin, Time.unscaledDeltaTime * 700f);
-            coreRoot.position = pos;
-            coreRoot.rotation = Quaternion.LookRotation(pos - cam.position, cam.up) * Quaternion.Euler(0f, 0f, shownSpin);
-            var mc = DeadeyeScript.MarkColor();
-            Tint(backR, new Color(0.07f, 0.06f, 0.06f, 0.85f));
-            for (int i = 0; i < Chambers; i++)
+            bool show = owned && pl != null && pl.creature != null && pl.head != null && pl.head.cam != null;
+            Vector3 wrist = default; float dist = 0.25f;
+            if (show) show = WristUp(pl, out wrist, out dist);
+            if (!show) { if (pipsShown) { foreach (var q in pips) if (q != null && q.t != null) q.t.gameObject.SetActive(false); pipsShown = false; } return; }
+            var cam = pl.head.cam.transform;
+            Vector3 dir = (wrist - cam.position).normalized;
+            Vector3 centre = cam.position + dir * Mathf.Max(0.18f, dist) - cam.up * 0.032f;      // just under the game's own bars
+            Vector3 right = Vector3.Cross(cam.up, dir).normalized;
+            var col = DeadeyeScript.LethalColor();
+            for (int i = 0; i < Pips; i++)
             {
-                float fill = Mathf.Clamp01(value * Chambers - i);              // the last chamber dims as it drains
-                fullR[i].enabled = fill > 0.01f;
-                if (fill > 0.01f) Tint(fullR[i], new Color(mc.r, mc.g, mc.b, 0.25f + 0.75f * fill));
-                fullR[i].transform.localScale = Vector3.one * 0.016f * (0.7f + 0.3f * fill);
-                Tint(emptyR[i], new Color(mc.r * 0.55f, mc.g * 0.55f, mc.b * 0.55f, 0.6f));
+                if (pips[i] == null || pips[i].t == null) pips[i] = Get(0);
+                pips[i].t.gameObject.SetActive(true);
+                float fill = Mathf.Clamp01(value * Pips - i);
+                Vector3 p = centre + right * ((i - (Pips - 1) * 0.5f) * 0.011f);
+                var c = fill > 0.01f ? new Color(col.r, col.g, col.b, 0.35f + 0.65f * fill) : new Color(0.15f, 0.15f, 0.15f, 0.5f);
+                Place(pips[i], p, 0.0085f, c, cam, 0f);
             }
+            pipsShown = true;
         }
 
         internal static void Teardown()

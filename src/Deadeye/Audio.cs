@@ -107,50 +107,21 @@ namespace Deadeye
         }
     }
 
-    /// The Deadeye core: with the temple tap it is Deadeye's own meter; with the game's slow-mo it is your focus.
+    /// The Deadeye core: its own meter (shown on your wrist next to health and focus). It drains while Deadeye is on;
+    /// kills and critical hits (Cold Blood) refill it, and it slowly refills by itself.
     internal static class Core
     {
         internal static float Value = 1f;
         internal static float showUntil;
 
-        static Mana M => Player.local != null && Player.local.creature != null ? Player.local.creature.mana : null;
-        static bool FocusIsCore => DeadeyeScript.owner == DeadeyeScript.Owner.Game || (DeadeyeScript.owner == DeadeyeScript.Owner.None && !DeadeyeScript.UseTempleTap);
-
-        internal static float Shown
-        {
-            get
-            {
-                if (FocusIsCore)
-                {
-                    var m = M; if (m == null) return 0f;
-                    float max = m.MaxFocus; return max > 0f ? Mathf.Clamp01(m.currentFocus / max) : 0f;
-                }
-                return DeadeyeScript.InfiniteCore ? 1f : Value;
-            }
-        }
-
         internal static void Tick(bool active)
         {
             float dt = Time.unscaledDeltaTime;
-            if (active && DeadeyeScript.owner == DeadeyeScript.Owner.Own) { if (!DeadeyeScript.InfiniteCore) Value -= dt / DeadeyeScript.CoreSeconds; }
-            else if (!active) Value += dt / 60f;              // a full core refills on its own in a minute
+            if (active) Value -= dt / (DeadeyeScript.CoreSeconds * (DeadeyeScript.SteadyHand ? 1.5f : 1f));
+            else Value += dt / 75f;
             Value = Mathf.Clamp01(Value);
         }
 
-        internal static void Add(float g)
-        {
-            showUntil = Time.unscaledTime + 2.5f;
-            if (FocusIsCore) { var m = M; if (m != null) { float max = m.MaxFocus; if (max > 0f) m.currentFocus = Mathf.Min(max, m.currentFocus + g * max); } }
-            else Value = Mathf.Clamp01(Value + g);
-        }
-
-        internal static void Spend(float g)
-        {
-            if (DeadeyeScript.InfiniteCore && !FocusIsCore) return;
-            if (FocusIsCore) { var m = M; if (m != null) { float max = m.MaxFocus; if (max > 0f && !Mana.infiniteFocus) m.currentFocus = Mathf.Max(0f, m.currentFocus - g * max); } }
-            else Value = Mathf.Max(0f, Value - g);
-        }
-
-        internal static void OnBegin() { showUntil = Time.unscaledTime + 1f; }
+        internal static void Add(float g) { showUntil = Time.unscaledTime + 2.5f; Value = Mathf.Clamp01(Value + g); }
     }
 }
