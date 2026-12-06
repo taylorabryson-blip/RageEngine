@@ -246,8 +246,10 @@ namespace RageEngine
             if (s.blind42)
             {
                 var pc = Player.local != null ? Player.local.creature : null;
-                bool close = pc != null && (pc.transform.position - c.transform.position).sqrMagnitude < 1.4f * 1.4f;
-                if (close && now >= s.nextBlindSwing42) { s.nextBlindSwing42 = now + Random.Range(1.2f, 2.5f); SetMelee(s, true, now + 1f); }
+                // 0.61: he can't see - he doesn't walk anywhere. He stands where he is, holds his face, and only lashes out at you if you're right on him.
+                bool close = pc != null && (pc.transform.position - c.transform.position).sqrMagnitude < 0.9f * 0.9f;
+                Guard("blind.still", () => { var mv = s.move54 ?? c.brain.instance?.GetModule<BrainModuleMove>(false); if (mv != null) mv.allowMove = false; if (c.locomotion != null) c.locomotion.allowMove = false; });
+                if (close && now >= s.nextBlindSwing42) { s.nextBlindSwing42 = now + Random.Range(1.5f, 3f); SetMelee(s, true, now + 0.8f); }
                 else if (!close && now >= s.meleeOffUntil - 0.2f) SetMelee(s, false, now + 2f);
                 Guard("blind.parry", () => { var d = c.brain.instance?.GetModule<BrainModuleDefense>(false); if (d != null) d.parryEnabled = false; });
                 if (head != null && !s.clutching && now >= s.nextJawHold42 && Random.value < 0.15f)

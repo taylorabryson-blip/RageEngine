@@ -1,5 +1,13 @@
 # Rage Engine changelog
 
+## 0.61
+- **NPCs actually shoot:** gunners now fire every gun. If a gun mod only listens to the player's trigger, the NPC fires it anyway, with the gun's own shot sound and muzzle flash (or a real gunshot), its kick, and a real bullet path that hurts you where it lands.
+- **Guns stop flinging people:** shots from guns that shove bodies with their own code are caught too, and bodies stay put, alive or dead.
+- **Guns aren't instant kills:** one bullet takes about a fifth of a man's health in a limb, a third in the body and most of it in the head. Bullets wound and bleed, they don't blow men apart.
+- **Natural pickups:** a disarmed NPC steps up to a weapon at his feet, bends down and his hand reaches the grip. Weapons don't fly to him anymore, and he goes for them less often.
+- **Real anatomy for organs:** organs come from what's actually behind the wound. Hitting a shoulder, collarbone, hip or side gives flesh, not a spleen. Heart and lungs sit behind the ribs, liver on his right, spleen and stomach on his left, kidneys at the back, guts low in the belly.
+- **Blind means still:** with both eyes gone, an NPC stops walking and stands where he is holding his face. He only lashes out if you're right on him.
+
 ## 0.60
 - **Guns don't knock NPCs back:** a bullet from any gun, mod guns included, still wounds, breaks bones and kills, but it no longer throws a man across the room, alive or dead. He flinches and keeps his feet unless the shot drops him.
 - **NPCs use guns:** some fighters carry a gun instead of their weapon. They raise it, aim, take their time and fire in short bursts, then fight with it like any weapon once you're close. Any gun in your game works, mod guns included, and any NPC who picks a gun up off the floor can shoot it too. (NPCs tab, "NPC guns": Off, Some or Lots. Some is the default.)

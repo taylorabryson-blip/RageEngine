@@ -263,6 +263,7 @@ namespace RageEngine
             var chest = ChestPart(c) ?? part;
             Vector3 p = hit.contactPoint;
             if (Vector3.Dot(p - chest.transform.position, c.transform.up) > 0.02f) return;                 // only low on the belly
+            if (OrganAt49(c, chest, p, 1) == null) return;                                                // 0.61: not from a hip or a flank
             if (Random.value > 0.35f + 0.25f * (severity - 0.9f)) return;
             s.gutsOut44 = true;
             int n = perfMode == "p" ? 6 : 10;
@@ -286,7 +287,7 @@ namespace RageEngine
             s.bleedRate += 0.6f * bleedingRate; s.pain = 1f;
             StartClutch(s, part, p, null, false, true); if (s.clutching) s.clutchUntil = Time.time + 5f;
             Scream(s, true);
-            if (severity >= 1.5f) SpawnGoreModels(p, c.transform.forward + Vector3.down * 0.3f, Random.value < 0.5f ? "RE_Organ_Liver" : "RE_Organ_Kidney", 1, organMat44(Random.value < 0.5f ? "RE_Organ_Liver" : "RE_Organ_Kidney"), 0.4f, c);
+            if (severity >= 1.5f) { string o2 = OrganAt49(c, chest, p + c.transform.up * 0.06f, 1); if (o2 != null && o2 != "RE_Organ_Gut" && o2 != "RE_Organ_Intestine") SpawnGoreModels(p, c.transform.forward + Vector3.down * 0.3f, o2, 1, organMat44(o2), 0.4f, c); }   // 0.61: what's next to the wound
             Log($"{WhoIs(s)}: GUTTED - his insides come out");
         }
 

@@ -65,6 +65,8 @@ namespace RageEngine
             if (hit == null) return false;
             float v = hit.impactVelocity.magnitude;
             var col = hit.sourceCollider;
+            bool playerGun = PlayerGun61();
+            if (col == null && playerGun) return true;                                                  // 0.61: a gun in your hand and a hit with no source = your shot
             if (col == null) return v > 45f || hit.damageStruct.damageType == DamageType.Pierce && hit.damageStruct.damage > 0f && v < 0.01f;   // ray guns report no collider
             var it = col.GetComponentInParent<Item>();
             if (it == null) return v > 60f;
@@ -73,29 +75,73 @@ namespace RageEngine
             var ai = d != null ? d.moduleAI : null;
             if (ai != null && (ai.primaryClass == ItemModuleAI.WeaponClass.Arrow || ai.primaryClass == ItemModuleAI.WeaponClass.Bolt)) return false;   // arrows push like arrows
             if (it.mainHandler != null) return false;
+            if (playerGun && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && v > 12f && it.data != null && it.data.type != ItemData.Type.Weapon) return true;   // 0.61: whatever your gun sends out
             if (d != null && (Has60(d.id, BulletWords60) || Has60(d.displayName, BulletWords60)) && !Has60(d.id, new[] { "fireball", "snowball", "ballista" })) return true;
             return v > 55f;
         }
 
         // ================================================================== no knockback
+        static int pgFrame61 = -1; static bool pgLast61;
+        static bool PlayerGun61()
+        {
+            if (pgFrame61 == Time.frameCount) return pgLast61;
+            pgFrame61 = Time.frameCount; pgLast61 = false;
+            var pc = Player.local != null ? Player.local.creature : null;
+            if (pc == null) return false;
+            foreach (var h in new[] { pc.handLeft, pc.handRight })
+                if (h != null && h.grabbedHandle != null && IsGun60(h.grabbedHandle.item)) { pgLast61 = true; break; }
+            return pgLast61;
+        }
+
+        /// The most one bullet takes off him: a head shot about 70% of his health, the body a third, a limb a fifth.
+        internal static float GunCap61(Creature c, RagdollPart part)
+        {
+            float max = Mathf.Max(1f, c.maxHealth);
+            if (part == null) return max * 0.33f;
+            if (part.type == RagdollPart.Type.Head || part.type == RagdollPart.Type.Neck) return max * 0.7f;
+            if (part.type == RagdollPart.Type.Torso) return max * 0.33f;
+            return max * 0.2f;
+        }
+
+        /// After the hit: if the gun took off more than a bullet should (its own code, not the game's), give it back.
+        internal static void GunAfter61(NpcState s, RagdollPart part)
+        {
+            var c = s.creature;
+            if (c == null || c.isKilled || s.gunHpBefore61 <= 0f) return;
+            float floor = s.gunHpBefore61 - GunCap61(c, part);
+            if (c.currentHealth < floor) c.currentHealth = Mathf.Max(floor, 0.5f);
+            s.gunHpBefore61 = 0f;
+        }
         void GunHitStart60(CollisionInstance hit)
         {
             if (!IsGunHit60(hit)) return;
             hit.damageStruct.pushLevel = 0;                                                             // the game's own push
             var part = hit.damageStruct.hitRagdollPart;
-            if (part != null && part.ragdoll != null && TryGet(part.ragdoll.creature, out var s)) { s.gunCalm60 = Time.time + 0.35f; s.gunShot60 = Time.frameCount; }
+            if (part != null && part.ragdoll != null && TryGet(part.ragdoll.creature, out var s))
+            {
+                s.gunCalm60 = Time.time + 0.45f; s.gunShot60 = Time.frameCount;
+                var c = s.creature;
+                s.gunHpBefore61 = c.currentHealth;
+                float cap = GunCap61(c, part);
+                if (hit.damageStruct.damage > cap) hit.damageStruct.damage = cap;                          // 0.61: a bullet hurts - it doesn't one-shot a man in the arm
+            }
         }
 
         /// Every frame: anyone just shot keeps his body where it was - no part flies faster than he could move it himself.
         void GunCalm60()
         {
             float now = Time.time;
+            bool pg = PlayerGun61();
             for (int i = 0; i < MaxTracked; i++)
             {
                 var s = pool[i];
+                // 0.61: some guns shove the body with their own code, no hit at all - with a gun in your hand, a sudden fling is that
+                if (pg && s.active && s.gunCalm60 <= now && s.creature != null && s.creature.ragdoll != null && s.creature.ragdoll.parts != null && now - s.heldAt49 > 1.5f)
+                    foreach (var p in s.creature.ragdoll.parts)
+                        if (p != null && p.physicBody != null && (p.type == RagdollPart.Type.Torso || p.type == RagdollPart.Type.Head) && p.physicBody.velocity.sqrMagnitude > 7f * 7f) { s.gunCalm60 = now + 0.3f; break; }
                 if (!s.active || s.gunCalm60 <= now || s.creature == null || s.creature.ragdoll == null || s.creature.ragdoll.parts == null) continue;
                 var c = s.creature;
-                float cap = c.isKilled ? 2.2f : 3f;
+                float cap = c.isKilled ? 1.8f : 2.6f;
                 foreach (var p in c.ragdoll.parts)
                 {
                     if (p == null || p.physicBody == null) continue;
@@ -220,7 +266,7 @@ namespace RageEngine
             var head = pc.ragdoll.headPart != null ? pc.ragdoll.headPart.transform.position : pc.transform.position + Vector3.up * 1.6f;
             Vector3 target = head - Vector3.up * (Random.value < 0.25f ? 0.05f : 0.35f);               // mostly centre mass
             float d = Vector3.Distance(c.transform.position, pc.transform.position);
-            bool sees = now - s.seenAt < 1.2f;
+            bool sees = now - s.seenAt < 2.5f || c.brain != null && c.brain.currentTarget == pc;   // 0.61: the fight counts too
             if (!sees || d < 2.6f || d > 35f) { if (s.gunAiming60) StopAim60(s); return; }             // up close he swings it like any weapon
             if (!s.gunAiming60) { s.gunAiming60 = true; s.gunReady60 = now + Mathf.Lerp(1.3f, 0.6f, s.prof43); s.gunBurst60 = 0; SetMelee(s, false, now + 0.6f); }
             else SetMelee(s, false, now + 0.6f);
@@ -229,7 +275,8 @@ namespace RageEngine
             if (now < s.gunReady60 || s.gunTriggerDown60) return;
             var muzzle = Muzzle60(gun);
             Vector3 to = (s.gunAimAt60 - muzzle.position);
-            if (Vector3.Angle(muzzle.forward, to) > 12f) return;                                         // still bringing it round
+            float off = Vector3.Angle(muzzle.forward, to);
+            if (off > 35f && now - s.gunReady60 < 1.2f) return;                                          // still bringing it round (0.61: he doesn't wait forever on it)
             if (!ClearShot60(c, gun, muzzle.position, s.gunAimAt60, pc)) return;
             // fire
             s.gunVel60 = gun.physicBody != null ? gun.physicBody.angularVelocity : Vector3.zero;
@@ -237,9 +284,8 @@ namespace RageEngine
             s.gunFiredAt60 = now; s.gunPlayerHp60 = pc.currentHealth;
             bool pulled = false;
             Guard("gun60.fire", () => pulled = PullTrigger60(gun, hand, true));
-            if (!pulled) { DropGun60(s, gun, hand, "has no trigger an NPC can pull"); return; }
-            s.gunTriggerDown60 = true; s.gunTriggerUp60 = now + 0.09f;
-            s.gunCheck60 = now + 0.25f;
+            s.gunTriggerDown60 = pulled; s.gunTriggerUp60 = now + 0.09f;
+            s.gunCheck60 = now + 0.12f;                                                                  // 0.61: if the gun didn't go off by itself, he fires it anyway
             s.gunBurst60++;
             int burst = s.prof43 >= 0.6f ? 3 : 2;
             s.gunReady60 = s.gunBurst60 % burst == 0 ? now + Random.Range(1.4f, 2.6f) * (1f + s.wear44) : now + Random.Range(0.28f, 0.5f);
@@ -269,16 +315,55 @@ namespace RageEngine
 
         void ShotCheck60(NpcState s, Item gun)
         {
-            bool fired = FireableOf60(gun) != null;
+            bool fired = FireableOf60(gun) != null && s.gunMiss60 < 2;
             if (!fired && gun.physicBody != null && (gun.physicBody.angularVelocity - s.gunVel60).magnitude > 2.5f) fired = true;   // recoil
             if (!fired && Item.allActive != null && Item.allActive.Count > s.gunItems60) fired = true;                               // a bullet came out
-            if (!fired && Player.local != null && Player.local.creature != null && Player.local.creature.currentHealth < s.gunPlayerHp60 - 0.01f) fired = true;              // it hit you
+            if (!fired && Player.local != null && Player.local.creature != null && Player.local.creature.currentHealth < s.gunPlayerHp60 - 0.01f) fired = true;   // it hit you
             if (fired) { s.gunMiss60 = 0; return; }
-            if (++s.gunMiss60 >= 3)
+            // 0.61: the gun only listens to a player's trigger - so he fires the shot himself: the gun's own sound and flash, a real bullet's path
+            s.gunMiss60++;
+            Guard("gun61.shot", () => OwnShot61(s, gun));
+        }
+
+        /// A shot fired for a gun that won't take an NPC's trigger: its own fire sound and muzzle flash if it has them
+        /// (a real gunshot recording if not), a straight bullet path with his aim's spread, a wound where it lands.
+        void OwnShot61(NpcState s, Item gun)
+        {
+            var muzzle = Muzzle60(gun);
+            Vector3 from = muzzle.position, dir = (s.gunAimAt60 - from).normalized;
+            // sound
+            bool played = false;
+            foreach (var a in gun.GetComponentsInChildren<AudioSource>(true))
             {
-                deadGuns60.Add(gun.data.id);
-                var hand = Hand(s.creature, s.gunHand60);
-                DropGun60(s, gun, hand, "won't fire in an NPC's hands");
+                if (a == null || a.clip == null) continue;
+                string n = (a.clip.name + " " + a.gameObject.name).ToLowerInvariant();
+                if (Has60(n, new[] { "reload", "empty", "dry", "click", "mag", "slide", "cock", "holster", "grab", "drop", "case", "shell" })) continue;
+                if (!Has60(n, new[] { "shot", "fire", "bang", "shoot", "blast", "gun" })) continue;
+                a.PlayOneShot(a.clip, Mathf.Max(0.6f, a.volume)); played = true; break;
+            }
+            if (!played) Sfx.Play("NRE_Gunshot", muzzle, 1f, Random.Range(0.94f, 1.06f));
+            foreach (var ps in gun.GetComponentsInChildren<ParticleSystem>(true))
+                if (ps != null && Has60(ps.gameObject.name, new[] { "muzzle", "flash", "smoke", "fire", "shot" })) { ps.gameObject.SetActive(true); ps.Play(true); }
+            if (gun.physicBody != null) gun.physicBody.AddTorque(-muzzle.right * 1.5f, ForceMode.VelocityChange);   // the kick
+            // the bullet
+            var hits = Physics.RaycastAll(from, dir, 60f, ~0, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+            var me = s.creature;
+            foreach (var h in hits)
+            {
+                if (h.collider == null || h.collider.GetComponentInParent<Item>() == gun) continue;
+                var cr = h.collider.GetComponentInParent<Creature>();
+                if (cr == me) continue;
+                Sfx.Play("NRE_BulletHit", h.collider.transform, 0.9f);
+                if (cr != null && !cr.isKilled)
+                {
+                    var rp = h.collider.GetComponentInParent<RagdollPart>();
+                    bool head = rp != null && (rp.type == RagdollPart.Type.Head || rp.type == RagdollPart.Type.Neck);
+                    float dmg = cr.isPlayer ? cr.maxHealth * (head ? 0.3f : 0.14f) : Mathf.Min(GunCap61(cr, rp), cr.maxHealth * (head ? 0.6f : 0.25f));
+                    var hc = cr; Guard("gun61.dmg", () => hc.Damage(dmg));
+                    Log($"{WhoIs(s)}: his shot hits {(cr.isPlayer ? "you" : cr.name)}{(head ? " in the head" : "")} ({dmg:0})");
+                }
+                break;
             }
         }
 

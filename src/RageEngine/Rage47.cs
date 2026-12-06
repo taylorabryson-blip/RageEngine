@@ -91,6 +91,7 @@ namespace RageEngine
             bool low = Vector3.Dot(p - chest.transform.position, c.transform.up) <= 0.02f;
             Vector3 outDir = Vector3.ProjectOnPlane(p - chest.transform.position, c.transform.up);
             if (outDir.sqrMagnitude < 1e-4f) outDir = c.transform.forward; outDir.Normalize();
+            if (cut && low && OrganAt49(c, chest, p, 1) == null) return;                                // 0.61: a hip or flank cut has no guts behind it
             if (cut && low && severity >= 0.9f && !(s != null ? s.gutsOut44 : gutted47.TryGetValue(c, out float gt) && Time.time - gt < 180f))
             {
                 if (Random.value > 0.5f + 0.25f * (severity - 0.9f)) return;
@@ -106,6 +107,7 @@ namespace RageEngine
                 chestOpen47[c] = Time.time;
                 Stamp(c, p, 0.07f, "rib_wound", 1f);
                 string o = OrganAt49(c, chest, p, Region49(c, chest, p));                              // 0.49: what's actually behind the cut
+                if (o == null) { Stamp(c, p, 0.06f, "torn_flesh", 1f); return; }                       // 0.61: nothing behind a shoulder
                 SpawnGoreModels(p + outDir * 0.05f, outDir + Vector3.down * 0.35f, o, 1, organMat44(o), 0.9f, c);   // 0.53: out of the body like 0.48
                 if (s != null) Guard("vital56", () => VitalOut56(s, o));                                    // 0.56: losing a heart or lung kills
                 Sfx.Play("NRE_GoreTear", part.transform, 1f); Sfx.Play("NRE_Squelch", part.transform, 0.8f, 0.9f);
@@ -118,12 +120,12 @@ namespace RageEngine
                 chestOpen47.TryGetValue(c, out float last);
                 if (Time.time - last < 6f) return;
                 chestOpen47[c] = Time.time;
-                string[] all = { "RE_Organ_Gut", "RE_Organ_Liver", "RE_Organ_Kidney", "RE_Organ_Lung", "RE_Organ_Heart", "RE_Organ_Stomach", "RE_Organ_Spleen", "RE_Organ_Intestine", "RE_Organ_Bladder" };
                 int n = perfMode == "p" ? 2 : 3;
                 for (int i = 0; i < n; i++)
                 {
-                    int rg = Region49(c, chest, p + Random.insideUnitSphere * 0.08f);
-                    string o = i == 0 ? OrganAt49(c, chest, p, rg) : all[Random.Range(0, all.Length)];
+                    Vector3 q = p + Random.insideUnitSphere * 0.08f;                                     // 0.61: only what's around the blow
+                    string o = OrganAt49(c, chest, i == 0 ? p : q, Region49(c, chest, q));
+                    if (o == null) continue;
                     SpawnGoreModels(p + outDir * 0.05f, outDir + Random.insideUnitSphere * 0.5f, o, 1, organMat44(o), 1.1f, c);
                     if (s != null && i == 0) { var oo = o; Guard("vital56", () => VitalOut56(s, oo)); }
                 }
@@ -163,9 +165,14 @@ namespace RageEngine
                 // 0.56: more of what's in a belly comes with it - stomach, liver, spleen, kidney, bladder by where the cut is
                 var ch2 = ChestPart(c) ?? part; Vector3 ov = Vector3.ProjectOnPlane(p - ch2.transform.position, c.transform.up); if (ov.sqrMagnitude < 1e-4f) ov = c.transform.forward; ov.Normalize();
                 int extra = severity >= 1.3f ? 2 : 1; if (perfMode == "p") extra = 1;
-                var belly = new[] { "RE_Organ_Stomach", "RE_Organ_Liver", "RE_Organ_Spleen", "RE_Organ_Kidney", "RE_Organ_Bladder", "RE_Organ_Intestine" };
-                string first = OrganAt49(c, ch2, p, 1); if (first == "RE_Organ_Gut") first = "RE_Organ_Intestine";
-                for (int k = 0; k < extra; k++) { string o = k == 0 ? first : belly[Random.Range(0, belly.Length)]; var oo = o; Guard("organ49", () => Organ49(oo, p + Random.insideUnitSphere * 0.03f, ov, c, 0.5f)); }
+                string first = OrganAt49(c, ch2, p, 1, true); if (first == "RE_Organ_Gut") first = "RE_Organ_Intestine";
+                for (int k = 0; k < extra; k++)
+                {
+                    Vector3 q = p + Random.insideUnitSphere * 0.06f;                                     // 0.61: its neighbours, not any organ
+                    string o = k == 0 ? first : OrganAt49(c, ch2, q, 1);
+                    if (o == null || o == "RE_Organ_Heart" || o == "RE_Organ_Lung" || o == "RE_Organ_Gut") continue;
+                    var oo = o; Guard("organ49", () => Organ49(oo, q, ov, c, 0.5f));
+                }
             }
             Log($"{c.name}: GUTTED - his insides come out");
         }
@@ -251,25 +258,27 @@ namespace RageEngine
                     if (pc != null) { ShoveBodyQuiet(s, Vector3.ProjectOnPlane(c.transform.position - pc.transform.position, Vector3.up).normalized, 0.9f); Log($"{WhoIs(s)}: steps back out of your swing"); }
                 }
             }
-            // ---- disarmed: picks a weapon up off the floor if one's within reach
-            if (now >= s.nextPickup47 && !HasRealWeapon42(s))
+            // ---- disarmed: picks a weapon up off the floor if one's right by him (0.61: not every time, and he reaches down for it)
+            if (now >= s.nextPickup47 && !HasRealWeapon42(s) && s.pickup61 == null)
             {
-                s.nextPickup47 = now + 1.5f;
+                s.nextPickup47 = now + Random.Range(3.5f, 6f);
                 Side side = HandUsable(s, Side.Right) ? Side.Right : Side.Left;
                 var hand = Hand(c, side);
-                if (hand != null && hand.grabbedHandle == null && HandUsable(s, side) && Item.allActive != null)
+                if (Random.value < 0.55f && hand != null && hand.grabbedHandle == null && HandUsable(s, side) && Item.allActive != null)
                 {
-                    Item best = null; float bd = 1.9f * 1.9f;
+                    Item best = null; float bd = 1.5f * 1.5f;
                     foreach (var it in Item.allActive)
                     {
                         if (it == null || it.data == null || it.data.type != ItemData.Type.Weapon || it.IsHanded() || it.holder != null || it.isTelekinesisGrabbed || it.physicBody == null || it.data.id == null || it.data.id.StartsWith("RE_")) continue;
-                        float d2 = (it.transform.position - c.transform.position).sqrMagnitude;
+                        Vector3 off = it.transform.position - c.transform.position;
+                        if (off.y > 1.2f || off.y < -0.5f) continue;                                     // not on a shelf, not down a drop
+                        float d2 = Vector3.ProjectOnPlane(off, Vector3.up).sqrMagnitude;
                         if (d2 < bd) { bd = d2; best = it; }
                     }
-                    if (best != null) { s.magnetItem43 = best; Log($"{WhoIs(s)}: goes for the {best.data.id} on the floor"); }
+                    if (best != null) { s.pickup61 = best; s.pickupSide61 = side; s.pickupAt61 = now; Log($"{WhoIs(s)}: reaches down for the {best.data.id}"); }
                 }
             }
-            if (s.magnetItem43 != null && !HasFx(s, Comp.Magnet)) Guard("pickup", () => PickupStep47(s));
+            if (s.pickup61 != null) Guard("pickup", () => PickupStep47(s));
             // ---- tells his friends where you are
             if (now >= s.nextShare47 && now - s.seenAt < 1f)
             {
@@ -284,25 +293,54 @@ namespace RageEngine
             }
         }
 
-        /// The weapon comes up into his hand like he reached down for it (slow, short range - not Magnet).
+        /// 0.61: he steps up to it, bends down and his hand goes to the grip - the weapon doesn't fly to him.
         void PickupStep47(NpcState s)
         {
-            var it = s.magnetItem43; var c = s.creature;
-            if (it == null || it.IsHanded() || it.holder != null || it.isTelekinesisGrabbed || HasRealWeapon42(s)) { s.magnetItem43 = null; return; }
-            Side side = HandUsable(s, Side.Right) ? Side.Right : Side.Left;
-            var hand = Hand(c, side);
-            if (hand == null || hand.grabbedHandle != null) { s.magnetItem43 = null; return; }
-            Vector3 to = hand.transform.position - it.transform.position;
-            if (to.magnitude > 2.4f) { s.magnetItem43 = null; return; }
-            if (to.magnitude < 0.3f)
+            var it = s.pickup61; var c = s.creature; float now = Time.time;
+            var hand = Hand(c, s.pickupSide61);
+            var ik = c.ragdoll.ik;
+            bool quit = it == null || it.IsHanded() || it.holder != null || it.isTelekinesisGrabbed || HasRealWeapon42(s) || hand == null || hand.grabbedHandle != null
+                        || c.ragdoll.state != Ragdoll.State.Standing || now - s.pickupAt61 > 3.5f || s.despUntil43 > now;
+            Handle handle = null;
+            if (!quit)
             {
-                var handle = side == Side.Right && it.mainHandleRight != null ? it.mainHandleRight : side == Side.Left && it.mainHandleLeft != null ? it.mainHandleLeft : it.handles != null && it.handles.Count > 0 ? it.handles[0] : null;
-                if (handle != null) { s.lastGrabbed = it; s.lastGrabTime = Time.time; hand.Grab(handle, true); }
-                s.magnetItem43 = null; return;
+                handle = s.pickupSide61 == Side.Right && it.mainHandleRight != null ? it.mainHandleRight : s.pickupSide61 == Side.Left && it.mainHandleLeft != null ? it.mainHandleLeft : it.handles != null && it.handles.Count > 0 ? it.handles[0] : null;
+                if (handle == null) quit = true;
             }
-            it.physicBody.velocity = to.normalized * 2.6f + Vector3.up * 0.3f;
+            if (quit) { EndPickup61(s); return; }
+            Vector3 grip = handle.transform.position;
+            Vector3 flat = Vector3.ProjectOnPlane(grip - c.transform.position, Vector3.up);
+            // a step in if it's a little out of reach, and turn to face it
+            if (flat.magnitude > 0.7f && now >= s.pickupStep61) { s.pickupStep61 = now + 0.45f; ShoveBodyQuiet(s, flat.normalized, 0.55f); }
+            if (flat.sqrMagnitude > 0.01f) c.transform.rotation = Quaternion.RotateTowards(c.transform.rotation, Quaternion.LookRotation(flat), 16f);
+            SetMelee(s, false, now + 0.5f);
+            // bend: the chest goes down toward it, the hand reaches for the grip
             var chest = ChestPart(c);
-            if (chest != null && chest.physicBody != null && to.y < -0.4f) chest.physicBody.AddForce(Vector3.down * 0.25f, ForceMode.VelocityChange);   // bends for it
+            float bend = Mathf.Clamp01((now - s.pickupAt61) / 0.5f);
+            if (chest != null && chest.physicBody != null && grip.y < chest.transform.position.y - 0.4f) chest.physicBody.AddForce(Vector3.down * 0.35f * bend + flat.normalized * 0.08f, ForceMode.VelocityChange);
+            if (ik != null)
+            {
+                if (s.pickupAnchor61 == null) { s.pickupAnchor61 = new GameObject("RageEngine_Reach").transform; s.pickupAnchor61.position = hand.transform.position; s.pickupAnchor61.rotation = hand.transform.rotation; }
+                s.pickupAnchor61.position = Vector3.Lerp(s.pickupAnchor61.position, grip + Vector3.up * 0.04f, 0.18f);
+                s.pickupAnchor61.rotation = Quaternion.Slerp(s.pickupAnchor61.rotation, handle.transform.rotation, 0.15f);
+                ik.SetHandAnchor(s.pickupSide61, s.pickupAnchor61); ik.SetHandState(s.pickupSide61, true, true);
+            }
+            float reach = (hand.transform.position - grip).magnitude;
+            if (reach < 0.22f || reach < 0.4f && now - s.pickupAt61 > 1.6f)
+            {
+                s.lastGrabbed = it; s.lastGrabTime = now;
+                Guard("pickup.grab", () => hand.Grab(handle, true));
+                Log($"{WhoIs(s)}: picks up the {it.data.id}");
+                EndPickup61(s);
+            }
+        }
+
+        void EndPickup61(NpcState s)
+        {
+            s.pickup61 = null;
+            var ik = s.creature != null && s.creature.ragdoll != null ? s.creature.ragdoll.ik : null;
+            if (ik != null && s.despUntil43 <= Time.time && !s.gunAiming60) Guard("pickup.ik", () => { ik.SetHandAnchor(s.pickupSide61, null); ik.SetHandState(s.pickupSide61, false, false); });
+            if (s.pickupAnchor61 != null) { Object.Destroy(s.pickupAnchor61.gameObject); s.pickupAnchor61 = null; }
         }
     }
 }

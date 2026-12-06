@@ -51,22 +51,45 @@ namespace RageEngine
             return Vector3.Dot(d, c.transform.up) <= 0.02f ? 1 : 0;
         }
 
-        static string OrganAt49(Creature c, RagdollPart chest, Vector3 p, int region)
+        /// 0.61: what's really behind this spot, by real anatomy - measured from his hips to the base of his neck and
+        /// out from his centre line. A shoulder, collarbone, flank or arm hit has nothing behind it (null).
+        /// inside = always answer (a hand reaching into a wound finds the nearest organ).
+        static string OrganAt49(Creature c, RagdollPart chest, Vector3 p, int region, bool inside = false)
         {
-            Vector3 d = p - chest.transform.position;
-            float side = Vector3.Dot(d, c.transform.right);                    // >0 = his right
-            float up = Vector3.Dot(d, c.transform.up);
-            switch (region)
+            Vector3 hips = Vector3.zero; int n = 0;
+            Vector3 neck = c.ragdoll.headPart != null ? c.ragdoll.headPart.transform.position - c.transform.up * 0.1f : chest.transform.position + c.transform.up * 0.25f;
+            if (c.ragdoll.parts != null)
+                foreach (var rp in c.ragdoll.parts)
+                {
+                    if (rp == null) continue;
+                    if (rp.type == RagdollPart.Type.LeftLeg || rp.type == RagdollPart.Type.RightLeg) { hips += rp.transform.position; n++; }
+                    else if (rp.type == RagdollPart.Type.Neck) neck = rp.transform.position;
+                }
+            hips = n > 0 ? hips / n : chest.transform.position - c.transform.up * 0.35f;
+            Vector3 axis = neck - hips; float len = axis.magnitude;
+            if (len < 0.2f) { axis = c.transform.up; len = 0.55f; } else axis /= len;
+            Vector3 right = Vector3.ProjectOnPlane(c.transform.right, axis).normalized, fwd = Vector3.Cross(right, axis);
+            Vector3 d = p - hips;
+            float t = Vector3.Dot(d, axis) / len, x = Vector3.Dot(d, right), z = Vector3.Dot(d, fwd);   // x > 0 = his right, z > 0 = his front
+            if (inside) { t = Mathf.Clamp(t, 0.12f, 0.84f); x = Mathf.Clamp(x, -0.14f, 0.14f); }
+            else if (t > 0.86f || t < 0.08f || Mathf.Abs(x) > 0.17f) return null;                     // shoulder, collarbone, groin, flank, arm
+            bool back = z < -0.03f;
+            if (t >= 0.58f)                                                                              // ribcage
+                return !back && t <= 0.8f && x > -0.1f && x < 0.04f && Random.value < 0.8f ? "RE_Organ_Heart" : "RE_Organ_Lung";
+            if (t >= 0.44f)                                                                              // under the ribs
             {
-                case 0: return side < 0.04f && up < 0.12f && Random.value < 0.7f ? "RE_Organ_Heart" : "RE_Organ_Lung";
-                case 2: return up > -0.05f ? "RE_Organ_Lung" : side < -0.07f && up > -0.12f ? "RE_Organ_Spleen" : "RE_Organ_Kidney";
-                default:
-                    if (up < -0.2f && Mathf.Abs(side) < 0.07f) return "RE_Organ_Bladder";
-                    if (side > 0.03f && up > -0.08f) return "RE_Organ_Liver";
-                    if (side < -0.09f && up > -0.06f) return Random.value < 0.6f ? "RE_Organ_Spleen" : "RE_Organ_Stomach";
-                    if (side < -0.02f && up > -0.08f) return "RE_Organ_Stomach";
-                    return Random.value < 0.6f ? "RE_Organ_Intestine" : "RE_Organ_Gut";
+                if (x > 0.02f) return "RE_Organ_Liver";
+                if (x < -0.07f) return back || Mathf.Abs(x) > 0.11f ? "RE_Organ_Spleen" : "RE_Organ_Stomach";
+                return back ? "RE_Organ_Kidney" : "RE_Organ_Stomach";
             }
+            if (t >= 0.3f)                                                                               // upper belly
+            {
+                if (back) return Mathf.Abs(x) > 0.03f ? "RE_Organ_Kidney" : null;                        // the spine is there
+                if (x > 0.07f && t > 0.38f) return "RE_Organ_Liver";
+                return "RE_Organ_Intestine";
+            }
+            if (back) return null;                                                                       // lower back: muscle and bone
+            return t < 0.17f && Mathf.Abs(x) < 0.07f ? "RE_Organ_Bladder" : Random.value < 0.6f ? "RE_Organ_Intestine" : "RE_Organ_Gut";
         }
 
         /// An organ that slides out of the wound (not flung across the room). Returns it.
@@ -164,7 +187,7 @@ namespace RageEngine
             if (w.region == 2 && (taken & 2) == 0) { spine = true; name = "RE_Bone_Vertebra"; }
             else
             {
-                name = OrganAt49(c, chest, p, w.region == 2 ? 0 : w.region);
+                name = OrganAt49(c, chest, p, w.region == 2 ? 0 : w.region, true);
                 if (name == "RE_Organ_Heart" && (taken & 1) != 0) name = "RE_Organ_Lung";
             }
             if (hand.grabbedHandle != null) hand.UnGrab(false);

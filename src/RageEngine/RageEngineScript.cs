@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.60";
+        public const string Version = "0.61";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -125,7 +125,7 @@ namespace RageEngine
             public float[] muscles = new float[2 * (int)Mu.Count]; public bool musclesDirty, gripBlockL, gripBlockR, eyesWereShut;
             public float holdFatigueL, holdFatigueR, agonyUntil, eyesShutUntil; public int blindEyes;
             public bool impaled49; public int stuckReach49;
-            public bool fxSkull57, fxIcon57; public float dodgeAt57, lastDodge57, dodgeCheck59, yankAt59; public float gunCalm60, gunReady60, gunCheck60, gunTriggerUp60, gunFiredAt60, gunPlayerHp60; public int gunShot60 = -1, gunBurst60, gunItems60, gunMiss60; public bool gunLoadout60, gunAiming60, gunTriggerDown60; public Vector3 gunAimAt60, gunVel60; public Side gunHand60 = Side.Right; public Transform gunAnchor60; public int dodgeKind59; public Vector3 yankRef59; public float perkAt56, selfHitAt57, coatHitAt57, toxReactAt57; public Item coatHitItem57; public RagdollPart[] limbPart57 = new RagdollPart[2]; public float[] limbGrabAt57 = new float[2]; public float limbSnapUsed57; public GameObject wp57; public bool pat57Tried, unc57; public float jawDmg51, nextBump51, nextLife51, aimedFor51, nextAim51, brutalSeen51 = -100f, nextBody51, nextLick51, nextNod51, lookedAt51, morale51 = 1f; public int bumps51, wounds51; public RagdollPart lastWoundPart51; public HashSet<Creature> bodiesSeen51;   // 0.51
+            public bool fxSkull57, fxIcon57; public float dodgeAt57, lastDodge57, dodgeCheck59, yankAt59; public float gunCalm60, gunReady60, gunCheck60, gunTriggerUp60, gunFiredAt60, gunPlayerHp60; public int gunShot60 = -1, gunBurst60, gunItems60, gunMiss60; public bool gunLoadout60, gunAiming60, gunTriggerDown60; public Vector3 gunAimAt60, gunVel60; public Side gunHand60 = Side.Right; public Transform gunAnchor60; public Item pickup61; public Side pickupSide61; public float pickupAt61, pickupStep61, gunHpBefore61; public Transform pickupAnchor61; public int dodgeKind59; public Vector3 yankRef59; public float perkAt56, selfHitAt57, coatHitAt57, toxReactAt57; public Item coatHitItem57; public RagdollPart[] limbPart57 = new RagdollPart[2]; public float[] limbGrabAt57 = new float[2]; public float limbSnapUsed57; public GameObject wp57; public bool pat57Tried, unc57; public float jawDmg51, nextBump51, nextLife51, aimedFor51, nextAim51, brutalSeen51 = -100f, nextBody51, nextLick51, nextNod51, lookedAt51, morale51 = 1f; public int bumps51, wounds51; public RagdollPart lastWoundPart51; public HashSet<Creature> bodiesSeen51;   // 0.51
             
             public float energyAt50, brain50, concussUntil50, throatPunchAt50 = -10f, shockEnd50, nextDumb50, fireAt50, burnTime50, nextChar50, fireOutAt50, flingPeak50, flingAt50, nextFloat50; public Vector3 energyPt50, flingDir50; public RagdollPart energyPart50; public int charMarks50; public bool energyBig50, shockScarred50, ash50, fireDecided50, fireWins50, fireRoll50;   // 0.50
              public float heldAt49 = -10f, nextReach49, nextTaunt49, nextFearVoice49, nextKnife49, forceFall47, mustFall49, downSince49, lowDrop49; public bool loadoutDone47; public float nextDodge47, nextPickup47, nextShare47;   // 0.47
@@ -417,7 +417,7 @@ namespace RageEngine
             s.stealthKilled = s.punchedThrough = s.neckSnapped = s.paralysed = s.ally = s.castPrevL = s.castPrevR = s.neckGrabL = s.neckGrabR = s.spineShrugged = s.regenClean = s.crawlFlip = s.passedOut = s.knifeOut = s.knifePending = false; s.hasKnife = UnityEngine.Random.value < 0.65f; s.nextKnife49 = 0f; s.occiput = s.gutShots = s.nextVomit = s.vomitUntil = s.nextVomitSpurt = s.chokeBloodSince = s.nextChokeCough = s.convulseUntil = s.nextConvulse = s.hpOverride = 0f; s.hpT = 1f; s.eyeDmg[0] = s.eyeDmg[1] = 0f; s.headSaves = 0; s.saltsT = 0f; ClearKnots(s); s.ribsL = s.ribsR = s.bodyShots = s.faceStage = s.fingersOut = s.ribsOut = 0; s.faceDepth = s.nextShrugLog = s.groundSince = s.nextGroundAct = s.groundSwingUntil = s.faceDmg = s.nextFaceCave = 0f; s.comboPlan = s.comboLast = null; s.nextSpineShrug = 0f; s.neckGrabAt = s.neckSnapUsedAt = s.injectFlashUntil = s.nextRegenStep = s.regenGlowUntil = 0f; s.eyeTintKey = -1f; if (s.fxMark != null) UnityEngine.Object.Destroy(s.fxMark); s.fxMark = null; s.mouthT = s.nextIntegrityTrip = 0f; s.integrity = 100f; System.Array.Clear(s.blackEye, 0, s.blackEye.Length);
             s.energyAt50 = s.brain50 = s.concussUntil50 = s.shockEnd50 = s.nextDumb50 = s.fireAt50 = s.burnTime50 = s.nextChar50 = s.fireOutAt50 = s.flingPeak50 = s.flingAt50 = s.nextFloat50 = 0f; s.throatPunchAt50 = -10f; s.energyPart50 = null; s.charMarks50 = 0; s.shockScarred50 = s.ash50 = s.fireDecided50 = s.fireWins50 = s.fireRoll50 = false;
             s.jawDmg51 = s.nextBump51 = s.nextLife51 = s.aimedFor51 = s.nextAim51 = s.nextBody51 = s.nextLick51 = s.nextNod51 = s.lookedAt51 = 0f; s.brutalSeen51 = Time.time; s.morale51 = 1f; s.bumps51 = s.wounds51 = 0; s.lastWoundPart51 = null; s.bodiesSeen51?.Clear();
-            s.impaled49 = false; s.stuckReach49 = 0; s.heldAt49 = -10f; s.nextReach49 = 0f; s.nextTaunt49 = s.nextFearVoice49 = 0f; s.forceFall47 = 0f; s.mustFall49 = 0f; s.downSince49 = 0f; s.lowDrop49 = 0f; s.loadoutDone47 = false; s.gunLoadout60 = s.gunAiming60 = s.gunTriggerDown60 = false; s.gunCalm60 = s.gunCheck60 = 0f; s.gunMiss60 = 0; s.nextDodge47 = s.nextPickup47 = s.nextShare47 = 0f;
+            s.impaled49 = false; s.stuckReach49 = 0; s.heldAt49 = -10f; s.nextReach49 = 0f; s.nextTaunt49 = s.nextFearVoice49 = 0f; s.forceFall47 = 0f; s.mustFall49 = 0f; s.downSince49 = 0f; s.lowDrop49 = 0f; s.loadoutDone47 = false; s.gunLoadout60 = s.gunAiming60 = s.gunTriggerDown60 = false; s.gunCalm60 = s.gunCheck60 = 0f; s.gunMiss60 = 0; s.pickup61 = null; s.nextDodge47 = s.nextPickup47 = s.nextShare47 = 0f;
             s.will44 = s.wearOn44 = s.vomitHold44 = s.gutsOut44 = false; s.nextNeckGrab44 = 0f; s.wear44 = 0f; s.wearSpeed44 = 1f; s.nextWear44 = 0f;
             s.hound43 = s.deepSleep43 = false; s.next43 = s.rage43 = s.burnout43 = s.rageMaxAt43 = s.magnetNext43 = s.despUntil43 = s.despNext43 = 0f; s.despPose43 = 0; s.magnetItem43 = null;
             if (s.despL43 != null) UnityEngine.Object.Destroy(s.despL43.gameObject); if (s.despR43 != null) UnityEngine.Object.Destroy(s.despR43.gameObject); s.despL43 = s.despR43 = null;
@@ -498,6 +498,7 @@ namespace RageEngine
                     c.locomotion.globalMoveSpeedMultiplier.Remove(RnasMoveHandler);
                     c.locomotion.globalMoveSpeedMultiplier.Remove(RushHandler);
                     c.locomotion.allowMove = true;
+                    if (s.blind42 && s.move54 != null) s.move54.allowMove = true;                    // 0.61
                 });
                 Guard("wounds", () => ClearWounds(s));
                 Guard("musculature", () => ClearMusculature(s));
@@ -578,8 +579,8 @@ namespace RageEngine
             float severity = HitSeverity(hit);
             { float sv = severity; Guard("toughen", () => sv = Toughen(s, hit, sv)); severity = sv; }
             bool gunHit = s.gunShot60 == Time.frameCount; if (!gunHit) Guard("gun60.is", () => gunHit = IsGunHit60(hit));
-            if (gunHit) s.gunCalm60 = Time.time + 0.35f;
-            float push = gunHit ? Mathf.Min(severity, 0.6f) : severity;                                  // 0.60: a bullet wounds, it doesn't shove
+            if (gunHit) { s.gunCalm60 = Time.time + 0.45f; Guard("gun61.after", () => GunAfter61(s, part)); severity = Mathf.Min(severity, 1.25f); }   // 0.61: a bullet is a wound, not a bomb
+            float push = gunHit ? Mathf.Min(severity, 0.5f) : severity;                                  // 0.60: a bullet wounds, it doesn't shove
             Guard("reactions", () => ApplyImpactReaction(s, hit, part, t, push));
             Guard("injuries", () => ApplyInjuries(s, hit, part, t, severity));
             Guard("pressure", () => PressureHit(s, part, hit.contactPoint, hit.damageStruct.damageType, severity));
