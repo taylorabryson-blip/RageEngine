@@ -251,7 +251,7 @@ namespace Deadeye
             if (fanAt > 0f && Time.unscaledTime >= fanAt)
             {
                 fanAt = -1f;
-                foreach (var s in paints) if (!s.consumed && s.homing == null && s.c != null && !s.c.isKilled) fan.Enqueue(s);
+                foreach (var m in paints) if (!m.consumed && m.homing == null && m.c != null && !m.c.isKilled) fan.Enqueue(m);
                 nextFan = Time.unscaledTime;
             }
             if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
