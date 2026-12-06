@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.6.2";
+        public const string Version = "0.7.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -34,9 +34,9 @@ namespace Deadeye
         internal static void Log(string m) => Debug.Log("[Deadeye] " + m);
 
         // ------------------------------------------------------------------ the skill tree
-        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery";
+        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery", SkQuickDraw = "DeadeyeQuickDraw", SkRicochet = "DeadeyeRicochet";
         internal static int Level;               // 0 = no Deadeye, 1 = Deadeye, 2 = Marked, 3 = Mastery
-        internal static bool ColdBlood, SteadyHand;
+        internal static bool ColdBlood, SteadyHand, QuickDrawOn, Ricochet;
         static bool treeLoaded; static float nextSkillCheck;
 
         static void TickSkills()
@@ -46,10 +46,12 @@ namespace Deadeye
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
             treeLoaded = Catalog.GetData<SkillData>(SkCore, false) != null;
-            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = true; return; }      // tree didn't load: everything on, so the mod still works
+            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = QuickDrawOn = Ricochet = true; return; }      // tree didn't load: everything on, so the mod still works
             Level = c.HasSkill(SkMastery) ? 3 : c.HasSkill(SkMarked) ? 2 : c.HasSkill(SkCore) ? 1 : 0;
             ColdBlood = c.HasSkill(SkColdBlood);
             SteadyHand = c.HasSkill(SkSteady);
+            QuickDrawOn = Level >= 2 && c.HasSkill(SkQuickDraw);
+            Ricochet = Level >= 3 && c.HasSkill(SkRicochet);
         }
 
         // ------------------------------------------------------------------ lifecycle
@@ -91,6 +93,7 @@ namespace Deadeye
             End(true);
             Marks.Clear();
             Highlight.ClearAll();
+            QuickDraw.Clear();
             hooked.Clear(); handlers.Clear();
             Visuals.Teardown();
         }
@@ -140,6 +143,7 @@ namespace Deadeye
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);
             Guard("guns", Guns.Tick);
+            Guard("quickdraw", QuickDraw.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
         }
 
@@ -162,7 +166,7 @@ namespace Deadeye
         internal static State state = State.Idle;
         static float fade;
         internal static float Intensity => fade;
-        static float foreignSince = -1f, foreignFocus; static bool thisSlowmoSeen;
+        static float foreignSince = -1f, foreignFocus; static bool thisSlowmoSeen; static float slowGrace = -1f;
         static TimeManager.SlowMotionState lastSlow = TimeManager.SlowMotionState.Disabled;
         static bool speedAdded;
 
@@ -201,7 +205,7 @@ namespace Deadeye
             }
             else
             {
-                if (slow == TimeManager.SlowMotionState.Disabled || slow == TimeManager.SlowMotionState.Stopping) End(false);
+                if ((slow == TimeManager.SlowMotionState.Disabled && Time.unscaledTime > slowGrace) || slow == TimeManager.SlowMotionState.Stopping) End(false);   // (Quick Draw's slow-mo may take a frame to start)
                 else if (Core.Value <= 0f) End(false);                 // core empty: Deadeye fades, plain slow-mo carries on
                 else if (Level < 1) End(false);
             }
@@ -221,6 +225,14 @@ namespace Deadeye
                 if (loco != null && loco.globalMoveSpeedMultiplier != null) { loco.globalMoveSpeedMultiplier.Add(instance, PlayerSpeedUp); speedAdded = true; }
             });
             Log($"Deadeye on (level {Level})");
+        }
+
+        /// Quick Draw: Deadeye starts from drawing a gun, with its own slow-mo (no focus drain to wait for).
+        internal static void BeginQuickDraw()
+        {
+            if (state != State.Idle || Level < 1) return;
+            thisSlowmoSeen = true; foreignSince = -1f; slowGrace = Time.unscaledTime + 0.4f;
+            Begin();
         }
 
         static void End(bool hard)

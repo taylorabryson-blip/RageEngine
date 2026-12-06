@@ -32,6 +32,7 @@ namespace Deadeye
         static readonly Dictionary<Item, Spot> homing = new Dictionary<Item, Spot>();
         static readonly Dictionary<Item, float> homingSince = new Dictionary<Item, float>();
         static readonly HashSet<Item> seen = new HashSet<Item>();
+        static readonly HashSet<Item> bullets = new HashSet<Item>();
         static readonly Dictionary<Item, float> held = new Dictionary<Item, float>();
         static float lastSeenHeld(Item it) => held.TryGetValue(it, out var t) ? t : -10f;
         static void NoteHeld(Player pl)
@@ -62,7 +63,7 @@ namespace Deadeye
         internal static void Clear()
         {
             foreach (var tg in targets.Values) foreach (var s in tg.spots) Hide(s);
-            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear();
+            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear(); bullets.Clear(); bounces.Clear();
             HideAim(); lingerUntil = 0f;
         }
 
@@ -371,26 +372,80 @@ namespace Deadeye
                 if (best == null) best = first;
                 if (best == null) continue;
                 best.homing = it; homing[it] = best; homingSince[it] = Time.unscaledTime;
+                if (bullet) bullets.Add(it); else bullets.Remove(it);
                 havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
             }
             if (seen.Count > 256) seen.Clear();
         }
 
+        // ------------------------------------------------------------------ ricochet (tier 3 side skill): a throw that kills its mark flies on to the next one
+        // Only things you threw (bullets stop where they hit). Up to 3 jumps per throw; it waits a moment for the kill to land.
+        sealed class Bounce_ { public Item it; public Creature c; public float at; public int hops; }
+        static readonly List<Bounce_> bounces = new List<Bounce_>();
+        static readonly Dictionary<Item, int> hopsOf = new Dictionary<Item, int>();
+        const int MaxHops = 3;
+
+        static void Bounce(Item it, Creature c)
+        {
+            if (!DeadeyeScript.Ricochet || it == null || c == null || bullets.Contains(it)) return;
+            hopsOf.TryGetValue(it, out int hops);
+            if (hops >= MaxHops) return;
+            foreach (var b in bounces) if (b.it == it) return;
+            bounces.Add(new Bounce_ { it = it, c = c, at = Time.unscaledTime, hops = hops });
+        }
+
+        static readonly List<Bounce_> bounceDone = new List<Bounce_>();
+        static void TickRicochet()
+        {
+            bounceDone.Clear();
+            float now = Time.unscaledTime;
+            foreach (var b in bounces)
+            {
+                if (b.it == null || b.it.mainHandler != null || b.it.physicBody == null || now - b.at > 0.6f) { bounceDone.Add(b); continue; }
+                if (b.c == null || !b.c.isKilled) continue;                         // not dead (yet): no ricochet
+                bounceDone.Add(b);
+                Spot next = null; float bestD = float.MaxValue; Vector3 p = b.it.transform.position;
+                foreach (var s in paints)
+                {
+                    if (s.consumed || s.homing != null || s.c == null || s.c == b.c || s.c.isKilled || !targets.TryGetValue(s.c, out var tg)) continue;
+                    Locate(s, tg, p); if (!s.valid) continue;
+                    float d = (s.anchor - p).sqrMagnitude;
+                    if (d < bestD) { bestD = d; next = s; }
+                }
+                if (next == null) continue;
+                var it = b.it;
+                DeadeyeScript.Guard("ricochet.free", () => { if (it.isPenetrating) it.FullyUnpenetrate(); });
+                Vector3 dir = (next.anchor - p).normalized;
+                it.physicBody.velocity = dir * 16f;
+                next.homing = it; homing[it] = next; homingSince[it] = now;
+                hopsOf[it] = b.hops + 1; if (hopsOf.Count > 64) hopsOf.Clear();
+                Visuals.StreakLine(p, next.anchor, DeadeyeScript.MarkColor());
+                Sfx.PlayAt("DE_Whoosh", p, 0.9f);
+                DeadeyeScript.Haptic(0.3f);
+            }
+            foreach (var b in bounceDone) bounces.Remove(b);
+        }
+
         static readonly List<Item> done = new List<Item>();
         internal static void Fixed()
         {
+            if (bounces.Count > 0) TickRicochet();
             if (homing.Count == 0) return;
             done.Clear();
             float dt = Time.fixedDeltaTime;
             foreach (var kv in homing)
             {
                 var it = kv.Key; var s = kv.Value;
-                if (it == null || s == null || s.c == null || s.consumed || !targets.TryGetValue(s.c, out var tg)) { if (s != null) s.homing = null; done.Add(it); continue; }
+                if (it == null || s == null || s.c == null || s.consumed || !targets.TryGetValue(s.c, out var tg))
+                {
+                    if (s != null) { s.homing = null; if (s.consumed && it != null) Bounce(it, s.c); }     // a crit took the mark: it may fly on
+                    done.Add(it); continue;
+                }
                 bool timeout = Time.unscaledTime - homingSince[it] > 4f;
                 Locate(s, tg, it.transform.position);
                 if (it.mainHandler != null || timeout || !s.valid || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < 2f))
                 {
-                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) { s.consumed = true; paints.Remove(s); }
+                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) { s.consumed = true; paints.Remove(s); Bounce(it, s.c); }
                     else s.homing = null;
                     done.Add(it); continue;
                 }

@@ -18,11 +18,13 @@ tree.update({"id": "Deadeye", "localizationGroupID": None, "displayName": "Deade
 save('SkillTrees/SkillTree_Deadeye.json', tree)
 
 skills = [
-    ("DeadeyeCore", 0, True, [], "Deadeye", "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. The Deadeye core sits on your wrist next to your health.", "PrecisionFocus"),
+    ("DeadeyeCore", 0, True, [], "Deadeye", "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. Turn your hand over to see the Deadeye core on the back of it.", "PrecisionFocus"),
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
     ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, lethal spots show in red and injury spots in yellow. Hits on them are critical: red ones kill, yellow ones cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
-    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, one trigger pull fires at every mark.", "HomingRedirection"),
+    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, your bullets fly to your marks and one trigger pull covers any marks they missed.", "HomingRedirection"),
+    ("DeadeyeQuickDraw", 1, False, ["DeadeyeMarked"], "Quick Draw", "Draw a gun from one of your holsters and Deadeye starts by itself for 3 seconds. Needs a quarter of your core.", "PrecisionFocus"),
+    ("DeadeyeRicochet", 2, False, ["DeadeyeMastery"], "Ricochet", "Something you throw that kills its mark flies on to your next mark, up to three times.", "HomingRedirection"),
 ]
 base = load('base_skill.json')
 for sid, tier, blocker, req, name, desc, icon in skills:
