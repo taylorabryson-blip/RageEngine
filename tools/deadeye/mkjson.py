@@ -20,9 +20,9 @@ save('SkillTrees/SkillTree_Deadeye.json', tree)
 skills = [
     ("DeadeyeCore", 0, True, [], "Deadeye", "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. The Deadeye core sits on your wrist next to your health.", "PrecisionFocus"),
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
-    ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, lethal spots show in red and injury spots in yellow. Hits on them are critical: red ones kill, yellow ones cripple and disarm.", "FocusedReflexes"),
+    ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, the vital points show as glowing red spots - brain, eyes, throat, heart, lungs, liver, stomach, kidneys - and arms and legs glow yellow. Hits on a vital point are critical; arms and legs cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
-    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, one trigger pull fires at every mark.", "HomingRedirection"),
+    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim anywhere on an enemy - an eye, his throat, his heart, a foot - hold the spell button and pull the trigger to mark that exact spot (holding a gun, press the spell button). Anything you throw or shoot flies to your next mark; holding a gun, one trigger pull covers every mark.", "HomingRedirection"),
 ]
 base = load('base_skill.json')
 for sid, tier, blocker, req, name, desc, icon in skills:

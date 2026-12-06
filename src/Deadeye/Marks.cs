@@ -1,6 +1,6 @@
-// Deadeye - marking (Mastery), lock-on, criticals.
-// Hold the spell button while Deadeye is on and sweep what you're holding over enemies: each lit spot you cross gets an X.
-// Then anything you throw (or a bullet your gun fires) flies to the next X. Nothing is ever fired for you.
+// Deadeye - marking (Mastery), lock-on, fanning, criticals.
+// Aim anywhere on an enemy - an eye, his throat, his heart, a foot - hold the spell button and pull the trigger: the mark goes
+// exactly where you aimed. Anything you throw, or a bullet your gun fires, flies to your next mark.
 using System.Collections.Generic;
 using ThunderRoad;
 using UnityEngine;
@@ -9,22 +9,15 @@ namespace Deadeye
 {
     internal static class Marks
     {
-        internal enum Kind { Head, Heart, KneeL, KneeR, HandL, HandR }
-
         sealed class Spot
         {
-            public Creature c; public Kind kind; public RagdollPart part;
+            public Creature c; public RagdollPart part; public Vector3 local;   // the exact point, in the body part's own space
             public Visuals.Quad x;
             public Vector3 anchor, shown;
-            public bool valid, painted, consumed; public int order; public float hover, paintedAt;
+            public bool valid, consumed; public int order; public float paintedAt;
             public Item homing;
         }
-        sealed class Target
-        {
-            public Creature c; public readonly List<Spot> spots = new List<Spot>();
-            public RagdollPart head, neck, chest;
-            public bool visible; public float nextLos;
-        }
+        sealed class Target { public Creature c; public bool visible; public float nextLos; }
 
         static readonly Dictionary<Creature, Target> targets = new Dictionary<Creature, Target>();
         static readonly Dictionary<Creature, float> lastPlayerHit = new Dictionary<Creature, float>();
@@ -41,90 +34,48 @@ namespace Deadeye
             if (held.Count > 64) held.Clear();
         }
         static float nextScan, nextThrowScan, lingerUntil;
-        const int MaxPaints = 8, MaxTargets = 14;
+        const int MaxPaints = 10, MaxTargets = 14;
 
         static bool On => DeadeyeScript.state == DeadeyeScript.State.Active;
         static bool Lingering => !On && Time.unscaledTime < lingerUntil;
-
-        static float Radius(Kind k) => k == Kind.Head ? 0.14f : k == Kind.Heart ? 0.15f : 0.11f;
 
         internal static void NotePlayerHit(Creature c) => lastPlayerHit[c] = Time.unscaledTime;
         internal static bool RecentlyHitByPlayer(Creature c) => lastPlayerHit.TryGetValue(c, out var t) && Time.unscaledTime - t < 3f;
 
         internal static void Forget(Creature c)
         {
-            if (c == null || !targets.TryGetValue(c, out var tg)) return;
-            foreach (var s in tg.spots) { Hide(s); paints.Remove(s); }
+            if (c == null) return;
+            for (int i = paints.Count - 1; i >= 0; i--) if (paints[i].c == c) { Hide(paints[i]); paints.RemoveAt(i); }
             targets.Remove(c);
         }
         static void Hide(Spot s) { if (s.x != null) { Visuals.Put(s.x); s.x = null; } }
+        static void Drop(Spot s) { s.consumed = true; Hide(s); paints.Remove(s); }
 
         internal static void Clear()
         {
-            foreach (var tg in targets.Values) foreach (var s in tg.spots) Hide(s);
-            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear();
-            HideAim(); lingerUntil = 0f;
+            foreach (var s in paints) Hide(s);
+            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear(); fanAt = -1f;
+            lingerUntil = 0f;
         }
 
-        internal static void OnBegin() { if (!Lingering) { paints.Clear(); } nextScan = 0f; seen.Clear(); }
+        internal static void OnBegin() { if (!Lingering) { foreach (var s in paints) Hide(s); paints.Clear(); } nextScan = 0f; seen.Clear(); }
 
-        /// Deadeye is over: your marks stay up for a few seconds so what you throw next still locks on.
+        /// Deadeye is over: your marks stay up for a few seconds so what you throw or shoot next still locks on.
         internal static void OnEnd(bool hard)
         {
-            HideAim();
             if (hard || paints.Count == 0) { Clear(); return; }
             lingerUntil = Time.unscaledTime + 4f;
         }
 
-        static void HideAim() { onSpot[0] = onSpot[1] = null; }
-
-        // ------------------------------------------------------------------ body spots
-        static Target Make(Creature c)
-        {
-            var rd = c.ragdoll; if (rd == null || rd.parts == null || rd.headPart == null) return null;
-            var tg = new Target { c = c, head = rd.headPart };
-            RagdollPart kneeL = null, kneeR = null;
-            foreach (var p in rd.parts)
-            {
-                if (p == null) continue;
-                if (p.type == RagdollPart.Type.Neck) tg.neck = p;
-                else if (p.type == RagdollPart.Type.Torso) { if (tg.chest == null || p.transform.position.y > tg.chest.transform.position.y) tg.chest = p; }
-                else if (p.type == RagdollPart.Type.LeftLeg && p.parentPart != null && p.parentPart.type == RagdollPart.Type.LeftLeg) kneeL = p;
-                else if (p.type == RagdollPart.Type.RightLeg && p.parentPart != null && p.parentPart.type == RagdollPart.Type.RightLeg) kneeR = p;
-            }
-            void Add(Kind k, RagdollPart p) { if (p != null) tg.spots.Add(new Spot { c = c, kind = k, part = p }); }
-            Add(Kind.Head, tg.head); Add(Kind.Heart, tg.chest); Add(Kind.KneeL, kneeL); Add(Kind.KneeR, kneeR);
-            Add(Kind.HandL, c.handLeft); Add(Kind.HandR, c.handRight);
-            return tg;
-        }
-
         static bool Armed(RagdollHand h) => h != null && h.grabbedHandle != null && h.grabbedHandle.item != null;
 
-        static void Locate(Spot s, Target tg, Vector3 camPos)
+        static void Locate(Spot s, Vector3 camPos)
         {
-            s.valid = false;
-            if (s.part == null || s.part.transform == null) return;
-            float pull;
-            switch (s.kind)
-            {
-                case Kind.Head: s.anchor = s.part.transform.position + Vector3.up * 0.03f; pull = 0.11f; break;
-                case Kind.Heart:
-                    {
-                        Vector3 top = tg.neck != null ? tg.neck.transform.position : tg.head.transform.position - Vector3.up * 0.2f;
-                        s.anchor = Vector3.Lerp(s.part.transform.position, top, 0.25f) - tg.c.transform.right * 0.05f; pull = 0.13f; break;
-                    }
-                case Kind.KneeL: case Kind.KneeR: s.anchor = s.part.transform.position; pull = 0.08f; break;
-                default:
-                    {
-                        var h = s.kind == Kind.HandL ? tg.c.handLeft : tg.c.handRight;
-                        if (!Armed(h) && !s.painted) return;
-                        s.anchor = s.part.transform.position; pull = 0.06f; break;
-                    }
-            }
+            s.valid = s.part != null && s.part.transform != null && s.c != null && !s.c.isKilled;
+            if (!s.valid) return;
+            s.anchor = s.part.transform.TransformPoint(s.local);
             Vector3 toCam = camPos - s.anchor; float d = toCam.magnitude;
-            pull = Mathf.Max(pull + 0.25f, d * 0.08f);                       // well in front of the body, so it's never hidden in it
-            s.shown = d > 0.01f ? s.anchor + toCam / d * Mathf.Min(pull, d * 0.6f) : s.anchor;
-            s.valid = true;
+            s.shown = d > 0.01f ? s.anchor + toCam / d * Mathf.Min(0.03f + d * 0.01f, d * 0.5f) : s.anchor;
         }
 
         // ------------------------------------------------------------------ every frame
@@ -133,13 +84,12 @@ namespace Deadeye
             var pl = Player.local; if (pl == null || pl.creature == null || pl.head == null || pl.head.cam == null) return;
             var cam = pl.head.cam.transform; float now = Time.unscaledTime;
             NoteHeld(pl);
-            if (!active && !Lingering && homing.Count == 0) { if (paints.Count > 0 || targets.Count > 0) Clear(); return; }
+            if (!active && !Lingering && homing.Count == 0 && fan.Count == 0) { if (paints.Count > 0 || targets.Count > 0) Clear(); return; }
             if (active && DeadeyeScript.Level >= 3)
             {
                 if (now >= nextScan) { nextScan = now + 0.2f; Scan(pl, cam); }
                 Mark(pl, cam);
             }
-            else HideAim();
             TickFan(pl, cam);
             if ((active || Lingering) && DeadeyeScript.Level >= 3 && now >= nextThrowScan) { nextThrowScan = now + 0.03f; FindThrows(); }
         }
@@ -151,26 +101,23 @@ namespace Deadeye
             int me = pl.creature.factionId;
             List<Creature> drop = null;
             foreach (var kv in targets) if (kv.Key == null || kv.Key.isKilled || !kv.Key.gameObject.activeInHierarchy) (drop ??= new List<Creature>()).Add(kv.Key);
-            if (drop != null) foreach (var c in drop) { foreach (var s in targets[c].spots) { Hide(s); paints.Remove(s); } targets.Remove(c); }
+            if (drop != null) foreach (var c in drop) Forget(c);
             var order = new List<Creature>();
             foreach (var c0 in all) if (c0 != null && !c0.isPlayer && !c0.isKilled) order.Add(c0);
             order.Sort((a, b) => (a.transform.position - cp).sqrMagnitude.CompareTo((b.transform.position - cp).sqrMagnitude));
             foreach (var c in order)
             {
-                if (c == null || c.isPlayer || c.isKilled || !c.loaded || c.factionId == me || c.ragdoll == null || c.ragdoll.headPart == null) continue;
+                if (!c.loaded || c.factionId == me || c.ragdoll == null || c.ragdoll.headPart == null) continue;
                 Vector3 d = c.ragdoll.headPart.transform.position - cp; float dist = d.magnitude;
                 bool inView = Vector3.Dot(fwd, d / Mathf.Max(0.01f, dist)) > 0.2f;          // no distance limit: if you can see him, you can mark him
                 targets.TryGetValue(c, out var tg);
-                if (tg == null) { if (!inView || targets.Count >= MaxTargets) continue; tg = Make(c); if (tg == null) continue; targets[c] = tg; }
+                if (tg == null) { if (!inView || targets.Count >= MaxTargets) continue; tg = new Target { c = c }; targets[c] = tg; }
                 if (!inView) { tg.visible = false; continue; }
                 if (Time.unscaledTime >= tg.nextLos) { tg.nextLos = Time.unscaledTime + 0.2f; tg.visible = Sight.Clear(cp + fwd * 0.25f, c, dist); }
             }
         }
 
-        // ------------------------------------------------------------------ marking: hold the spell button and sweep
-
-        static bool SpellHeld(RagdollHand h) => h != null && h.playerHand != null && h.playerHand.controlHand != null && h.playerHand.controlHand.alternateUsePressed;
-
+        // ------------------------------------------------------------------ marking: aim, hold the spell button, pull the trigger
         static void AimOf(RagdollHand h, out Vector3 o, out Vector3 d)
         {
             var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
@@ -179,11 +126,61 @@ namespace Deadeye
             o = h.transform.position; d = h.PointDir;
         }
 
-        // Aim, hold the spell button, and pull the trigger: one mark per pull, on the spot you're aiming at.
-        // Holding a gun, its trigger shoots, so with a gun each press of the spell button marks instead.
-        // Nothing is drawn while you aim (no line, no ring): a short buzz tells you you're on a spot.
+        struct Aim { public Creature c; public RagdollPart part; public Vector3 point; public string name; public bool ok; }
+
+        static readonly List<Anatomy.Organ> organs = new List<Anatomy.Organ>();
+        static RaycastHit[] rayHits = new RaycastHit[32];
+
+        /// Exactly what you're aiming at: the ray hits his body (any part - eye, neck, foot). A near miss snaps to the closest
+        /// vital point or body part within a small margin, so a shaky hand still lands it.
+        static Aim Aimed(Vector3 o, Vector3 d)
+        {
+            int n = Physics.RaycastNonAlloc(o + d * 0.05f, d, rayHits, 600f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(rayHits, 0, n, Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance)));
+            for (int i = 0; i < n; i++)
+            {
+                var col = rayHits[i].collider; if (col == null) continue;
+                var rp = col.GetComponentInParent<RagdollPart>();
+                if (rp != null)
+                {
+                    var cc = rp.ragdoll != null ? rp.ragdoll.creature : null;
+                    if (cc == null || cc.isPlayer) continue;                       // your own arm
+                    if (cc.isKilled || !targets.TryGetValue(cc, out var tg) || !tg.visible) continue;
+                    return new Aim { c = cc, part = rp, point = rayHits[i].point, ok = true };
+                }
+                if (col.GetComponentInParent<Item>() != null) continue;           // a weapon or loose item: look past it
+                break;                                                            // a wall
+            }
+            // near miss: snap to the closest vital point or part centre within ~25 cm at the target
+            Aim best = default; float bestMiss = float.MaxValue;
+            foreach (var tg in targets.Values)
+            {
+                if (!tg.visible || tg.c == null || tg.c.ragdoll == null) continue;
+                Anatomy.Organs(tg.c, organs);
+                foreach (var org in organs) Try(tg.c, NearestPart(tg.c, org.pos), org.pos, o, d, ref best, ref bestMiss);
+                foreach (var p in tg.c.ragdoll.parts) if (p != null && p.transform != null) Try(tg.c, p, p.transform.position, o, d, ref best, ref bestMiss);
+            }
+            return best;
+        }
+
+        static void Try(Creature c, RagdollPart part, Vector3 p, Vector3 o, Vector3 d, ref Aim best, ref float bestMiss)
+        {
+            if (part == null) return;
+            Vector3 to = p - o; float dist = to.magnitude; if (dist < 0.4f) return;
+            float help = Mathf.Clamp(Mathf.Atan2(0.25f, dist) * Mathf.Rad2Deg, 0.6f, 6f);
+            float miss = Vector3.Angle(d, to);
+            if (miss <= help && miss < bestMiss) { bestMiss = miss; best = new Aim { c = c, part = part, point = p, ok = true }; }
+        }
+
+        static RagdollPart NearestPart(Creature c, Vector3 p)
+        {
+            RagdollPart best = null; float bd = float.MaxValue;
+            foreach (var rp in c.ragdoll.parts) if (rp != null) { float dd = (rp.transform.position - p).sqrMagnitude; if (dd < bd) { bd = dd; best = rp; } }
+            return best;
+        }
+
         static readonly bool[] trigWas = new bool[2], spellWas = new bool[2];
-        static readonly Spot[] onSpot = new Spot[2];
+        static readonly string[] onWhat = new string[2];
 
         static void Mark(Player pl, Transform cam)
         {
@@ -195,55 +192,57 @@ namespace Deadeye
                 bool spell = ch.alternateUsePressed, trig = ch.usePressed;
                 bool spellEdge = spell && !spellWas[i], trigEdge = trig && !trigWas[i];
                 spellWas[i] = spell; trigWas[i] = trig;
-                if (!spell) { onSpot[i] = null; continue; }
+                if (!spell) { onWhat[i] = null; continue; }
 
                 AimOf(h, out var o, out var d);
-                Spot best = Aimed(o, d, cam.position, onSpot[i]);
-                if (best != onSpot[i] && best != null) ch.HapticShort(0.12f);          // you're on a spot
-                onSpot[i] = best;
+                var a = Aimed(o, d);
+                // a light buzz whenever what you're aiming at changes (a different body part / vital point)
+                string what = a.ok ? a.c.GetInstanceID() + ":" + Anatomy.Classify(a.c, a.part, a.point).name : null;
+                if (what != null && what != onWhat[i]) ch.HapticShort(0.1f);
+                onWhat[i] = what;
 
                 var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
                 bool gun = it != null && Guns.IsGun(it);
-                bool mark = gun ? spellEdge : trigEdge;
-                if (!mark || best == null || paints.Count >= MaxPaints) continue;
-                best.painted = true; best.order = paints.Count; best.paintedAt = Time.unscaledTime;
-                paints.Add(best); onSpot[i] = null;
-                Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * best.order);
+                bool mark = gun ? spellEdge : trigEdge;              // a gun's trigger shoots, so with a gun the spell button marks
+                if (!mark || !a.ok || paints.Count >= MaxPaints) continue;
+                bool dup = false;
+                foreach (var s in paints) if (s.c == a.c && !s.consumed && Vector3.Distance(s.part.transform.TransformPoint(s.local), a.point) < 0.05f) { dup = true; break; }
+                if (dup) continue;
+                var sp = new Spot { c = a.c, part = a.part, local = a.part.transform.InverseTransformPoint(a.point), order = paints.Count, paintedAt = Time.unscaledTime };
+                paints.Add(sp);
+                Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
                 ch.HapticShort(0.45f);
             }
         }
 
-        static Spot Aimed(Vector3 o, Vector3 d, Vector3 camPos, Spot current)
+        // ------------------------------------------------------------------ what a Deadeye-guided hit does at a point
+        static void Strike(Creature c, RagdollPart part, Vector3 point, Vector3 dir, bool gun)
         {
-            Spot best = null; float bestMiss = float.MaxValue;
-            foreach (var tg in targets.Values)
-            {
-                if (!tg.visible) continue;
-                foreach (var s in tg.spots)
-                {
-                    Locate(s, tg, camPos);
-                    if (!s.valid || s.painted || s.consumed) continue;
-                    Vector3 to = s.anchor - o; float dist = to.magnitude; if (dist < 0.4f) continue;
-                    float help = Mathf.Clamp(Mathf.Atan2(DeadeyeScript.AimAreaMetres, dist) * Mathf.Rad2Deg, 1.2f, 9f);
-                    float miss = Mathf.Max(0f, Vector3.Angle(d, to) - Mathf.Atan2(Radius(s.kind), dist) * Mathf.Rad2Deg);
-                    if (miss <= (s == current ? help * 1.5f : help) && miss < bestMiss) { bestMiss = miss; best = s; }
-                }
-            }
-            return best;
+            var h = Anatomy.Classify(c, part, point);
+            float frac = h.frac;
+            var ds = new DamageStruct { damageType = DamageType.Pierce, damage = Mathf.Max(c.maxHealth * frac, 20f * frac), pushLevel = 0, hitRagdollPart = part };
+            var ci = new CollisionInstance { damageStruct = ds, contactPoint = point, contactNormal = -dir, impactVelocity = dir * 3f };
+            DeadeyeScript.Guard("fan", () => DeadeyeScript.ApplyDamage(c, ci));
+            Guns.Calm(c, 3f);
+            Effects(c, part, dir);
         }
 
-        // ------------------------------------------------------------------ fanning: holding a gun, one trigger pull hits every mark
-        // Like Red Dead: you mark, you pull the trigger once, and the gun you're holding works through every mark in a blink.
-        // Only with a gun in your hand and only when you actually pull its trigger.
-        static readonly Queue<Spot> fan = new Queue<Spot>();
-        static float nextFan; static Item fanGun;
+        static void Effects(Creature c, RagdollPart part, Vector3 dir)
+        {
+            if (Anatomy.IsLeg(part.type)) DeadeyeScript.Guard("knee", () => c.ForceStagger(dir, BrainModuleHitReaction.PushBehaviour.Effect.Destabilize, part.type));
+            else { var hh = Anatomy.HandFor(c, part.type); if (Armed(hh)) DeadeyeScript.Guard("disarm", () => hh.UnGrab(false)); }
+        }
 
-        static float fanAt = -1f;
+        // ------------------------------------------------------------------ fanning: holding a gun, one trigger pull covers every mark
+        // Your real bullets take their marks first (they fly to them); Deadeye shoots only the marks left.
+        static readonly Queue<Spot> fan = new Queue<Spot>();
+        static float nextFan, fanAt = -1f; static Item fanGun;
+
         internal static void GunTrigger(Item gun)
         {
             if (!On || DeadeyeScript.Level < 3 || fan.Count > 0 || fanAt > 0f) return;
             fanGun = gun;
-            fanAt = Time.unscaledTime + 0.15f;          // first let the real bullet(s) of this shot take their marks
+            fanAt = Time.unscaledTime + 0.15f;
         }
 
         static void TickFan(Player pl, Transform cam)
@@ -257,95 +256,71 @@ namespace Deadeye
             if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
             nextFan = Time.unscaledTime + 0.09f;
             var s = fan.Dequeue();
-            if (s.consumed || s.c == null || s.c.isKilled || fanGun == null || !targets.TryGetValue(s.c, out var tg)) return;
-            Locate(s, tg, cam.position); if (!s.valid) return;
+            if (s.consumed || fanGun == null) return;
+            Locate(s, cam.position); if (!s.valid) return;
             Guns.Barrel(fanGun, out var muzzle, out _);
             Vector3 dir = (s.anchor - muzzle).normalized;
-            var c = s.c;
-            float frac = s.kind == Kind.Head ? 1f : s.kind == Kind.Heart ? 0.85f : s.kind == Kind.KneeL || s.kind == Kind.KneeR ? 0.25f : 0.1f;
-            var ds = new DamageStruct { damageType = DamageType.Pierce, damage = Mathf.Max(c.maxHealth * frac, 20f * frac), pushLevel = 0, hitRagdollPart = s.part };
-            var ci = new CollisionInstance { damageStruct = ds, contactPoint = s.anchor, contactNormal = -dir, impactVelocity = dir * 3f };
-            DeadeyeScript.Guard("fan", () => DeadeyeScript.ApplyDamage(c, ci));
-            Guns.Calm(c, 3f);
-            if (s.kind == Kind.KneeL || s.kind == Kind.KneeR) DeadeyeScript.Guard("knee", () => c.ForceStagger(dir, BrainModuleHitReaction.PushBehaviour.Effect.Destabilize, s.part.type));
-            else if (s.kind == Kind.HandL || s.kind == Kind.HandR) { var hh = s.kind == Kind.HandL ? c.handLeft : c.handRight; if (Armed(hh)) DeadeyeScript.Guard("disarm", () => hh.UnGrab(false)); }
-            s.consumed = true; paints.Remove(s);
+            Strike(s.c, s.part, s.anchor, dir, true);
             Visuals.StreakLine(muzzle, s.anchor, new Color(1f, 0.85f, 0.6f));
-            Visuals.Burst(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.5f, true);
+            Visuals.Burst(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.2f, true);
             Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
             Sfx.PlayAt("DE_Strike", s.anchor, 1f);
             DeadeyeScript.Haptic(0.8f);
+            Drop(s);
         }
 
-        // ------------------------------------------------------------------ drawing the X's
+        // ------------------------------------------------------------------ drawing the X's (small: it marks a point, not a zone)
         internal static void Late()
         {
             var pl = Player.local; if (pl == null || pl.head == null || pl.head.cam == null) return;
             var cam = pl.head.cam.transform; float now = Time.unscaledTime;
             bool show = On || Lingering;
             var pc = DeadeyeScript.MarkColor();
-            foreach (var tg in targets.Values)
-                foreach (var s in tg.spots)
-                {
-                    if (show && s.painted && !s.consumed) Locate(s, tg, cam.position);
-                    if (show && s.painted && !s.consumed && s.valid)
-                    {
-                        if (s.x == null) s.x = Visuals.Get(true);
-                        float u = Mathf.Clamp01((now - s.paintedAt) / 0.14f);
-                        var c = pc; c.a = On ? 1f : Mathf.Clamp01((lingerUntil - now) / 1f) * 0.9f + 0.1f;
-                        Visuals.Place(s.x, s.shown, Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.6f * Mathf.Lerp(2.2f, 1f, u), c, cam, Mathf.Lerp(-35f, 0f, u));
-                    }
-                    else Hide(s);
-                }
+            for (int i = paints.Count - 1; i >= 0; i--)
+            {
+                var s = paints[i];
+                Locate(s, cam.position);
+                if (!s.valid) { Drop(s); continue; }
+                if (!show || s.consumed) { Hide(s); continue; }
+                if (s.x == null) s.x = Visuals.Get(true);
+                float u = Mathf.Clamp01((now - s.paintedAt) / 0.14f);
+                var c = pc; c.a = On ? 1f : Mathf.Clamp01((lingerUntil - now) / 1f) * 0.9f + 0.1f;
+                float size = Mathf.Clamp(0.018f + Vector3.Distance(cam.position, s.shown) * 0.008f, 0.02f, 0.25f);
+                Visuals.Place(s.x, s.shown, size * Mathf.Lerp(2.2f, 1f, u), c, cam, Mathf.Lerp(-35f, 0f, u));
+            }
             Visuals.TickEffects(cam);
         }
 
-        // ------------------------------------------------------------------ criticals (Marked): a hit on a lit zone while in Deadeye
+        // ------------------------------------------------------------------ criticals (Marked): a hit on a vital point or a limb while in Deadeye
         internal static void Crit(Creature c, RagdollPart part, Vector3 contact, float dmg, bool gun)
         {
-            var t = part.type;
-            bool lethal = t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck;
-            if (t == RagdollPart.Type.Torso)
-            {
-                RagdollPart chest = null;
-                foreach (var p in c.ragdoll.parts) if (p != null && p.type == RagdollPart.Type.Torso && (chest == null || p.transform.position.y > chest.transform.position.y)) chest = p;
-                lethal = part == chest;
-                if (!lethal) return;                               // belly/hips: a normal hit
-            }
-            float pw = 1f;
+            var h = Anatomy.Classify(c, part, contact);
+            // the mark you hit is done
+            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && Vector3.Distance(s.part.transform.TransformPoint(s.local), contact) < 0.25f) Drop(s); }
+            if (h.grade == Anatomy.Grade.None) return;
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
-            if (lethal)
+            if (h.grade == Anatomy.Grade.Lethal)
             {
-                float extra = Mathf.Max(0f, dmg) * (t == RagdollPart.Type.Head ? 1.5f : 1f) * pw + c.maxHealth * (t == RagdollPart.Type.Head ? 0.35f : 0.2f) * pw;
-                DeadeyeScript.ApplyDamage(c, extra);
-                Visuals.Burst(contact, DeadeyeScript.LethalColor(), 0.12f, false);
+                DeadeyeScript.ApplyDamage(c, Mathf.Max(0f, dmg) * 1.2f + c.maxHealth * 0.35f * h.frac);
+                Visuals.Burst(contact, DeadeyeScript.LethalColor(), 0.1f, false);
             }
             else
             {
                 DeadeyeScript.ApplyDamage(c, Mathf.Max(0f, dmg) * 0.5f + c.maxHealth * 0.06f);
-                if (t == RagdollPart.Type.LeftLeg || t == RagdollPart.Type.RightLeg || t == RagdollPart.Type.LeftFoot || t == RagdollPart.Type.RightFoot)
-                    DeadeyeScript.Guard("knee", () => c.ForceStagger(dir, BrainModuleHitReaction.PushBehaviour.Effect.Destabilize, part.type));
-                else
-                {
-                    var h = (t == RagdollPart.Type.LeftArm || t == RagdollPart.Type.LeftHand) ? c.handLeft : (t == RagdollPart.Type.RightArm || t == RagdollPart.Type.RightHand) ? c.handRight : null;
-                    if (Armed(h)) DeadeyeScript.Guard("disarm", () => h.UnGrab(false));
-                }
-                Visuals.Burst(contact, DeadeyeScript.InjuryColor(), 0.1f, false);
+                Effects(c, part, dir);
+                Visuals.Burst(contact, DeadeyeScript.InjuryColor(), 0.08f, false);
             }
             Sfx.PlayAt("DE_Crit", contact, 0.9f);
             DeadeyeScript.Haptic(0.35f);
             if (DeadeyeScript.ColdBlood) Core.Add(0.06f);
-            // the X on that body part is done
-            if (targets.TryGetValue(c, out var tg))
-                foreach (var s in tg.spots)
-                    if (s.painted && !s.consumed && (s.part == part || (s.kind == Kind.Head && t == RagdollPart.Type.Neck))) { s.consumed = true; paints.Remove(s); }
         }
 
-        // ------------------------------------------------------------------ lock-on: what you throw or shoot goes to the next X
+        // ------------------------------------------------------------------ lock-on: what you throw or shoot goes to the next mark
         static void FindThrows()
         {
             var all = Item.allActive; if (all == null) return;
             bool havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
+            var camPos = Player.local != null && Player.local.head != null ? Player.local.head.transform.position : Vector3.zero;
             foreach (var it in all)
             {
                 if (it == null || it.mainHandler != null || seen.Contains(it) || it.physicBody == null) continue;
@@ -354,17 +329,16 @@ namespace Deadeye
                 bool bullet = !thrown && Guns.FromPlayersGun(it);
                 if (!thrown && !bullet) continue;
                 Vector3 v = it.physicBody.velocity;
-                if (v.sqrMagnitude < 9f) continue;                  // a real throw, not a drop
+                if (v.sqrMagnitude < 9f) continue;
                 seen.Add(it);
-                if (thrown && Time.unscaledTime - lastSeenHeld(it) > 1.5f) continue;          // an old item lying around, not a throw
-                if (!havePaints) { if (thrown && On) it.physicBody.velocity = v * DeadeyeScript.ThrowSpeedUp; continue; }   // your arm is quicker than the world in Deadeye
+                if (thrown && Time.unscaledTime - lastSeenHeld(it) > 1.5f) continue;
+                if (!havePaints) { if (thrown && On) it.physicBody.velocity = v * DeadeyeScript.ThrowSpeedUp; continue; }
                 Spot best = null, first = null; float bestAng = 20f;
                 foreach (var s in paints)
                 {
-                    if (s.consumed || s.homing != null || s.c == null || s.c.isKilled) continue;
+                    if (s.consumed || s.homing != null) continue;
+                    Locate(s, camPos); if (!s.valid) continue;
                     if (first == null) first = s;
-                    if (!targets.TryGetValue(s.c, out var tg)) continue;
-                    Locate(s, tg, it.transform.position);
                     float a = Vector3.Angle(v, s.anchor - it.transform.position);
                     if (a < bestAng) { bestAng = a; best = s; }
                 }
@@ -385,19 +359,18 @@ namespace Deadeye
             foreach (var kv in homing)
             {
                 var it = kv.Key; var s = kv.Value;
-                if (it == null || s == null || s.c == null || s.consumed || !targets.TryGetValue(s.c, out var tg)) { if (s != null) s.homing = null; done.Add(it); continue; }
+                if (it == null || s == null || s.consumed) { if (s != null) s.homing = null; done.Add(it); continue; }
+                Locate(s, it.transform.position);
                 bool timeout = Time.unscaledTime - homingSince[it] > 4f;
-                Locate(s, tg, it.transform.position);
-                if (it.mainHandler != null || timeout || !s.valid || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < 2f))
+                if (!s.valid || it.mainHandler != null || timeout || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < 2f))
                 {
-                    if (!timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) { s.consumed = true; paints.Remove(s); }
+                    if (s.valid && !timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) Drop(s);
                     else s.homing = null;
                     done.Add(it); continue;
                 }
                 var rb = it.physicBody.rigidBody; if (rb == null) { done.Add(it); continue; }
-                // a true lock-on: it flies straight to the mark at a steady speed, whatever the throw was
                 Vector3 to = s.anchor - rb.worldCenterOfMass; float dist = to.magnitude;
-                if (dist < 0.05f) continue;
+                if (dist < 0.03f) continue;
                 Vector3 dir = to / dist;
                 float cur = rb.velocity.magnitude;
                 if (cur > 40f) rb.velocity = dir * cur;                          // a bullet: straight onto the mark at its own speed

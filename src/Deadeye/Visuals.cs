@@ -12,7 +12,7 @@ namespace Deadeye
         static bool urp;
         static Material screenMat, dotMat, xMat, lineMat, glowMat;
         static Texture2D glowTex, segTex, centreTex;
-        static Material segMat, centreMat;
+        static Material segMat, centreMat, organMat;
         static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
         static Material backMat, fullMat, emptyMat;
         static Transform screen; static Renderer screenR;
@@ -180,6 +180,7 @@ namespace Deadeye
             });
             var eye = LoadPng("DE_CoreEye.png");
             centreMat = MakeOnTop("CoreCentre", 4021, eye != null ? eye : centreTex);
+            organMat = MakeOnTop("Organ", 4014, glowTex);
             segMat = MakeOnTop("Segment", 4021, segTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = MakeOnTop("Spot", 4018, dotTex);
@@ -249,7 +250,7 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ quads (spots, X's, bursts, the wrist core)
         internal sealed class Quad { public Transform t; public Renderer r; public int k; }
-        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment, 5 core centre
+        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment, 5 core centre, 6 organ
 
         internal static Quad Get(bool x) => Get(x ? 1 : 0);
         internal static Quad Get(int k)
@@ -261,7 +262,7 @@ namespace Deadeye
             go.name = k == 1 ? "Deadeye_X" : k == 2 ? "Deadeye_Glow" : k == 3 ? "Deadeye_Reticle" : "Deadeye_Spot";
             Object.Destroy(go.GetComponent<Collider>());
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : k == 5 ? centreMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : k == 5 ? centreMat : k == 6 ? organMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             go.transform.SetParent(Root(), false);
             return new Quad { t = go.transform, r = r, k = k };
         }

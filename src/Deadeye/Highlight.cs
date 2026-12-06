@@ -21,6 +21,7 @@ namespace Deadeye
             public bool visible; public float nextLos; public float weight;     // weight: fades in/out
             public bool solidBuilt;
             public readonly List<GlowPart> glows = new List<GlowPart>();
+            public readonly List<Visuals.Quad> organQ = new List<Visuals.Quad>();
         }
         sealed class GlowPart { public RagdollPart part; public RagdollPart child; public Zone zone; public float width; public Visuals.Quad q; }
 
@@ -76,7 +77,7 @@ namespace Deadeye
         static Zone ZoneOfPart(RagdollPart p, RagdollPart chest)
         {
             var t = p.type;
-            if (t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck || p == chest) return Zone.Lethal;
+            if (t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck) return Zone.Lethal;
             if (t == RagdollPart.Type.Torso) return Zone.None;
             return Zone.Injury;
         }
@@ -101,7 +102,7 @@ namespace Deadeye
                     case RagdollPart.Type.Neck: w = 0.2f; break;
                     case RagdollPart.Type.Torso: w = 0.46f; break;
                     case RagdollPart.Type.LeftLeg: case RagdollPart.Type.RightLeg: w = 0.24f; break;
-                    case RagdollPart.Type.LeftFoot: case RagdollPart.Type.RightFoot: w = 0.18f; break;
+                    case RagdollPart.Type.LeftFoot: case RagdollPart.Type.RightFoot: w = 0.15f; break;
                     case RagdollPart.Type.LeftHand: case RagdollPart.Type.RightHand: w = 0.17f; break;
                     default: w = 0.2f; break;
                 }
@@ -126,7 +127,7 @@ namespace Deadeye
                 if (p == null || p.meshBone == null) continue;
                 Zone z;
                 var t = p.type;
-                if (t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck || p == chest) z = Zone.Lethal;
+                if (t == RagdollPart.Type.Head || t == RagdollPart.Type.Neck) z = Zone.Lethal;
                 else if (t == RagdollPart.Type.Torso) z = Zone.None;
                 else z = Zone.Injury;
                 owner[p.meshBone] = z;
@@ -220,6 +221,7 @@ namespace Deadeye
             }
             foreach (var s in L.stubs) if (s != null) Object.Destroy(s.gameObject);
             foreach (var gp in L.glows) if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; }
+            foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear();
         }
 
         internal static void Forget(Creature c)
@@ -267,6 +269,11 @@ namespace Deadeye
                     if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
                     if (gp.q == null) gp.q = Visuals.Get(2);
                     Vector3 a = gp.part.transform.position, b = gp.child != null && gp.child.transform != null ? gp.child.transform.position : a;
+                    if (gp.part.type == RagdollPart.Type.LeftFoot || gp.part.type == RagdollPart.Type.RightFoot)
+                    {
+                        Vector3 toe = Vector3.ProjectOnPlane(c.transform.forward, Vector3.up).normalized;
+                        a -= toe * 0.05f; b = a + toe * 0.27f;                                   // heel to toes
+                    }
                     float len = Vector3.Distance(a, b);
                     Vector3 mid = (a + b) * 0.5f, up = len > 0.02f ? (b - a) / len : Vector3.up;
                     float h = Mathf.Max(gp.width, len * 1.35f);
@@ -274,6 +281,7 @@ namespace Deadeye
                     Vector3 toCam = (cam.position - mid).normalized;
                     Visuals.PlacePatch(gp.q, mid + toCam * (gp.width * 0.55f), gp.width * 1.15f, h * 1.1f, up, new Color(col.r, col.g, col.b, k * w), cam);
                 }
+                DrawOrgans(L, show && level >= 2, le, w, cam, now);
                 foreach (var cp in L.copies)
                 {
                     if (cp.src == null) continue;
@@ -287,6 +295,26 @@ namespace Deadeye
                 }
             }
             if (dead != null) foreach (var c in dead) { if (lit.TryGetValue(c, out var L)) Destroy(L); lit.Remove(c); }
+        }
+
+        static readonly List<Anatomy.Organ> organs = new List<Anatomy.Organ>();
+        /// The vital points: heart, lungs, liver, stomach, spleen, kidneys, guts, brain, eyes, throat - each a hot glowing spot.
+        static void DrawOrgans(Lit L, bool on, Color le, float w, Transform cam, float now)
+        {
+            if (!on) { foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear(); return; }
+            Anatomy.Organs(L.c, organs);
+            while (L.organQ.Count < organs.Count) L.organQ.Add(Visuals.Get(6));
+            while (L.organQ.Count > organs.Count) { Visuals.Put(L.organQ[L.organQ.Count - 1]); L.organQ.RemoveAt(L.organQ.Count - 1); }
+            for (int i = 0; i < organs.Count; i++)
+            {
+                var o = organs[i];
+                Vector3 toCam = (cam.position - o.pos).normalized;
+                float pull = o.torso ? 0.13f : o.name == "Brain" ? 0.07f : 0.01f;                  // onto the skin in front of it
+                float beat = o.name == "Heart" ? 1f + 0.18f * Mathf.Pow(Mathf.Abs(Mathf.Sin(now * 3.6f)), 6f) : 1f;
+                var col = Color.Lerp(le, new Color(1f, 0.95f, 0.8f), 0.15f); col.a = w;
+                float size = o.radius * 2.6f * beat;
+                Visuals.PlacePatch(L.organQ[i], o.pos + toCam * pull, size, size, cam.up, col, cam);
+            }
         }
 
         /// Red-hot: a white-hot core blended into the zone color.
