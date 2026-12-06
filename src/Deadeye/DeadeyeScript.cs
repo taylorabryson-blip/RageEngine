@@ -296,6 +296,11 @@ namespace Deadeye
             });
         }
 
+        internal static void ApplyDamage(Creature c, CollisionInstance ci)
+        {
+            applying = true;
+            try { c.Damage(ci); } finally { applying = false; }
+        }
         internal static void ApplyDamage(Creature c, float amount)
         {
             applying = true;
