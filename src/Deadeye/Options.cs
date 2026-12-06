@@ -75,12 +75,13 @@ namespace Deadeye
         {
             switch (worldColor)
             {
-                case "gold": return new Color(0.95f, 0.72f, 0.38f);
-                case "red": return new Color(0.9f, 0.32f, 0.28f);
-                case "blue": return new Color(0.4f, 0.55f, 0.9f);
-                case "green": return new Color(0.45f, 0.82f, 0.5f);
-                case "purple": return new Color(0.66f, 0.45f, 0.9f);
-                default: return new Color(0.3f, 0.3f, 0.34f);          // dark
+                // nearly black: you barely see the world (or yourself) - only the glowing bodies pop
+                case "gold": return new Color(0.22f, 0.15f, 0.06f);
+                case "red": return new Color(0.22f, 0.04f, 0.03f);
+                case "blue": return new Color(0.05f, 0.09f, 0.2f);
+                case "green": return new Color(0.06f, 0.16f, 0.07f);
+                case "purple": return new Color(0.13f, 0.06f, 0.2f);
+                default: return new Color(0.06f, 0.06f, 0.07f);          // dark
             }
         }
         internal static Color GlowColor()

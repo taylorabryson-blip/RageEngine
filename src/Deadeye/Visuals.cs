@@ -11,8 +11,8 @@ namespace Deadeye
     {
         static bool urp;
         static Material screenMat, dotMat, xMat, lineMat, glowMat;
-        static Texture2D glowTex, segTex;
-        static Material segMat;
+        static Texture2D glowTex, segTex, centreTex;
+        static Material segMat, centreMat;
         static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
         static Material backMat, fullMat, emptyMat;
         static Transform screen; static Renderer screenR;
@@ -152,14 +152,21 @@ namespace Deadeye
                 return Mathf.Clamp01(0.7f * soft + 0.45f * core);
             });
             glowMat = MakeOnTop("Glow", 4012, glowTex);
-            // a core segment: a short, slightly rough-edged bar
+            // a core segment: one 30-degree piece of a thick ring (with a gap), brushed edges; 12 of them rotated make the core
             segTex = Draw("Segment", (u, v) =>
             {
-                float rough = 0.05f * Mathf.Sin(u * 23f) + 0.03f * Mathf.Sin(v * 31f);
-                float x = 1f - Smooth(0.78f + rough, 0.92f + rough, Mathf.Abs(u));
-                float y = 1f - Smooth(0.42f + rough, 0.55f + rough, Mathf.Abs(v));
-                return x * y;
+                float r = Mathf.Sqrt(u * u + v * v), ang = Mathf.Atan2(u, v) * Mathf.Rad2Deg;      // 0 = straight up
+                float rough = 0.025f * Mathf.Sin(ang * 0.9f + r * 40f) + 0.015f * Mathf.Sin(r * 90f);
+                float band = (1f - Smooth(0.9f + rough, 0.96f + rough, r)) * Smooth(0.62f + rough, 0.68f + rough, r);
+                float arc = 1f - Smooth(11.5f + rough * 40f, 13.5f + rough * 40f, Mathf.Abs(ang));
+                return band * arc;
             });
+            centreTex = Draw("CoreCentre", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v);
+                return 1f - Smooth(0.48f, 0.56f, r);
+            });
+            centreMat = MakeOnTop("CoreCentre", 4021, centreTex);
             segMat = MakeOnTop("Segment", 4021, segTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = MakeOnTop("Spot", 4018, dotTex);
@@ -229,7 +236,7 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ quads (spots, X's, bursts, the wrist core)
         internal sealed class Quad { public Transform t; public Renderer r; public int k; }
-        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment
+        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment, 5 core centre
 
         internal static Quad Get(bool x) => Get(x ? 1 : 0);
         internal static Quad Get(int k)
@@ -241,7 +248,7 @@ namespace Deadeye
             go.name = k == 1 ? "Deadeye_X" : k == 2 ? "Deadeye_Glow" : k == 3 ? "Deadeye_Reticle" : "Deadeye_Spot";
             Object.Destroy(go.GetComponent<Collider>());
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : k == 5 ? centreMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             go.transform.SetParent(Root(), false);
             return new Quad { t = go.transform, r = r, k = k };
         }
@@ -386,20 +393,17 @@ namespace Deadeye
             {
                 if (seg[i] == null || seg[i].t == null) seg[i] = Get(4);
                 seg[i].t.gameObject.SetActive(true);
-                float ang = 90f - 360f * (i + 0.5f) / Segs;                 // clockwise from the top
-                float rad = ang * Mathf.Deg2Rad;
-                Vector3 p = pos + (right * Mathf.Cos(rad) + up * Mathf.Sin(rad)) * 0.034f;
                 float fill = Mathf.Clamp01(value * Segs - i);
-                var c = Color.Lerp(dark, lit, fill); c.a = (0.55f + 0.45f * fill) * coreFade;
-                seg[i].t.position = p;
-                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, ang + 90f);   // along the ring
-                seg[i].t.localScale = new Vector3(0.0155f, 0.0085f, 1f);
+                var c = Color.Lerp(dark, lit, fill); c.a = (0.7f + 0.3f * fill) * coreFade;
+                seg[i].t.position = pos;
+                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -360f * (i + 0.5f) / Segs);   // clockwise from the top
+                seg[i].t.localScale = Vector3.one * 0.08f;
                 Tint(seg[i].r, c);
             }
-            if (centre == null || centre.t == null) centre = Get(0);
+            if (centre == null || centre.t == null) centre = Get(5);
             centre.t.gameObject.SetActive(true);
-            var cc = DeadeyeScript.LethalColor(); cc.a = (0.35f + 0.65f * value) * coreFade;
-            Place(centre, pos, 0.026f, cc, cam, 0f);
+            var cc = DeadeyeScript.LethalColor(); cc.a = (0.4f + 0.6f * value) * coreFade;
+            Place(centre, pos, 0.04f, cc, cam, 0f);
             coreShown = true;
         }
 

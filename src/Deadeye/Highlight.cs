@@ -270,7 +270,7 @@ namespace Deadeye
                     float len = Vector3.Distance(a, b);
                     Vector3 mid = (a + b) * 0.5f, up = len > 0.02f ? (b - a) / len : Vector3.up;
                     float h = Mathf.Max(gp.width, len * 1.35f);
-                    float k = gp.zone == Zone.Lethal && level >= 2 ? 0.95f : gp.zone == Zone.Injury && level >= 2 ? 0.8f : 0.55f;
+                    float k = gp.zone == Zone.Lethal && level >= 2 ? 1f : gp.zone == Zone.Injury && level >= 2 ? 0.95f : 0.75f;
                     Vector3 toCam = (cam.position - mid).normalized;
                     Visuals.PlacePatch(gp.q, mid + toCam * (gp.width * 0.55f), gp.width * 1.15f, h * 1.1f, up, new Color(col.r, col.g, col.b, k * w), cam);
                 }
@@ -278,7 +278,7 @@ namespace Deadeye
                 {
                     if (cp.src == null) continue;
                     bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
-                    Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.42f * w), cp.src);
+                    Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.6f * w), cp.src);
                     float flick = 0.9f + 0.1f * Mathf.Sin(now * 9f + c.GetInstanceID());       // heat shimmer
                     Set(cp.lethal, show && solid && srcOn && level >= 2, Hot(le, 1.0f * w * flick), cp.src);
                     Set(cp.injury, show && solid && srcOn && level >= 2, Hot(inj, 0.8f * w * flick), cp.src);
