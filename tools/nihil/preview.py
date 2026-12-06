@@ -92,11 +92,10 @@ def orb(cv, cx, cy, rad, seed=1, t=0.4, pull=0.0):
         cv.sprite(PUFF + min(5, int(k * 4)), x, y, sz * 1.5 * (1 + k * 0.6), sz * 2.4, math.atan2(d[0], d[1]) * 0.8, VOID)
     for i in range(rnd.randint(2, 4)):
         ty, th, dx = rnd.uniform(-1.3, 1.3), rnd.uniform(0.08, 0.35), rnd.uniform(-1.6, 1.6)
-        if rnd.random() < 0.5: snow(cv, rnd, cx + dx * rad, cy - ty * rad, rad * rnd.uniform(1.8, 3.2), rad * th, 0.55)
-        else: cv.sprite(BLOCK, cx + dx * rad, cy - ty * rad, rad * rnd.uniform(1.4, 2.8), rad * th, 0, VOID)
+        cv.sprite(BLOCK if rnd.random() < 0.5 else BLOCK_HALF, cx + dx * rad, cy - ty * rad, rad * rnd.uniform(1.4, 2.8), rad * th, 0, VOID)
     for i in range(rnd.randint(3, 8)):
         ang = rnd.uniform(0, 6.28); r = rad * rnd.uniform(1.2, 3)
-        cv.sprite(BLOCK, cx + math.cos(ang) * r, cy + math.sin(ang) * r, rad * 0.13, rad * 0.13, 0, STATIC, a=0.6)
+        cv.sprite(BLOCK, cx + math.cos(ang) * r, cy + math.sin(ang) * r, rad * 0.13, rad * 0.13, 0, VOID)
 
 def flame(cv, cx, cy, size, seed=2, n=40):
     rnd = random.Random(seed)
@@ -105,7 +104,7 @@ def flame(cv, cx, cy, size, seed=2, n=40):
         py = cy - k * size * 3.0; s = size * rnd.uniform(0.7, 1.3) * (1 - k * 0.5); tilt = rnd.uniform(-0.25, 0.25)
         if rnd.random() < 0.7: cv.sprite(TONGUE if k < 0.45 else TONGUE_THIN, px, py, s * 1.25, s * 2.0, tilt, VOID)
         else: cv.sprite(PUFF + min(5, 1 + int(k * 5)), px, py - s, s * 1.4 * (1 + k), s * 1.4 * (1 + k), k * 3, SMOKE, a=0.85)
-    if rnd.random() < 0.6: snow(cv, rnd, cx + size * 0.3, cy - size * 1.8, size * 1.4, size * 0.17, 0.5)
+    if rnd.random() < 0.6: cv.sprite(BLOCK, cx + size * 0.3, cy - size * 1.8, size * 1.4, size * 0.17, 0, VOID)
 
 def figure(cv, cx, base, scale, col=np.array([0.11, 0.10, 0.12])):
     # a plain stand-in body (head, torso, limbs) to show where flames sit

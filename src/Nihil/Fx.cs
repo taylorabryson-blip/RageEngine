@@ -300,10 +300,9 @@ namespace Nihil
                 foreach (var t in tears)
                 {
                     var p = pos + up * t.y * rad + right * t.dx * rad;
-                    if (t.stat) stat.Add(new Q { p = p, w = rad * R(1.8f, 3.2f), h = rad * t.h, uv = NoiseUv() });
-                    else dark.Add(new Q { p = p, w = rad * R(1.4f, 2.8f), h = rad * t.h, uv = Cell(Block) });
+                    dark.Add(new Q { p = p, w = rad * R(1.4f, 2.8f), h = rad * t.h, uv = Cell(t.stat ? BlockHalf : Block) });
                 }
-                foreach (var sp in specks) stat.Add(new Q { p = pos + sp * rad, w = rad * 0.13f, h = rad * 0.13f, uv = Cell(Block) });
+                foreach (var sp in specks) dark.Add(new Q { p = pos + sp * rad, w = rad * 0.13f, h = rad * 0.13f, uv = Cell(Block) });
                 dark.Build(cam, show); smoke.Build(cam, show * 0.9f); stat.Build(cam, show * (0.35f + 0.25f * c));
             }
             internal override void Destroy() { dark.Destroy(); smoke.Destroy(); stat.Destroy(); }
@@ -351,7 +350,7 @@ namespace Nihil
                 }
                 glitchT -= dt;
                 if (glitchT <= 0f) { glitchT = R(0.05f, 0.22f); tearOn = Random.value < 0.45f; tearAt = src + Vector3.up * size * R(0.3f, 2.2f) + Random.insideUnitSphere * size * 0.5f; tearW = size * R(0.8f, 1.8f); }
-                if (tearOn && !stopping) stat.Add(new Q { p = tearAt, w = tearW, h = tearW * 0.12f, uv = NoiseUv() });
+                if (tearOn && !stopping) dark.Add(new Q { p = tearAt, w = tearW, h = tearW * 0.12f, uv = Cell(Block) });
                 if (stopping && ps.Count == 0) { dead = true; return; }
                 dark.Build(cam, fade); smoke.Build(cam, fade * 0.85f); stat.Build(cam, fade * 0.4f);
             }
