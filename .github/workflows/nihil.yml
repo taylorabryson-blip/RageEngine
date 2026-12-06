@@ -1,0 +1,71 @@
+name: Build Nihil Force
+on:
+  push:
+    branches: [nihil]
+    paths: ['src/Nihil/**', 'mod/Nihil/**', 'tools/nihil/**', 'build/Nihil.csproj', 'src/ThunderRoadStub/**', '.github/workflows/nihil.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nihil
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile
+        run: |
+          set -o pipefail
+          dotnet build build/Nihil.csproj -c Release -o out -clp:NoSummary 2>&1 | tee build.log
+      - name: Spell JSON
+        run: python3 tools/nihil/mkjson.py | tee -a build.log
+      - name: Sounds (real recordings, fetched and shaped at build time)
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
+          S=mod/Nihil/Sounds; mkdir -p $S /tmp/au; : > /tmp/au/credits.txt
+          fs() { u=$(curl -fsSL --max-time 40 -A "Mozilla/5.0" "$1" | grep -o 'https://cdn.freesound.org/previews/[^"]*-hq.mp3' | head -1)
+                 [ -n "$u" ] && curl -fsSL --max-time 60 -A "Mozilla/5.0" -o "$2" "$u"; }
+          f() { ffmpeg -nostdin -loglevel error -y "$@"; }
+          if fs https://freesound.org/s/77938/ /tmp/au/rope.mp3; then
+            R=/tmp/au/rope.mp3
+            # the hum: the swoosh slowed to a fifth, low-passed into a deep rumble, looped
+            f -i $R -ac 1 -af "asetrate=44100*0.2,aresample=44100,lowpass=f=420,loudnorm=I=-20:TP=-2,afade=t=in:d=0.4,afade=t=out:st=4.4:d=0.6" -t 5 -c:a pcm_s16le $S/NF_Hum.wav
+            f -i $R -ac 1 -af "areverse,asetrate=44100*0.3,aresample=44100,lowpass=f=900,loudnorm=I=-17:TP=-1.5,afade=t=in:d=0.2,afade=t=out:st=1.6:d=0.4" -t 2 -c:a pcm_s16le $S/NF_Pull.wav
+            f -i $R -ac 1 -af "areverse,asetrate=44100*0.4,aresample=44100,lowpass=f=1400,loudnorm=I=-15:TP=-1,afade=t=in:d=0.3,afade=t=out:st=2.1:d=0.5" -t 2.6 -c:a pcm_s16le $S/NF_Rise.wav
+            f -i $R -ac 1 -af "asetrate=44100*0.7,aresample=44100,lowpass=f=2600,loudnorm=I=-15:TP=-1,afade=t=out:st=1.0:d=0.3" -t 1.3 -c:a pcm_s16le $S/NF_Ignite.wav
+            f -i $R -ac 1 -af "asetrate=44100*0.45,aresample=44100,lowpass=f=1800,loudnorm=I=-15:TP=-1,afade=t=out:st=1.3:d=0.4" -t 1.7 -c:a pcm_s16le $S/NF_Dust.wav
+            f -i $R -ac 1 -af "areverse,asetrate=44100*0.6,aresample=44100,lowpass=f=2000,loudnorm=I=-18:TP=-1.5,afade=t=out:st=0.7:d=0.3" -t 1 -c:a pcm_s16le $S/NF_SightOff.wav
+            echo "NF_Hum, NF_Pull, NF_Rise, NF_Ignite, NF_Dust, NF_SightOff: rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed / reversed / filtered)" >> /tmp/au/credits.txt
+          else echo "MISSING sound: swoosh" | tee -a build.log; fi
+          if fs https://freesound.org/s/485076/ /tmp/au/heart.mp3; then
+            f -i /tmp/au/heart.mp3 -ac 1 -af "asetrate=44100*0.7,aresample=44100,lowpass=f=300,loudnorm=I=-15:TP=-1,afade=t=out:st=1.1:d=0.3" -t 1.4 -c:a pcm_s16le $S/NF_SightOn.wav
+            f -i /tmp/au/heart.mp3 -ac 1 -af "asetrate=44100*0.55,aresample=44100,lowpass=f=260,loudnorm=I=-15:TP=-1,afade=t=out:st=0.8:d=0.3" -t 1.1 -c:a pcm_s16le $S/NF_Command.wav
+            echo "NF_SightOn, NF_Command: \"Heartbeat, Regular, Single, 01-01, LOOP.wav\" by InspectorJ (www.jshaw.co.uk) of Freesound.org https://freesound.org/s/485076/ - CC BY 4.0 (slowed)" >> /tmp/au/credits.txt
+          else echo "MISSING sound: heartbeat" | tee -a build.log; fi
+          ls -la $S | tee -a build.log
+          { echo "# Sound credits"; echo; sed 's/^/- /' /tmp/au/credits.txt; } > mod/Nihil/SOUND_CREDITS.md
+      - name: Package
+        run: |
+          VER=$(grep -oP 'Version = "\K[0-9.]+' src/Nihil/NihilScript.cs)
+          echo "VER=$VER" >> $GITHUB_ENV
+          mkdir -p dist/NihilForce && cp -r mod/Nihil/. dist/NihilForce/ && cp out/Nihil.dll dist/NihilForce/
+          rm -f dist/NihilForce/ThunderRoad.dll
+          sed -i "s/\"ModVersion\": \"[^\"]*\"/\"ModVersion\": \"$VER\"/" dist/NihilForce/manifest.json
+          cd dist && zip -qr ../NihilForce-$VER.zip NihilForce && cd .. && unzip -l NihilForce-$VER.zip | tee -a build.log
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nihil-latest --yes --cleanup-tag || true
+          gh release create nihil-latest NihilForce-$VER.zip --title "Nihil Force $VER" --target ${{ github.sha }} --latest=false --notes "Nihil Force $VER for Blade & Sorcery: Nomad. Download NihilForce-$VER.zip and install it like Rage Engine (Mobile VR Station, or copy the NihilForce folder into Android/data/com.Warpfrog.BladeAndSorcery/files/Mods)."
+      - name: Keep the build log on the nihil-log branch
+        if: always()
+        run: |
+          git config user.name "nihil-ci"; git config user.email "ci@users.noreply.github.com"
+          mkdir -p /tmp/log && cp build.log /tmp/log/ 2>/dev/null || echo "no log" > /tmp/log/build.log
+          echo "${{ job.status }} $(date -u) $GITHUB_SHA" > /tmp/log/status.txt
+          git checkout --orphan nihil-log && git rm -rqf . && cp /tmp/log/* . && git add -A && git commit -qm "nihil build $GITHUB_SHA" && git push -f origin nihil-log
