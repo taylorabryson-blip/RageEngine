@@ -1,0 +1,38 @@
+{
+  "$type": "ThunderRoad.SkillTreeData, ThunderRoad",
+  "id": "NihilForce",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 0,
+  "groupPath": null,
+  "localizationGroupID": null,
+  "displayName": "Nihil Force",
+  "description": "The power of nothing. Darkness in your hand: it drinks people in, raises the dead to fight for you, burns with black flame and turns anything to dust.",
+  "maxTier": 0,
+  "showInInfuser": true,
+  "color": {
+    "r": 0.03,
+    "g": 0.03,
+    "b": 0.035,
+    "a": 1.0
+  },
+  "emissionColor": {
+    "r": 0.25,
+    "g": 0.25,
+    "b": 0.27,
+    "a": 1.0
+  },
+  "orbPitch": 1.0,
+  "costMultiplier": 1.0,
+  "crystalItemId": "CrystalNihilT1",
+  "orbIconAddress": "Bas.Ui.SkillTree.Icons[Body]",
+  "infuserTopParticleAddress": "Bas.Particle.Infuser.Body",
+  "infuserBeamAudioAddress": "Bas.AudioClip.Infuser.Beam.Body",
+  "musicAddress": "Bas.AudioClip.SkillTree.Music.Body",
+  "videoAddress": "Bas.Video.Infuser.Body",
+  "iconEnabledAddress": "Bas.Ui.SkillTree.Icons[Body_ButtonColor]",
+  "iconDisabledAddress": "Bas.Ui.SkillTree.Icons[Body_Button]",
+  "tierBlockers": [
+    "Nihil"
+  ]
+}

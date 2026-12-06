@@ -1,0 +1,50 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/ThunderRoad.csproj (in 435 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  Nihil -> /home/runner/work/RageEngine/RageEngine/out/Nihil.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.75
+ok: spell, tree, crystal, kit
+total 5984
+drwxr-xr-x 2 runner runner    4096 Dec  6 17:27 .
+drwxr-xr-x 7 runner runner    4096 Dec  6 17:27 ..
+-rw-r--r-- 1 runner runner  414152 Dec  6 17:27 NF_Command.wav
+-rw-r--r-- 1 runner runner  652902 Dec  6 17:27 NF_Dust.wav
+-rw-r--r-- 1 runner runner 1890976 Dec  6 17:27 NF_Hum.wav
+-rw-r--r-- 1 runner runner  499302 Dec  6 17:27 NF_Ignite.wav
+-rw-r--r-- 1 runner runner  761486 Dec  6 17:27 NF_Pull.wav
+-rw-r--r-- 1 runner runner  964744 Dec  6 17:27 NF_Rise.wav
+-rw-r--r-- 1 runner runner  384102 Dec  6 17:27 NF_SightOff.wav
+-rw-r--r-- 1 runner runner  537702 Dec  6 17:27 NF_SightOn.wav
+Archive:  NihilForce-0.2.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-06 17:27   NihilForce/
+        0  2026-12-06 17:27   NihilForce/Containers/
+     2908  2026-12-06 17:27   NihilForce/Containers/Container_CrystalHuntStartingEquipmentNihil.json
+      891  2026-12-06 17:27   NihilForce/README_NihilForce.md
+      368  2026-12-06 17:27   NihilForce/SOUND_CREDITS.md
+        0  2026-12-06 17:27   NihilForce/SkillTrees/
+     1147  2026-12-06 17:27   NihilForce/SkillTrees/SkillTree_NihilForce.json
+        0  2026-12-06 17:27   NihilForce/Items/
+     6655  2026-12-06 17:27   NihilForce/Items/Item_Crystal_CrystalNihilT1.json
+        0  2026-12-06 17:27   NihilForce/Spells/
+     7365  2026-12-06 17:27   NihilForce/Spells/Spell_Nihil.json
+      708  2026-12-06 17:27   NihilForce/manifest.json
+        0  2026-12-06 17:27   NihilForce/Sounds/
+   499302  2026-12-06 17:27   NihilForce/Sounds/NF_Ignite.wav
+   761486  2026-12-06 17:27   NihilForce/Sounds/NF_Pull.wav
+  1890976  2026-12-06 17:27   NihilForce/Sounds/NF_Hum.wav
+   537702  2026-12-06 17:27   NihilForce/Sounds/NF_SightOn.wav
+   964744  2026-12-06 17:27   NihilForce/Sounds/NF_Rise.wav
+   414152  2026-12-06 17:27   NihilForce/Sounds/NF_Command.wav
+   652902  2026-12-06 17:27   NihilForce/Sounds/NF_Dust.wav
+   384102  2026-12-06 17:27   NihilForce/Sounds/NF_SightOff.wav
+    59392  2026-12-06 17:27   NihilForce/Nihil.dll
+   105272  2026-12-06 17:27   NihilForce/thumbnail.png
+---------                     -------
+  6290072                     23 files
