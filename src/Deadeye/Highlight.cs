@@ -18,7 +18,7 @@ namespace Deadeye
         {
             public Creature c; public readonly List<Copy> copies = new List<Copy>();
             public readonly List<Transform> stubs = new List<Transform>();
-            public bool visible; public float nextLos; public float weight;     // weight: fades in/out
+            public bool visible, behind; public float nextLos; public float weight;     // weight: fades in/out
             public bool solidBuilt;
             public readonly List<GlowPart> glows = new List<GlowPart>();
         }
@@ -256,13 +256,17 @@ namespace Deadeye
                 L.weight = Mathf.MoveTowards(L.weight, want, dt * 5f);
                 float w = L.weight * fade;
                 bool show = w > 0.01f;
-                bool solid = DeadeyeScript.ZoneSolid;
+                bool solid = DeadeyeScript.ZoneSolid && !L.behind;               // behind a wall: the glow look (it draws on top), the solid one would be hidden
+                // Sixth Sense: whoever is about to attack you pulses white
+                float threat = 0f;
+                if (DeadeyeScript.SixthSense && c.brain != null && c.brain.isAttacking && c.brain.currentTarget == pl.creature) threat = 0.5f + 0.5f * Mathf.Sin(now * 14f);
                 if (solid && show && !L.solidBuilt) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
                 // glow look
                 foreach (var gp in L.glows)
                 {
                     bool on = show && !solid && gp.part != null && gp.part.transform != null && !gp.part.isSliced;
                     Color col = level >= 2 && gp.zone == Zone.Lethal ? le : level >= 2 && gp.zone == Zone.Injury ? inj : g;
+                    if (threat > 0f) { col = Color.Lerp(col, Color.white, threat * 0.8f); col.a = 1f; }
                     if (on && col.a <= 0f) on = false;
                     if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
                     if (gp.q == null) gp.q = Visuals.Get(2);
@@ -278,7 +282,8 @@ namespace Deadeye
                 {
                     if (cp.src == null) continue;
                     bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
-                    Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.6f * w), cp.src);
+                    var gc = threat > 0f ? Color.Lerp(g, Color.white, threat) : g;
+                    Set(cp.glow, show && solid && srcOn && (glowOn || threat > 0f), new Color(gc.r, gc.g, gc.b, 0.6f * w), cp.src);
                     float flick = 0.9f + 0.1f * Mathf.Sin(now * 9f + c.GetInstanceID());       // heat shimmer
                     Set(cp.lethal, show && solid && srcOn && level >= 2, Hot(le, 1.0f * w * flick), cp.src);
                     Set(cp.injury, show && solid && srcOn && level >= 2, Hot(inj, 0.8f * w * flick), cp.src);
@@ -327,7 +332,13 @@ namespace Deadeye
                     lit[c] = L;
                 }
                 if (!inView) { L.visible = false; continue; }
-                if (now() >= L.nextLos) { L.nextLos = now() + 0.25f; L.visible = Sight.Clear(cp + fwd * 0.25f, c, dist); }
+                if (now() >= L.nextLos)
+                {
+                    L.nextLos = now() + 0.25f;
+                    bool seen = Sight.Clear(cp + fwd * 0.25f, c, dist);
+                    L.behind = !seen && DeadeyeScript.SixthSense;            // Sixth Sense: you feel them through walls
+                    L.visible = seen || L.behind;
+                }
             }
         }
         static float now() => Time.unscaledTime;

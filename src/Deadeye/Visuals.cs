@@ -240,7 +240,7 @@ namespace Deadeye
                 screen.localPosition = Vector3.zero; screen.localRotation = Quaternion.identity; screen.localScale = Vector3.one * 0.22f;
             }
             screenR.enabled = true;
-            float s = 1f;
+            float s = Mathf.Lerp(0.35f, 1f, DeadeyeScript.Mastery01);      // new to Deadeye: the world is only lightly tinted; it darkens as you master the tree
             var tint = Color.Lerp(Color.white, DeadeyeScript.WorldTint(), s);
             float a = Mathf.SmoothStep(0f, 1f, k);
             if (urp) SetColor(screenMat, new Color(tint.r * a, tint.g * a, tint.b * a, a));

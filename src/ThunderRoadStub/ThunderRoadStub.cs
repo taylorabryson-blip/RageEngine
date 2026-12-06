@@ -369,6 +369,9 @@ namespace ThunderRoad
         public delegate void HeldActionDelegate(RagdollHand ragdollHand, Handle handle, Interactable.Action action);
         public delegate void GrabDelegate(Handle handle, RagdollHand ragdollHand);
         public event GrabDelegate OnGrabEvent;
+        public delegate void HolderDelegate(Holder holder);           // Deadeye Quick Draw: drawn from / put in a holster
+        public event HolderDelegate OnSnapEvent;
+        public event HolderDelegate OnUnSnapEvent;
         public RagdollHand mainHandler;
         public Transform flyDirRef;
         public List<CollisionHandler> collisionHandlers;
