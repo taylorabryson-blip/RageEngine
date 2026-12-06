@@ -1,0 +1,6 @@
+/home/runner/work/RageEngine/RageEngine/out/Deadeye.deps.json
+/home/runner/work/RageEngine/RageEngine/out/Deadeye.dll
+/home/runner/work/RageEngine/RageEngine/build/obj/Release/netstandard2.1/Deadeye.csproj.AssemblyReference.cache
+/home/runner/work/RageEngine/RageEngine/build/obj/Release/netstandard2.1/Deadeye.GeneratedMSBuildEditorConfig.editorconfig
+/home/runner/work/RageEngine/RageEngine/build/obj/Release/netstandard2.1/Deadeye.csproj.CoreCompileInputs.cache
+/home/runner/work/RageEngine/RageEngine/build/obj/Release/netstandard2.1/Deadeye.dll

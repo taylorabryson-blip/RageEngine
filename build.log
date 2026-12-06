@@ -1,0 +1,74 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/ThunderRoad.csproj (in 740 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  Deadeye -> /home/runner/work/RageEngine/RageEngine/out/Deadeye.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.36
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+DE_Heartbeat.wav mean_volume: -21.8 dB
+paint click at 0.913469387755102 s
+DE_Paint.wav mean_volume: -31.9 dB
+DE_Enter.wav mean_volume: -17.4 dB
+DE_Exit.wav mean_volume: -17.9 dB
+total 2808
+drwxr-xr-x 2 runner runner   4096 Dec  6 02:10 .
+drwxr-xr-x 7 runner runner   4096 Dec  6 02:09 ..
+-rw-r--r-- 1 runner runner  32374 Dec  6 02:09 DE_Crit_1.wav
+-rw-r--r-- 1 runner runner  54240 Dec  6 02:09 DE_Crit_2.wav
+-rw-r--r-- 1 runner runner  36140 Dec  6 02:09 DE_Crit_3.wav
+-rw-r--r-- 1 runner runner 979302 Dec  6 02:10 DE_Enter.wav
+-rw-r--r-- 1 runner runner 652902 Dec  6 02:10 DE_Exit.wav
+-rw-r--r-- 1 runner runner 705678 Dec  6 02:10 DE_Heartbeat.wav
+-rw-r--r-- 1 runner runner 146022 Dec  6 02:10 DE_Paint.wav
+-rw-r--r-- 1 runner runner  38078 Dec  6 02:09 DE_Strike_1.wav
+-rw-r--r-- 1 runner runner  32752 Dec  6 02:09 DE_Strike_2.wav
+-rw-r--r-- 1 runner runner  44854 Dec  6 02:09 DE_Strike_3.wav
+-rw-r--r-- 1 runner runner  24652 Dec  6 02:09 DE_Strike_4.wav
+-rw-r--r-- 1 runner runner  37118 Dec  6 02:09 DE_Strike_5.wav
+-rw-r--r-- 1 runner runner  25220 Dec  6 02:09 DE_Whoosh_1.wav
+-rw-r--r-- 1 runner runner  27868 Dec  6 02:09 DE_Whoosh_2.wav
+-rw-r--r-- 1 runner runner 1911814 Dec  6 02:10 Deadeye-0.4.0.zip
+Archive:  Deadeye-0.4.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-06 02:10   Deadeye/
+        0  2026-12-06 02:10   Deadeye/SkillTrees/
+     1180  2026-12-06 02:10   Deadeye/SkillTrees/SkillTree_Deadeye.json
+        0  2026-12-06 02:10   Deadeye/Skills/
+     1159  2026-12-06 02:10   Deadeye/Skills/Skill_DeadeyeColdBlood.json
+     1161  2026-12-06 02:10   Deadeye/Skills/Skill_DeadeyeSteadyHand.json
+     1244  2026-12-06 02:10   Deadeye/Skills/Skill_DeadeyeMarked.json
+     1237  2026-12-06 02:10   Deadeye/Skills/Skill_DeadeyeMastery.json
+     1238  2026-12-06 02:10   Deadeye/Skills/Skill_DeadeyeCore.json
+     1632  2026-12-06 02:10   Deadeye/README_Deadeye.md
+      781  2026-12-06 02:10   Deadeye/SOUND_CREDITS.md
+        0  2026-12-06 02:10   Deadeye/Containers/
+     3343  2026-12-06 02:10   Deadeye/Containers/Container_CrystalHuntStartingEquipmentDeadeye.json
+    66048  2026-12-06 02:10   Deadeye/Deadeye.dll
+    97625  2026-12-06 02:10   Deadeye/thumbnail.png
+      586  2026-12-06 02:10   Deadeye/manifest.json
+        0  2026-12-06 02:10   Deadeye/Sounds/
+    37118  2026-12-06 02:10   Deadeye/Sounds/DE_Strike_5.wav
+    44854  2026-12-06 02:10   Deadeye/Sounds/DE_Strike_3.wav
+   146022  2026-12-06 02:10   Deadeye/Sounds/DE_Paint.wav
+   979302  2026-12-06 02:10   Deadeye/Sounds/DE_Enter.wav
+    54240  2026-12-06 02:10   Deadeye/Sounds/DE_Crit_2.wav
+    32374  2026-12-06 02:10   Deadeye/Sounds/DE_Crit_1.wav
+    36140  2026-12-06 02:10   Deadeye/Sounds/DE_Crit_3.wav
+   652902  2026-12-06 02:10   Deadeye/Sounds/DE_Exit.wav
+    32752  2026-12-06 02:10   Deadeye/Sounds/DE_Strike_2.wav
+    27868  2026-12-06 02:10   Deadeye/Sounds/DE_Whoosh_2.wav
+   705678  2026-12-06 02:10   Deadeye/Sounds/DE_Heartbeat.wav
+    38078  2026-12-06 02:10   Deadeye/Sounds/DE_Strike_1.wav
+    24652  2026-12-06 02:10   Deadeye/Sounds/DE_Strike_4.wav
+    25220  2026-12-06 02:10   Deadeye/Sounds/DE_Whoosh_1.wav
+        0  2026-12-06 02:10   Deadeye/Items/
+     6646  2026-12-06 02:10   Deadeye/Items/Item_Crystal_CrystalDeadeyeT1.json
+     6630  2026-12-06 02:10   Deadeye/Items/Item_Crystal_CrystalDeadeyeT3.json
+     6634  2026-12-06 02:10   Deadeye/Items/Item_Crystal_CrystalDeadeyeT2.json
+---------                     -------
+  3034344                     35 files

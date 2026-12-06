@@ -1,0 +1,25 @@
+# Deadeye 0.4.0 (Blade & Sorcery: Nomad)
+
+Red Dead style Deadeye, with its own crystal and skill tree.
+
+## Getting it
+- Skill tree **Deadeye** with three Deadeye crystal cores (small, normal, great). Infuse them like any crystal; in Sandbox, turn the skills on like the game's own trees.
+- If the tree can't load, everything is on, so the mod still works.
+
+## Crystal Hunt
+New run: pick the **Deadeye** starting kit for the Deadeye crystal core, a pouch of throwing daggers and 6 throwing daggers.
+
+## Skills
+- **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core on your wrist (next to your health and focus).
+- **Cold Blood** (tier 1): kills and critical hits refill the core.
+- **Marked** (tier 2): lethal spots (head, neck, chest) show in red, injury spots (arms, legs) in yellow. Red hits kill, yellow hits cripple and disarm.
+- **Steady Hand** (tier 2): the core lasts half again as long.
+- **Mastery** (tier 3): hold the spell button and sweep what you're holding across enemies to mark them. Anything you throw or shoot locks on to your marks. Marks stay up for 4 seconds after Deadeye ends.
+
+Nothing is ever fired for you: only what you actually throw or shoot goes to a mark.
+
+## Hits in slow-mo
+Anything you hit with while time is slowed hits like it would at normal speed (the game turns your extra speed into damage and push, so guns and punches sent NPCs flying).
+
+## Settings (Mod Options > Deadeye)
+World, Enemy glow, Lethal spots, Injury spots, Zone look (Glow or Solid), Marks, Marking line, Dark edges, Heartbeat.
