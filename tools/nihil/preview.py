@@ -138,7 +138,32 @@ if __name__ == '__main__':
     figure(cv, 880, 650, 300, col=np.array([0.02, 0.02, 0.022]))
     ash(cv, [(880, 170), (880, 330), (800, 330), (960, 330), (850, 530), (910, 540)], t=0.7)
     cv.save(os.path.join(out, 'nihil_flame_dust.png'))
-    # 3. thumbnail
+    # 3. Domain: the black sea, someone sinking (seen from standing height, the pool squashed by perspective)
+    W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 6))
+    floor = np.clip(np.linspace(0, 1, H)[:, None] - 0.45, 0, 1)[..., None] * 0.6
+    cv.img = cv.img * (1 - floor) + np.array([0.09, 0.085, 0.08]) * floor
+    cv.sprite(DISC, 600, 520, 1150, 230, 0, np.array([0.003, 0.003, 0.004]), a=0.96)
+    figure(cv, 820, 560, 170, col=np.array([0.2, 0.18, 0.17]))
+    cv.sprite(BLOCK, 820, 545, 140, 40, 0, np.array([0.003, 0.003, 0.004]))
+    flame(cv, 820, 470, 26, seed=4)
+    rnd = random.Random(8)
+    for i in range(46):
+        a = rnd.uniform(0, 6.28); r = math.sqrt(rnd.random()) * 0.95
+        x, y = 600 + math.cos(a) * r * 560, 520 + math.sin(a) * r * 110 - rnd.uniform(5, 40)
+        sz = rnd.uniform(60, 160); cv.sprite(PUFF + rnd.randint(1, 3), x, y, sz, sz * 0.6, rnd.uniform(0, 6), SMOKE, a=0.9)
+    cv.save(os.path.join(out, 'nihil_domain.png'))
+    # 4. Eclipse: a black sun with a boiling black corona over a dimmed world
+    W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 7) * 0.55)
+    sky = np.clip(1 - np.linspace(0, 1, H)[:, None] * 1.6, 0, 1)[..., None]
+    cv.img = cv.img * (1 - sky) + np.array([0.16, 0.16, 0.17]) * sky
+    cx, cy, size = 600, 200, 230; rnd = random.Random(3)
+    cv.sprite(RING, cx, cy, size * 1.12, size * 1.12, 0, np.array([0.5, 0.5, 0.52]), add=True, a=0.35)
+    for i in range(20):
+        a = i / 20 * 6.283; r = size * (0.5 + 0.08 * math.sin(i))
+        cv.sprite(PUFF + 1 + i % 3, cx + math.cos(a) * r, cy + math.sin(a) * r, size * 0.55, size * 0.55, i, SMOKE)
+    cv.sprite(DISC, cx, cy, size, size, 0, VOID)
+    cv.save(os.path.join(out, 'nihil_eclipse.png'))
+    # 5. thumbnail
     W, H = 512, 512; cv = Canvas(W, H, background(W, H, 4) * 0.6); orb(cv, 256, 256, 58, seed=4, t=0.2, pull=0.6)
     cv.save(os.path.join(out, 'thumbnail.png'))
     print('previews written to', out)

@@ -1,8 +1,9 @@
 // Nihil Force for Blade & Sorcery: Nomad - the power of nothing. Absorb the Nihil crystal core (or pick the Nihil Force
 // starting kit in Crystal Hunt) and the spell is in your wheel.
 // Charge it and the void sits in your palm. Hold it near someone and it drinks them in. Gestures while charged:
-//   up = Rise (the dead stand up for you)   left = Ignite (black flame)   right = Dust   down = Command your risen
-//   palm to your eyes = Void Sight (see through walls + danger sense)
+//   up = Rise (the dead stand up and fight for you; with no body in front of you it calls one back from your pool)
+//   left = Ignite (black flame)   right = Dust   palm to your eyes = Void Sight (see through walls + danger sense)
+//   hold it on one of your risen to pull them into your pool. Both hands together: Domain, Void Ball, Reap, Eclipse (Moves.cs).
 // The spell JSON keeps a vanilla class with every effect off; all of Nihil happens here, so a game update can't break the spell itself.
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace Nihil
 {
     public sealed partial class NihilScript : ThunderScript
     {
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
         public const string SpellId = "Nihil";
         internal static NihilScript instance;
         internal static string modFolder;
@@ -66,7 +67,7 @@ namespace Nihil
 
         static void Teardown()
         {
-            Guard("teardown", () => { Powers.Clear(); Sight.Clear(); Fx.Clear(); left.Reset(); right.Reset(); Sfx.Hum(0f, 0f); });
+            Guard("teardown", () => { RestoreVanilla(); Powers.Clear(); Sight.Clear(); Fx.Clear(); left.Reset(); right.Reset(); both.Reset(); Merged = false; Sfx.Hum(0f, 0f); });
         }
 
         void OnLevelUnload(LevelData level, LevelData.Mode mode, EventTime t) { if (t == EventTime.OnStart) Teardown(); }
@@ -202,20 +203,50 @@ namespace Nihil
         }
         internal static readonly HandState left = new HandState { side = Side.Left }, right = new HandState { side = Side.Right };
 
+        /// Both hands charged and brought together: the darkness merges, and the two-hand moves are live.
+        internal static bool Merged;
+        internal static readonly HandState both = new HandState { side = Side.Right };
+        static float mergeTime;
+
         static void TickHands()
         {
             var pl = Player.local; var c = pl != null ? pl.creature : null;
             var cam = Fx.Cam;
-            if (c == null || cam == null) { left.Reset(); right.Reset(); Sfx.Hum(0f, 0f); return; }
-            var mana = c.mana;
-            TickHand(left, c.handLeft, Get(mana, "casterLeft"), cam.transform);
-            TickHand(right, c.handRight, Get(mana, "casterRight"), cam.transform);
+            if (c == null || cam == null) { left.Reset(); right.Reset(); both.Reset(); Merged = false; Sfx.Hum(0f, 0f); RestoreVanilla(); return; }
+            var mana = c.mana; var head = cam.transform;
+            var gl = TickHand(left, c.handLeft, Get(mana, "casterLeft"), head);
+            var gr = TickHand(right, c.handRight, Get(mana, "casterRight"), head);
+            if (!left.casting && !right.casting) RestoreVanilla();
+
+            // merge: both charged, hands together for a quarter second; stays merged until they part
+            bool bothOn = left.casting && right.casting;
+            float gap = bothOn ? Vector3.Distance(left.orbPos, right.orbPos) : 99f;
+            if (!Merged) { mergeTime = bothOn && gap < 0.3f ? mergeTime + Time.unscaledDeltaTime : 0f; if (mergeTime > 0.25f) { Merged = true; Log("merged"); Haptic(left, 0.6f); Haptic(right, 0.6f); Sfx.PlayAt("NF_Pull", left.orbPos, 0.7f); } }
+            else if (!bothOn || gap > 0.55f) { Merged = false; mergeTime = 0f; both.Reset(); }
+
+            if (Merged)
+            {
+                both.casting = true; both.charge = Mathf.Min(left.charge, right.charge);
+                both.orbPos = (left.orbPos + right.orbPos) * 0.5f; both.aim = head.forward; both.hand = right.hand;
+                if (both.orb == null || both.orb.dead) both.orb = Fx.Add(new Fx.Orb { scale = 1.9f });
+                both.orb.on = true; both.orb.charge = both.charge; both.orb.pos = both.orbPos;
+                if (left.orb != null) left.orb.on = false; if (right.orb != null) right.orb.on = false;
+                var g = both.Track(head, Time.unscaledTime);
+                if (g != Gesture.None && g != Gesture.Eyes) { Log($"both hands: {g}"); Moves.Do(g, both, head); }
+            }
+            else if (bothOn && gap < 0.6f) { }      // hands coming together to merge: that's not a swipe
+            else
+            {
+                if (gl != Gesture.None) { Log($"left hand: {gl}"); Powers.Do(gl, left, head); }
+                if (gr != Gesture.None) { Log($"right hand: {gr}"); Powers.Do(gr, right, head); }
+            }
             float ch = Mathf.Max(left.casting ? left.charge : 0f, right.casting ? right.charge : 0f);
             Sfx.Hum(ch, Mathf.Max(Powers.PullStrength(left), Powers.PullStrength(right)));
+            Guard("moves", Moves.Tick);
         }
 
         static bool loggedCaster;
-        static void TickHand(HandState hs, RagdollHand hand, object caster, Transform head)
+        static Gesture TickHand(HandState hs, RagdollHand hand, object caster, Transform head)
         {
             hs.hand = hand;
             if (caster == null) { var cc = Get(hand, "caster"); caster = cc; }
@@ -225,7 +256,7 @@ namespace Nihil
             float charge = Get(spell, "currentCharge") is float ch ? ch : 0f;
             bool nihil = id == SpellId && firing;
             if (!loggedCaster && caster != null && spell != null) { loggedCaster = true; Log($"caster ok: spell={id} firing={firing} charge={charge:0.00} source={(Get(caster, "magicSource") != null)}"); }
-            if (!nihil) { if (hs.casting) { hs.Reset(); } return; }
+            if (!nihil) { if (hs.casting) { hs.Reset(); } return Gesture.None; }
 
             var src = Get(caster, "magicSource") as Transform;
             Guard("hidevanilla", () => HideVanilla(spell));
@@ -234,14 +265,22 @@ namespace Nihil
             Vector3 palm = Vector3.zero; try { palm = hand.PalmDir; } catch { }
             hs.aim = palm.sqrMagnitude > 0.5f ? palm.normalized : head.forward;
             if (hs.orb == null || hs.orb.dead) hs.orb = Fx.Add(new Fx.Orb());
-            hs.orb.on = true; hs.orb.charge = charge; hs.orb.pos = hs.orbPos;
-
-            var g = hs.Track(head, Time.unscaledTime);
-            if (g != Gesture.None) { Log($"{hs.side} hand: {g}"); Powers.Do(g, hs, head); }
+            hs.orb.on = !Merged; hs.orb.charge = charge; hs.orb.pos = hs.orbPos;
+            return hs.Track(head, Time.unscaledTime);
         }
 
         /// The spell is the game's Gravity spell underneath; its purple orb and sparks are hidden so only Nihil's darkness shows.
         static readonly Dictionary<Type, List<FieldInfo>> effectFields = new Dictionary<Type, List<FieldInfo>>();
+        static readonly List<Renderer> hiddenR = new List<Renderer>(); static readonly List<Light> hiddenL = new List<Light>(); static readonly List<AudioSource> hiddenA = new List<AudioSource>();
+        /// The game reuses its effects, so everything hidden is switched back on as soon as Nihil isn't being cast.
+        static void RestoreVanilla()
+        {
+            if (hiddenR.Count == 0 && hiddenL.Count == 0 && hiddenA.Count == 0) return;
+            foreach (var r in hiddenR) if (r != null) r.enabled = true;
+            foreach (var l in hiddenL) if (l != null) l.enabled = true;
+            foreach (var a in hiddenA) if (a != null) a.mute = false;
+            hiddenR.Clear(); hiddenL.Clear(); hiddenA.Clear();
+        }
         static void HideVanilla(object spell)
         {
             if (spell == null) return;
@@ -262,9 +301,9 @@ namespace Nihil
                 foreach (var e in effects)
                 {
                     if (!(e is Component comp) || comp == null) continue;
-                    foreach (var r in comp.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
-                    foreach (var l in comp.GetComponentsInChildren<Light>(true)) l.enabled = false;
-                    foreach (var a in comp.GetComponentsInChildren<AudioSource>(true)) a.mute = true;
+                    foreach (var r in comp.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; hiddenR.Add(r); }
+                    foreach (var l in comp.GetComponentsInChildren<Light>(true)) if (l.enabled) { l.enabled = false; hiddenL.Add(l); }
+                    foreach (var a in comp.GetComponentsInChildren<AudioSource>(true)) if (!a.mute) { a.mute = true; hiddenA.Add(a); }
                 }
             }
         }
@@ -272,11 +311,12 @@ namespace Nihil
         static void LateOrbs()
         {
             // the orb follows the hand after the physics/IK step, so it doesn't lag a frame behind
-            foreach (var hs in new[] { left, right })
+            foreach (var hs in new[] { left, right, both })
             {
                 if (hs.orb == null) continue;
                 hs.orb.pull = Powers.PullStrength(hs);
                 if (!hs.casting) { hs.orb.on = false; continue; }
+                if (hs == both) { hs.orb.pos = (left.orb != null ? left.orb.pos : hs.orbPos) * 0.5f + (right.orb != null ? right.orb.pos : hs.orbPos) * 0.5f; continue; }
                 var caster = Get(Player.local?.creature?.mana, hs.side == Side.Left ? "casterLeft" : "casterRight");
                 var src = Get(caster, "magicSource") as Transform;
                 if (src != null) hs.orb.pos = src.position;

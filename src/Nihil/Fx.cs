@@ -227,7 +227,7 @@ namespace Nihil
             readonly Layer dark = new Layer("OrbDark", Blend.Alpha, false, Void);
             readonly Layer smoke = new Layer("OrbSmoke", Blend.Alpha, false, Smoke);
             readonly Layer stat = new Layer("OrbStatic", Blend.Alpha, false, Static);
-            internal Vector3 pos; internal float charge, show, pull; internal bool on;
+            internal Vector3 pos; internal float charge, show, pull, scale = 1f; internal bool on;
             float spin, glitchT;
             struct Swirl { public float ang, rad, speed, size, tilt, bob; public int cell; public bool black; }
             readonly List<Swirl> swirl = new List<Swirl>();
@@ -244,7 +244,7 @@ namespace Nihil
                 dark.Clear(); smoke.Clear(); stat.Clear();
                 if (show <= 0.001f || cam == null) { dark.Build(cam, 0); smoke.Build(cam, 0); stat.Build(cam, 0); wisps.Clear(); return; }
                 float c = Mathf.Clamp01(charge);
-                float rad = Mathf.Lerp(0.04f, 0.1f, c) * (0.6f + 0.4f * show) * (1f + pull * 0.35f);
+                float rad = Mathf.Lerp(0.04f, 0.1f, c) * (0.6f + 0.4f * show) * (1f + pull * 0.35f) * scale;
                 spin += dt * (2.5f + 4f * c + pull * 8f);
                 Vector3 right = cam.transform.right, up = cam.transform.up, fwd = cam.transform.forward;
 
