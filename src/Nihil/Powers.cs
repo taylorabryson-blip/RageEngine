@@ -224,9 +224,9 @@ namespace Nihil
             NihilScript.Guard("risen.look", () =>
             {
                 var skin = c.GetColor(Creature.ColorModifier.Skin);
-                c.SetColor(Color.Lerp(skin, new Color(0.16f, 0.13f, 0.18f), 0.55f), Creature.ColorModifier.Skin, false);
-                c.SetColor(new Color(0.32f, 0.03f, 0.75f), Creature.ColorModifier.EyesIris, false);
-                c.SetColor(new Color(0.02f, 0.0f, 0.04f), Creature.ColorModifier.EyesSclera, true);
+                c.SetColor(Color.Lerp(skin, new Color(0.15f, 0.15f, 0.16f), 0.55f), Creature.ColorModifier.Skin, false);
+                c.SetColor(new Color(0.8f, 0.8f, 0.82f), Creature.ColorModifier.EyesIris, false);
+                c.SetColor(new Color(0.01f, 0.01f, 0.01f), Creature.ColorModifier.EyesSclera, true);
             });
             // black flame in every wound they died with
             int n = 0;

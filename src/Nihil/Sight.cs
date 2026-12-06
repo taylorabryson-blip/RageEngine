@@ -1,5 +1,5 @@
 // Nihil Force - Void Sight (palm to your eyes while Nihil is charged; again to close it).
-// The world sinks into violet dark, every body nearby shows through the walls, and danger pulses white:
+// The world sinks into black, every body nearby shows through the walls, and danger pulses white:
 // rings on whoever is coming for you or anything flying at you, faster the closer it is, and a white beat across your view.
 using System.Collections.Generic;
 using ThunderRoad;
@@ -27,11 +27,11 @@ namespace Nihil
         static void Make()
         {
             if (dim != null) return;
-            dim = new Fx.Sprite("SightDim", Fx.Blend.Alpha, true, new Color(0.02f, 0.0f, 0.05f, 0.55f));
+            dim = new Fx.Sprite("SightDim", Fx.Blend.Alpha, true, new Color(0.0f, 0.0f, 0.0f, 0.6f));
             pulse = new Fx.Sprite("SightPulse", Fx.Blend.Add, true, new Color(1f, 1f, 1f, 1f));
-            xEnemy = new Fx.Sprite("XEnemy", Fx.Blend.Add, true, new Color(0.62f, 0.04f, 0.26f, 1f));
-            xRisen = new Fx.Sprite("XRisen", Fx.Blend.Add, true, new Color(0.34f, 0.06f, 0.85f, 1f));
-            xDead = new Fx.Sprite("XDead", Fx.Blend.Add, true, new Color(0.10f, 0.05f, 0.22f, 1f));
+            xEnemy = new Fx.Sprite("XEnemy", Fx.Blend.Add, true, new Color(0.55f, 0.55f, 0.57f, 1f));
+            xRisen = new Fx.Sprite("XRisen", Fx.Blend.Alpha, true, new Color(0f, 0f, 0f, 0.85f));
+            xDead = new Fx.Sprite("XDead", Fx.Blend.Add, true, new Color(0.14f, 0.14f, 0.15f, 1f));
             for (int i = 0; i < 3; i++) rings[i] = new Fx.Sprite("Ring" + i, Fx.Blend.Add, true, new Color(1f, 1f, 1f, 1f - i * 0.33f));
         }
 
@@ -73,7 +73,7 @@ namespace Nihil
             var cam = Fx.Cam; if (cam == null) return;
             var ct = cam.transform; float now = Time.unscaledTime;
 
-            // the world goes dark violet, and beats white when danger is close
+            // the world goes dark, and beats white when danger is close
             var front = ct.position + ct.forward * 0.25f;
             dim.Begin(); dim.Add(new Fx.Q { p = front, w = 3f, h = 3f, uv = Fx.Cell(Fx.Block), flat = true, orient = ct.rotation }); dim.End(cam, fade);
             float beatHz = Mathf.Lerp(0.8f, 2.6f, nearest);
