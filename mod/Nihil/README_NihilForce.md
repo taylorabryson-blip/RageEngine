@@ -1,24 +1,41 @@
-# Nihil Force 0.3
+# Nihil Force 0.4
 
 Get the **Nihil Crystal Core** (black): item book > Crystals in Sandbox, or the **Nihil Force** starting kit in Crystal Hunt. Absorb it and **Nihil Force** is in your spell wheel.
 
-## One hand (charge it, then)
+Charge it, then:
+
+## Either hand
 | Move | What happens |
 |---|---|
-| Hold it near someone | The darkness pulls them in; at your hand they turn to ash |
-| Swipe up at a body | It rises as a fresh body on your side and goes after your enemies on its own |
+| Hold it still near someone | The darkness pulls them in; at your hand they turn to ash |
 | Hold it on one of your risen | They're pulled into your hand and stored in your pool |
-| Swipe up with no body in front of you | Calls a risen back from your pool |
-| Swipe left | Black flame on the nearest enemy you face |
-| Swipe right | Whoever you look at turns to dust |
 | Palm to your eyes | Void Sight on/off: bodies through walls, danger pulses white |
 
-## Both hands (charge both, bring them together, then)
+## Left hand: your risen
+| Swipe | What happens |
+|---|---|
+| Up at a body | It rises on your side and fights on its own |
+| Up at one of your risen | You swap places with it |
+| Up at nothing | Calls a risen back from your pool |
+| Down | Rally: all your risen rise up out of the floor around you |
+| Out (left) | Sacrifice: the risen you look at bursts into black fire, burning and throwing every enemy near it |
+| In (right) | Frenzy: all your risen go berserk for 10 s (faster, black fire in their hands) |
+
+## Right hand: the darkness
+| Swipe | What happens |
+|---|---|
+| Up at a body | It rises on your side |
+| Left | Black flame on the nearest enemy you face |
+| Right | Whoever you look at turns to dust |
+| Down | Shadow Step: sink into the floor and come out where you're looking |
+
+## Both hands (charge both, bring them together)
 | Move | What happens |
 |---|---|
 | Slam down: Domain | A black sea opens around you; enemies sink into it and are gone |
-| Swipe left: Void Ball | A dense ball of darkness between your hands. Push it forward to throw it; everything near where it hits turns to ash |
-| Swipe right: Reap | Souls are torn out of every enemy in front of you. Swipe up right after: they all rise for you |
-| Swipe up: Eclipse | A black sun for 12 s: enemies slow down, your risen speed up and heal |
+| Left: Void Ball | A dense ball of darkness between your hands; push it forward to throw it |
+| Right: Reap | Souls torn out of every enemy in front of you; swipe up right after and they all rise for you |
+| Up: Eclipse | A black sun for 12 s: enemies slow, your risen speed up and heal |
+| Keep charging (hold still 2.5 s): the Deity | A towering figure of black smoke rises out of the floor; every enemy runs |
 
 Max risen: Mod Options > Nihil Force (default 3). Raising one more sends the oldest into your pool.

@@ -35,6 +35,7 @@ namespace Nihil
             if (burning.TryGetValue(c, out var b)) { foreach (var f in b.flames) f.Stop(); burning.Remove(c); }
             dissolving.Remove(c);
             Moves.Forget(c);
+            Risen2.Forget(c);
         }
         static void OnDamaged(Creature c, CollisionInstance hit, EventTime t)
         {
@@ -99,12 +100,26 @@ namespace Nihil
         // ------------------------------------------------------------------ gestures (one hand)
         internal static void Do(NihilScript.Gesture g, NihilScript.HandState hs, Transform head)
         {
+            if (g == NihilScript.Gesture.Eyes) { Sight.Toggle(hs); return; }
+            if (hs.side == Side.Left)
+            {
+                // LEFT hand = your risen
+                switch (g)
+                {
+                    case NihilScript.Gesture.Up: RiseOrSummon(hs, head); break;            // body: rise / risen: swap places / nothing: call one from the pool
+                    case NihilScript.Gesture.Down: Risen2.Rally(hs); break;               // all risen come to you
+                    case NihilScript.Gesture.Left: Risen2.Sacrifice(hs, head); break;     // the risen you look at bursts into black fire
+                    case NihilScript.Gesture.Right: Risen2.Frenzy(hs); break;             // all risen go berserk
+                }
+                return;
+            }
+            // RIGHT hand = the darkness itself
             switch (g)
             {
                 case NihilScript.Gesture.Up: RiseOrSummon(hs, head); break;
                 case NihilScript.Gesture.Left: Ignite(hs, head); break;
                 case NihilScript.Gesture.Right: DustGesture(hs, head); break;
-                case NihilScript.Gesture.Eyes: Sight.Toggle(hs); break;
+                case NihilScript.Gesture.Down: Risen2.ShadowStep(hs, head); break;       // sink into the floor, come out where you look
             }
         }
 
@@ -213,6 +228,8 @@ namespace Nihil
             if (Moves.RiseReaped(head)) { NihilScript.Haptic(hs, 0.9f); return; }       // right after Reap: everyone rises at once
             var corpse = Pick(head, 50f, 10f, c => Valid(c) && c.isKilled && !IsRisen(c));
             if (corpse != null) { Rise(corpse); NihilScript.Haptic(hs, 0.8f); return; }
+            var mine = Pick(head, 25f, 40f, c => IsRisen(c) && !c.isKilled);
+            if (mine != null) { Risen2.Swap(mine); NihilScript.Haptic(hs, 0.8f); return; }
             if (pool.Count > 0) { Summon(head); NihilScript.Haptic(hs, 0.8f); return; }
             NihilScript.Haptic(hs, 0.15f);
         }
@@ -343,6 +360,16 @@ namespace Nihil
         {
             var target = Pick(head, 40f, 16f, Enemy);
             if (target == null) { NihilScript.Haptic(hs, 0.15f); return; }
+            SetOnFire(target);
+            var to = Center(target);
+            var tether = Fx.Add(new Fx.Tether { from = hs.orbPos, to = to, strength = 1f });
+            fadeTethers.Add(new KeyValuePair<Fx.Tether, float>(tether, Time.unscaledTime + 0.25f));
+            Sfx.PlayAt("NF_Ignite", to, 1f);
+            NihilScript.Haptic(hs, 0.6f);
+        }
+
+        internal static void SetOnFire(Creature target)
+        {
             if (!burning.TryGetValue(target, out var b))
             {
                 b = new Burn(); burning[target] = b;
@@ -353,11 +380,6 @@ namespace Nihil
                 }
             }
             b.until = Time.unscaledTime + 8f;
-            var to = Center(target);
-            var tether = Fx.Add(new Fx.Tether { from = hs.orbPos, to = to, strength = 1f });
-            fadeTethers.Add(new KeyValuePair<Fx.Tether, float>(tether, Time.unscaledTime + 0.25f));
-            Sfx.PlayAt("NF_Ignite", to, 1f);
-            NihilScript.Haptic(hs, 0.6f);
             NihilScript.Guard("ignite.fear", () => target.brain?.instance?.GetModule<BrainModuleFear>(false)?.Panic(5f));
         }
         internal static readonly List<KeyValuePair<Fx.Tether, float>> fadeTethers = new List<KeyValuePair<Fx.Tether, float>>();
@@ -463,6 +485,7 @@ namespace Nihil
             foreach (var c in new List<Creature>(dissolving.Keys)) Restore(c);
             foreach (var kv in new List<KeyValuePair<Creature, Risen>>(risen)) Restore(kv.Key, kv.Value);
             pulls.Clear(); risen.Clear(); burning.Clear(); dissolving.Clear(); dustLater.Clear(); fadeTethers.Clear(); wounds.Clear(); handlers.Clear(); emptyHold.Clear();
+            Risen2.Clear();
             Moves.Clear();                                                  // the pool stays: your risen follow you between levels
         }
     }

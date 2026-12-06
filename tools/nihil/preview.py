@@ -138,20 +138,41 @@ if __name__ == '__main__':
     figure(cv, 880, 650, 300, col=np.array([0.02, 0.02, 0.022]))
     ash(cv, [(880, 170), (880, 330), (800, 330), (960, 330), (850, 530), (910, 540)], t=0.7)
     cv.save(os.path.join(out, 'nihil_flame_dust.png'))
-    # 3. Domain: the black sea, someone sinking (seen from standing height, the pool squashed by perspective)
-    W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 6))
-    floor = np.clip(np.linspace(0, 1, H)[:, None] - 0.45, 0, 1)[..., None] * 0.6
-    cv.img = cv.img * (1 - floor) + np.array([0.09, 0.085, 0.08]) * floor
-    cv.sprite(DISC, 600, 520, 1150, 230, 0, np.array([0.003, 0.003, 0.004]), a=0.96)
-    figure(cv, 820, 560, 170, col=np.array([0.2, 0.18, 0.17]))
-    cv.sprite(BLOCK, 820, 545, 140, 40, 0, np.array([0.003, 0.003, 0.004]))
-    flame(cv, 820, 470, 26, seed=4)
+    # 3. Domain: a dark sea opening around you, swells, a band of faint grey glints running toward you, fog on the rim
+    W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 6) * 0.5)
+    cv.sprite(DISC, 600, 470, 1500, 360, 0, np.array([0.003, 0.003, 0.004]), a=0.97)
     rnd = random.Random(8)
-    for i in range(46):
-        a = rnd.uniform(0, 6.28); r = math.sqrt(rnd.random()) * 0.95
-        x, y = 600 + math.cos(a) * r * 560, 520 + math.sin(a) * r * 110 - rnd.uniform(5, 40)
-        sz = rnd.uniform(60, 160); cv.sprite(PUFF + rnd.randint(1, 3), x, y, sz, sz * 0.6, rnd.uniform(0, 6), SMOKE, a=0.9)
+    for i in range(26):
+        x, y = rnd.uniform(-650, 650) + 600, rnd.uniform(-150, 150) + 470
+        cv.sprite(PUFF + 1, x, y, rnd.uniform(200, 380), rnd.uniform(14, 26), rnd.uniform(-0.15, 0.15), np.array([0.035, 0.035, 0.04]), a=0.9)
+    for i in range(90):
+        k = rnd.random(); y = 330 + k * 300; x = 600 + rnd.gauss(0, 18 + k * 55)
+        if rnd.random() < 0.4: continue
+        cv.sprite(STREAK, x, y, 4 + k * 8, 26 + k * 60, math.pi / 2, np.array([0.55, 0.56, 0.58]), a=0.5)
+    figure(cv, 860, 500, 150, col=np.array([0.2, 0.18, 0.17]))
+    cv.sprite(BLOCK, 860, 498, 140, 60, 0, np.array([0.003, 0.003, 0.004]))
+    flame(cv, 860, 440, 22, seed=4)
+    for i in range(40):
+        a = rnd.uniform(0, 6.28); r = rnd.uniform(0.8, 1.02)
+        x, y = 600 + math.cos(a) * r * 740, 470 + math.sin(a) * r * 175 - rnd.uniform(5, 30)
+        sz = rnd.uniform(80, 200); cv.sprite(PUFF + rnd.randint(1, 3), x, y, sz, sz * 0.5, rnd.uniform(0, 6), SMOKE, a=0.9)
     cv.save(os.path.join(out, 'nihil_domain.png'))
+    # 3b. the Deity: a towering figure of black smoke with two pale eyes
+    W, H = 900, 1100; cv = Canvas(W, H, background(W, H, 5) * 0.7)
+    shape = [(0.3,0,3.2),(1.4,0,2.8),(2.6,0,2.5),(3.8,0,2.4),(5.0,0,2.4),(6.2,0,2.5),(7.2,0,2.6),(7.8,1.5,1.9),(7.0,2.3,1.4),(5.8,2.7,1.2),(4.6,2.8,1.1),(3.6,2.7,1.3),(8.6,0,1.5),(9.7,0,2.1),(10.4,0.4,1.3)]
+    sc = 92; bx, by = 450, 1080; rnd = random.Random(2)
+    for i in range(14):
+        k = i / 14; cv.sprite(PUFF + min(5, 2 + int(k * 4)), bx + math.sin(i * 2.3) * 2.5 * sc * (1 + k) * 0.5, by - (2 + k * 10) * sc, (2.5 + k * 3) * sc, (2.5 + k * 3) * sc, i, SMOKE, a=0.9)
+    for (hgt, off, size) in shape:
+        for side in ((-1,) if off == 0 else (-1, 1)):
+            x, y = bx + off * side * sc, by - hgt * sc
+            for k in range(3):
+                jx, jy = rnd.uniform(-0.2, 0.2) * size * sc, rnd.uniform(-0.2, 0.2) * size * sc
+                cv.sprite(PUFF + k % 2, x + jx, y + jy, size * 1.5 * sc, size * 1.6 * sc, rnd.uniform(0, 6), VOID)
+            cv.sprite(PUFF + 2 + int(hgt) % 3, x, y - size * 0.6 * sc, size * 1.9 * sc, size * 2.2 * sc, rnd.uniform(0, 6), SMOKE, a=0.85)
+    for side in (-1, 1): cv.sprite(SPARK, bx + side * 0.45 * sc, by - 9.75 * sc, 0.55 * sc, 0.16 * sc, side * 0.15, np.array([0.75, 0.75, 0.78]), add=True)
+    figure(cv, 450, 1090, 120, col=np.array([0.2, 0.18, 0.17]))
+    cv.save(os.path.join(out, 'nihil_deity.png'))
     # 4. Eclipse: a black sun with a boiling black corona over a dimmed world
     W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 7) * 0.55)
     sky = np.clip(1 - np.linspace(0, 1, H)[:, None] * 1.6, 0, 1)[..., None]

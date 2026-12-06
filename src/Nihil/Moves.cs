@@ -351,10 +351,13 @@ namespace Nihil
         }
 
         // =================================================================== looks
-        /// The black sea: a flat black pool spreading from your feet, fog rolling over it.
+        /// The black sea: dark water spreading from your feet. Slow swells roll across it, faint grey glints catch on the
+        /// waves in a band toward you (like moonlight on a night ocean), and fog lies low around its edge.
         internal sealed class DomainFx : Fx.Effect
         {
-            readonly Fx.Layer pool = new Fx.Layer("DomainPool", Fx.Blend.Alpha, false, new Color(0.003f, 0.003f, 0.004f, 0.96f));
+            readonly Fx.Layer pool = new Fx.Layer("DomainPool", Fx.Blend.Alpha, false, new Color(0.003f, 0.003f, 0.004f, 0.97f));
+            readonly Fx.Layer swell = new Fx.Layer("DomainSwell", Fx.Blend.Alpha, false, new Color(0.035f, 0.035f, 0.04f, 0.9f));
+            readonly Fx.Layer glint = new Fx.Layer("DomainGlint", Fx.Blend.Alpha, false, new Color(0.55f, 0.56f, 0.58f, 1f));
             readonly Fx.Layer fog = new Fx.Layer("DomainFog", Fx.Blend.Alpha, false, Fx.Smoke);
             internal Vector3 center; internal float radius; internal bool on;
             float show, t;
@@ -364,20 +367,41 @@ namespace Nihil
             {
                 t += dt;
                 show = Mathf.MoveTowards(show, on ? 1f : 0f, dt * 2f);
-                pool.Clear(); fog.Clear();
-                if (show <= 0f && !on) { pool.Build(cam, 0); fog.Build(cam, 0); dead = true; return; }
+                pool.Clear(); swell.Clear(); glint.Clear(); fog.Clear();
+                if ((show <= 0f && !on) || cam == null) { pool.Build(cam, 0); swell.Build(cam, 0); glint.Build(cam, 0); fog.Build(cam, 0); if (!on) dead = true; return; }
                 float r = Mathf.Max(radius, 0.01f);
-                pool.Add(new Fx.Q { p = center + Vector3.up * 0.04f, w = r * 2.15f, h = r * 2.15f, uv = Fx.Cell(Fx.Disc), flat = true, orient = Quaternion.Euler(90f, t * 6f, 0f) });
-                while (puffs.Count < 46) puffs.Add(new Puff { ang = Random.Range(0f, 6.28f), r = Mathf.Sqrt(Random.value), size = Random.Range(1.2f, 3.2f), h = Random.Range(0.1f, 0.7f), speed = Random.Range(0.05f, 0.2f), cell = Random.Range(1, 4) });
+                var surf = center + Vector3.up * 0.04f; var flat = Quaternion.Euler(90f, 0f, 0f);
+                pool.Add(new Fx.Q { p = surf, w = r * 2.15f, h = r * 2.15f, uv = Fx.Cell(Fx.Disc), flat = true, orient = flat });
+                // swells: long soft ridges drifting across the water
+                var drift = new Vector3(0.6f, 0f, 0.8f);
+                for (int i = 0; i < 18; i++)
+                {
+                    float u = Mathf.Repeat(i * 0.618f + t * 0.05f, 1f) * 2f - 1f, v = Mathf.Repeat(i * 0.379f, 1f) * 2f - 1f;
+                    var p = surf + new Vector3(u, 0f, v) * r * 0.8f + Vector3.up * 0.01f;
+                    if (Vector3.Distance(p, surf) > r * 0.9f) continue;
+                    swell.Add(new Fx.Q { p = p, w = r * 0.45f, h = r * 0.08f, uv = Fx.Cell(Fx.PuffA + 1), flat = true, orient = flat * Quaternion.Euler(0f, 0f, 35f + Mathf.Sin(t * 0.3f + i) * 8f) });
+                }
+                // glints: a band of grey shimmer running from the far side of the sea toward you
+                var toCam = Vector3.ProjectOnPlane(cam.transform.position - center, Vector3.up); var away = toCam.sqrMagnitude > 0.01f ? -toCam.normalized : Vector3.forward;
+                var side = Vector3.Cross(Vector3.up, away);
+                for (int i = 0; i < 40; i++)
+                {
+                    if (Mathf.Repeat(Mathf.Sin(i * 12.9898f + Mathf.Floor(t * 6f + i) * 78.233f) * 43758.5f, 1f) < 0.45f) continue;   // flicker
+                    float along = Mathf.Repeat(i * 0.137f, 1f) * r * 0.95f, across = (Mathf.Repeat(i * 0.731f, 1f) - 0.5f) * (0.6f + along * 0.12f);
+                    var p = surf + away * along + side * across + Vector3.up * 0.015f;
+                    glint.Add(new Fx.Q { p = p, w = 0.25f + along * 0.02f, h = 0.035f, uv = Fx.Cell(Fx.Streak), flat = true, orient = Quaternion.LookRotation(Vector3.down, away) * Quaternion.Euler(0, 0, 90f) });
+                }
+                // fog lying low on the edge
+                while (puffs.Count < 40) puffs.Add(new Puff { ang = Random.Range(0f, 6.28f), r = Random.Range(0.75f, 1.02f), size = Random.Range(1.5f, 3.5f), h = Random.Range(0.05f, 0.5f), speed = Random.Range(0.03f, 0.12f), cell = Random.Range(1, 4) });
                 for (int i = 0; i < puffs.Count; i++)
                 {
                     var p = puffs[i]; p.ang += p.speed * dt; puffs[i] = p;
-                    var at = center + new Vector3(Mathf.Cos(p.ang), 0f, Mathf.Sin(p.ang)) * p.r * r * 0.95f + Vector3.up * (p.h + Mathf.Sin(t + i) * 0.1f);
-                    fog.Add(new Fx.Q { p = at, w = p.size, h = p.size * 0.6f, uv = Fx.Cell(Fx.PuffA + p.cell), rot = t * 0.2f + i });
+                    var at = center + new Vector3(Mathf.Cos(p.ang), 0f, Mathf.Sin(p.ang)) * p.r * r + Vector3.up * (p.h + Mathf.Sin(t + i) * 0.08f);
+                    fog.Add(new Fx.Q { p = at, w = p.size, h = p.size * 0.5f, uv = Fx.Cell(Fx.PuffA + p.cell), rot = t * 0.15f + i });
                 }
-                pool.Build(cam, show); fog.Build(cam, show * 0.9f);
+                pool.Build(cam, show); swell.Build(cam, show); glint.Build(cam, show * 0.55f); fog.Build(cam, show * 0.9f);
             }
-            internal override void Destroy() { pool.Destroy(); fog.Destroy(); }
+            internal override void Destroy() { pool.Destroy(); swell.Destroy(); glint.Destroy(); fog.Destroy(); }
         }
 
         /// The black sun: a black disc high in the sky with a boiling black corona, and the whole world dimmed.

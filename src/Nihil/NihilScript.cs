@@ -15,7 +15,7 @@ namespace Nihil
 {
     public sealed partial class NihilScript : ThunderScript
     {
-        public const string Version = "0.3.0";
+        public const string Version = "0.4.0";
         public const string SpellId = "Nihil";
         internal static NihilScript instance;
         internal static string modFolder;
@@ -243,6 +243,7 @@ namespace Nihil
             float ch = Mathf.Max(left.casting ? left.charge : 0f, right.casting ? right.charge : 0f);
             Sfx.Hum(ch, Mathf.Max(Powers.PullStrength(left), Powers.PullStrength(right)));
             Guard("moves", Moves.Tick);
+            Guard("risen2", Risen2.Tick);
         }
 
         static bool loggedCaster;

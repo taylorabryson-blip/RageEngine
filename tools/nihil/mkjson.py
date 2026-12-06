@@ -28,8 +28,8 @@ s.update({
     "chargeSpeedPerSkill": 0.0,
     # its own tree, always the first (and only) skill in it
     "wheelDisplayName": "Nihil Force", "skillTreeDisplayName": "Nihil Force",
-    "castDescription": "Hold it near someone and the darkness drinks them in. Swipe up: the dead rise and fight for you. Hold it on a risen to pull them into your pool; swipe up with no body in front of you to call one back. Left: black flame. Right: dust. Palm to your eyes: Void Sight. Both hands together, then slam down: Domain, left: Void Ball, right: Reap, up: Eclipse.",
-    "description": "The power of nothing. Hold it near someone and the darkness drinks them in. Swipe up: the dead rise and fight for you. Hold it on a risen to pull them into your pool; swipe up with no body in front of you to call one back. Left: black flame. Right: dust. Palm to your eyes: Void Sight. Both hands together, then slam down: Domain, left: Void Ball, right: Reap, up: Eclipse.",
+    "castDescription": "LEFT hand (your risen) - up: raise a body / swap places with a risen / call one from your pool; down: Rally; out: Sacrifice; in: Frenzy. RIGHT hand (the darkness) - up: raise a body; left: black flame; right: dust; down: Shadow Step. Hold it near someone: it drinks them in (hold it on a risen to store it). Palm to your eyes: Void Sight. Both hands together - slam down: Domain, left: Void Ball, right: Reap, up: Eclipse, keep charging: the Deity.",
+    "description": "The power of nothing. LEFT hand (your risen) - up: raise a body / swap places with a risen / call one from your pool; down: Rally; out: Sacrifice; in: Frenzy. RIGHT hand (the darkness) - up: raise a body; left: black flame; right: dust; down: Shadow Step. Hold it near someone: it drinks them in (hold it on a risen to store it). Palm to your eyes: Void Sight. Both hands together - slam down: Domain, left: Void Ball, right: Reap, up: Eclipse, keep charging: the Deity.",
     "imbueDescription": "", "slamDescription": "",
     "primarySkillTreeId": TREE, "secondarySkillTreeId": "", "tier": 0, "isTierBlocker": True,
     "showInTree": True, "hideInSkillMenu": False, "isDefaultSkill": False, "requiredSkills": [],
@@ -41,7 +41,7 @@ save('Spells/Spell_Nihil.json', s)
 BLACK, EMIT = col(0.03, 0.03, 0.035), col(0.25, 0.25, 0.27)
 t = load('base_tree.json')
 t.update({"id": TREE, "localizationGroupID": None, "displayName": "Nihil Force",
-          "description": "The power of nothing. Hold it near someone and the darkness drinks them in. Swipe up: the dead rise and fight for you. Hold it on a risen to pull them into your pool; swipe up with no body in front of you to call one back. Left: black flame. Right: dust. Palm to your eyes: Void Sight. Both hands together, then slam down: Domain, left: Void Ball, right: Reap, up: Eclipse.",
+          "description": "The power of nothing. LEFT hand (your risen) - up: raise a body / swap places with a risen / call one from your pool; down: Rally; out: Sacrifice; in: Frenzy. RIGHT hand (the darkness) - up: raise a body; left: black flame; right: dust; down: Shadow Step. Hold it near someone: it drinks them in (hold it on a risen to store it). Palm to your eyes: Void Sight. Both hands together - slam down: Domain, left: Void Ball, right: Reap, up: Eclipse, keep charging: the Deity.",
           "maxTier": 0, "showInInfuser": True, "color": BLACK, "emissionColor": EMIT, "crystalItemId": CRYSTAL,
           "tierBlockers": ["Nihil"]})
 save('SkillTrees/SkillTree_NihilForce.json', t)
