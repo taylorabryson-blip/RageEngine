@@ -1,4 +1,4 @@
-# Deadeye 0.4.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.5.0 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
@@ -14,7 +14,7 @@ New run: pick the **Deadeye** starting kit for the Deadeye crystal core, a pouch
 - **Cold Blood** (tier 1): kills and critical hits refill the core.
 - **Marked** (tier 2): lethal spots (head, neck, chest) show in red, injury spots (arms, legs) in yellow. Red hits kill, yellow hits cripple and disarm.
 - **Steady Hand** (tier 2): the core lasts half again as long.
-- **Mastery** (tier 3): hold the spell button and sweep what you're holding across enemies to mark them. Anything you throw or shoot locks on to your marks. Marks stay up for 4 seconds after Deadeye ends.
+- **Mastery** (tier 3): aim at a lit spot, hold the spell button and pull the trigger to mark it - one mark per pull (holding a gun, each press of the spell button marks). Throw anything and it flies straight to your next mark. Holding a gun, one trigger pull fires at every mark in a blink, like Red Dead. Marks stay up for 4 seconds after Deadeye ends. Nothing shows while you aim; a short buzz tells you you're on a spot.
 
 Nothing is ever fired for you: only what you actually throw or shoot goes to a mark.
 
@@ -22,4 +22,4 @@ Nothing is ever fired for you: only what you actually throw or shoot goes to a m
 Anything you hit with while time is slowed hits like it would at normal speed (the game turns your extra speed into damage and push, so guns and punches sent NPCs flying).
 
 ## Settings (Mod Options > Deadeye)
-World, Enemy glow, Lethal spots, Injury spots, Zone look (Glow or Solid), Marks, Marking line, Dark edges, Heartbeat.
+World, Enemy glow, Lethal spots, Injury spots, Zone look (Glow or Solid), Marks, Dark edges, Heartbeat.

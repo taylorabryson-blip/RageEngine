@@ -13,7 +13,7 @@ namespace Deadeye
     {
         enum Zone { None = 0, Lethal = 1, Injury = 2 }
 
-        sealed class Copy { public SkinnedMeshRenderer src, glow, lethal, injury; }
+        sealed class Copy { public SkinnedMeshRenderer src, glow, lethal, injury, lethalHalo, injuryHalo; }
         sealed class Lit
         {
             public Creature c; public readonly List<Copy> copies = new List<Copy>();
@@ -25,12 +25,12 @@ namespace Deadeye
         sealed class GlowPart { public RagdollPart part; public RagdollPart child; public Zone zone; public float width; public Visuals.Quad q; }
 
         static readonly Dictionary<Creature, Lit> lit = new Dictionary<Creature, Lit>();
-        static Material glowMat, lethalMat, injuryMat;
+        static Material glowMat, lethalMat, injuryMat, haloMat;
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
         const int MaxLit = 8;
         static float nextScan;
 
-        static Material Make(string n, int queue)
+        static Material Make(string n, int queue, bool additive = false)
         {
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
             bool urp = sh != null && sh.isSupported;
@@ -42,7 +42,7 @@ namespace Deadeye
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_DstBlend", additive ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
                 m.SetFloat("_ZWrite", 0f);
                 m.SetFloat("_Cull", 2f);                                   // back faces off
                 m.SetFloat("_ZTest", (float)CompareFunction.LessEqual);    // only where the NPC is actually seen
@@ -54,7 +54,8 @@ namespace Deadeye
         {
             if (glowMat != null) return;
             // drawn after the darkened world (queue 4000) so they stay bright
-            glowMat = Make("Glow", 4010); lethalMat = Make("Lethal", 4012); injuryMat = Make("Injury", 4011);
+            // red-hot: the zones add light instead of covering the body, and a slightly puffed-out copy around them glows past the edges
+            glowMat = Make("Glow", 4010); injuryMat = Make("Injury", 4011, true); lethalMat = Make("Lethal", 4012, true); haloMat = Make("Halo", 4013, true);
         }
 
         static bool Skip(SkinnedMeshRenderer r)
@@ -133,6 +134,15 @@ namespace Deadeye
             if (owner.Count == 0) return;
 
             var stubFor = new Dictionary<Transform, Transform>();
+            var puffFor = new Dictionary<Transform, Transform>();
+            Transform Puff(Transform bone)
+            {
+                if (puffFor.TryGetValue(bone, out var s)) return s;
+                var go = new GameObject("Deadeye_Puff");
+                s = go.transform; s.SetParent(bone, false); s.localPosition = Vector3.zero; s.localRotation = Quaternion.identity; s.localScale = Vector3.one * 1.09f;
+                puffFor[bone] = s; L.stubs.Add(s);
+                return s;
+            }
             Transform Stub(Transform bone)
             {
                 if (stubFor.TryGetValue(bone, out var s)) return s;
@@ -162,12 +172,18 @@ namespace Deadeye
                     var b = new Transform[bones.Length];
                     for (int i = 0; i < bones.Length; i++) b[i] = zones[i] == Zone.Lethal || bones[i] == null ? bones[i] : Stub(bones[i]);
                     cp.lethal = Clone(src, b, lethalMat);
+                    var hb = new Transform[bones.Length];
+                    for (int i = 0; i < bones.Length; i++) hb[i] = bones[i] == null ? null : zones[i] == Zone.Lethal ? Puff(bones[i]) : Stub(bones[i]);
+                    cp.lethalHalo = Clone(src, hb, haloMat);
                 }
                 if (anyI)
                 {
                     var b = new Transform[bones.Length];
                     for (int i = 0; i < bones.Length; i++) b[i] = zones[i] == Zone.Injury || bones[i] == null ? bones[i] : Stub(bones[i]);
                     cp.injury = Clone(src, b, injuryMat);
+                    var hb = new Transform[bones.Length];
+                    for (int i = 0; i < bones.Length; i++) hb[i] = bones[i] == null ? null : zones[i] == Zone.Injury ? Puff(bones[i]) : Stub(bones[i]);
+                    cp.injuryHalo = Clone(src, hb, haloMat);
                 }
                 L.copies.Add(cp);
             }
@@ -199,6 +215,8 @@ namespace Deadeye
                 if (cp.glow != null) Object.Destroy(cp.glow.gameObject);
                 if (cp.lethal != null) Object.Destroy(cp.lethal.gameObject);
                 if (cp.injury != null) Object.Destroy(cp.injury.gameObject);
+                if (cp.lethalHalo != null) Object.Destroy(cp.lethalHalo.gameObject);
+                if (cp.injuryHalo != null) Object.Destroy(cp.injuryHalo.gameObject);
             }
             foreach (var s in L.stubs) if (s != null) Object.Destroy(s.gameObject);
             foreach (var gp in L.glows) if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; }
@@ -254,19 +272,25 @@ namespace Deadeye
                     float h = Mathf.Max(gp.width, len * 1.35f);
                     float k = gp.zone == Zone.Lethal && level >= 2 ? 0.95f : gp.zone == Zone.Injury && level >= 2 ? 0.8f : 0.55f;
                     Vector3 toCam = (cam.position - mid).normalized;
-                    Visuals.PlacePatch(gp.q, mid + toCam * 0.06f, gp.width, h, up, new Color(col.r, col.g, col.b, k * w), cam);
+                    Visuals.PlacePatch(gp.q, mid + toCam * (gp.width * 0.55f), gp.width * 1.15f, h * 1.1f, up, new Color(col.r, col.g, col.b, k * w), cam);
                 }
                 foreach (var cp in L.copies)
                 {
                     if (cp.src == null) continue;
                     bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
                     Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.42f * w), cp.src);
-                    Set(cp.lethal, show && solid && srcOn && level >= 2, new Color(le.r, le.g, le.b, 0.78f * w), cp.src);
-                    Set(cp.injury, show && solid && srcOn && level >= 2, new Color(inj.r, inj.g, inj.b, 0.66f * w), cp.src);
+                    float flick = 0.9f + 0.1f * Mathf.Sin(now * 9f + c.GetInstanceID());       // heat shimmer
+                    Set(cp.lethal, show && solid && srcOn && level >= 2, Hot(le, 1.0f * w * flick), cp.src);
+                    Set(cp.injury, show && solid && srcOn && level >= 2, Hot(inj, 0.8f * w * flick), cp.src);
+                    Set(cp.lethalHalo, show && solid && srcOn && level >= 2, new Color(le.r, le.g * 0.6f, le.b * 0.5f, 0.35f * w * flick), cp.src);
+                    Set(cp.injuryHalo, show && solid && srcOn && level >= 2, new Color(inj.r, inj.g * 0.8f, inj.b * 0.5f, 0.25f * w * flick), cp.src);
                 }
             }
             if (dead != null) foreach (var c in dead) { if (lit.TryGetValue(c, out var L)) Destroy(L); lit.Remove(c); }
         }
+
+        /// Red-hot: a white-hot core blended into the zone color.
+        static Color Hot(Color c, float a) { var h = Color.Lerp(c, new Color(1f, 0.92f, 0.75f), 0.18f); h.a = a; return h; }
 
         static void Set(SkinnedMeshRenderer r, bool on, Color col, SkinnedMeshRenderer src)
         {

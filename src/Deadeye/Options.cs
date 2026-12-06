@@ -52,10 +52,6 @@ namespace Deadeye
         public static string markColor = "red";
 
         public static ModOptionString[] edgeValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Light", null, "0.4"), new ModOptionString("Normal", null, "0.65"), new ModOptionString("Heavy", null, "0.85") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(6)]
-        [ModOption("Marking line", "The line from your hand while you hold the spell button to mark.", defaultValueIndex = 1)]
-        public static bool markingLine = true;
-
         [ModOptionCategory(Cat, 0), ModOptionOrder(7)]
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";

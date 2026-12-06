@@ -52,6 +52,25 @@ jobs:
             ffmpeg -nostdin -loglevel error -y -i /tmp/au/rope.mp3 -ac 1 -af "areverse,asetrate=44100*0.75,aresample=44100,lowpass=f=3500,loudnorm=I=-17:TP=-1.5,afade=t=in:d=0.15,afade=t=out:st=1.45:d=0.25" -t 1.7 -c:a pcm_s16le $S/DE_Exit.wav && vol $S/DE_Exit.wav
             echo "DE_Enter, DE_Exit: rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed / reversed)" >> /tmp/au/credits.txt
           else echo "MISSING sound: enter/exit" | tee -a build.log; fi
+          # fanning a gun in Deadeye: real black powder revolver shots (cut from one recording of six shots)
+          if fs https://freesound.org/s/34708/ /tmp/au/rev.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/rev.mp3 -ac 1 -ar 44100 -c:a pcm_s16le /tmp/au/rev.wav
+            python3 - <<'PY' > /tmp/au/shots.txt
+          import wave, struct
+          w = wave.open('/tmp/au/rev.wav'); n = w.getnframes(); r = w.getframerate()
+          d = struct.unpack('<%dh' % n, w.readframes(n))
+          blk = r // 100; env = [max(abs(x) for x in d[i:i + blk]) for i in range(0, n - blk, blk)]
+          peaks = []
+          for i in sorted(range(len(env)), key=lambda k: -env[k]):
+              if all(abs(i - p) > 120 for p in peaks): peaks.append(i)
+              if len(peaks) == 3: break
+          for p in sorted(peaks): print(max(0, p / 100 - 0.02))
+          PY
+            k=1; while read t; do
+              ffmpeg -nostdin -loglevel error -y -ss $t -t 1.1 -i /tmp/au/rev.wav -af "loudnorm=I=-12:TP=-1,afade=t=out:st=0.8:d=0.3" -c:a pcm_s16le $S/DE_Gunshot_$k.wav && vol $S/DE_Gunshot_$k.wav; k=$((k+1))
+            done < /tmp/au/shots.txt
+            echo "DE_Gunshot_1-3: Rogers & Spencer revolver shots by Jon285 of Freesound.org https://freesound.org/s/34708/ - CC0" >> /tmp/au/credits.txt
+          else echo "MISSING sound: gunshot" | tee -a build.log; fi
           ls -la $S | tee -a build.log
           { echo; echo "# Downloaded at build time"; sed 's/^/- /' /tmp/au/credits.txt; } >> mod/Deadeye/SOUND_CREDITS.md
       - name: Package

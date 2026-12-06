@@ -62,7 +62,7 @@ namespace Deadeye
         internal static void Clear()
         {
             foreach (var tg in targets.Values) foreach (var s in tg.spots) Hide(s);
-            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear();
+            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear();
             HideAim(); lingerUntil = 0f;
         }
 
@@ -76,11 +76,7 @@ namespace Deadeye
             lingerUntil = Time.unscaledTime + 4f;
         }
 
-        static void HideAim()
-        {
-            Visuals.AimLine(0, false, default, default, default); Visuals.AimLine(1, false, default, default, default);
-            if (reticle != null) { Visuals.Put(reticle); reticle = null; }
-        }
+        static void HideAim() { onSpot[0] = onSpot[1] = null; }
 
         // ------------------------------------------------------------------ body spots
         static Target Make(Creature c)
@@ -144,6 +140,7 @@ namespace Deadeye
                 Mark(pl, cam);
             }
             else HideAim();
+            TickFan(pl, cam);
             if ((active || Lingering) && DeadeyeScript.Level >= 3 && now >= nextThrowScan) { nextThrowScan = now + 0.03f; FindThrows(); }
         }
 
@@ -168,7 +165,6 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ marking: hold the spell button and sweep
-        static Visuals.Quad reticle; static Spot locked;
 
         static bool SpellHeld(RagdollHand h) => h != null && h.playerHand != null && h.playerHand.controlHand != null && h.playerHand.controlHand.alternateUsePressed;
 
@@ -180,48 +176,96 @@ namespace Deadeye
             o = h.transform.position; d = h.PointDir;
         }
 
+        // Aim, hold the spell button, and pull the trigger: one mark per pull, on the spot you're aiming at.
+        // Holding a gun, its trigger shoots, so with a gun each press of the spell button marks instead.
+        // Nothing is drawn while you aim (no line, no ring): a short buzz tells you you're on a spot.
+        static readonly bool[] trigWas = new bool[2], spellWas = new bool[2];
+        static readonly Spot[] onSpot = new Spot[2];
+
         static void Mark(Player pl, Transform cam)
         {
-            float dt = Time.unscaledDeltaTime;
-            Spot best = null; RagdollHand bestHand = null; float bestMiss = float.MaxValue;
-            bool any = false;
             for (int i = 0; i < 2; i++)
             {
                 var h = i == 0 ? pl.creature.handRight : pl.creature.handLeft;
-                if (!SpellHeld(h)) { Visuals.AimLine(i, false, default, default, default); continue; }
-                any = true;
+                if (h == null || h.playerHand == null || h.playerHand.controlHand == null) continue;
+                var ch = h.playerHand.controlHand;
+                bool spell = ch.alternateUsePressed, trig = ch.usePressed;
+                bool spellEdge = spell && !spellWas[i], trigEdge = trig && !trigWas[i];
+                spellWas[i] = spell; trigWas[i] = trig;
+                if (!spell) { onSpot[i] = null; continue; }
+
                 AimOf(h, out var o, out var d);
-                var lc = DeadeyeScript.MarkColor(); lc.a = 0.55f;
-                Visuals.AimLine(i, DeadeyeScript.markingLine, o, o + d * 3f, lc);
-                foreach (var tg in targets.Values)
+                Spot best = Aimed(o, d, cam.position, onSpot[i]);
+                if (best != onSpot[i] && best != null) ch.HapticShort(0.12f);          // you're on a spot
+                onSpot[i] = best;
+
+                var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                bool gun = it != null && Guns.IsGun(it);
+                bool mark = gun ? spellEdge : trigEdge;
+                if (!mark || best == null || paints.Count >= MaxPaints) continue;
+                best.painted = true; best.order = paints.Count; best.paintedAt = Time.unscaledTime;
+                paints.Add(best); onSpot[i] = null;
+                Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * best.order);
+                ch.HapticShort(0.45f);
+            }
+        }
+
+        static Spot Aimed(Vector3 o, Vector3 d, Vector3 camPos, Spot current)
+        {
+            Spot best = null; float bestMiss = float.MaxValue;
+            foreach (var tg in targets.Values)
+            {
+                if (!tg.visible) continue;
+                foreach (var s in tg.spots)
                 {
-                    if (!tg.visible) continue;
-                    foreach (var s in tg.spots)
-                    {
-                        Locate(s, tg, cam.position);
-                        if (!s.valid || s.painted || s.consumed) continue;
-                        Vector3 to = s.anchor - o; float dist = to.magnitude; if (dist < 0.4f) continue;
-                        // aim help: the spot counts within ~1 m of it at any range (a bit wider up close), plus its own size
-                        float help = Mathf.Clamp(Mathf.Atan2(DeadeyeScript.AimAreaMetres, dist) * Mathf.Rad2Deg, 1.2f, 9f);
-                        float miss = Mathf.Max(0f, Vector3.Angle(d, to) - Mathf.Atan2(Radius(s.kind), dist) * Mathf.Rad2Deg);
-                        float allow = s == locked ? help * 1.6f : help;
-                        if (miss <= allow && miss < bestMiss) { bestMiss = miss; best = s; bestHand = h; }
-                    }
+                    Locate(s, tg, camPos);
+                    if (!s.valid || s.painted || s.consumed) continue;
+                    Vector3 to = s.anchor - o; float dist = to.magnitude; if (dist < 0.4f) continue;
+                    float help = Mathf.Clamp(Mathf.Atan2(DeadeyeScript.AimAreaMetres, dist) * Mathf.Rad2Deg, 1.2f, 9f);
+                    float miss = Mathf.Max(0f, Vector3.Angle(d, to) - Mathf.Atan2(Radius(s.kind), dist) * Mathf.Rad2Deg);
+                    if (miss <= (s == current ? help * 1.5f : help) && miss < bestMiss) { bestMiss = miss; best = s; }
                 }
             }
-            foreach (var tg in targets.Values) foreach (var s in tg.spots) if (s != best) s.hover = 0f;
-            locked = best;
-            if (!any || best == null || paints.Count >= MaxPaints) { if (reticle != null) { Visuals.Put(reticle); reticle = null; } return; }
+            return best;
+        }
 
-            if (reticle == null) reticle = Visuals.Get(3);
-            var rc = DeadeyeScript.MarkColor(); rc.a = 0.95f;
-            Visuals.Place(reticle, best.shown, Visuals.SizeAt(Vector3.Distance(cam.position, best.shown)) * 1.6f, rc, cam);
-            best.hover += dt;
-            if (best.hover < 0.02f) return;                      // a sweep across it is enough
-            best.painted = true; best.order = paints.Count; best.paintedAt = Time.unscaledTime; best.hover = 0f;
-            paints.Add(best); locked = null;
-            Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * best.order);
-            if (bestHand.playerHand != null && bestHand.playerHand.controlHand != null) bestHand.playerHand.controlHand.HapticShort(0.4f);
+        // ------------------------------------------------------------------ fanning: holding a gun, one trigger pull hits every mark
+        // Like Red Dead: you mark, you pull the trigger once, and the gun you're holding works through every mark in a blink.
+        // Only with a gun in your hand and only when you actually pull its trigger.
+        static readonly Queue<Spot> fan = new Queue<Spot>();
+        static float nextFan; static Item fanGun;
+
+        internal static void GunTrigger(Item gun)
+        {
+            if (!On || DeadeyeScript.Level < 3 || fan.Count > 0) return;
+            foreach (var s in paints) if (!s.consumed && s.homing == null && s.c != null && !s.c.isKilled) fan.Enqueue(s);
+            if (fan.Count == 0) return;
+            fanGun = gun; nextFan = Time.unscaledTime + 0.05f;
+        }
+
+        static void TickFan(Player pl, Transform cam)
+        {
+            if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
+            nextFan = Time.unscaledTime + 0.09f;
+            var s = fan.Dequeue();
+            if (s.consumed || s.c == null || s.c.isKilled || fanGun == null || !targets.TryGetValue(s.c, out var tg)) return;
+            Locate(s, tg, cam.position); if (!s.valid) return;
+            Guns.Barrel(fanGun, out var muzzle, out _);
+            Vector3 dir = (s.anchor - muzzle).normalized;
+            var c = s.c;
+            float frac = s.kind == Kind.Head ? 1f : s.kind == Kind.Heart ? 0.85f : s.kind == Kind.KneeL || s.kind == Kind.KneeR ? 0.25f : 0.1f;
+            var ds = new DamageStruct { damageType = DamageType.Pierce, damage = Mathf.Max(c.maxHealth * frac, 20f * frac), pushLevel = 0, hitRagdollPart = s.part };
+            var ci = new CollisionInstance { damageStruct = ds, contactPoint = s.anchor, contactNormal = -dir, impactVelocity = dir * 3f };
+            DeadeyeScript.Guard("fan", () => DeadeyeScript.ApplyDamage(c, ci));
+            Guns.Calm(c, 3f);
+            if (s.kind == Kind.KneeL || s.kind == Kind.KneeR) DeadeyeScript.Guard("knee", () => c.ForceStagger(dir, BrainModuleHitReaction.PushBehaviour.Effect.Destabilize, s.part.type));
+            else if (s.kind == Kind.HandL || s.kind == Kind.HandR) { var hh = s.kind == Kind.HandL ? c.handLeft : c.handRight; if (Armed(hh)) DeadeyeScript.Guard("disarm", () => hh.UnGrab(false)); }
+            s.consumed = true; paints.Remove(s);
+            Visuals.StreakLine(muzzle, s.anchor, new Color(1f, 0.85f, 0.6f));
+            Visuals.Burst(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.5f, true);
+            Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
+            Sfx.PlayAt("DE_Strike", s.anchor, 1f);
+            DeadeyeScript.Haptic(0.8f);
         }
 
         // ------------------------------------------------------------------ drawing the X's

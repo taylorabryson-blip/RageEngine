@@ -19,6 +19,18 @@ namespace Deadeye
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
 
         // ------------------------------------------------------------------ materials & textures
+        /// Marks, glows and the wrist core must never be hidden inside a body: use the UI shader with depth testing off
+        /// (the same shader the game's world-space menus use). Falls back to URP Unlit.
+        static Material MakeOnTop(string name, int queue, Texture tex)
+        {
+            var sh = Shader.Find("UI/Default");
+            if (sh == null || !sh.isSupported) return Make(name, false, queue, tex);
+            var m = new Material(sh) { name = "Deadeye_" + name, renderQueue = queue };
+            m.SetFloat("unity_GUIZTestMode", (float)CompareFunction.Always);
+            if (tex != null) { m.mainTexture = tex; if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex); }
+            return m;
+        }
+
         static Material Make(string name, bool multiply, int queue, Texture tex, bool additive = false)
         {
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
@@ -129,7 +141,7 @@ namespace Deadeye
             });
             backMat = Make("CoreBack", false, 3996, backTex);
             fullMat = Make("ChamberFull", false, 3998, fullTex);
-            emptyMat = Make("ChamberEmpty", false, 4019, emptyTex);
+            emptyMat = MakeOnTop("ChamberEmpty", 4019, emptyTex);
             // weak spot highlight: a soft glowing patch laid over the body part (additive, like Red Dead's lit-up crit zones)
             glowTex = Draw("Glow", (u, v) =>
             {
@@ -138,10 +150,10 @@ namespace Deadeye
                 float core = 1f - Smooth(0.15f, 0.65f, r);
                 return Mathf.Clamp01(0.7f * soft + 0.45f * core);
             });
-            glowMat = Make("Glow", false, 4012, glowTex, true);
+            glowMat = MakeOnTop("Glow", 4012, glowTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
-            dotMat = Make("Spot", false, 4018, dotTex);
-            xMat = Make("Paint", false, 4020, xTex);
+            dotMat = MakeOnTop("Spot", 4018, dotTex);
+            xMat = MakeOnTop("Paint", 4020, xTex);
             lineMat = Make("Streak", false, 4016, null);
         }
 

@@ -143,7 +143,7 @@ namespace Deadeye
                 bool down = false;
                 if (h != null && h.playerHand != null && h.playerHand.controlHand != null && h.grabbedHandle != null && h.grabbedHandle.item != null && IsGun(h.grabbedHandle.item))
                     down = h.playerHand.controlHand.usePressed;
-                if (down && !was[s]) lastPlayerShot = Time.unscaledTime;
+                if (down && !was[s]) { lastPlayerShot = Time.unscaledTime; Marks.GunTrigger(h.grabbedHandle.item); }
                 was[s] = down;
             }
         }

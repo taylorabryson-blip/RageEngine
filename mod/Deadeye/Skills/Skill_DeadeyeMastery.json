@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Mastery",
-  "description": "In Deadeye, hold the spell button and sweep across enemies to mark them. Anything you throw or shoot locks on to your marks.",
+  "description": "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, one trigger pull fires at every mark.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

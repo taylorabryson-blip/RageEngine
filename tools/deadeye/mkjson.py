@@ -18,11 +18,11 @@ tree.update({"id": "Deadeye", "localizationGroupID": None, "displayName": "Deade
 save('SkillTrees/SkillTree_Deadeye.json', tree)
 
 skills = [
-    ("DeadeyeCore", 0, True, [], "Deadeye", "Your slow-mo becomes Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. Deadeye has its own core on your wrist.", "PrecisionFocus"),
+    ("DeadeyeCore", 0, True, [], "Deadeye", "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. The Deadeye core sits on your wrist next to your health.", "PrecisionFocus"),
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
     ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, lethal spots show in red and injury spots in yellow. Hits on them are critical: red ones kill, yellow ones cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
-    ("DeadeyeMastery", 2, False, ["DeadeyeMarked"], "Mastery", "In Deadeye, hold the spell button and sweep across enemies to mark them. Anything you throw or shoot locks on to your marks.", "HomingRedirection"),
+    ("DeadeyeMastery", 2, False, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, one trigger pull fires at every mark.", "HomingRedirection"),
 ]
 base = load('base_skill.json')
 for sid, tier, blocker, req, name, desc, icon in skills:
@@ -65,3 +65,17 @@ contents.append(inv("ThrowablesDagger", 6, "de0a0002"))
 kit["containerContents"] = contents
 save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
 print("kit ok")
+
+# Crystal Hunt: add the Deadeye kit to the game mode's starting choices (a copy of the 1.4 game mode with one entry added)
+gm = load('base_gamemode_crystalhunt.json')
+starts = gm["playerInventoryStart"]
+if not any(s.get("containerID") == "CrystalHuntStartingEquipmentDeadeye" for s in starts):
+    body = next(s for s in starts if s["containerID"] == "CrystalHuntStartingEquipmentBody")
+    mine = copy.deepcopy(body)
+    mine.update({"containerID": "CrystalHuntStartingEquipmentDeadeye", "titleTextID": None, "titleText": "Deadeye",
+                 "descriptionTextID": None,
+                 "descriptionText": "Start with the Deadeye crystal core and a pouch of throwing daggers. Slow the world, mark your targets, let them fly."})
+    idx = next((i for i, s in enumerate(starts) if s["containerID"].endswith("NoMagic")), len(starts))
+    starts.insert(idx, mine)
+save('GameModes/GameMode_CrystalHunt.json', gm)
+print("gamemode ok")
