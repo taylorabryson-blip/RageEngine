@@ -1,8 +1,8 @@
 {
   "Name": "Deadeye",
-  "Description": "Red Dead style Deadeye with its own crystal and skill tree. HOW TO USE: use your slow-mo to enter Deadeye - the world goes dark and enemies light up (lethal spots red, injury spots yellow). Mastery: aim at a spot, hold the spell button and pull the trigger to mark it (with a gun, just press the spell button). Throw anything and it flies to your next mark; holding a gun, one trigger pull fires at every mark. Crystal Hunt: pick the Deadeye starting kit. Settings: colors and effects in Mod Options > Deadeye.",
+  "Description": "Red Dead style Deadeye with its own crystal and skill tree. HOW TO USE: use your slow-mo to enter Deadeye - the world goes dark and enemies light up (lethal spots red, injury spots yellow). Mastery: aim at a spot, hold the spell button and pull the trigger to mark it (with a gun, just press the spell button). Throw anything or fire a gun and it flies to your next mark; holding a gun, one trigger pull covers every mark. Turn your hand over to see the Deadeye core on the back of it. Crystal Hunt: pick the Deadeye starting kit. Settings: colors and effects in Mod Options > Deadeye.",
   "Author": "Rage Engine",
-  "ModVersion": "0.5.0",
+  "ModVersion": "0.6.0",
   "GameVersion": "1.0.0.0",
   "Thumbnail": "thumbnail.png"
 }

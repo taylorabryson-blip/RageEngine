@@ -8,7 +8,7 @@
   "localizationGroupID": null,
   "displayName": "Deadeye",
   "description": "Slow the world and see it like a hunter. Enemies light up, their lethal and weak spots show, and at Mastery everything you throw or shoot finds its mark.",
-  "maxTier": 2,
+  "maxTier": 3,
   "showInInfuser": true,
   "color": {
     "r": 0.72,
@@ -23,7 +23,7 @@
     "a": 1.0
   },
   "orbPitch": 1.0,
-  "costMultiplier": 1.0,
+  "costMultiplier": 0.5,
   "crystalItemId": "CrystalDeadeyeT1",
   "orbIconAddress": "Bas.Ui.SkillTree.Icons[Body]",
   "infuserTopParticleAddress": "Bas.Particle.Infuser.Body",
@@ -35,6 +35,7 @@
   "tierBlockers": [
     "DeadeyeCore",
     "DeadeyeMarked",
+    "DeadeyeMastery",
     null
   ]
 }

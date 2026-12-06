@@ -16,7 +16,7 @@ namespace Deadeye
         {
             if (done) return;
             object gmCat;
-            try { gmCat = Enum.Parse(typeof(Category), "GameMode"); } catch { done = true; return; }
+            try { gmCat = Enum.Parse(typeof(Category), "GameMode"); } catch { done = true; DeadeyeScript.Log("starter kit: no GameMode catalog category"); return; }
             var list = Catalog.GetDataList((Category)gmCat);
             if (list == null || list.Count == 0) return;                     // catalog not ready yet; try again later
             done = true;
@@ -28,7 +28,7 @@ namespace Deadeye
             {
                 if (d == null || d.id != "CrystalHunt") continue;
                 var f = d.GetType().GetField("playerInventoryStart", BindingFlags.Public | BindingFlags.Instance);
-                if (!(f?.GetValue(d) is IList starts) || starts.Count == 0) return;
+                if (!(f?.GetValue(d) is IList starts) || starts.Count == 0) { DeadeyeScript.Log("starter kit: CrystalHunt has no playerInventoryStart list"); return; }
                 foreach (var s in starts) if ((s.GetType().GetField("containerID")?.GetValue(s) as string) == ContainerId) return;
                 var template = starts[1 < starts.Count ? 1 : 0];                // Body's entry
                 var t = template.GetType();

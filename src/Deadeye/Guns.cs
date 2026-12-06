@@ -148,14 +148,21 @@ namespace Deadeye
             }
         }
 
-        /// A new fast projectile that just left the barrel of a gun you're holding (gun mods spawn bullets with no thrower).
+        /// A new fast projectile that just left the barrel of a gun you're holding (either hand; gun mods spawn bullets with no thrower).
         internal static bool FromPlayersGun(Item it)
         {
             if (it == null || it.physicBody == null) return false;
             if (Time.unscaledTime - lastPlayerShot > 0.5f) return false;
-            var g = HeldGun(Player.local != null ? Player.local.creature : null); if (g == null || it == g) return false;
-            Barrel(g, out var o, out _);
-            return Vector3.Distance(it.transform.position, o) < 3f && it.physicBody.velocity.sqrMagnitude > 400f;
+            if (it.physicBody.velocity.sqrMagnitude < 225f) return false;
+            var c = Player.local != null ? Player.local.creature : null; if (c == null) return false;
+            foreach (var h in new[] { c.handRight, c.handLeft })
+            {
+                var g = h != null && h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                if (g == null || g == it || !IsGun(g)) continue;
+                Barrel(g, out var o, out _);
+                if (Vector3.Distance(it.transform.position, o) < 3f) return true;
+            }
+            return false;
         }
     }
 }

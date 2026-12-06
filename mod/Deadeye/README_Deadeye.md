@@ -1,4 +1,4 @@
-# Deadeye 0.5.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.6.0 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
@@ -10,11 +10,11 @@ Red Dead style Deadeye, with its own crystal and skill tree.
 New run: pick the **Deadeye** starting kit for the Deadeye crystal core, a pouch of throwing daggers and 6 throwing daggers.
 
 ## Skills
-- **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core on your wrist (next to your health and focus).
+- **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core: turn your hand over and it's on the back of it.
 - **Cold Blood** (tier 1): kills and critical hits refill the core.
 - **Marked** (tier 2): lethal spots (head, neck, chest) show in red, injury spots (arms, legs) in yellow. Red hits kill, yellow hits cripple and disarm.
 - **Steady Hand** (tier 2): the core lasts half again as long.
-- **Mastery** (tier 3): aim at a lit spot, hold the spell button and pull the trigger to mark it - one mark per pull (holding a gun, each press of the spell button marks). Throw anything and it flies straight to your next mark. Holding a gun, one trigger pull fires at every mark in a blink, like Red Dead. Marks stay up for 4 seconds after Deadeye ends. Nothing shows while you aim; a short buzz tells you you're on a spot.
+- **Mastery** (tier 3): aim at a lit spot, hold the spell button and pull the trigger to mark it - one mark per pull (holding a gun, each press of the spell button marks). Throw anything and it flies straight to your next mark. Holding a gun (or two), your real bullets fly to your marks; one trigger pull also covers any marks your bullets didn't take, in a blink, like Red Dead. Marks stay up for 4 seconds after Deadeye ends. Nothing shows while you aim; a short buzz tells you you're on a spot.
 
 Nothing is ever fired for you: only what you actually throw or shoot goes to a mark.
 

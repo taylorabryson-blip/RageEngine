@@ -41,7 +41,7 @@ namespace Deadeye
             if (held.Count > 64) held.Clear();
         }
         static float nextScan, nextThrowScan, lingerUntil;
-        const int MaxPaints = 6, MaxTargets = 10;
+        const int MaxPaints = 8, MaxTargets = 14;
 
         static bool On => DeadeyeScript.state == DeadeyeScript.State.Active;
         static bool Lingering => !On && Time.unscaledTime < lingerUntil;
@@ -152,7 +152,10 @@ namespace Deadeye
             List<Creature> drop = null;
             foreach (var kv in targets) if (kv.Key == null || kv.Key.isKilled || !kv.Key.gameObject.activeInHierarchy) (drop ??= new List<Creature>()).Add(kv.Key);
             if (drop != null) foreach (var c in drop) { foreach (var s in targets[c].spots) { Hide(s); paints.Remove(s); } targets.Remove(c); }
-            foreach (var c in all)
+            var order = new List<Creature>();
+            foreach (var c0 in all) if (c0 != null && !c0.isPlayer && !c0.isKilled) order.Add(c0);
+            order.Sort((a, b) => (a.transform.position - cp).sqrMagnitude.CompareTo((b.transform.position - cp).sqrMagnitude));
+            foreach (var c in order)
             {
                 if (c == null || c.isPlayer || c.isKilled || !c.loaded || c.factionId == me || c.ragdoll == null || c.ragdoll.headPart == null) continue;
                 Vector3 d = c.ragdoll.headPart.transform.position - cp; float dist = d.magnitude;
@@ -235,16 +238,22 @@ namespace Deadeye
         static readonly Queue<Spot> fan = new Queue<Spot>();
         static float nextFan; static Item fanGun;
 
+        static float fanAt = -1f;
         internal static void GunTrigger(Item gun)
         {
-            if (!On || DeadeyeScript.Level < 3 || fan.Count > 0) return;
-            foreach (var s in paints) if (!s.consumed && s.homing == null && s.c != null && !s.c.isKilled) fan.Enqueue(s);
-            if (fan.Count == 0) return;
-            fanGun = gun; nextFan = Time.unscaledTime + 0.05f;
+            if (!On || DeadeyeScript.Level < 3 || fan.Count > 0 || fanAt > 0f) return;
+            fanGun = gun;
+            fanAt = Time.unscaledTime + 0.15f;          // first let the real bullet(s) of this shot take their marks
         }
 
         static void TickFan(Player pl, Transform cam)
         {
+            if (fanAt > 0f && Time.unscaledTime >= fanAt)
+            {
+                fanAt = -1f;
+                foreach (var s in paints) if (!s.consumed && s.homing == null && s.c != null && !s.c.isKilled) fan.Enqueue(s);
+                nextFan = Time.unscaledTime;
+            }
             if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
             nextFan = Time.unscaledTime + 0.09f;
             var s = fan.Dequeue();
@@ -390,8 +399,9 @@ namespace Deadeye
                 Vector3 to = s.anchor - rb.worldCenterOfMass; float dist = to.magnitude;
                 if (dist < 0.05f) continue;
                 Vector3 dir = to / dist;
-                float speed = Mathf.Clamp(dist * 5f, 14f, 30f);
-                rb.velocity = Vector3.Lerp(rb.velocity, dir * speed, 0.6f) - Physics.gravity * dt;
+                float cur = rb.velocity.magnitude;
+                if (cur > 40f) rb.velocity = dir * cur;                          // a bullet: straight onto the mark at its own speed
+                else { float speed = Mathf.Clamp(dist * 5f, 14f, 30f); rb.velocity = Vector3.Lerp(rb.velocity, dir * speed, 0.6f) - Physics.gravity * dt; }
                 if (it.flyDirRef != null) rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.FromToRotation(it.flyDirRef.forward, dir) * rb.rotation, 0.5f));
             }
             foreach (var it in done) { homing.Remove(it); if (it != null) homingSince.Remove(it); }

@@ -11,7 +11,8 @@ namespace Deadeye
     {
         static bool urp;
         static Material screenMat, dotMat, xMat, lineMat, glowMat;
-        static Texture2D glowTex;
+        static Texture2D glowTex, segTex;
+        static Material segMat;
         static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
         static Material backMat, fullMat, emptyMat;
         static Transform screen; static Renderer screenR;
@@ -151,6 +152,15 @@ namespace Deadeye
                 return Mathf.Clamp01(0.7f * soft + 0.45f * core);
             });
             glowMat = MakeOnTop("Glow", 4012, glowTex);
+            // a core segment: a short, slightly rough-edged bar
+            segTex = Draw("Segment", (u, v) =>
+            {
+                float rough = 0.05f * Mathf.Sin(u * 23f) + 0.03f * Mathf.Sin(v * 31f);
+                float x = 1f - Smooth(0.78f + rough, 0.92f + rough, Mathf.Abs(u));
+                float y = 1f - Smooth(0.42f + rough, 0.55f + rough, Mathf.Abs(v));
+                return x * y;
+            });
+            segMat = MakeOnTop("Segment", 4021, segTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = MakeOnTop("Spot", 4018, dotTex);
             xMat = MakeOnTop("Paint", 4020, xTex);
@@ -219,7 +229,7 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ quads (spots, X's, bursts, the wrist core)
         internal sealed class Quad { public Transform t; public Renderer r; public int k; }
-        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring
+        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment
 
         internal static Quad Get(bool x) => Get(x ? 1 : 0);
         internal static Quad Get(int k)
@@ -231,7 +241,7 @@ namespace Deadeye
             go.name = k == 1 ? "Deadeye_X" : k == 2 ? "Deadeye_Glow" : k == 3 ? "Deadeye_Reticle" : "Deadeye_Spot";
             Object.Destroy(go.GetComponent<Collider>());
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             go.transform.SetParent(Root(), false);
             return new Quad { t = go.transform, r = r, k = k };
         }
@@ -334,75 +344,63 @@ namespace Deadeye
             }
         }
 
-        // ------------------------------------------------------------------ the Deadeye core on your wrist, under the game's own health/focus
-        // Shown exactly when the game shows your wrist stats (the game's WristStats component, read by name), as a row of
-        // small diamonds that empty as Deadeye drains.
-        const int Pips = 6;
-        static readonly Quad[] pips = new Quad[Pips];
-        static bool pipsShown;
-        static readonly List<MonoBehaviour> wrists = new List<MonoBehaviour>();
-        static System.Reflection.FieldInfo shownF, distF;
-        static Creature wristOwner; static float nextWristFind;
+        // ------------------------------------------------------------------ the Deadeye core: turn your hand over and it's on the back of it
+        // A ring of 12 segments around a small centre; segments go dark as Deadeye drains (the last one fades).
+        const int Segs = 12;
+        static readonly Quad[] seg = new Quad[Segs];
+        static Quad centre;
+        static bool coreShown;
+        static float coreFade;
 
-        static void FindWrists(Creature pc)
+        static RagdollHand BackOfHandUp(Player pl, Transform cam)
         {
-            if (pc == wristOwner && (wrists.Count > 0 || Time.unscaledTime < nextWristFind)) return;
-            wristOwner = pc; wrists.Clear(); nextWristFind = Time.unscaledTime + 5f;
-            foreach (var mb in pc.GetComponentsInChildren<MonoBehaviour>(true))
-            {
-                if (mb == null || mb.GetType().Name != "WristStats") continue;
-                wrists.Add(mb);
-                if (shownF == null) { shownF = mb.GetType().GetField("isShown"); distF = mb.GetType().GetField("distanceFromEyes"); }
-            }
-        }
-
-        static bool WristUp(Player pl, out Vector3 wrist, out float dist)
-        {
-            wrist = default; dist = 0.25f;
-            FindWrists(pl.creature);
-            foreach (var w in wrists)
-            {
-                if (w == null || !w.isActiveAndEnabled) continue;
-                bool shown = shownF != null && (bool)shownF.GetValue(w);
-                if (!shown) continue;
-                wrist = w.transform.position; if (distF != null) dist = (float)distF.GetValue(w);
-                return true;
-            }
-            if (wrists.Count > 0 && shownF != null) return false;
-            // no WristStats found: same rule the game uses - wrist within 31 cm of your eyes and turned toward them
-            var cam = pl.head.cam.transform;
+            RagdollHand best = null; float bestAng = 50f;
             foreach (var h in new[] { pl.creature.handLeft, pl.creature.handRight })
             {
                 if (h == null) continue;
-                Vector3 to = cam.position - h.transform.position;
-                if (to.magnitude > 0.31f) continue;
-                if (Vector3.Angle(-h.PalmDir, to) < 40f || Vector3.Angle(h.PalmDir, to) < 40f) { wrist = h.transform.position; return true; }
+                Vector3 to = cam.position - h.transform.position; float d = to.magnitude;
+                if (d > 0.75f || d < 0.12f) continue;
+                float ang = Vector3.Angle(-h.PalmDir, to);               // the back of the hand faces your eyes
+                if (ang < bestAng) { bestAng = ang; best = h; }
             }
-            return false;
+            return best;
         }
 
         internal static void Wrist(float value, bool owned)
         {
             var pl = Player.local;
-            bool show = owned && pl != null && pl.creature != null && pl.head != null && pl.head.cam != null;
-            Vector3 wrist = default; float dist = 0.25f;
-            if (show) show = WristUp(pl, out wrist, out dist);
-            if (!show) { if (pipsShown) { foreach (var q in pips) if (q != null && q.t != null) q.t.gameObject.SetActive(false); pipsShown = false; } return; }
-            var cam = pl.head.cam.transform;
-            Vector3 dir = (wrist - cam.position).normalized;
-            Vector3 centre = cam.position + dir * Mathf.Max(0.18f, dist) - cam.up * 0.032f;      // just under the game's own bars
-            Vector3 right = Vector3.Cross(cam.up, dir).normalized;
-            var col = DeadeyeScript.LethalColor();
-            for (int i = 0; i < Pips; i++)
+            RagdollHand hand = null; Transform cam = null;
+            if (owned && pl != null && pl.creature != null && pl.head != null && pl.head.cam != null) { cam = pl.head.cam.transform; hand = BackOfHandUp(pl, cam); }
+            coreFade = Mathf.MoveTowards(coreFade, hand != null ? 1f : 0f, Time.unscaledDeltaTime * 6f);
+            if (coreFade <= 0.01f || hand == null && cam == null)
             {
-                if (pips[i] == null || pips[i].t == null) pips[i] = Get(0);
-                pips[i].t.gameObject.SetActive(true);
-                float fill = Mathf.Clamp01(value * Pips - i);
-                Vector3 p = centre + right * ((i - (Pips - 1) * 0.5f) * 0.011f);
-                var c = fill > 0.01f ? new Color(col.r, col.g, col.b, 0.35f + 0.65f * fill) : new Color(0.15f, 0.15f, 0.15f, 0.5f);
-                Place(pips[i], p, 0.0085f, c, cam, 0f);
+                if (coreShown) { foreach (var q in seg) if (q != null && q.t != null) q.t.gameObject.SetActive(false); if (centre != null && centre.t != null) centre.t.gameObject.SetActive(false); coreShown = false; }
+                return;
             }
-            pipsShown = true;
+            if (hand == null) hand = pl.creature.handLeft;
+            Vector3 pos = hand.transform.position - hand.PalmDir * 0.035f;
+            Vector3 dir = (pos - cam.position).normalized;
+            Vector3 up = Vector3.ProjectOnPlane(cam.up, dir).normalized, right = Vector3.Cross(up, dir);
+            Color lit = new Color(0.96f, 0.93f, 0.86f), dark = new Color(0.12f, 0.12f, 0.12f);
+            for (int i = 0; i < Segs; i++)
+            {
+                if (seg[i] == null || seg[i].t == null) seg[i] = Get(4);
+                seg[i].t.gameObject.SetActive(true);
+                float ang = 90f - 360f * (i + 0.5f) / Segs;                 // clockwise from the top
+                float rad = ang * Mathf.Deg2Rad;
+                Vector3 p = pos + (right * Mathf.Cos(rad) + up * Mathf.Sin(rad)) * 0.034f;
+                float fill = Mathf.Clamp01(value * Segs - i);
+                var c = Color.Lerp(dark, lit, fill); c.a = (0.55f + 0.45f * fill) * coreFade;
+                seg[i].t.position = p;
+                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, ang + 90f);   // along the ring
+                seg[i].t.localScale = new Vector3(0.0155f, 0.0085f, 1f);
+                Tint(seg[i].r, c);
+            }
+            if (centre == null || centre.t == null) centre = Get(0);
+            centre.t.gameObject.SetActive(true);
+            var cc = DeadeyeScript.LethalColor(); cc.a = (0.35f + 0.65f * value) * coreFade;
+            Place(centre, pos, 0.026f, cc, cam, 0f);
+            coreShown = true;
         }
 
         internal static void Teardown()

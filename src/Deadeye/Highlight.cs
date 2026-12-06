@@ -27,7 +27,7 @@ namespace Deadeye
         static readonly Dictionary<Creature, Lit> lit = new Dictionary<Creature, Lit>();
         static Material glowMat, lethalMat, injuryMat, haloMat;
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
-        const int MaxLit = 8;
+        const int MaxLit = 14;
         static float nextScan;
 
         static Material Make(string n, int queue, bool additive = false)
@@ -309,7 +309,11 @@ namespace Deadeye
             var all = Creature.allActive; if (all == null) return;
             Vector3 cp = cam.position, fwd = cam.forward;
             int me = pl.creature.factionId;
-            foreach (var c in all)
+            // nearest first, so the ones closest to you always get lit
+            var order = new List<Creature>();
+            foreach (var c0 in all) if (c0 != null && !c0.isPlayer && !c0.isKilled) order.Add(c0);
+            order.Sort((a, b) => (a.transform.position - cp).sqrMagnitude.CompareTo((b.transform.position - cp).sqrMagnitude));
+            foreach (var c in order)
             {
                 if (c == null || c.isPlayer || c.isKilled || !c.loaded || c.factionId == me || c.ragdoll == null || c.ragdoll.headPart == null) continue;
                 Vector3 hp = c.ragdoll.headPart.transform.position, d = hp - cp; float dist = d.magnitude;
@@ -336,18 +340,18 @@ namespace Deadeye
         {
             if (c.ragdoll == null || c.ragdoll.headPart == null) return false;
             if (Line(from, c.ragdoll.headPart.transform.position, c, dist)) return true;
-            foreach (var p in c.ragdoll.parts) if (p != null && p.type == RagdollPart.Type.Torso && Line(from, p.transform.position, c, dist)) return true;
+            foreach (var p in c.ragdoll.parts)
+                if (p != null && (p.type == RagdollPart.Type.Torso || p.type == RagdollPart.Type.LeftHand || p.type == RagdollPart.Type.RightHand || p.type == RagdollPart.Type.LeftFoot || p.type == RagdollPart.Type.RightFoot)
+                    && Line(from, p.transform.position, c, dist)) return true;
             return false;
         }
         static bool Line(Vector3 from, Vector3 to, Creature c, float dist)
         {
             if (!Physics.Linecast(from, to, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
             if (hit.distance > Vector3.Distance(from, to) - 0.5f) return true;
-            var hc = hit.collider.GetComponentInParent<Creature>();
-            if (hc == c) return true;
-            if (hc != null && hc.isPlayer) return true;
-            var it = hit.collider.GetComponentInParent<Item>();
-            if (it != null && ((it.mainHandler != null && it.mainHandler.creature != null && it.mainHandler.creature.isPlayer) || it.isFlying)) return true;
+            // only the level itself counts as cover: bodies, weapons and loose items don't hide him
+            if (hit.collider.GetComponentInParent<Creature>() != null) return true;
+            if (hit.collider.GetComponentInParent<Item>() != null) return true;
             return false;
         }
     }

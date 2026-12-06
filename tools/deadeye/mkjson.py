@@ -13,8 +13,8 @@ RED, EMIT = col(0.72, 0.06, 0.04), col(4.2, 0.55, 0.18)
 tree = load('base_tree.json')
 tree.update({"id": "Deadeye", "localizationGroupID": None, "displayName": "Deadeye",
              "description": "Slow the world and see it like a hunter. Enemies light up, their lethal and weak spots show, and at Mastery everything you throw or shoot finds its mark.",
-             "maxTier": 2, "showInInfuser": True, "color": RED, "emissionColor": EMIT, "crystalItemId": "CrystalDeadeyeT1",
-             "tierBlockers": ["DeadeyeCore", "DeadeyeMarked", None]})
+             "maxTier": 3, "showInInfuser": True, "costMultiplier": 0.5, "color": RED, "emissionColor": EMIT, "crystalItemId": "CrystalDeadeyeT1",
+             "tierBlockers": ["DeadeyeCore", "DeadeyeMarked", "DeadeyeMastery", None]})
 save('SkillTrees/SkillTree_Deadeye.json', tree)
 
 skills = [
@@ -22,7 +22,7 @@ skills = [
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
     ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, lethal spots show in red and injury spots in yellow. Hits on them are critical: red ones kill, yellow ones cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
-    ("DeadeyeMastery", 2, False, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, one trigger pull fires at every mark.", "HomingRedirection"),
+    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim at a lit spot, hold the spell button and pull the trigger to mark it (holding a gun, just press the spell button). Anything you throw flies to your next mark. Holding a gun, one trigger pull fires at every mark.", "HomingRedirection"),
 ]
 base = load('base_skill.json')
 for sid, tier, blocker, req, name, desc, icon in skills:
@@ -66,16 +66,4 @@ kit["containerContents"] = contents
 save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
 print("kit ok")
 
-# Crystal Hunt: add the Deadeye kit to the game mode's starting choices (a copy of the 1.4 game mode with one entry added)
-gm = load('base_gamemode_crystalhunt.json')
-starts = gm["playerInventoryStart"]
-if not any(s.get("containerID") == "CrystalHuntStartingEquipmentDeadeye" for s in starts):
-    body = next(s for s in starts if s["containerID"] == "CrystalHuntStartingEquipmentBody")
-    mine = copy.deepcopy(body)
-    mine.update({"containerID": "CrystalHuntStartingEquipmentDeadeye", "titleTextID": None, "titleText": "Deadeye",
-                 "descriptionTextID": None,
-                 "descriptionText": "Start with the Deadeye crystal core and a pouch of throwing daggers. Slow the world, mark your targets, let them fly."})
-    idx = next((i for i, s in enumerate(starts) if s["containerID"].endswith("NoMagic")), len(starts))
-    starts.insert(idx, mine)
-save('GameModes/GameMode_CrystalHunt.json', gm)
-print("gamemode ok")
+# (the Crystal Hunt game mode is NOT overridden: a full copy broke Crystal Hunt in 0.5; the kit is added at runtime)
