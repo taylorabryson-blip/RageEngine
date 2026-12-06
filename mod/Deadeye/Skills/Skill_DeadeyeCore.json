@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Deadeye",
-  "description": "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. The Deadeye core sits on your wrist next to your health.",
+  "description": "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. Turn your hand over to see the Deadeye core on the back of it.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

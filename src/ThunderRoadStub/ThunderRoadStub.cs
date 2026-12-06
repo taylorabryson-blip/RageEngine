@@ -38,7 +38,7 @@ namespace ThunderRoad
     public class ColliderGroup : ThunderBehaviour { public List<Collider> colliders; public CollisionHandler collisionHandler; }
     public class DamagerData : CatalogData { }
     public class Damager : ThunderBehaviour { public enum Direction { All, Forward, ForwardAndBackward } public ColliderGroup colliderGroup; public Collider colliderOnly; public bool isColliderOnly; public Direction direction; public float penetrationDepth, penetrationLength; public CollisionHandler collisionHandler; public DamagerData data; }
-    public class Holder : Interactable { }
+    public class Holder : Interactable { public List<Item> items; }   // Deadeye Quick Draw: what's in a holster
     public class PlayerHead : MonoBehaviour { public Camera cam; }
     public class Player : ThunderBehaviour { public static bool fallDamage, invincibility; public static Player local; public PlayerHead head; public Creature creature; public Locomotion locomotion; public void Teleport(Vector3 position, Quaternion rotation, bool keepVelocity = false, bool useHeadPosition = true) { } }
 
@@ -369,6 +369,9 @@ namespace ThunderRoad
         public delegate void HeldActionDelegate(RagdollHand ragdollHand, Handle handle, Interactable.Action action);
         public delegate void GrabDelegate(Handle handle, RagdollHand ragdollHand);
         public event GrabDelegate OnGrabEvent;
+        public delegate void HolderDelegate(Holder holder);           // Deadeye Quick Draw: drawn from / put in a holster
+        public event HolderDelegate OnSnapEvent;
+        public event HolderDelegate OnUnSnapEvent;
         public RagdollHand mainHandler;
         public Transform flyDirRef;
         public List<CollisionHandler> collisionHandlers;

@@ -1,4 +1,4 @@
-# Deadeye 0.6.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.6.2 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
