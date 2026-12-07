@@ -347,7 +347,7 @@ namespace RageEngine
             Guard("skullgore", () => SkullSmashExtras(s, head, point, dir));
             if (severity >= headCrushForce * 1.6f) { Guard("headpop", () => HeadPop49(s, head, point, dir)); return; }   // 0.49: big enough - goo
             RageMoment("skull crushed");
-            if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawRest = c.jaw.localRotation; }
+            if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawRest = JawRest61(c); }
             if (!c.isKilled) Guard("kill", () => c.Kill());
             if (c.ragdoll.headPart != null && c.ragdoll.headPart.physicBody != null)
                 c.ragdoll.headPart.physicBody.AddForce(dir * Mathf.Min(severity, 8f), ForceMode.VelocityChange);

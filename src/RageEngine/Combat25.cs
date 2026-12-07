@@ -225,7 +225,7 @@ namespace RageEngine
             {
                 // the existing broken-jaw system: the jaw hangs skewed, the mouth stops moving with speech
                 s.jawBroken = true;
-                if (c.jaw != null) { s.jawSkew = Random.Range(-14f, 14f); s.jawRest = c.jaw.localRotation; s.jawTorn = true; }
+                if (c.jaw != null) { s.jawSkew = Random.Range(-14f, 14f); s.jawRest = JawRest61(c); s.jawTorn = true; }
                 Guard("jawspeak", () => { var speak = c.brain.instance.GetModule<BrainModuleSpeak>(false); if (speak != null) speak.moveMouth = false; });
                 Sfx.Play("NRE_BoneSnap_Jaw", c.jaw != null ? c.jaw : head.transform, 1f);
                 Sfx.Play("NRE_BoneCrunch", head.transform, 0.8f, 1.1f);

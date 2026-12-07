@@ -384,6 +384,9 @@ namespace RageEngine
                         string id = ws.currentLoadedData.id ?? "";
                         if (!id.StartsWith("Rage_")) continue;
                         running = true;
+                        if (id.StartsWith("Rage_Gunslinger") && ws.spawnedCreatures != null)                     // 0.61: every man in it gets a gun
+                            foreach (var cr in ws.spawnedCreatures)
+                                if (cr != null && !cr.isKilled && TryGet(cr, out var gs) && !gs.gunslinger61) { gs.gunslinger61 = true; gs.gunLoadout60 = false; }
                         if (id.StartsWith("Rage_Super") && ws.spawnedCreatures != null)
                         {
                             super = true;

@@ -173,22 +173,52 @@ namespace RageEngine
         /// Some fighters swap their weapon (or bow) for a gun.
         void GunLoadout60(NpcState s, float now)
         {
-            if (s.gunLoadout60 || npcGuns60 == "0" || now - s.trackedAt < 2.6f) return;
-            s.gunLoadout60 = true;
+            if (s.gunLoadout60 || (npcGuns60 == "0" && !s.gunslinger61) || now - s.trackedAt < 2.6f) return;
             var c = s.creature;
+            if (s.gunslinger61 && c.ragdoll.state != Ragdoll.State.Standing && now - s.trackedAt < 8f) return;   // he gets his gun once he's on his feet
+            s.gunLoadout60 = true;
             if (c.isKilled || s.ally || c.ragdoll.state != Ragdoll.State.Standing) return;
-            if (Random.value > (npcGuns60 == "2" ? 0.33f : 0.14f)) return;
+            if (!s.gunslinger61 && Random.value > (npcGuns60 == "2" ? 0.33f : 0.14f)) return;
             if (gunPool60 == null) BuildGunPool60();
             if (gunPool60 == null) return;
             var ok = gunPool60.FindAll(d => !deadGuns60.Contains(d.id));
             if (ok.Count == 0) return;
             var r = Hand(c, Side.Right);
             var held = r != null && r.grabbedHandle != null ? r.grabbedHandle.item : null;
-            if (held == null || held.data == null || held.data.type != ItemData.Type.Weapon || IsGun60(held)) return;   // unarmed stays unarmed
+            if (IsGun60(held)) return;
+            if (!s.gunslinger61 && (held == null || held.data == null || held.data.type != ItemData.Type.Weapon)) return;   // unarmed stays unarmed (gunslingers always get one)
+            if (s.gunslinger61) { var sides = ok.FindAll(d => GunKind61(d.id, d.displayName) == 0); if (sides.Count > 0 && Random.value < 0.75f) ok = sides; }   // a gunslinger carries a sidearm
             var l = Hand(c, Side.Left);
             var off = l != null && l.grabbedHandle != null ? l.grabbedHandle.item : null;
             if (off != null && off != held && off.data != null && off.data.type == ItemData.Type.Weapon && Random.value < 0.6f) Guard("gun60.off", () => { l.UnGrab(false); off.Despawn(); });
             Swap47(s, r, Side.Right, held, ok[Random.Range(0, ok.Count)]);
+        }
+
+        /// 0 sidearm, 1 long gun, 2 sniper - how far he keeps from you and how he fires (after the hand-tuned gunmen brains people made for the game).
+        static int GunKind61(string id, string name)
+        {
+            string n = ((id ?? "") + " " + (name ?? "")).ToLowerInvariant();
+            if (Has60(n, new[] { "sniper", "marksman", "dmr", "awp", "barrett", "kar98", "mosin", "longrifle", "long rifle", "springfield", "remington700", "m24", "svd", "dragunov" })) return 2;
+            if (Has60(n, new[] { "pistol", "revolver", "glock", "deagle", "desert eagle", "colt", "1911", "m9", "beretta", "magnum", "handgun", "derringer", "flintlock pistol", "sidearm", "usp", "p226", "makarov", "tokarev", "peacemaker", "single action" })) return 0;
+            return 1;
+        }
+        static readonly float[] KeepAway61 = { 3.75f, 4.5f, 8f };
+
+        /// Holding a gun: he keeps his distance, strafes and backs off like a gunman. Put back when he isn't.
+        static void GunMove61(NpcState s, Item gun)
+        {
+            var mv = s.move54 ?? s.creature.brain?.instance?.GetModule<BrainModuleMove>(false);
+            if (mv == null) return;
+            if (gun != null)
+            {
+                if (!s.gunMoveSet61) { s.gunMoveSet61 = true; s.mvClose61 = mv.tooCloseDistance; s.mvStrMin61 = mv.strafeMinDelay; s.mvStrMax61 = mv.strafeMaxDelay; s.mvBack61 = mv.locomotionBackwardSpeedMultiplier; }
+                int k = GunKind61(gun.data.id, gun.data.displayName);
+                mv.tooCloseDistance = KeepAway61[k]; mv.strafeMinDelay = 0f; mv.strafeMaxDelay = 2.5f; mv.locomotionBackwardSpeedMultiplier = Mathf.Max(s.mvBack61, 0.9f);
+            }
+            else if (s.gunMoveSet61)
+            {
+                s.gunMoveSet61 = false; mv.tooCloseDistance = s.mvClose61; mv.strafeMinDelay = s.mvStrMin61; mv.strafeMaxDelay = s.mvStrMax61; mv.locomotionBackwardSpeedMultiplier = s.mvBack61;
+            }
         }
 
         static Item HeldGun60(NpcState s, out RagdollHand hand)
@@ -256,6 +286,7 @@ namespace RageEngine
         {
             var c = s.creature;
             var gun = HeldGun60(s, out var hand);
+            Guard("gun61.move", () => GunMove61(s, c.isKilled ? null : gun));
             if (gun == null || c.isKilled || s.knockedOut || s.surrendered || s.ally || c.ragdoll.state != Ragdoll.State.Standing || s.despUntil43 > now)
             { if (s.gunAiming60) StopAim60(s); return; }
             // a shot fired last time? (recoil, a bullet out of the barrel, or a man hit)
@@ -267,10 +298,11 @@ namespace RageEngine
             Vector3 target = head - Vector3.up * (Random.value < 0.25f ? 0.05f : 0.35f);               // mostly centre mass
             float d = Vector3.Distance(c.transform.position, pc.transform.position);
             bool sees = now - s.seenAt < 2.5f || c.brain != null && c.brain.currentTarget == pc;   // 0.61: the fight counts too
-            if (!sees || d < 2.6f || d > 35f) { if (s.gunAiming60) StopAim60(s); return; }             // up close he swings it like any weapon
-            if (!s.gunAiming60) { s.gunAiming60 = true; s.gunReady60 = now + Mathf.Lerp(1.3f, 0.6f, s.prof43); s.gunBurst60 = 0; SetMelee(s, false, now + 0.6f); }
+            int kind = GunKind61(gun.data.id, gun.data.displayName);
+            if (!sees || d < KeepAway61[kind] * 0.6f || d > (kind == 2 ? 70f : 40f)) { if (s.gunAiming60) StopAim60(s); return; }   // right on him he swings it like any weapon
+            if (!s.gunAiming60) { s.gunAiming60 = true; s.gunReady60 = now + Mathf.Lerp(1.3f, 0.6f, s.prof43) * (kind == 2 ? 1.8f : 1f); s.gunBurst60 = 0; SetMelee(s, false, now + 0.6f); }
             else SetMelee(s, false, now + 0.6f);
-            s.gunAimAt60 = target + Random.insideUnitSphere * Mathf.Lerp(0.45f, 0.12f, s.prof43) * Mathf.Clamp(d / 10f, 0.4f, 1.6f) * (1f + s.wear44);
+            s.gunAimAt60 = target + Random.insideUnitSphere * Mathf.Lerp(0.45f, 0.12f, s.prof43) * Mathf.Clamp(d / 10f, 0.4f, 1.6f) * (1f + s.wear44) * (kind == 2 ? 0.4f : kind == 1 ? 1.1f : 1f);
             s.gunHand60 = hand.side;
             if (now < s.gunReady60 || s.gunTriggerDown60) return;
             var muzzle = Muzzle60(gun);
@@ -287,8 +319,9 @@ namespace RageEngine
             s.gunTriggerDown60 = pulled; s.gunTriggerUp60 = now + 0.09f;
             s.gunCheck60 = now + 0.12f;                                                                  // 0.61: if the gun didn't go off by itself, he fires it anyway
             s.gunBurst60++;
-            int burst = s.prof43 >= 0.6f ? 3 : 2;
-            s.gunReady60 = s.gunBurst60 % burst == 0 ? now + Random.Range(1.4f, 2.6f) * (1f + s.wear44) : now + Random.Range(0.28f, 0.5f);
+            // 0.61: a sidearm fires single shots, a long gun short bursts, a sniper one careful shot - 1 to 4 s between, like the game's own gunmen
+            int burst = kind == 1 ? (s.prof43 >= 0.6f ? 3 : 2) : 1;
+            s.gunReady60 = s.gunBurst60 % burst == 0 ? now + (kind == 2 ? Random.Range(2.5f, 4f) : kind == 0 ? Random.Range(0.9f, 2.2f) : Random.Range(1.4f, 3f)) * (1f + s.wear44) : now + Random.Range(0.13f, 0.22f);
             NoiseAt(s, muzzle.position);
             Log($"{WhoIs(s)}: fires his {gun.data.id} at you ({d:0.0} m)");
         }

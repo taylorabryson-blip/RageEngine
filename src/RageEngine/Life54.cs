@@ -377,7 +377,7 @@ namespace RageEngine
             var leg = PartOf(c, RagdollPart.Type.LeftLeg);
             if (leg != null) Guard("test.fracture", () => Fracture(s, leg, leg.transform.position, 1f, true));
             if (c.allEyes != null && c.allEyes.Count > 0 && c.allEyes[0] != null) { var e = c.allEyes[0]; Guard("test.gouge", () => Gouge(s, 0, e, null)); }
-            if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawSkew = 12f; s.jawRest = c.jaw.localRotation; }
+            if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawSkew = 12f; s.jawRest = JawRest61(c); }
             // things remembered outside the NPC's own state, and things scheduled for later
             var chest = ChestPart(c);
             if (chest != null) Guard("test.wound", () => AddWound49(c, chest, chest.transform.position));

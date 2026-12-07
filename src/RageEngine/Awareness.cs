@@ -259,7 +259,7 @@ namespace RageEngine
             {
                 var eye = c.allEyes[e];
                 if (eye == null) continue;
-                s.eyeRest[e] = eye.transform.localRotation;
+                s.eyeRest[e] = EyeRest61(c, e);
                 float best = -2f;
                 foreach (var a in axes) { float d = Vector3.Dot(eye.transform.rotation * a, fwd); if (d > best) { best = d; s.eyeAxis[e] = a; } }
             }

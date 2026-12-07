@@ -54,7 +54,7 @@ namespace RageEngine
                 if (!jawBreaks || s.jawBroken || c.jaw == null || hit.contactPoint.y > part.transform.position.y) return;
                 s.jawBroken = true;
                 s.jawSkew = Random.Range(-12f, 12f);
-                s.jawRest = c.jaw.localRotation;
+                s.jawRest = JawRest61(c);
                 s.jawTorn = severity >= boneToughness * 1.6f;                     // smashed loose: hangs and swings
                 if (s.jawTorn) { s.bleedRate += 0.4f * bleedingRate; RageEngineScript.Blood(c.jaw); }
                 Guard("jaw", () => { var speak = c.brain.instance.GetModule<BrainModuleSpeak>(false); if (speak != null) speak.moveMouth = false; });

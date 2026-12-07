@@ -152,7 +152,7 @@ namespace RageEngine
             if (s.eyeScale == null || s.eyeScale.Length != c.allEyes.Count)
             {
                 s.eyeScale = new Vector3[c.allEyes.Count];
-                for (int k = 0; k < c.allEyes.Count; k++) if (c.allEyes[k] != null) s.eyeScale[k] = c.allEyes[k].transform.localScale;
+                for (int k = 0; k < c.allEyes.Count; k++) if (c.allEyes[k] != null) s.eyeScale[k] = EyeScale61(c, k);
             }
             Vector3 ep = e.transform.position;
             e.transform.localScale = Vector3.zero;                                              // the eye is gone

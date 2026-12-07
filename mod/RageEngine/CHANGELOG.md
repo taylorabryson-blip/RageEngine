@@ -1,5 +1,11 @@
 # Rage Engine changelog
 
+## 0.62
+- **New wave: Gunslingers.** Outlaws with guns, in three rounds of 2, 3 and 4. Every man carries a gun from your game, mostly sidearms, mod guns included. They keep their distance, take aim and fire, so close the gap or take cover.
+- **Gunmen move like gunmen.** An NPC with a gun keeps his distance (about 4 m with a pistol, 4.5 m with a rifle, 8 m with a sniper), strafes and backs off when you rush him.
+- **Gunmen fire like gunmen.** Pistols fire single shots, rifles fire short bursts, and snipers take one careful, accurate shot. There are 1 to 4 seconds between attacks.
+- **Faces stay right.** Faces no longer slowly go weird over a long session: jaws, eyes, eye colour, head shape and expressions. Every man's face is put back exactly as it should be each time.
+
 ## 0.61
 - **NPCs actually shoot:** gunners now fire every gun. If a gun mod only listens to the player's trigger, the NPC fires it anyway, with the gun's own shot sound and muzzle flash (or a real gunshot), its kick, and a real bullet path that hurts you where it lands.
 - **Guns stop flinging people:** shots from guns that shove bodies with their own code are caught too, and bodies stay put, alive or dead.

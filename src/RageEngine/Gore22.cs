@@ -347,7 +347,7 @@ namespace RageEngine
             Transform mesh = head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
             if (mesh != null)
             {
-                if (s.headMesh == null) { s.headMesh = mesh; s.headScale = mesh.localScale; }
+                if (s.headMesh == null) { s.headMesh = mesh; s.headScale = HeadScale61(c, mesh); }
                 Vector3 small = s.headScale * 0.04f;
                 mesh.localScale = small;
                 crushedHeads.Add((mesh, small));
