@@ -102,7 +102,7 @@ def flame(cv, cx, cy, size, seed=2, n=40):
     for i in range(n):
         k = rnd.random(); px = cx + rnd.uniform(-0.35, 0.35) * size + math.sin(k * 6 + i) * size * 0.15
         py = cy - k * size * 3.0; s = size * rnd.uniform(0.7, 1.3) * (1 - k * 0.5); tilt = rnd.uniform(-0.25, 0.25)
-        if rnd.random() < 0.7: cv.sprite(TONGUE if k < 0.45 else TONGUE_THIN, px, py, s * 1.25, s * 2.0, tilt, VOID)
+        if rnd.random() < 0.7: cv.sprite(TONGUE if k < 0.45 else TONGUE_THIN, px, py, s * 1.25, s * 2.0, tilt + math.pi, VOID)
         else: cv.sprite(PUFF + min(5, 1 + int(k * 5)), px, py - s, s * 1.4 * (1 + k), s * 1.4 * (1 + k), k * 3, SMOKE, a=0.85)
     if rnd.random() < 0.6: cv.sprite(BLOCK, cx + size * 0.3, cy - size * 1.8, size * 1.4, size * 0.17, 0, VOID)
 
@@ -173,6 +173,17 @@ if __name__ == '__main__':
     for side in (-1, 1): cv.sprite(SPARK, bx + side * 0.45 * sc, by - 9.75 * sc, 0.55 * sc, 0.16 * sc, side * 0.15, np.array([0.75, 0.75, 0.78]), add=True)
     figure(cv, 450, 1090, 120, col=np.array([0.2, 0.18, 0.17]))
     cv.save(os.path.join(out, 'nihil_deity.png'))
+    # 3c. a risen: black flames in its wounds, strands of darkness rising from its head and hands like puppet strings
+    W, H = 900, 900; cv = Canvas(W, H, background(W, H, 11) * 0.8)
+    figure(cv, 450, 860, 380, col=np.array([0.15, 0.15, 0.16]))
+    rnd = random.Random(5)
+    for (ax, ay) in [(450, 245), (355, 600), (545, 600)]:
+        for i in range(9):
+            k = i / 9; x = ax + math.sin(k * 4 + ax) * 22 * k; y = ay - 20 - k * 240
+            cv.sprite(PUFF + min(5, 1 + int(k * 5)), x, y, 14 + k * 14, 60, 0, VOID)
+    for (fx, fy, sz) in [(470, 420, 26), (400, 520, 20), (480, 700, 22)]: flame(cv, fx, fy, sz, seed=int(fx * fy) % 97)
+    for side in (-1, 1): cv.sprite(SPARK, 450 + side * 16, 240, 14, 6, 0, np.array([0.8, 0.8, 0.82]), add=True, a=0.6)
+    cv.save(os.path.join(out, 'nihil_risen.png'))
     # 4. Eclipse: a black sun with a boiling black corona over a dimmed world
     W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 7) * 0.55)
     sky = np.clip(1 - np.linspace(0, 1, H)[:, None] * 1.6, 0, 1)[..., None]

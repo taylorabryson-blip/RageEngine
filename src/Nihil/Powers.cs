@@ -32,15 +32,18 @@ namespace Nihil
             Restore(c);
             if (handlers.TryGetValue(c, out var h)) { try { c.OnDamageEvent -= h; } catch { } handlers.Remove(c); }
             wounds.Remove(c);
-            if (risen.TryGetValue(c, out var r)) { foreach (var f in r.flames) f.Stop(); risen.Remove(c); }
+            if (risen.TryGetValue(c, out var r)) { r.StopFx(); risen.Remove(c); }
             if (burning.TryGetValue(c, out var b)) { foreach (var f in b.flames) f.Stop(); burning.Remove(c); }
             dissolving.Remove(c);
             Moves.Forget(c);
             Risen2.Forget(c);
+            Darkness.Forget(c);
         }
         static void OnDamaged(Creature c, CollisionInstance hit, EventTime t)
         {
-            if (t != EventTime.OnEnd || hit == null || IsRisen(c)) return;
+            if (t != EventTime.OnEnd || hit == null) return;
+            Darkness.OnHit(c, hit);
+            if (IsRisen(c)) return;
             var part = hit.damageStruct.hitRagdollPart; if (part == null) return;
             if (!wounds.TryGetValue(c, out var l)) wounds[c] = l = new List<Wound>();
             var local = part.transform.InverseTransformPoint(hit.contactPoint);
@@ -117,10 +120,16 @@ namespace Nihil
             // RIGHT hand = the darkness itself
             switch (g)
             {
-                case NihilScript.Gesture.Up: RiseOrSummon(hs, head); break;
+                case NihilScript.Gesture.Up:                                              // body: rise / living enemy: swap places with them
+                    if (Moves.RiseReaped(head)) { NihilScript.Haptic(hs, 0.9f); break; }
+                    { var corpse = Pick(head, 50f, 10f, c => Valid(c) && c.isKilled && !IsRisen(c));
+                      if (corpse != null) { Rise(corpse); NihilScript.Haptic(hs, 0.8f); }
+                      else if (Darkness.SwapEnemy(head)) NihilScript.Haptic(hs, 0.8f);
+                      else NihilScript.Haptic(hs, 0.15f); }
+                    break;
                 case NihilScript.Gesture.Left: Ignite(hs, head); break;
                 case NihilScript.Gesture.Right: DustGesture(hs, head); break;
-                case NihilScript.Gesture.Down: Risen2.ShadowStep(hs, head); break;       // sink into the floor, come out where you look
+                case NihilScript.Gesture.Down: Darkness.Hole(hs, head); break;            // a hole of darkness opens where you look
             }
         }
 
@@ -180,7 +189,7 @@ namespace Nihil
         static void TickPull(NihilScript.HandState hs, float dt, Transform head)
         {
             pulls.TryGetValue(hs, out var p);
-            bool holding = hs.casting && !NihilScript.Merged && hs.charge >= 0.5f && hs.still > 0.3f;
+            bool holding = hs.casting && !NihilScript.Merged && hs.charge >= 0.5f && hs.still > 0.3f && !Darkness.OnFloor(hs);
             if (p != null && p.victim != null && (!holding || !Valid(p.victim) || Vector3.Distance(Center(p.victim), hs.orbPos) > 12f))
             { EndPull(p); p = null; pulls.Remove(hs); }
             if (!holding) { emptyHold[hs] = 0f; return; }
@@ -309,12 +318,14 @@ namespace Nihil
                 }
             }
             Moves.Fixed();
+            Darkness.Fixed();
         }
 
         // ------------------------------------------------------------------ the risen
         internal sealed class Risen
         {
-            public float since, nextThink; public List<Fx.Flame> flames = new List<Fx.Flame>();
+            public float since, nextThink; public List<Fx.Flame> flames = new List<Fx.Flame>(); public Darkness.Strings strings;
+            public void StopFx() { foreach (var f in flames) f.Stop(); strings?.Stop(); }
             public Dictionary<Creature.ColorModifier, Color> original, look; public List<Wound> woundList;
         }
         internal static readonly Dictionary<Creature, Risen> risen = new Dictionary<Creature, Risen>();
@@ -343,7 +354,7 @@ namespace Nihil
         }
 
         /// The body is rebuilt fresh where it lies (full health, clean brain, your side); the old body goes up in black smoke.
-        internal static void Rise(Creature corpse)
+        internal static void Rise(Creature corpse, bool army = false)
         {
             var data = corpse.data; if (data == null) return;
             var w = wounds.TryGetValue(corpse, out var wl) ? new List<Wound>(wl) : new List<Wound>();
@@ -354,7 +365,7 @@ namespace Nihil
             Sfx.PlayAt("NF_Rise", Center(corpse), 1f);
             Fx.Add(new Fx.AshBurst(Points(corpse), 0.35f));
             Dissolve(corpse, Vector3.zero, false, quiet: true);
-            SpawnRisen(new Stored { data = data, colors = colors, wounds = w }, pos, yaw);
+            SpawnRisen(new Stored { data = data, colors = colors, wounds = w }, pos, yaw, army);
         }
 
         static void Summon(Transform head)
@@ -369,9 +380,9 @@ namespace Nihil
             NihilScript.Log($"summoned a risen from the pool ({pool.Count} left)");
         }
 
-        internal static void SpawnRisen(Stored s, Vector3 pos, float yaw)
+        internal static void SpawnRisen(Stored s, Vector3 pos, float yaw, bool army = false)
         {
-            MakeRoom();
+            if (!army) MakeRoom();
             NihilScript.Guard("rise.spawn", () => s.data.SpawnAsync(pos, yaw, null, true, null, nc =>
             {
                 if (nc == null) return;
@@ -415,6 +426,10 @@ namespace Nihil
                 if (++n >= 6) break;
             }
             if (n == 0) { var t = Part(c, RagdollPart.Type.Torso); if (t != null) r.flames.Add(Fx.Add(new Fx.Flame(t.transform, Vector3.zero, 0.07f, -1f))); }
+            // the strings: strands of darkness rising from the head and hands, so you can see what moves them
+            var anchors = new List<Transform>();
+            foreach (var pt in new[] { RagdollPart.Type.Head, RagdollPart.Type.LeftHand, RagdollPart.Type.RightHand }) { var pp = Part(c, pt); if (pp != null) anchors.Add(pp.transform); }
+            if (anchors.Count > 0) r.strings = Fx.Add(new Darkness.Strings(anchors.ToArray()));
             Think(c, r, true);
         }
 
@@ -443,7 +458,7 @@ namespace Nihil
         {
             if (!risen.TryGetValue(c, out var r)) return;
             pool.Add(new Stored { data = c.data, colors = r.look ?? new Dictionary<Creature.ColorModifier, Color>(), wounds = r.woundList });
-            foreach (var f in r.flames) f.Stop();
+            r.StopFx();
             risen.Remove(c);
             Restore(c, r);
             Fx.Add(new Fx.AshBurst(Points(c), 0.5f, into, true));
@@ -455,7 +470,7 @@ namespace Nihil
         internal static void OnKilled(Creature c)
         {
             if (c == null) return;
-            if (risen.TryGetValue(c, out var r)) { foreach (var f in r.flames) f.Stop(); dustLater[c] = Time.unscaledTime + 1.2f; }   // a risen that falls again crumbles
+            if (risen.TryGetValue(c, out var r)) { r.StopFx(); dustLater[c] = Time.unscaledTime + 1.2f; }   // a risen that falls again crumbles
         }
         static readonly Dictionary<Creature, float> dustLater = new Dictionary<Creature, float>();
 
@@ -508,7 +523,7 @@ namespace Nihil
         {
             if (c == null || dissolving.ContainsKey(c)) return;
             foreach (var kv in pulls) if (kv.Value.victim == c) EndPull(kv.Value);
-            if (risen.TryGetValue(c, out var r)) { foreach (var f in r.flames) f.Stop(); risen.Remove(c); Restore(c, r); }
+            if (risen.TryGetValue(c, out var r)) { r.StopFx(); risen.Remove(c); Restore(c, r); }
             dustLater.Remove(c);
             NihilScript.Guard("dust.kill", () => { if (!c.isKilled) c.Kill(); });
             var d = new Dis { suck = suck, toward = toward, quiet = quiet };
@@ -596,6 +611,7 @@ namespace Nihil
             foreach (var kv in new List<KeyValuePair<Creature, Risen>>(risen)) Restore(kv.Key, kv.Value);
             pulls.Clear(); risen.Clear(); burning.Clear(); dissolving.Clear(); dustLater.Clear(); fadeTethers.Clear(); wounds.Clear(); handlers.Clear(); emptyHold.Clear();
             Risen2.Clear();
+            Darkness.Clear();
             Moves.Clear();                                                  // the pool stays: your risen follow you between levels
         }
     }

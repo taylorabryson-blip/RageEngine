@@ -59,9 +59,10 @@ namespace Nihil
                         if (!c.isKilled && c.factionId == Powers.PlayerFaction) continue;
                         var p = c.transform.position; p.y = domainAt.y;
                         if (Vector3.Distance(p, domainAt) > domainRadius || Mathf.Abs(c.transform.position.y - domainAt.y) > 2.5f) continue;
-                        Sink(c);
+                        Sink(c, domainAt.y);
                     }
             }
+            TickHoles(now);
             // the sunk are gone once they're under
             List<Creature> under = null;
             foreach (var kv in sinking)
@@ -83,9 +84,9 @@ namespace Nihil
             }
         }
 
-        static void Sink(Creature c)
+        static void Sink(Creature c, float planeY)
         {
-            var s = new Sinking { c = c, planeY = domainAt.y };
+            var s = new Sinking { c = c, planeY = planeY };
             NihilScript.Guard("domain.ragdoll", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
             NihilScript.Guard("domain.fear", () => { if (!c.isKilled) c.brain?.instance?.GetModule<BrainModuleFear>(false)?.Panic(8f); });
             if (c.ragdoll?.parts != null)
@@ -97,6 +98,36 @@ namespace Nihil
             var torso = Powers.Part(c, RagdollPart.Type.Torso);
             if (torso != null) s.smoke = Fx.Add(new Fx.Flame(torso.transform, Vector3.zero, 0.2f, -1f));
             sinking[c] = s;
+        }
+
+        // =================================================================== Holes: a pit of darkness opened in the ground
+        sealed class Hole { public Vector3 at; public float r, until; public DomainFx fx; }
+        static readonly List<Hole> holes = new List<Hole>();
+        internal static void OpenHole(Vector3 at, float radius, float seconds)
+        {
+            var fx = Fx.Add(new DomainFx { center = at, radius = 0.1f, on = true });
+            holes.Add(new Hole { at = at, r = radius, until = Time.unscaledTime + seconds, fx = fx });
+            Sfx.PlayAt("NF_Pull", at + Vector3.up, 1f);
+            NihilScript.Log("hole opened");
+        }
+        static void TickHoles(float now)
+        {
+            for (int i = holes.Count - 1; i >= 0; i--)
+            {
+                var h = holes[i];
+                bool open = now < h.until;
+                h.fx.radius = open ? Mathf.MoveTowards(h.fx.radius, h.r, Time.unscaledDeltaTime * 8f) : 0f; h.fx.on = open;
+                if (!open) { holes.RemoveAt(i); continue; }
+                if (Creature.allActive == null) continue;
+                foreach (var c in Creature.allActive)
+                {
+                    if (!Powers.Valid(c) || Powers.IsRisen(c) || sinking.ContainsKey(c)) continue;
+                    if (!c.isKilled && c.factionId == Powers.PlayerFaction) continue;
+                    var p = c.transform.position; p.y = h.at.y;
+                    if (Vector3.Distance(p, h.at) > h.fx.radius || Mathf.Abs(c.transform.position.y - h.at.y) > 2f) continue;
+                    Sink(c, h.at.y);
+                }
+            }
         }
 
         /// Puts a body's colliders back before the game reuses it.
@@ -344,6 +375,7 @@ namespace Nihil
             foreach (var c in new List<Creature>(sinking.Keys)) Forget(c);
             EndEclipse();
             sinking.Clear(); souls.Clear(); reaped.Clear();
+            foreach (var h in holes) h.fx.on = false; holes.Clear();
             if (domain != null) domain.on = false; domain = null;
             if (eclipse != null) eclipse.on = false; eclipse = null;
             if (ball != null) { ball.orb.on = false; ball.orb.dead = true; ball = null; }
