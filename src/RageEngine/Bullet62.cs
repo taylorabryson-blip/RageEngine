@@ -1,0 +1,211 @@
+// Rage Engine 0.62 - bullet wounds and real bleeding.
+//   BULLET WOUNDS  A bullet leaves a real bullet hole: a small dark entry wound with a bruised, scraped rim (powder
+//                  burns up close), a hole in his clothes with blood soaking out round it, and - if it goes through - a
+//                  torn, bigger exit wound on the far side with blood spraying out of it and onto the ground behind him,
+//                  flesh and bone chips with it. A shot that only skims him leaves a graze. No dents.
+//                  He reacts to where it hit: a leg gives under him, a shot arm can lose its weapon, a body shot doubles
+//                  him over clutching it, a lung shot has him coughing blood.
+//   BLEEDING       Every cut, stab and bullet hole bleeds, and bleeding takes his health away - what you see pooling is
+//                  what he's losing. Ordinary wounds add up to at most 1x bleeding. Opening an artery (the side of the
+//                  neck, the inside of the thigh, the inside of the upper arm, the wrist, behind the knee) lets it climb
+//                  to 5x: it pumps out in spurts with his heartbeat and drops him fast.
+using ThunderRoad;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace RageEngine
+{
+    public sealed partial class RageEngineScript
+    {
+        const float BleedCap62 = 1f, ArteryCap62 = 5f;
+
+        // ================================================================== bullets
+        void BulletWound62(NpcState s, CollisionInstance hit, RagdollPart part)
+        {
+            var c = s.creature;
+            Vector3 p = hit.contactPoint;
+            Vector3 dir = hit.impactVelocity.sqrMagnitude > 4f ? hit.impactVelocity.normalized : Vector3.zero;
+            if (dir == Vector3.zero)
+            {
+                var pc = Player.local != null ? Player.local.creature : null;
+                Vector3 from = pc != null && pc.ragdoll != null && pc.ragdoll.headPart != null ? pc.ragdoll.headPart.transform.position : p - c.transform.forward;
+                dir = (p - from).normalized;
+            }
+            var t = part.type;
+            bool head = Has(t, RagdollPart.Type.Head), neck = Has(t, RagdollPart.Type.Neck), torso = Has(t, RagdollPart.Type.Torso);
+            bool limb = !head && !neck && !torso;
+            Vector3 outward = (p - part.transform.position); outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : -dir;
+            bool graze = limb && Mathf.Abs(Vector3.Dot(dir, outward)) < 0.22f && Random.value < 0.7f;
+
+            // ---- the hole
+            if (graze)
+            {
+                Stamp(c, p, 0.045f, "bullet_graze", 1f);
+                Stamp(c, p, 0.05f, "bullet_cloth", 0.9f, true);
+                AddBleed62(s, part, p, 0.12f, false);
+                Sfx.Play("NRE_BulletHit", part.transform, 0.7f);
+                Log($"{WhoIs(s)}: bullet GRAZES his {t}");
+                return;
+            }
+            Stamp(c, p, Random.Range(0.016f, 0.022f), "gunshot_entry", 1f);
+            Stamp(c, p, 0.035f, "bullet_cloth", 1f, true);
+            Stamp(c, p + Random.insideUnitSphere * 0.01f, 0.03f, "blood_splatter", 0.45f);
+            Sfx.Play("NRE_BulletHit", part.transform, 1f, Random.Range(0.92f, 1.08f));
+            Guard("bullet.mist", () => BloodAt62(p, -dir, part.transform));                                 // a little back-spatter at the hole
+            if (s.woundSpots.Count >= 12) s.woundSpots.RemoveAt(0);
+            s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(p), born = Time.time, heavy = true });
+
+            // ---- through and through?
+            bool through = false; Vector3 exit = p;
+            float passChance = head ? 0.7f : neck ? 0.9f : torso ? 0.5f : 0.85f;
+            if (Random.value < passChance && ExitPoint62(part, p, dir, out exit) && (exit - p).magnitude < 0.45f)
+            {
+                through = true;
+                Stamp(c, exit, Random.Range(0.03f, 0.045f), "gunshot_exit", 1f);
+                Stamp(c, exit, 0.055f, "bullet_cloth", 1f, true);
+                Stamp(c, exit + dir * 0.01f, 0.07f, "blood_splatter", 0.75f, true);
+                Sfx.Play("NRE_Squelch", part.transform, 0.8f, Random.Range(0.95f, 1.15f));
+                Guard("bullet.spray", () => { BloodAt62(exit, dir, part.transform); BloodAt62(exit, dir + Random.insideUnitSphere * 0.3f, part.transform); });
+                Guard("bullet.ground", () => GroundBlood(exit + dir * Random.Range(0.4f, 0.9f), "blood_ground_splat", Random.Range(0.35f, 0.55f), c));
+                Guard("bullet.chunks", () =>
+                {
+                    SpawnGoreModels(exit, dir, "RE_FleshChunk", head ? 2 : Random.Range(1, 3), organMat44("RE_FleshChunk"), 0.9f, c);
+                    if ((head || torso || Random.value < 0.4f) && Random.value < 0.7f) SpawnGoreModels(exit, dir, "RE_BoneChip", Random.Range(1, 3), organMat44("RE_BoneChip"), 1f, c);
+                    if (head) { SpawnGoreModels(exit, dir, "RE_Skull_Frag", Random.Range(1, 3), SkullMat(), 1.1f, c); SpawnGoreModels(exit, dir, "RE_Brain", 1, BrainMat(), 0.9f, c); }
+                });
+                if (s.woundSpots.Count >= 12) s.woundSpots.RemoveAt(0);
+                s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(exit), born = Time.time, heavy = true });
+            }
+
+            // ---- bleeding (an exit wound bleeds more)
+            float bleed = head ? 0.3f : torso ? 0.4f : 0.25f;
+            if (through) bleed *= 1.5f;
+            AddBleed62(s, part, p, bleed, true);
+
+            // ---- how he takes it
+            if (c.isKilled) { Log($"{WhoIs(s)}: shot in the {t}{(through ? " - through and through" : "")}"); return; }
+            if (Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot))
+            {
+                s.legWounded = true;
+                Loosen(s, Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot) ? RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot : RagdollPart.Type.RightLeg | RagdollPart.Type.RightFoot, 0.75f, 0.9f);
+                SetMelee(s, false, Time.time + 0.9f);
+            }
+            else if (Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm | RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand))
+            {
+                Side side = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? Side.Left : Side.Right;
+                Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.8f, 1.2f);
+                var h = Hand(c, side);
+                if (h != null && h.grabbedHandle != null && Random.value < 0.4f) { Guard("bullet.drop", () => h.UnGrab(false)); Log($"{WhoIs(s)}: shot in the arm - drops his weapon"); }
+            }
+            else if (torso)
+            {
+                StartClutch(s, part, p, null, false, false);
+                if (s.clutching) s.clutchUntil = Time.time + Random.Range(1.5f, 3f);
+                var chest = ChestPart(c) ?? part;
+                string organ = OrganAt49(c, chest, p + dir * 0.06f, Region49(c, chest, p));
+                if (organ == "RE_Organ_Lung" && !s.bloodInAirway) { s.bloodInAirway = true; s.nextCoughTime = Time.time + Random.Range(1f, 2.5f); }
+            }
+            s.pain = Mathf.Min(1f, s.pain + 0.5f * painIntensity);
+            Scream(s, false);
+            Log($"{WhoIs(s)}: shot in the {t}{(through ? " - through and through" : " - the bullet stays in")}");
+        }
+
+        /// Where the bullet comes out: cast back along its path from beyond the part to the part's own colliders.
+        static bool ExitPoint62(RagdollPart part, Vector3 entry, Vector3 dir, out Vector3 exit)
+        {
+            exit = entry;
+            Vector3 start = entry + dir * 0.7f;
+            var ray = new Ray(start, -dir);
+            float best = float.MaxValue; bool found = false;
+            foreach (var col in part.GetComponentsInChildren<Collider>())
+            {
+                if (col == null || col.isTrigger || col.GetComponentInParent<RagdollPart>() != part) continue;
+                if (col.Raycast(ray, out var h, 0.7f) && h.distance < best) { best = h.distance; exit = h.point; found = true; }
+            }
+            return found && (exit - entry).sqrMagnitude > 0.0004f;
+        }
+
+        static readonly System.Collections.Generic.List<GameObject> sprayPts62 = new System.Collections.Generic.List<GameObject>();
+        /// Blood spraying out of a point along a direction (the game's blood effect, aimed).
+        static void BloodAt62(Vector3 at, Vector3 dir, Transform follow)
+        {
+            while (sprayPts62.Count > 0 && (sprayPts62.Count >= 16 || sprayPts62[0] == null)) { if (sprayPts62[0] != null) Object.Destroy(sprayPts62[0]); sprayPts62.RemoveAt(0); }
+            var go = new GameObject("RageEngine_BloodPoint");
+            go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(dir.sqrMagnitude > 1e-6f ? dir : Vector3.up));
+            if (follow != null) go.transform.SetParent(follow, true);
+            RageEngineScript.Blood(go.transform);
+            sprayPts62.Add(go);
+            Object.Destroy(go, 6f);
+        }
+
+        // ================================================================== bleeding
+        /// Every cut, stab and bullet bleeds by where it is; an artery lifts the cap to 5x.
+        void Bleed62(NpcState s, CollisionInstance hit, RagdollPart part, bool gun)
+        {
+            if (!bleedingEnabled || bleedingRate <= 0f || gun) return;                                       // bullets do theirs in BulletWound62
+            var ds = hit.damageStruct;
+            if (ds.damageType == DamageType.Blunt || ds.penetration == DamageStruct.Penetration.None && ds.damageType != DamageType.Slash) return;
+            if (ds.damage < woundThreshold * 0.25f) return;
+            var t = part.type;
+            float baseRate = Has(t, RagdollPart.Type.Neck) ? 0.3f : Has(t, RagdollPart.Type.Torso) ? 0.2f : Has(t, RagdollPart.Type.Head) ? 0.15f : 0.12f;
+            baseRate *= Mathf.Clamp(ds.damage / Mathf.Max(1f, woundThreshold), 0.5f, 2f);
+            AddBleed62(s, part, hit.contactPoint, baseRate, true);
+        }
+
+        /// Adds bleeding at a spot; checks whether it opened an artery.
+        void AddBleed62(NpcState s, RagdollPart part, Vector3 p, float rate, bool canArtery)
+        {
+            if (!bleedingEnabled || bleedingRate <= 0f) return;
+            s.bleedRate += rate * bleedingRate;
+            if (canArtery && !s.artery62 && IsArtery62(s.creature, part, p))
+            {
+                s.artery62 = true;
+                s.arteryPart62 = part; s.arteryLocal62 = part.transform.InverseTransformPoint(p);
+                s.bleedRate += Random.Range(1.6f, 2.6f) * bleedingRate;
+                s.nextSpurt62 = Time.time + 0.2f;
+                Log($"{WhoIs(s)}: ARTERY opened ({part.type}) - bleeding out fast");
+            }
+            float cap = (s.artery62 ? ArteryCap62 : BleedCap62) * bleedingRate;
+            if (s.bleedRate > cap) s.bleedRate = cap;
+        }
+
+        /// The big vessels: side of the neck, inside of the thigh up high, inside of the upper arm / armpit, the wrist,
+        /// behind the knee. A hit there has a fair chance of opening one.
+        static bool IsArtery62(Creature c, RagdollPart part, Vector3 p)
+        {
+            var t = part.type;
+            Vector3 mid = c.ragdoll.rootPart != null ? c.ragdoll.rootPart.transform.position : c.transform.position + Vector3.up;
+            Vector3 toMid = Vector3.ProjectOnPlane(mid - part.transform.position, Vector3.up);
+            bool inner = toMid.sqrMagnitude > 1e-4f && Vector3.Dot(p - part.transform.position, toMid.normalized) > 0.005f;
+            if (Has(t, RagdollPart.Type.Neck))
+                return Mathf.Abs(Vector3.Dot(p - part.transform.position, c.transform.right)) > 0.015f ? Random.value < 0.6f : Random.value < 0.25f;   // carotid, either side
+            if (Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg))
+            {
+                float hipDrop = mid.y - p.y;
+                if (hipDrop < 0.28f && inner) return Random.value < 0.45f;                                    // femoral, inner thigh
+                if (Vector3.Dot(p - part.transform.position, c.transform.forward) < -0.02f && hipDrop > 0.4f && hipDrop < 0.6f) return Random.value < 0.25f;   // behind the knee
+                return false;
+            }
+            if (Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm))
+                return inner ? Random.value < 0.3f : false;                                                    // brachial / armpit
+            if (Has(t, RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand))
+                return Vector3.Distance(p, part.transform.position) < 0.06f && Random.value < 0.3f;          // the wrist
+            return false;
+        }
+
+        /// 10x a second: an open artery spurts with his heartbeat until his heart stops.
+        void Artery62(NpcState s, float now)
+        {
+            if (!s.artery62 || s.arteryPart62 == null || now < s.nextSpurt62) return;
+            var c = s.creature;
+            if (c.isKilled && s.diedAt62 <= 0f) s.diedAt62 = now;
+            if (c.isKilled && now - s.diedAt62 > 8f) return;                                                  // the heart's stopped
+            float beat = c.isKilled ? 1.4f : Mathf.Lerp(0.75f, 0.45f, Mathf.Clamp01(s.pain + s.fatigue * 0.5f));
+            s.nextSpurt62 = now + beat;
+            Vector3 p = s.arteryPart62.transform.TransformPoint(s.arteryLocal62);
+            Vector3 outv = (p - s.arteryPart62.transform.position); outv = outv.sqrMagnitude > 1e-6f ? outv.normalized : c.transform.forward;
+            Guard("artery.spurt", () => BloodAt62(p, outv + Vector3.up * 0.3f, s.arteryPart62.transform));
+            if (Random.value < 0.35f) Guard("artery.ground", () => GroundBlood(p + outv * 0.5f, "blood_ground_splat", Random.Range(0.2f, 0.35f), c));
+        }
+    }
+}

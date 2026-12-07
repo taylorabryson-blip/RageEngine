@@ -1,5 +1,12 @@
 # Rage Engine changelog
 
+## 0.63
+- **Real bullet holes:** a bullet leaves a small dark entry wound with a bruised, scraped rim, plus powder burns at close range. There's a hole in his clothes with blood soaking out around it. If the bullet goes through, there's a torn exit wound on the far side, with blood spraying out of it and onto the ground behind him. A shot that only skims him leaves a graze. Bullets don't dent heads anymore.
+- **New gore:** torn chunks of flesh (skin, fat and meat) and splinters of bone fly out of exit wounds. Head shots also throw skull and brain.
+- **Bullet reactions:** a shot leg gives under him, a shot arm can drop its weapon, a body shot doubles him over clutching the wound, and a lung shot has him coughing blood.
+- **Real bleeding:** every cut, stab and bullet hole bleeds, and bleeding drains his health. Wounds stack up to 1x bleeding.
+- **Arteries:** opening an artery (side of the neck, inside of the thigh, inside of the upper arm, the wrist, behind the knee) lets bleeding climb to 5x. It pumps out in spurts with his heartbeat and won't close by itself.
+
 ## 0.62
 - **New wave: Gunslingers.** Outlaws with guns, in three rounds of 2, 3 and 4. Every man carries a gun from your game, mostly sidearms, mod guns included. They keep their distance, take aim and fire, so close the gap or take cover.
 - **Gunmen move like gunmen.** An NPC with a gun keeps his distance (about 4 m with a pistol, 4.5 m with a rifle, 8 m with a sniper), strafes and backs off when you rush him.

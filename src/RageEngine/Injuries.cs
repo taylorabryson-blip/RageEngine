@@ -312,6 +312,8 @@ namespace RageEngine
 
             if (bleedingEnabled && s.bleedRate > 0f)
             {
+                float cap62 = (s.artery62 ? ArteryCap62 : BleedCap62) * Mathf.Max(0.01f, bleedingRate);         // 0.62: 1x from wounds, 5x with an artery open
+                if (s.bleedRate > cap62) s.bleedRate = cap62;
                 s.bleedAccum += s.bleedRate * bleedingRate * dt;
                 if (s.bleedAccum >= 1f)
                 {
@@ -319,8 +321,8 @@ namespace RageEngine
                     if (!bleedOutKills) dmg = Mathf.Min(dmg, Mathf.Floor(c.currentHealth - 1f));     // 0.21: bleeding never takes the last HP
                     if (!s.onAdrenaline && dmg >= 1f) Guard("bleed", () => c.Damage(dmg));
                 }
-                s.bleedRate = Mathf.Max(0f, s.bleedRate - s.bleedRate * 0.01f * dt);
-                if (s.bleedRate < 0.02f) { s.bleedRate = 0f; s.bloodInAirway = false; }
+                s.bleedRate = Mathf.Max(0f, s.bleedRate - s.bleedRate * (s.artery62 ? 0.0015f : 0.01f) * dt);   // an artery doesn't close by itself
+                if (s.bleedRate < 0.02f) { s.bleedRate = 0f; s.bloodInAirway = false; s.artery62 = false; }
             }
 
             // coughing up blood: doubles over, blood and a wet gurgle at the mouth

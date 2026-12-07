@@ -16,9 +16,10 @@ namespace RageEngine
 
         /// Caves the head in around point. dir = direction of the blow (into the head). radius/depth in metres.
         /// Returns how many renderers were deformed.
+        public static bool Block;                                                                     // 0.62: set while a bullet hit is being handled - bullets don't dent
         public static int Dent(Creature c, Transform headBone, Vector3 point, Vector3 dir, float radius, float depth)
         {
-            if (c == null || headBone == null) return 0;
+            if (c == null || headBone == null || Block) return 0;
             int done = 0;
             if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
             foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())

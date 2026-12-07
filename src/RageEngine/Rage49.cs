@@ -562,6 +562,7 @@ namespace RageEngine
         void Tick49(NpcState s, float now)
         {
             var c = s.creature;
+            Guard("artery62", () => Artery62(s, now));                                           // 0.62: pumps on a few seconds after death
             if (c.isKilled) return;
             Taunt49(s, now);
             DodgeCheck59(s, now);
