@@ -11,9 +11,12 @@ namespace Deadeye
     {
         const string Cat = "Deadeye";
 
+        // (order kept from older versions so saved choices still match: new looks are added at the end)
         public static ModOptionString[] worldValues = {
-            new ModOptionString("Dark", null, "dark"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Red", null, "red"),
-            new ModOptionString("Blue", null, "blue"), new ModOptionString("Green", null, "green"), new ModOptionString("Purple", null, "purple") };
+            new ModOptionString("Dark", null, "dark"), new ModOptionString("Old Western", null, "gold"), new ModOptionString("Blood Moon", null, "red"),
+            new ModOptionString("Midnight", null, "blue"), new ModOptionString("Toxic", null, "green"), new ModOptionString("Purple Haze", null, "purple"),
+            new ModOptionString("Silver Screen", null, "silver"), new ModOptionString("Dust Storm", null, "dust"), new ModOptionString("Sunset", null, "sunset"),
+            new ModOptionString("Ghost", null, "ghost"), new ModOptionString("Hellfire", null, "hell"), new ModOptionString("Frostbite", null, "frost") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
         [ModOption("World", "The color the world turns in Deadeye. Dark: everything goes dark so enemies stand out.", valueSourceName = nameof(worldValues), defaultValueIndex = 0)]
         public static string worldColor = "dark";
@@ -56,6 +59,10 @@ namespace Deadeye
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";
 
+        [ModOptionCategory(Cat, 0), ModOptionOrder(9)]
+        [ModOption("Film grain", "A faint film grain over the world in Deadeye.", defaultValueIndex = 1)]
+        public static bool filmGrain = true;
+
         [ModOptionCategory(Cat, 0), ModOptionOrder(8)]
         [ModOption("Heartbeat", "The heartbeat you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;
@@ -76,11 +83,17 @@ namespace Deadeye
             switch (worldColor)
             {
                 // nearly black: you barely see the world (or yourself) - only the glowing bodies pop
-                case "gold": return new Color(0.22f, 0.15f, 0.06f);
-                case "red": return new Color(0.22f, 0.04f, 0.03f);
-                case "blue": return new Color(0.05f, 0.09f, 0.2f);
-                case "green": return new Color(0.06f, 0.16f, 0.07f);
-                case "purple": return new Color(0.13f, 0.06f, 0.2f);
+                case "gold": return new Color(0.5f, 0.34f, 0.15f);       // Old Western: warm faded sepia, like an old photograph
+                case "red": return new Color(0.26f, 0.04f, 0.03f);       // Blood Moon
+                case "blue": return new Color(0.05f, 0.09f, 0.22f);      // Midnight
+                case "green": return new Color(0.07f, 0.2f, 0.06f);      // Toxic
+                case "purple": return new Color(0.16f, 0.06f, 0.24f);    // Purple Haze
+                case "silver": return new Color(0.3f, 0.3f, 0.3f);       // Silver Screen: plain grey, old movie
+                case "dust": return new Color(0.42f, 0.3f, 0.2f);        // Dust Storm: dry brown
+                case "sunset": return new Color(0.45f, 0.18f, 0.06f);    // Sunset: burnt orange
+                case "ghost": return new Color(0.2f, 0.27f, 0.3f);       // Ghost: cold pale blue-grey
+                case "hell": return new Color(0.38f, 0.09f, 0.02f);      // Hellfire: deep ember red-orange
+                case "frost": return new Color(0.16f, 0.26f, 0.36f);     // Frostbite: icy blue
                 default: return new Color(0.06f, 0.06f, 0.07f);          // dark
             }
         }

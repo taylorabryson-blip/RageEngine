@@ -20,6 +20,7 @@ save('SkillTrees/SkillTree_Deadeye.json', tree)
 skills = [
     ("DeadeyeCore", 0, True, [], "Deadeye", "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. The Deadeye core sits on your wrist next to your health.", "PrecisionFocus"),
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
+    ("DeadeyeQuickDraw", 1, False, ["DeadeyeCore"], "Quick Draw", "Draw a weapon fast with an enemy in sight and Deadeye kicks in on its own for a moment - no slow-mo button needed. Uses the Deadeye core; ready again after 8 seconds.", "DiveStrike"),
     ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, the vital points show as glowing red spots - brain, eyes, throat, heart, lungs, liver, stomach, kidneys - and arms and legs glow yellow. Hits on a vital point are critical; arms and legs cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
     ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim anywhere on an enemy - an eye, his throat, his heart, a foot - hold the spell button and pull the trigger to mark that exact spot (holding a gun, press the spell button). Anything you throw or shoot flies to your next mark; holding a gun, one trigger pull covers every mark.", "HomingRedirection"),

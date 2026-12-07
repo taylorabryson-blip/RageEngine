@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.7.0";
+        public const string Version = "0.8.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -34,9 +34,9 @@ namespace Deadeye
         internal static void Log(string m) => Debug.Log("[Deadeye] " + m);
 
         // ------------------------------------------------------------------ the skill tree
-        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery";
+        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkQuickDraw = "DeadeyeQuickDraw", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery";
         internal static int Level;               // 0 = no Deadeye, 1 = Deadeye, 2 = Marked, 3 = Mastery
-        internal static bool ColdBlood, SteadyHand;
+        internal static bool ColdBlood, SteadyHand, QuickDraw;
         static bool treeLoaded; static float nextSkillCheck;
 
         static void TickSkills()
@@ -46,10 +46,11 @@ namespace Deadeye
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
             treeLoaded = Catalog.GetData<SkillData>(SkCore, false) != null;
-            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = true; return; }      // tree didn't load: everything on, so the mod still works
+            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = QuickDraw = true; return; }      // tree didn't load: everything on, so the mod still works
             Level = c.HasSkill(SkMastery) ? 3 : c.HasSkill(SkMarked) ? 2 : c.HasSkill(SkCore) ? 1 : 0;
             ColdBlood = c.HasSkill(SkColdBlood);
             SteadyHand = c.HasSkill(SkSteady);
+            QuickDraw = c.HasSkill(SkQuickDraw);
         }
 
         // ------------------------------------------------------------------ lifecycle
@@ -139,6 +140,7 @@ namespace Deadeye
             Guard("settings", Settings.Tick);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);
+            Guard("quickdraw", TickQuickDraw);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
         }
@@ -212,6 +214,7 @@ namespace Deadeye
         {
             if (state != State.Idle) return;
             state = State.Active;
+            Visuals.Flash(0.45f);
             Marks.OnBegin();
             Sfx.Play2D("DE_Enter", 0.9f);
             Haptic(0.5f);
@@ -232,10 +235,68 @@ namespace Deadeye
             }
             if (state == State.Idle) { if (hard) { fade = 0f; Sfx.Heartbeat(0f); } return; }
             state = State.Idle;
+            if (burstUntil > 0f) { burstUntil = -1f; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
+            if (!hard) Visuals.Flash(0.2f);
             Marks.OnEnd(hard);
             if (!hard) Sfx.Play2D("DE_Exit", 0.8f);
             Core.showUntil = Time.unscaledTime + 2.5f;
             if (hard) { fade = 0f; Sfx.Heartbeat(0f); }
+        }
+
+        // ------------------------------------------------------------------ Quick Draw: pull a weapon fast with enemies in sight and Deadeye kicks in for a moment
+        static float burstUntil = -1f, quickReadyAt;
+        static AnimationCurve burstCurve;
+        static readonly Item[] heldWas = new Item[2];
+        static readonly Dictionary<Item, float> lastHeldAt = new Dictionary<Item, float>();
+
+        static void TickQuickDraw()
+        {
+            float now = Time.unscaledTime;
+            if (state == State.Active && burstUntil > 0f && now >= burstUntil)
+            {
+                burstUntil = -1f;
+                if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion);
+            }
+            var pl = Player.local; if (pl == null || pl.creature == null) return;
+            for (int i = 0; i < 2; i++)
+            {
+                var h = i == 0 ? pl.creature.handRight : pl.creature.handLeft;
+                var it = h != null && h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                bool drawn = it != null && it != heldWas[i] && (!lastHeldAt.TryGetValue(it, out var t) || now - t > 2f);
+                heldWas[i] = it;
+                if (it != null) lastHeldAt[it] = now;
+                if (!drawn || !QuickDraw || Level < 1 || state != State.Idle || now < quickReadyAt) continue;
+                if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled || Core.Value < 0.2f || !IsWeapon(it) || !EnemyInSight(pl)) continue;
+                if (burstCurve == null) burstCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+                TimeManager.SetSlowMotion(true, 0.3f, burstCurve, null, true, false);
+                thisSlowmoSeen = true;
+                Begin();
+                burstUntil = now + 2.6f;
+                quickReadyAt = now + 8f;
+                Log("Quick Draw");
+            }
+            if (lastHeldAt.Count > 64) lastHeldAt.Clear();
+        }
+
+        static bool IsWeapon(Item it)
+        {
+            if (Guns.IsGun(it)) return true;
+            var ai = it.data != null ? it.data.moduleAI : null;
+            return ai != null && ai.primaryClass != ItemModuleAI.WeaponClass.None && ai.primaryClass != ItemModuleAI.WeaponClass.Shield && ai.primaryClass != ItemModuleAI.WeaponClass.Wand;
+        }
+
+        static bool EnemyInSight(Player pl)
+        {
+            if (pl.head == null || pl.head.cam == null || Creature.allActive == null) return false;
+            var cam = pl.head.cam.transform; int me = pl.creature.factionId;
+            foreach (var c in Creature.allActive)
+            {
+                if (c == null || c.isPlayer || c.isKilled || c.factionId == me || c.ragdoll == null || c.ragdoll.headPart == null) continue;
+                Vector3 d = c.ragdoll.headPart.transform.position - cam.position; float dist = d.magnitude;
+                if (dist > 40f || Vector3.Dot(cam.forward, d / Mathf.Max(0.01f, dist)) < 0.4f) continue;
+                if (Sight.Clear(cam.position + cam.forward * 0.25f, c, dist)) return true;
+            }
+            return false;
         }
 
         internal static void Haptic(float k)
