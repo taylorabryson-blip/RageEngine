@@ -26,3 +26,7 @@ Anything you hit with while time is slowed hits like it would at normal speed (t
 
 ## Settings (Mod Options > Deadeye)
 World (Blackout, Old Western, Crimson Noir, Day for Night, Night Vision, Bleach Bypass, Noir, Desert Heat, Teal & Orange, Cold Steel), Enemy glow, Lethal spots, Injury spots, Zone look, Marks, Dark edges, Heartbeat.
+
+## Gunslinger waves
+Wave book > **Gunslingers**: Showdown (one on one), Posse, Outlaws (endless) and The Sheriff. Gunslingers wear western clothes and carry a revolver on the hip: they draw and shoot it.
+Needs **Colt Police 38 Special** and **VYFireableNPC jsons** (both by vyvince1997). Without the Colt they carry daggers.

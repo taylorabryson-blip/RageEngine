@@ -72,3 +72,47 @@ save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
 print("kit ok")
 
 # (the Crystal Hunt game mode is NOT overridden: a full copy broke Crystal Hunt in 0.5; the kit is added at runtime)
+
+# ---------------------------------------------------------------- Gunslinger waves
+# NPCs: western clothes, a revolver on the right hip (the Colt Police .38 is swapped in at load time - Deadeye finds it by its
+# model - with a common dagger as the fallback), and vyvince1997's pistol brain (VYFireableNPC jsons) so they draw and shoot.
+def worn(ref, key): return {"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": 1, "state": {"$type": "ThunderRoad.ContentStateWorn, ThunderRoad"}, "customDataList": None, "mergeKey": key, "referenceID": ref}
+def wornT(ref, key): return {"$type": "ThunderRoad.TableContent, ThunderRoad", "quantity": 1, "state": {"$type": "ThunderRoad.ContentStateWorn, ThunderRoad"}, "customDataList": None, "mergeKey": key, "referenceID": ref}
+def hip(ref, key, holder="HipsRight"): return {"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": 1, "state": {"$type": "ThunderRoad.ContentStateHolder, ThunderRoad", "holderName": holder}, "customDataList": None, "mergeKey": key, "referenceID": ref}
+GUN_SLOT = "de0b0001"     # the runtime swaps this item for the Colt
+outfits = {
+    "DeadeyeGunslinger": [worn("ApparelCivilianChest", "de0b0010"), worn("ApparelRuggedTrousers", "de0b0011"), worn("ApparelCivilianBoots", "de0b0012"),
+                          worn("ApparelSentaraBandana", "de0b0013"), worn("ApparelCivilianHandR", "de0b0014"), worn("ApparelCivilianHandL", "de0b0015"),
+                          wornT("HairsScavenger", "de0b0016"), wornT("BeardsScavenger", "de0b0017")],
+    "DeadeyeGunslingerOfficer": [worn("ApparelOfficerChest", "de0b0020"), worn("ApparelOfficerLegs", "de0b0021"), worn("ApparelOfficerBoots", "de0b0022"),
+                          worn("ApparelOfficerHandR", "de0b0023"), worn("ApparelOfficerHandL", "de0b0024"),
+                          wornT("HairsSoldier", "de0b0025"), wornT("BeardsSoldier", "de0b0026")],
+}
+for cid, clothes in outfits.items():
+    save('Containers/Container_%s.json' % cid, {"$type": "ThunderRoad.ContainerData, ThunderRoad", "id": cid, "sensitiveContent": "None",
+         "sensitiveFilterBehaviour": "Discard", "version": 1, "groupPath": "Deadeye/Gunslingers", "displayName": cid, "description": "Deadeye gunslinger",
+         "containerContents": [hip("DaggerCommon", GUN_SLOT)] + clothes})
+
+def group(table, n, container, prereq=-1, left=0):
+    return {"$type": "ThunderRoad.WaveData+Group, ThunderRoad", "reference": "Table", "referenceID": table, "overrideFaction": False, "factionID": 0,
+            "overrideContainer": True, "overrideContainerID": container, "overrideBrain": True, "overrideBrainID": "BrainVYPistols",
+            "overrideMaxMelee": False, "overrideMaxMeleeCount": 2, "groupHealthMultiplier": 1.0, "minMaxCount": {"x": n[0], "y": n[1]},
+            "spawnPointIndex": -1, "prereqGroupIndex": prereq, "prereqMaxRemainingAlive": left}
+SELECTORS = ["DeadeyeWestern", "Arena", "Ruins", "Market", "Canyon", "Citadel"]
+waves = [
+    ("Deadeye_Showdown", "1Showdown", "High noon. One gunslinger, one of you.", "NoLoop", 1,
+     [group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer")]),
+    ("Deadeye_Posse", "2Posse", "A posse rides in: three guns, then three more.", "NoLoop", 3,
+     [group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger"), group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger", 0, 1)]),
+    ("Deadeye_Outlaws", "3Outlaws", "Outlaws keep coming. Never more than four at once.", "Loop", 4,
+     [group("ScavengerAlertMelee", (4, 4), "DeadeyeGunslinger"), group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 2)]),
+    ("Deadeye_Sheriff", "4The Sheriff", "His deputies first. Then the sheriff himself.", "NoLoop", 4,
+     [group("SoldierAlertMelee", (4, 4), "DeadeyeGunslingerOfficer"), group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 0)]),
+]
+for wid, title, desc, loop, maxAlive, groups in waves:
+    save('Waves/Wave_%s.json' % wid, {"$type": "ThunderRoad.WaveData, ThunderRoad", "id": wid, "sensitiveContent": "None", "sensitiveFilterBehaviour": "Discard",
+         "version": 2, "category": "Gunslingers", "localizationId": None, "title": title, "description": desc, "loopBehavior": loop,
+         "totalMaxAlive": maxAlive, "alwaysAvailable": False, "waveSelectors": SELECTORS,
+         "factions": [{"$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad", "factionID": 4, "factionHealthMultiplier": 1.0, "factionMaxAlive": maxAlive}],
+         "groups": groups, "groupPath": "Sandbox"})
+print("waves ok")

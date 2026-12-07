@@ -20,6 +20,7 @@ namespace Deadeye
             var list = Catalog.GetDataList((Category)gmCat);
             if (list == null || list.Count == 0) return;                     // catalog not ready yet; try again later
             done = true;
+            try { ArmGunslingers(); } catch (Exception e) { DeadeyeScript.Log("gunslingers: " + e.Message); }
             CatalogData kit = null;
             var cons = Catalog.GetDataList(Category.Container);
             if (cons != null) foreach (var x in cons) if (x != null && x.id == ContainerId) { kit = x; break; }
@@ -79,6 +80,36 @@ namespace Deadeye
             var extra = pouch ?? ammo;
             DeadeyeScript.Log("starter kit: added " + gun.id + (extra == null ? "" : " + " + extra.id));
             return true;
+        }
+
+        // Gunslinger NPCs: their hip slot holds a dagger in the JSON; with the Colt installed it becomes the Colt.
+        const string GunSlot = "de0b0001";
+        static void ArmGunslingers()
+        {
+            ItemData gun = null;
+            var items = Catalog.GetDataList(Category.Item);
+            if (items != null) foreach (var d in items) if (d is ItemData it && Prefab(it) == ColtPrefab) { gun = it; break; }
+            if (gun == null) { DeadeyeScript.Log("gunslingers: Colt not installed, they carry daggers"); return; }
+            var cons = Catalog.GetDataList(Category.Container);
+            if (cons == null) return;
+            int n = 0;
+            foreach (var c in cons)
+            {
+                if (c == null || c.id == null || !c.id.StartsWith("DeadeyeGunslinger")) continue;
+                if (!(c.GetType().GetField("containerContents")?.GetValue(c) is IList contents)) continue;
+                foreach (var x in contents)
+                {
+                    if (x == null) continue;
+                    var t = x.GetType();
+                    if ((t.GetField("mergeKey")?.GetValue(x) as string) != GunSlot) continue;
+                    Set(t, x, "referenceID", gun.id);
+                    for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
+                        foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                            if (fi.FieldType.IsAssignableFrom(typeof(ItemData)) && fi.FieldType != typeof(object)) fi.SetValue(x, gun);
+                    n++;
+                }
+            }
+            DeadeyeScript.Log($"gunslingers: {n} armed with {gun.id}");
         }
 
         static string Prefab(ItemData it)

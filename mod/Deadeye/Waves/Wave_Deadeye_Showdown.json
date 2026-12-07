@@ -1,0 +1,54 @@
+{
+  "$type": "ThunderRoad.WaveData, ThunderRoad",
+  "id": "Deadeye_Showdown",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 2,
+  "category": "Gunslingers",
+  "localizationId": null,
+  "title": "1Showdown",
+  "description": "High noon. One gunslinger, one of you.",
+  "loopBehavior": "NoLoop",
+  "totalMaxAlive": 1,
+  "alwaysAvailable": false,
+  "waveSelectors": [
+    "DeadeyeWestern",
+    "Arena",
+    "Ruins",
+    "Market",
+    "Canyon",
+    "Citadel"
+  ],
+  "factions": [
+    {
+      "$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad",
+      "factionID": 4,
+      "factionHealthMultiplier": 1.0,
+      "factionMaxAlive": 1
+    }
+  ],
+  "groups": [
+    {
+      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+      "reference": "Table",
+      "referenceID": "SoldierAlertMelee",
+      "overrideFaction": false,
+      "factionID": 0,
+      "overrideContainer": true,
+      "overrideContainerID": "DeadeyeGunslingerOfficer",
+      "overrideBrain": true,
+      "overrideBrainID": "BrainVYPistols",
+      "overrideMaxMelee": false,
+      "overrideMaxMeleeCount": 2,
+      "groupHealthMultiplier": 1.0,
+      "minMaxCount": {
+        "x": 1,
+        "y": 1
+      },
+      "spawnPointIndex": -1,
+      "prereqGroupIndex": -1,
+      "prereqMaxRemainingAlive": 0
+    }
+  ],
+  "groupPath": "Sandbox"
+}
