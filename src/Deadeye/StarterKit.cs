@@ -41,8 +41,8 @@ namespace Deadeye
                 Set(t, mine, "titleText", "Deadeye");
                 Set(t, mine, "descriptionTextID", null);
                 Set(t, mine, "descriptionText", colt
-                    ? "Start with the Deadeye crystal core, slow-mo, and a Colt Police .38 Special with speed loaders. Slow the world, mark your targets, let them fly."
-                    : "Start with the Deadeye crystal core and slow-mo. Slow the world, mark your targets, let them fly.");
+                    ? "Start with Deadeye already learned (it replaces your slow-mo), the Deadeye crystal core and a Colt Police .38 Special with speed loaders. Unlearn Deadeye to get plain slow-mo back."
+                    : "Start with Deadeye already learned (it replaces your slow-mo) and the Deadeye crystal core. Unlearn Deadeye to get plain slow-mo back.");
                 starts.Add(mine);
                 DeadeyeScript.Log("added the Deadeye starting kit to Crystal Hunt");
                 return;

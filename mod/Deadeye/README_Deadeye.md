@@ -7,7 +7,7 @@ Red Dead style Deadeye, with its own crystal and skill tree.
 - A skill only works once you've learned it. (Only if the tree can't load at all is everything on, so the mod still works.)
 
 ## Crystal Hunt
-New run: pick the **Deadeye** starting kit for the Deadeye crystal core and slow-mo (Slow Time, which Deadeye turns into Deadeye). With the **Colt Police .38 Special** mod (by vyvince1997) installed, the kit also gives you the revolver and its speed-loader pouch.
+New run: pick the **Deadeye** starting kit: you start with Deadeye already learned (it replaces your slow-mo, nothing to unlock) and the Deadeye crystal core. Unlearn Deadeye in the tree to get plain slow-mo back. With the **Colt Police .38 Special** mod (by vyvince1997) installed, the kit also gives you the revolver and its speed-loader pouch.
 
 ## Skills
 - **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core: turn your hand over and it's on the back of it.

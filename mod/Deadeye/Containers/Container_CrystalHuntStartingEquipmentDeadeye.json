@@ -6,7 +6,7 @@
   "version": 1,
   "groupPath": "Player/CrystalHunt",
   "displayName": "Deadeye starting equipment",
-  "description": "Deadeye crystal core and slow-mo.",
+  "description": "Start with Deadeye learned, the Deadeye crystal core.",
   "containerContents": [
     {
       "$type": "ThunderRoad.ItemContent, ThunderRoad",
@@ -111,6 +111,11 @@
       "$type": "ThunderRoad.SpellContent, ThunderRoad",
       "mergeKey": "de0a0010",
       "referenceID": "SlowTime"
+    },
+    {
+      "$type": "ThunderRoad.SkillContent, ThunderRoad",
+      "mergeKey": "de0a0011",
+      "referenceID": "DeadeyeCore"
     }
   ]
 }

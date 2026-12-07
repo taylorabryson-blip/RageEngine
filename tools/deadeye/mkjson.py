@@ -57,7 +57,7 @@ print("ok")
 # Crystal Hunt starter kit: the game's Body kit with the Deadeye crystal and Slow Time (in Crystal Hunt slow-mo normally comes
 # with the Mind tree; Deadeye needs it). The Colt revolver is added at runtime when that mod is installed.
 kit = load('base_container.json')
-kit.update({"id": "CrystalHuntStartingEquipmentDeadeye", "displayName": "Deadeye starting equipment", "description": "Deadeye crystal core and slow-mo."})
+kit.update({"id": "CrystalHuntStartingEquipmentDeadeye", "displayName": "Deadeye starting equipment", "description": "Start with Deadeye learned, the Deadeye crystal core."})
 contents = []
 for x in kit["containerContents"]:
     x = copy.deepcopy(x)
@@ -66,6 +66,7 @@ for x in kit["containerContents"]:
     contents.append(x)
 def inv(ref, q, key): return {"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": q, "state": None, "customDataList": None, "mergeKey": key, "referenceID": ref}
 contents.append({"$type": "ThunderRoad.SpellContent, ThunderRoad", "mergeKey": "de0a0010", "referenceID": "SlowTime"})
+contents.append({"$type": "ThunderRoad.SkillContent, ThunderRoad", "mergeKey": "de0a0011", "referenceID": "DeadeyeCore"})   # you start with Deadeye
 kit["containerContents"] = contents
 save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
 print("kit ok")
