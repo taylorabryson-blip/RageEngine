@@ -13,12 +13,12 @@ namespace Deadeye
 
         // (order kept from older versions so saved choices still match: new looks are added at the end)
         public static ModOptionString[] worldValues = {
-            new ModOptionString("Dark", null, "dark"), new ModOptionString("Old Western", null, "gold"), new ModOptionString("Blood Moon", null, "red"),
-            new ModOptionString("Midnight", null, "blue"), new ModOptionString("Toxic", null, "green"), new ModOptionString("Purple Haze", null, "purple"),
-            new ModOptionString("Silver Screen", null, "silver"), new ModOptionString("Dust Storm", null, "dust"), new ModOptionString("Sunset", null, "sunset"),
-            new ModOptionString("Ghost", null, "ghost"), new ModOptionString("Hellfire", null, "hell"), new ModOptionString("Frostbite", null, "frost") };
+            new ModOptionString("Blackout", null, "dark"), new ModOptionString("Old Western", null, "western"), new ModOptionString("Crimson Noir", null, "crimson"),
+            new ModOptionString("Day for Night", null, "night"), new ModOptionString("Night Vision", null, "nv"), new ModOptionString("Bleach Bypass", null, "bleach"),
+            new ModOptionString("Noir", null, "noir"), new ModOptionString("Desert Heat", null, "desert"), new ModOptionString("Teal & Orange", null, "teal"),
+            new ModOptionString("Cold Steel", null, "steel") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
-        [ModOption("World", "The color the world turns in Deadeye. Dark: everything goes dark so enemies stand out.", valueSourceName = nameof(worldValues), defaultValueIndex = 0)]
+        [ModOption("World", "The film look the world takes in Deadeye. Blackout: everything goes black so only the enemies show.", valueSourceName = nameof(worldValues), defaultValueIndex = 0)]
         public static string worldColor = "dark";
 
         public static ModOptionString[] glowValues = {
@@ -82,19 +82,16 @@ namespace Deadeye
         {
             switch (worldColor)
             {
-                // nearly black: you barely see the world (or yourself) - only the glowing bodies pop
-                case "gold": return new Color(0.5f, 0.34f, 0.15f);       // Old Western: warm faded sepia, like an old photograph
-                case "red": return new Color(0.26f, 0.04f, 0.03f);       // Blood Moon
-                case "blue": return new Color(0.05f, 0.09f, 0.22f);      // Midnight
-                case "green": return new Color(0.07f, 0.2f, 0.06f);      // Toxic
-                case "purple": return new Color(0.16f, 0.06f, 0.24f);    // Purple Haze
-                case "silver": return new Color(0.3f, 0.3f, 0.3f);       // Silver Screen: plain grey, old movie
-                case "dust": return new Color(0.42f, 0.3f, 0.2f);        // Dust Storm: dry brown
-                case "sunset": return new Color(0.45f, 0.18f, 0.06f);    // Sunset: burnt orange
-                case "ghost": return new Color(0.2f, 0.27f, 0.3f);       // Ghost: cold pale blue-grey
-                case "hell": return new Color(0.38f, 0.09f, 0.02f);      // Hellfire: deep ember red-orange
-                case "frost": return new Color(0.16f, 0.26f, 0.36f);     // Frostbite: icy blue
-                default: return new Color(0.06f, 0.06f, 0.07f);          // dark
+                case "western": return new Color(0.5f, 0.35f, 0.17f);    // Old Western: sepia, like an old photograph
+                case "crimson": return new Color(0.3f, 0.05f, 0.04f);    // Crimson Noir: black and blood red
+                case "night":   return new Color(0.07f, 0.11f, 0.24f);   // Day for Night: the old movie trick, daylight shot dark blue
+                case "nv":      return new Color(0.08f, 0.3f, 0.08f);    // Night Vision: phosphor green
+                case "bleach":  return new Color(0.34f, 0.36f, 0.31f);   // Bleach Bypass: drained, grey-green, harsh
+                case "noir":    return new Color(0.27f, 0.27f, 0.27f);   // Noir: grey, high contrast with the glowing bodies
+                case "desert":  return new Color(0.5f, 0.38f, 0.12f);    // Desert Heat: yellow-brown, sun-baked
+                case "teal":    return new Color(0.08f, 0.27f, 0.3f);    // Teal & Orange: teal world, the bodies glow warm against it
+                case "steel":   return new Color(0.16f, 0.22f, 0.3f);    // Cold Steel: blue-grey, cold
+                default:        return new Color(0.06f, 0.06f, 0.07f);   // Blackout
             }
         }
         internal static Color GlowColor()

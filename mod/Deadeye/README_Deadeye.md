@@ -1,4 +1,4 @@
-# Deadeye 0.9.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.9.1 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
@@ -23,4 +23,4 @@ Nothing is ever fired for you: only what you actually throw or shoot goes to a m
 Anything you hit with while time is slowed hits like it would at normal speed (the game turns your extra speed into damage and push, so guns and punches sent NPCs flying).
 
 ## Settings (Mod Options > Deadeye)
-World (Dark, Old Western, Blood Moon, Midnight, Toxic, Purple Haze, Silver Screen, Dust Storm, Sunset, Ghost, Hellfire, Frostbite), Enemy glow, Lethal spots, Injury spots, Zone look, Marks, Dark edges, Heartbeat, Film grain.
+World (Blackout, Old Western, Crimson Noir, Day for Night, Night Vision, Bleach Bypass, Noir, Desert Heat, Teal & Orange, Cold Steel), Enemy glow, Lethal spots, Injury spots, Zone look, Marks, Dark edges, Heartbeat, Film grain.
