@@ -23,6 +23,9 @@ skills = [
     ("DeadeyeQuickDraw", 1, False, ["DeadeyeCore"], "Quick Draw", "Draw a weapon with an enemy in sight and Deadeye kicks in on its own - no slow-mo button. It stays on while the weapon is in your hand; put it back in the holster (or let it go) and Deadeye ends. Uses the Deadeye core.", "DiveStrike"),
     ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, the vital points show as glowing red spots - brain, eyes, throat, heart, lungs, liver, stomach, kidneys - and arms and legs glow yellow. Hits on a vital point are critical; arms and legs cripple and disarm.", "FocusedReflexes"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
+    ("DeadeyeIronNerves", 0, False, ["DeadeyeCore"], "Iron Nerves", "While you're in Deadeye, you take 40% less damage.", "Juggernaut"),
+    ("DeadeyeSecondWind", 1, False, ["DeadeyeCore"], "Deep Breath", "Your Deadeye core refills twice as fast when you're out of Deadeye.", "FocusCharge"),
+    ("DeadeyeExecutioner", 2, False, ["DeadeyeMastery"], "Executioner", "In Deadeye, a hit on a red vital spot kills outright.", "RipAndTear"),
     ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim anywhere - an eye, a throat, a foot, a wall, a bottle - hold the spell button and pull the trigger to mark that exact spot (holding a gun, press the spell button). Anything you throw or shoot flies to your next mark; holding a gun, one trigger pull covers every mark.", "HomingRedirection"),
 ]
 base = load('base_skill.json')
@@ -51,9 +54,10 @@ for t in (1, 2, 3):
     save('Items/Item_Crystal_CrystalDeadeyeT%d.json' % t, c)
 print("ok")
 
-# Crystal Hunt starter kit: the game's Body kit with the Deadeye crystal and a pouch of throwing daggers
+# Crystal Hunt starter kit: the game's Body kit with the Deadeye crystal and Slow Time (in Crystal Hunt slow-mo normally comes
+# with the Mind tree; Deadeye needs it). The Colt revolver is added at runtime when that mod is installed.
 kit = load('base_container.json')
-kit.update({"id": "CrystalHuntStartingEquipmentDeadeye", "displayName": "Deadeye starting equipment", "description": "Deadeye crystal core and throwing daggers."})
+kit.update({"id": "CrystalHuntStartingEquipmentDeadeye", "displayName": "Deadeye starting equipment", "description": "Deadeye crystal core and slow-mo."})
 contents = []
 for x in kit["containerContents"]:
     x = copy.deepcopy(x)
@@ -61,8 +65,7 @@ for x in kit["containerContents"]:
     if "mergeKey" in x: x["mergeKey"] = "de" + x["mergeKey"][2:]
     contents.append(x)
 def inv(ref, q, key): return {"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": q, "state": None, "customDataList": None, "mergeKey": key, "referenceID": ref}
-contents.append(inv("DaggerQuiver", 1, "de0a0001"))
-contents.append(inv("ThrowablesDagger", 6, "de0a0002"))
+contents.append({"$type": "ThunderRoad.SpellContent, ThunderRoad", "mergeKey": "de0a0010", "referenceID": "SlowTime"})
 kit["containerContents"] = contents
 save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
 print("kit ok")

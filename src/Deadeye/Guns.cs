@@ -55,7 +55,8 @@ namespace Deadeye
         {
             if (!muzzles.TryGetValue(gun, out var m))
             {
-                m = null;
+                m = Spawner(gun);
+                if (m == null)
                 foreach (var t in gun.GetComponentsInChildren<Transform>(true))
                 {
                     string n = t.name.ToLowerInvariant();
@@ -68,6 +69,57 @@ namespace Deadeye
             if (m != null) { o = m.position; d = m.forward; }
             else { o = gun.transform.position; d = gun.transform.forward; }
         }
+
+        // ------------------------------------------------------------------ the gun's own bullet: gun mods (VY's guns and others) fire by spawning a
+        // bullet item from an ItemSpawner at the barrel. We read which item that is, so Deadeye can catch it and fire more of the same.
+        static readonly Dictionary<Item, string> bulletIds = new Dictionary<Item, string>();
+        static readonly Dictionary<Item, Transform> spawners = new Dictionary<Item, Transform>();
+        static readonly string[] notBullet = { "casing", "shell", "case", "loader", "pouch", "mag", "clip", "ammo" };
+
+        static Transform Spawner(Item gun)
+        {
+            if (spawners.TryGetValue(gun, out var t)) return t;
+            t = null; string id = null;
+            foreach (var mb in gun.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null || mb.GetType().Name != "ItemSpawner") continue;
+                var ty = mb.GetType();
+                string sid = ty.GetField("itemId")?.GetValue(mb) as string ?? ty.GetProperty("itemId")?.GetValue(mb) as string;
+                if (string.IsNullOrEmpty(sid)) continue;
+                string low = sid.ToLowerInvariant();
+                if (Has(low, notBullet) && !low.Contains("fire") && !low.Contains("bullet")) continue;
+                t = mb.transform; id = sid;
+                if (low.Contains("fire") || low.Contains("bullet") || low.Contains("shot")) break;
+            }
+            spawners[gun] = t;
+            if (id != null) { bulletIds[gun] = id; DeadeyeScript.Log($"{gun.data?.id} fires '{id}'"); }
+            if (spawners.Count > 64) { spawners.Clear(); bulletIds.Clear(); }
+            return t;
+        }
+
+        /// The item id this gun fires (from its bullet spawner, or learned from a bullet we caught). Null for ray guns.
+        internal static string BulletId(Item gun)
+        {
+            if (gun == null) return null;
+            Spawner(gun);
+            return bulletIds.TryGetValue(gun, out var id) ? id : null;
+        }
+        internal static void Learn(Item gun, Item bullet, float speed)
+        {
+            if (gun == null || bullet == null || bullet.data == null) return;
+            if (!bulletIds.ContainsKey(gun)) bulletIds[gun] = bullet.data.id;
+            if (speed > 20f) speeds[gun] = speed;
+        }
+        static readonly Dictionary<Item, float> speeds = new Dictionary<Item, float>();
+        internal static float Speed(Item gun) => gun != null && speeds.TryGetValue(gun, out var v) ? v : 90f;
+
+        // bullets Deadeye steered or fired for you: their hits are yours
+        static readonly Dictionary<Item, float> ours = new Dictionary<Item, float>();
+        internal static void Ours(Item b) { if (b == null) return; ours[b] = Time.unscaledTime; lastPlayerShot = Time.unscaledTime; if (ours.Count > 128) ours.Clear(); }
+        static bool IsOurs(Item b) => b != null && ours.TryGetValue(b, out var t) && Time.unscaledTime - t < 5f;
+
+        // trigger pulls waiting for their bullet to appear
+        internal static readonly Dictionary<Item, float> shotAt = new Dictionary<Item, float>();
 
         // ------------------------------------------------------------------ is this hit a gunshot?
         static float lastPlayerShot = -10f;
@@ -82,6 +134,7 @@ namespace Deadeye
             bool gun = false;
             if (src != null)
             {
+                if (IsOurs(src)) { byPlayer = true; return true; }
                 if (IsGun(src) || IsBullet(src)) gun = true;
                 else if (pierce && speed > 45f && (src.physicBody == null || src.physicBody.mass < 0.15f)) gun = true;   // a tiny thing, very fast
                 if (gun)
@@ -143,26 +196,9 @@ namespace Deadeye
                 bool down = false;
                 if (h != null && h.playerHand != null && h.playerHand.controlHand != null && h.grabbedHandle != null && h.grabbedHandle.item != null && IsGun(h.grabbedHandle.item))
                     down = h.playerHand.controlHand.usePressed;
-                if (down && !was[s]) { lastPlayerShot = Time.unscaledTime; Marks.GunTrigger(h.grabbedHandle.item); }
+                if (down && !was[s]) { lastPlayerShot = Time.unscaledTime; shotAt[h.grabbedHandle.item] = Time.unscaledTime; Marks.GunTrigger(h.grabbedHandle.item); }
                 was[s] = down;
             }
-        }
-
-        /// A new fast projectile that just left the barrel of a gun you're holding (either hand; gun mods spawn bullets with no thrower).
-        internal static bool FromPlayersGun(Item it)
-        {
-            if (it == null || it.physicBody == null) return false;
-            if (Time.unscaledTime - lastPlayerShot > 0.5f) return false;
-            if (it.physicBody.velocity.sqrMagnitude < 225f) return false;
-            var c = Player.local != null ? Player.local.creature : null; if (c == null) return false;
-            foreach (var h in new[] { c.handRight, c.handLeft })
-            {
-                var g = h != null && h.grabbedHandle != null ? h.grabbedHandle.item : null;
-                if (g == null || g == it || !IsGun(g)) continue;
-                Barrel(g, out var o, out _);
-                if (Vector3.Distance(it.transform.position, o) < 3f) return true;
-            }
-            return false;
         }
     }
 }

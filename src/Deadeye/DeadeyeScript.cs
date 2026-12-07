@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.9.2";
+        public const string Version = "0.10.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -34,9 +34,10 @@ namespace Deadeye
         internal static void Log(string m) => Debug.Log("[Deadeye] " + m);
 
         // ------------------------------------------------------------------ the skill tree
-        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkQuickDraw = "DeadeyeQuickDraw", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery";
+        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkQuickDraw = "DeadeyeQuickDraw", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery",
+            SkIronNerves = "DeadeyeIronNerves", SkSecondWind = "DeadeyeSecondWind", SkExecutioner = "DeadeyeExecutioner";
         internal static int Level;               // 0 = no Deadeye, 1 = Deadeye, 2 = Marked, 3 = Mastery
-        internal static bool ColdBlood, SteadyHand, QuickDraw;
+        internal static bool ColdBlood, SteadyHand, QuickDraw, IronNerves, SecondWind, Executioner;
         static bool treeLoaded; static float nextSkillCheck;
 
         static void TickSkills()
@@ -45,12 +46,46 @@ namespace Deadeye
             nextSkillCheck = Time.unscaledTime + 0.5f;
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
-            treeLoaded = Catalog.GetData<SkillData>(SkCore, false) != null;
-            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = QuickDraw = true; return; }      // tree didn't load: everything on, so the mod still works
-            Level = c.HasSkill(SkMastery) ? 3 : c.HasSkill(SkMarked) ? 2 : c.HasSkill(SkCore) ? 1 : 0;
-            ColdBlood = c.HasSkill(SkColdBlood);
-            SteadyHand = c.HasSkill(SkSteady);
-            QuickDraw = c.HasSkill(SkQuickDraw);
+            treeLoaded = TreeInCatalog();
+            if (!treeChecked) { Level = 0; ColdBlood = SteadyHand = QuickDraw = IronNerves = SecondWind = Executioner = false; return; }   // catalog not ready yet
+            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = QuickDraw = IronNerves = SecondWind = Executioner = true; return; }   // the tree never loaded at all: everything on, so the mod still works
+            Level = Learned(c, SkMastery) ? 3 : Learned(c, SkMarked) ? 2 : Learned(c, SkCore) ? 1 : 0;
+            ColdBlood = Learned(c, SkColdBlood);
+            SteadyHand = Learned(c, SkSteady);
+            QuickDraw = Learned(c, SkQuickDraw);
+            IronNerves = Learned(c, SkIronNerves);
+            SecondWind = Learned(c, SkSecondWind);
+            Executioner = Learned(c, SkExecutioner);
+            if (Level >= 1) Guard("slowtime", () => SlowTimeGrant.Ensure(c));
+        }
+
+        // the tree is in the game's catalog (looked up by id in the skill list, so a custom skill class can't hide it)
+        static bool treeChecked, treeFound;
+        static bool TreeInCatalog()
+        {
+            if (treeChecked) return treeFound;
+            try { if (Catalog.GetData<SkillData>(SkCore, false) != null) treeFound = true; } catch { }
+            if (!treeFound)
+            {
+                try
+                {
+                    var cat = (Category)Enum.Parse(typeof(Category), "Skill");
+                    var list = Catalog.GetDataList(cat);
+                    if (list == null || list.Count == 0) return false;          // catalog not ready yet: check again later
+                    foreach (var d in list) if (d != null && d.id == SkCore) { treeFound = true; break; }
+                }
+                catch { }
+            }
+            treeChecked = true;
+            Log(treeFound ? "skill tree found" : "skill tree NOT found: every Deadeye skill is on");
+            return treeFound;
+        }
+
+        /// Has the player learned this skill? Asks the game, and also looks in the player's own skill list.
+        internal static bool Learned(Creature c, string id)
+        {
+            try { if (c.HasSkill(id)) return true; } catch { }
+            return SlowTimeGrant.InContainer(c, id);
         }
 
         // ------------------------------------------------------------------ lifecycle
@@ -136,6 +171,7 @@ namespace Deadeye
         public override void ScriptUpdate()
         {
             Guard("skills", TickSkills);
+            Guard("playerhook", HookPlayer);
             if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); }
             Guard("settings", Settings.Tick);
             Guard("core", () => Core.Tick(state == State.Active));
@@ -327,6 +363,35 @@ namespace Deadeye
         static bool applying;
         sealed class Pending { public float before, intended; }
         static readonly Dictionary<Creature, Pending> pending = new Dictionary<Creature, Pending>();
+
+        // ------------------------------------------------------------------ Iron Nerves: you take less damage while in Deadeye
+        static Creature hookedPlayer; static Creature.DamageEvent playerHandler; static float playerBefore = -1f, playerIntended;
+        static void HookPlayer()
+        {
+            var c = Player.local != null ? Player.local.creature : null;
+            if (c == hookedPlayer) return;
+            if (hookedPlayer != null && playerHandler != null) { try { hookedPlayer.OnDamageEvent -= playerHandler; } catch { } }
+            hookedPlayer = c; playerHandler = null;
+            if (c == null) return;
+            playerHandler = (hit, time) => Guard("ironnerves", () => OnPlayerDamaged(c, hit, time));
+            c.OnDamageEvent += playerHandler;
+        }
+        static void OnPlayerDamaged(Creature c, CollisionInstance hit, EventTime time)
+        {
+            if (hit == null) return;
+            if (time == EventTime.OnStart)
+            {
+                playerBefore = -1f;
+                if (state != State.Active || !IronNerves) return;
+                hit.damageStruct.damage *= 0.6f;
+                playerBefore = c.currentHealth; playerIntended = Mathf.Max(0f, hit.damageStruct.damage);
+                return;
+            }
+            if (playerBefore < 0f) return;
+            float lost = playerBefore - c.currentHealth;
+            if (!c.isKilled && lost > playerIntended + 0.5f) c.currentHealth = playerBefore - playerIntended;
+            playerBefore = -1f;
+        }
 
         static void OnNpcDamaged(Creature c, CollisionInstance hit, EventTime time)
         {

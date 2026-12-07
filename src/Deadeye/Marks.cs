@@ -55,7 +55,7 @@ namespace Deadeye
         internal static void Clear()
         {
             foreach (var s in paints) Hide(s);
-            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); seen.Clear(); fan.Clear(); fanAt = -1f;
+            targets.Clear(); paints.Clear(); homing.Clear(); homingSince.Clear(); bulletSpeed.Clear(); seen.Clear(); fan.Clear(); fanAt = -1f;
             lingerUntil = 0f;
         }
 
@@ -269,16 +269,37 @@ namespace Deadeye
             if (fanAt > 0f && Time.unscaledTime >= fanAt)
             {
                 fanAt = -1f;
-                foreach (var m in paints) if (!m.consumed && m.homing == null && m.c != null && !m.c.isKilled) fan.Enqueue(m);   // world marks are for real bullets and throws
+                bool real = Guns.BulletId(fanGun) != null;
+                // the bullet you fired took its mark already; the gun fires one real bullet for every mark left (ray guns: a hit per mark)
+                foreach (var m in paints) if (!m.consumed && m.homing == null && (real || (m.c != null && !m.c.isKilled))) fan.Enqueue(m);
                 nextFan = Time.unscaledTime;
             }
             if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
             nextFan = Time.unscaledTime + 0.09f;
             var s = fan.Dequeue();
-            if (s.consumed || fanGun == null) return;
+            if (s.consumed || s.homing != null || fanGun == null) return;
             Locate(s, cam.position); if (!s.valid) return;
             Guns.Barrel(fanGun, out var muzzle, out _);
             Vector3 dir = (s.anchor - muzzle).normalized;
+            string id = Guns.BulletId(fanGun);
+            var data = id != null ? Catalog.GetData<ItemData>(id, false) : null;
+            if (data != null)
+            {
+                float speed = Guns.Speed(fanGun);
+                var gun = fanGun;
+                s.homing = gun;                                                      // reserved until the bullet exists
+                DeadeyeScript.Guard("fan.spawn", () => data.SpawnAsync(b =>
+                {
+                    if (b == null || b.physicBody == null) { if (s.homing == gun) s.homing = null; return; }
+                    claimed[b] = Time.unscaledTime;
+                    if (s.consumed) return;
+                    s.homing = null;
+                    Steer(b, s, speed);
+                }, muzzle + dir * 0.12f, Quaternion.LookRotation(dir)));
+                Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
+                DeadeyeScript.Haptic(0.8f);
+                return;
+            }
             Strike(s.c, s.part, s.anchor, dir, true);
             Visuals.StreakLine(muzzle, s.anchor, new Color(1f, 0.85f, 0.6f));
             Visuals.Burst(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.2f, true);
@@ -320,7 +341,8 @@ namespace Deadeye
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
             if (h.grade == Anatomy.Grade.Lethal)
             {
-                DeadeyeScript.ApplyDamage(c, Mathf.Max(0f, dmg) * 1.2f + c.maxHealth * 0.35f * h.frac);
+                // Executioner: a hit on a red spot in Deadeye kills outright
+                DeadeyeScript.ApplyDamage(c, DeadeyeScript.Executioner ? c.currentHealth + c.maxHealth : Mathf.Max(0f, dmg) * 1.2f + c.maxHealth * 0.35f * h.frac);
                 Visuals.Burst(contact, DeadeyeScript.LethalColor(), 0.1f, false);
             }
             else
@@ -345,8 +367,7 @@ namespace Deadeye
                 if (it == null || it.mainHandler != null || seen.Contains(it) || it.physicBody == null) continue;
                 var lh = it.lastHandler;
                 bool thrown = lh != null && lh.creature != null && lh.creature.isPlayer;
-                bool bullet = !thrown && Guns.FromPlayersGun(it);
-                if (!thrown && !bullet) continue;
+                if (!thrown || bulletSpeed.ContainsKey(it)) continue;
                 Vector3 v = it.physicBody.velocity;
                 if (v.sqrMagnitude < 9f) continue;
                 seen.Add(it);
@@ -370,8 +391,80 @@ namespace Deadeye
         }
 
         static readonly List<Item> done = new List<Item>();
+        static readonly Dictionary<Item, float> bulletSpeed = new Dictionary<Item, float>();
+        static readonly Dictionary<Item, float> claimed = new Dictionary<Item, float>();   // pooled bullets come back: remember when, not just which
+        static readonly List<Item> shotDone = new List<Item>();
+
+        /// Right after you pull the trigger, find the bullet your gun just spawned and give it a mark. Runs every physics step,
+        /// so the bullet is steered before it has gone anywhere.
+        static void CatchBullets()
+        {
+            if (Guns.shotAt.Count == 0) return;
+            float now = Time.unscaledTime;
+            shotDone.Clear();
+            var all = Item.allActive;
+            foreach (var kv in Guns.shotAt)
+            {
+                var gun = kv.Key;
+                if (gun == null || now - kv.Value > 0.4f) { shotDone.Add(gun); continue; }
+                if (all == null || !(On || Lingering) || DeadeyeScript.Level < 3) continue;
+                Guns.Barrel(gun, out var muzzle, out var bdir);
+                string id = Guns.BulletId(gun);
+                Item found = null; float bestD = 2.5f;
+                foreach (var it in all)
+                {
+                    if (it == null || it == gun || it.mainHandler != null || it.physicBody == null || homing.ContainsKey(it)) continue;
+                    if (claimed.TryGetValue(it, out var ct) && now - ct < 1f) continue;
+                    if (it.data == null) continue;
+                    if (id != null) { if (it.data.id != id) continue; }
+                    else
+                    {
+                        string n = (it.data.id ?? "").ToLowerInvariant();
+                        if (n.Contains("casing") || n.Contains("shell")) continue;
+                        if (it.physicBody.velocity.sqrMagnitude < 225f) continue;
+                    }
+                    float d = Vector3.Distance(it.transform.position, muzzle);
+                    if (d < bestD) { bestD = d; found = it; }
+                }
+                if (found == null) continue;
+                shotDone.Add(gun);
+                claimed[found] = now;
+                var s = NextMark(found.transform.position, bdir);
+                if (s == null) continue;
+                float sp = Mathf.Max(found.physicBody.velocity.magnitude, 60f);
+                Guns.Learn(gun, found, found.physicBody.velocity.magnitude);
+                Steer(found, s, Mathf.Max(sp, Guns.Speed(gun)));
+            }
+            foreach (var g in shotDone) Guns.shotAt.Remove(g);
+            if (claimed.Count > 128) claimed.Clear();
+        }
+
+        static Spot NextMark(Vector3 from, Vector3 dir)
+        {
+            var camPos = Player.local != null && Player.local.head != null ? Player.local.head.transform.position : from;
+            Spot best = null, first = null; float bestAng = 20f;
+            foreach (var s in paints)
+            {
+                if (s.consumed || s.homing != null) continue;
+                Locate(s, camPos); if (!s.valid) continue;
+                if (first == null) first = s;
+                float a = Vector3.Angle(dir, s.anchor - from);
+                if (a < bestAng) { bestAng = a; best = s; }
+            }
+            return best ?? first;
+        }
+
+        static void Steer(Item b, Spot s, float speed)
+        {
+            s.homing = b; homing[b] = s; homingSince[b] = Time.unscaledTime; bulletSpeed[b] = speed;
+            Guns.Ours(b);
+            var rb = b.physicBody.rigidBody;
+            if (rb != null) { Vector3 dir = (s.anchor - rb.worldCenterOfMass).normalized; rb.velocity = dir * speed; }
+        }
+
         internal static void Fixed()
         {
+            CatchBullets();
             if (homing.Count == 0) return;
             done.Clear();
             float dt = Time.fixedDeltaTime;
@@ -381,7 +474,8 @@ namespace Deadeye
                 if (it == null || s == null || s.consumed) { if (s != null) s.homing = null; done.Add(it); continue; }
                 Locate(s, it.transform.position);
                 bool timeout = Time.unscaledTime - homingSince[it] > 4f;
-                if (!s.valid || it.mainHandler != null || timeout || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < 2f))
+                bool isBullet = bulletSpeed.TryGetValue(it, out float bs);
+                if (!s.valid || it.mainHandler != null || timeout || (Time.unscaledTime - homingSince[it] > 0.25f && it.physicBody.velocity.sqrMagnitude < (isBullet ? 25f : 2f)))
                 {
                     if (s.valid && !timeout && Vector3.Distance(it.transform.position, s.anchor) < 0.8f) Drop(s);
                     else s.homing = null;
@@ -392,11 +486,12 @@ namespace Deadeye
                 if (dist < 0.03f) continue;
                 Vector3 dir = to / dist;
                 float cur = rb.velocity.magnitude;
-                if (cur > 40f) rb.velocity = dir * cur;                          // a bullet: straight onto the mark at its own speed
+                if (isBullet) rb.velocity = dir * bs;                             // a bullet curves onto its mark every physics step, at its own speed
+                else if (cur > 40f) rb.velocity = dir * cur;
                 else { float speed = Mathf.Clamp(dist * 5f, 14f, 30f); rb.velocity = Vector3.Lerp(rb.velocity, dir * speed, 0.6f) - Physics.gravity * dt; }
                 if (it.flyDirRef != null) rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.FromToRotation(it.flyDirRef.forward, dir) * rb.rotation, 0.5f));
             }
-            foreach (var it in done) { homing.Remove(it); if (it != null) homingSince.Remove(it); }
+            foreach (var it in done) { homing.Remove(it); if (it != null) { homingSince.Remove(it); bulletSpeed.Remove(it); } }
         }
     }
 }

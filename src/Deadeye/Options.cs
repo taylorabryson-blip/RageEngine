@@ -59,10 +59,6 @@ namespace Deadeye
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(9)]
-        [ModOption("Film grain", "A faint film grain over the world in Deadeye.", defaultValueIndex = 1)]
-        public static bool filmGrain = true;
-
         [ModOptionCategory(Cat, 0), ModOptionOrder(8)]
         [ModOption("Heartbeat", "The heartbeat you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;

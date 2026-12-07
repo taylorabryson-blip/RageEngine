@@ -6,7 +6,7 @@
   "version": 1,
   "groupPath": "Player/CrystalHunt",
   "displayName": "Deadeye starting equipment",
-  "description": "Deadeye crystal core and throwing daggers.",
+  "description": "Deadeye crystal core and slow-mo.",
   "containerContents": [
     {
       "$type": "ThunderRoad.ItemContent, ThunderRoad",
@@ -108,20 +108,9 @@
       "referenceID": "DaggerAntique"
     },
     {
-      "$type": "ThunderRoad.ItemContent, ThunderRoad",
-      "quantity": 1,
-      "state": null,
-      "customDataList": null,
-      "mergeKey": "de0a0001",
-      "referenceID": "DaggerQuiver"
-    },
-    {
-      "$type": "ThunderRoad.ItemContent, ThunderRoad",
-      "quantity": 6,
-      "state": null,
-      "customDataList": null,
-      "mergeKey": "de0a0002",
-      "referenceID": "ThrowablesDagger"
+      "$type": "ThunderRoad.SpellContent, ThunderRoad",
+      "mergeKey": "de0a0010",
+      "referenceID": "SlowTime"
     }
   ]
 }

@@ -118,7 +118,7 @@ namespace Deadeye
         {
             float dt = Time.unscaledDeltaTime;
             if (active) Value -= dt / (DeadeyeScript.CoreSeconds * (DeadeyeScript.SteadyHand ? 1.5f : 1f));
-            else Value += dt / 75f;
+            else Value += dt / (DeadeyeScript.SecondWind ? 35f : 75f);
             Value = Mathf.Clamp01(Value);
         }
 

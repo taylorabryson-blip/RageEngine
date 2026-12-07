@@ -229,7 +229,6 @@ namespace Deadeye
             if (k <= 0.002f)
             {
                 if (screenR != null) screenR.enabled = false;
-                if (grainR != null) grainR.enabled = false;
                 if (flashR != null) { flashAmt = Mathf.MoveTowards(flashAmt, 0f, Time.unscaledDeltaTime * 2.2f); flashR.enabled = flashAmt > 0.01f; if (flashR.enabled) SetColor(flashMat, new Color(1f, 0.97f, 0.9f, flashAmt)); }
                 return;
             }
@@ -258,8 +257,8 @@ namespace Deadeye
             Fx(cam, a);
         }
 
-        // ------------------------------------------------------------------ the extras: a flash going in and out, and film grain
-        static Transform flashT, grainT; static Renderer flashR, grainR; static Material flashMat, grainMat; static Texture2D grainTex;
+        // ------------------------------------------------------------------ the extra: a flash going in and out
+        static Transform flashT; static Renderer flashR; static Material flashMat;
         static float flashAmt;
         internal static void Flash(float amount) { flashAmt = Mathf.Max(flashAmt, amount); }
 
@@ -274,29 +273,11 @@ namespace Deadeye
 
         static void Fx(Transform cam, float a)
         {
-            if (flashMat == null)
-            {
-                flashMat = Make("Flash", false, 4002, null);
-                grainTex = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point, name = "Deadeye_Grain" };
-                var px = new Color[128 * 128]; var rnd = new System.Random(7);
-                for (int i = 0; i < px.Length; i++) { float v = (float)rnd.NextDouble(); px[i] = new Color(v, v, v, Mathf.Pow((float)rnd.NextDouble(), 3f)); }
-                grainTex.SetPixels(px); grainTex.Apply(false);
-                grainMat = Make("Grain", false, 4003, grainTex);
-            }
+            if (flashMat == null) flashMat = Make("Flash", false, 4002, null);
             if (flashT == null || flashT.parent != cam) { if (flashT != null) Object.Destroy(flashT.gameObject); flashR = Shell("Deadeye_Flash", flashMat, cam, 0.2f, ref flashT); }
-            if (grainT == null || grainT.parent != cam) { if (grainT != null) Object.Destroy(grainT.gameObject); grainR = Shell("Deadeye_Grain", grainMat, cam, 0.21f, ref grainT); }
             flashAmt = Mathf.MoveTowards(flashAmt, 0f, Time.unscaledDeltaTime * 2.2f);
             flashR.enabled = flashAmt > 0.01f;
             if (flashR.enabled) SetColor(flashMat, new Color(1f, 0.97f, 0.9f, flashAmt));
-            bool grain = DeadeyeScript.filmGrain && a > 0.02f;
-            grainR.enabled = grain;
-            if (grain)
-            {
-                SetColor(grainMat, new Color(1f, 1f, 1f, 0.22f * a));
-                var off = new Vector2(Random.value, Random.value);
-                if (grainMat.HasProperty("_BaseMap")) { grainMat.SetTextureOffset("_BaseMap", off); grainMat.SetTextureScale("_BaseMap", new Vector2(9f, 5f)); }
-                else { grainMat.mainTextureOffset = off; grainMat.mainTextureScale = new Vector2(9f, 5f); }
-            }
         }
 
         // ------------------------------------------------------------------ quads (spots, X's, bursts, the wrist core)
@@ -476,8 +457,8 @@ namespace Deadeye
         {
             if (screen != null) Object.Destroy(screen.gameObject);
             screen = null; screenR = null;
-            if (flashT != null) Object.Destroy(flashT.gameObject); if (grainT != null) Object.Destroy(grainT.gameObject);
-            flashT = grainT = null; flashR = grainR = null;
+            if (flashT != null) Object.Destroy(flashT.gameObject);
+            flashT = null; flashR = null;
             AimLine(0, false, default, default, default); AimLine(1, false, default, default, default);
             foreach (var b in bursts) Put(b.q); bursts.Clear();
             foreach (var s in streaks) if (s.lr != null) { s.lr.gameObject.SetActive(false); freeLines.Push(s.lr); }
