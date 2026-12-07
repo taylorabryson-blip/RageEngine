@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.8.0";
+        public const string Version = "0.9.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -235,7 +235,7 @@ namespace Deadeye
             }
             if (state == State.Idle) { if (hard) { fade = 0f; Sfx.Heartbeat(0f); } return; }
             state = State.Idle;
-            if (burstUntil > 0f) { burstUntil = -1f; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
+            if (burstUntil > 0f) { burstUntil = -1f; quickItem = null; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
             if (!hard) Visuals.Flash(0.2f);
             Marks.OnEnd(hard);
             if (!hard) Sfx.Play2D("DE_Exit", 0.8f);
@@ -243,8 +243,10 @@ namespace Deadeye
             if (hard) { fade = 0f; Sfx.Heartbeat(0f); }
         }
 
-        // ------------------------------------------------------------------ Quick Draw: pull a weapon fast with enemies in sight and Deadeye kicks in for a moment
-        static float burstUntil = -1f, quickReadyAt;
+        // ------------------------------------------------------------------ Quick Draw: draw a weapon with enemies in sight and Deadeye kicks in;
+        // it stays on while the weapon is in your hand and ends when you put it back (holster it or let it go), or the core runs out.
+        static float burstUntil = -1f, quickReadyAt, quickGoneSince = -1f;
+        static Item quickItem;
         static AnimationCurve burstCurve;
         static readonly Item[] heldWas = new Item[2];
         static readonly Dictionary<Item, float> lastHeldAt = new Dictionary<Item, float>();
@@ -252,12 +254,21 @@ namespace Deadeye
         static void TickQuickDraw()
         {
             float now = Time.unscaledTime;
-            if (state == State.Active && burstUntil > 0f && now >= burstUntil)
-            {
-                burstUntil = -1f;
-                if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion);
-            }
             var pl = Player.local; if (pl == null || pl.creature == null) return;
+            if (state == State.Active && burstUntil > 0f)
+            {
+                bool inHand = false;
+                foreach (var hh in new[] { pl.creature.handRight, pl.creature.handLeft })
+                    if (hh != null && hh.grabbedHandle != null && hh.grabbedHandle.item != null && (hh.grabbedHandle.item == quickItem || IsWeapon(hh.grabbedHandle.item))) inHand = true;
+                bool thrownAway = quickItem != null && quickItem.isFlying;             // a throw keeps Deadeye up until it lands
+                if (inHand || thrownAway || Marks.Flying) quickGoneSince = -1f;
+                else if (quickGoneSince < 0f) quickGoneSince = now;
+                if (quickGoneSince > 0f && now - quickGoneSince > 0.3f)                // weapon put away: Deadeye ends
+                {
+                    burstUntil = -1f; quickGoneSince = -1f; quickItem = null;
+                    if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion);
+                }
+            }
             for (int i = 0; i < 2; i++)
             {
                 var h = i == 0 ? pl.creature.handRight : pl.creature.handLeft;
@@ -271,8 +282,8 @@ namespace Deadeye
                 TimeManager.SetSlowMotion(true, 0.3f, burstCurve, null, true, false);
                 thisSlowmoSeen = true;
                 Begin();
-                burstUntil = now + 2.6f;
-                quickReadyAt = now + 8f;
+                burstUntil = now; quickItem = it; quickGoneSince = -1f;    // on until the weapon goes back
+                quickReadyAt = now + 3f;
                 Log("Quick Draw");
             }
             if (lastHeldAt.Count > 64) lastHeldAt.Clear();

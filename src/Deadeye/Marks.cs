@@ -11,7 +11,8 @@ namespace Deadeye
     {
         sealed class Spot
         {
-            public Creature c; public RagdollPart part; public Vector3 local;   // the exact point, in the body part's own space
+            public Creature c; public RagdollPart part;                         // set when the mark is on an enemy
+            public Transform on; public Vector3 local;                          // the exact point, in the space of whatever it's on (null = a fixed spot in the world)
             public Visuals.Quad x;
             public Vector3 anchor, shown;
             public bool valid, consumed; public int order; public float paintedAt;
@@ -71,12 +72,17 @@ namespace Deadeye
 
         static void Locate(Spot s, Vector3 camPos)
         {
-            s.valid = s.part != null && s.part.transform != null && s.c != null && !s.c.isKilled;
+            if (s.c != null) s.valid = s.part != null && s.part.transform != null && !s.c.isKilled;
+            else s.valid = s.on == null || s.on.gameObject.activeInHierarchy;
             if (!s.valid) return;
-            s.anchor = s.part.transform.TransformPoint(s.local);
+            s.anchor = s.on != null ? s.on.TransformPoint(s.local) : s.local;
             Vector3 toCam = camPos - s.anchor; float d = toCam.magnitude;
             s.shown = d > 0.01f ? s.anchor + toCam / d * Mathf.Min(0.03f + d * 0.01f, d * 0.5f) : s.anchor;
         }
+
+        /// Is any mark still waiting (for Quick Draw to stay up while you have marks)?
+        internal static bool Flying => homing.Count > 0;
+        internal static bool HasMarks { get { foreach (var s in paints) if (!s.consumed) return true; return false; } }
 
         // ------------------------------------------------------------------ every frame
         internal static void Tick(bool active)
@@ -126,7 +132,7 @@ namespace Deadeye
             o = h.transform.position; d = h.PointDir;
         }
 
-        struct Aim { public Creature c; public RagdollPart part; public Vector3 point; public string name; public bool ok; }
+        struct Aim { public Creature c; public RagdollPart part; public Transform on; public Vector3 point; public bool ok; }
 
         static readonly List<Anatomy.Organ> organs = new List<Anatomy.Organ>();
         static RaycastHit[] rayHits = new RaycastHit[32];
@@ -137,6 +143,7 @@ namespace Deadeye
         {
             int n = Physics.RaycastNonAlloc(o + d * 0.05f, d, rayHits, 600f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             System.Array.Sort(rayHits, 0, n, Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance)));
+            Aim world = default;
             for (int i = 0; i < n; i++)
             {
                 var col = rayHits[i].collider; if (col == null) continue;
@@ -145,13 +152,24 @@ namespace Deadeye
                 {
                     var cc = rp.ragdoll != null ? rp.ragdoll.creature : null;
                     if (cc == null || cc.isPlayer) continue;                       // your own arm
-                    if (cc.isKilled || !targets.TryGetValue(cc, out var tg) || !tg.visible) continue;
-                    return new Aim { c = cc, part = rp, point = rayHits[i].point, ok = true };
+                    if (!cc.isKilled && targets.TryGetValue(cc, out var tg) && tg.visible)
+                        return new Aim { c = cc, part = rp, on = rp.transform, point = rayHits[i].point, ok = true };
+                    world = new Aim { on = rp.transform, point = rayHits[i].point, ok = true };   // a body that isn't an enemy: still a spot
+                    break;
                 }
-                if (col.GetComponentInParent<Item>() != null) continue;           // a weapon or loose item: look past it
-                break;                                                            // a wall
+                var it = col.GetComponentInParent<Item>();
+                if (it != null)
+                {
+                    if (it.mainHandler != null && it.mainHandler.creature != null && it.mainHandler.creature.isPlayer) continue;   // what you're holding
+                    world = new Aim { on = it.transform, point = rayHits[i].point, ok = true };   // a crate, a bottle, a weapon on the floor
+                    break;
+                }
+                // the world itself: a wall, the floor, a door - moving things carry the mark with them
+                var rb = col.attachedRigidbody;
+                world = new Aim { on = rb != null ? rb.transform : null, point = rayHits[i].point, ok = true };
+                break;
             }
-            // near miss: snap to the closest vital point or part centre within ~25 cm at the target
+            // a near miss on an enemy in front of what the ray hit still counts as him
             Aim best = default; float bestMiss = float.MaxValue;
             foreach (var tg in targets.Values)
             {
@@ -160,7 +178,8 @@ namespace Deadeye
                 foreach (var org in organs) Try(tg.c, NearestPart(tg.c, org.pos), org.pos, o, d, ref best, ref bestMiss);
                 foreach (var p in tg.c.ragdoll.parts) if (p != null && p.transform != null) Try(tg.c, p, p.transform.position, o, d, ref best, ref bestMiss);
             }
-            return best;
+            if (best.ok && (!world.ok || Vector3.Distance(o, best.point) < Vector3.Distance(o, world.point) + 0.3f)) return best;
+            return world;
         }
 
         static void Try(Creature c, RagdollPart part, Vector3 p, Vector3 o, Vector3 d, ref Aim best, ref float bestMiss)
@@ -169,7 +188,7 @@ namespace Deadeye
             Vector3 to = p - o; float dist = to.magnitude; if (dist < 0.4f) return;
             float help = Mathf.Clamp(Mathf.Atan2(0.25f, dist) * Mathf.Rad2Deg, 0.6f, 6f);
             float miss = Vector3.Angle(d, to);
-            if (miss <= help && miss < bestMiss) { bestMiss = miss; best = new Aim { c = c, part = part, point = p, ok = true }; }
+            if (miss <= help && miss < bestMiss) { bestMiss = miss; best = new Aim { c = c, part = part, on = part.transform, point = p, ok = true }; }
         }
 
         static RagdollPart NearestPart(Creature c, Vector3 p)
@@ -197,7 +216,7 @@ namespace Deadeye
                 AimOf(h, out var o, out var d);
                 var a = Aimed(o, d);
                 // a light buzz whenever what you're aiming at changes (a different body part / vital point)
-                string what = a.ok ? a.c.GetInstanceID() + ":" + Anatomy.Classify(a.c, a.part, a.point).name : null;
+                string what = !a.ok ? null : a.c != null ? a.c.GetInstanceID() + ":" + Anatomy.Classify(a.c, a.part, a.point).name : "world";
                 if (what != null && what != onWhat[i]) ch.HapticShort(0.1f);
                 onWhat[i] = what;
 
@@ -206,9 +225,9 @@ namespace Deadeye
                 bool mark = gun ? spellEdge : trigEdge;              // a gun's trigger shoots, so with a gun the spell button marks
                 if (!mark || !a.ok || paints.Count >= MaxPaints) continue;
                 bool dup = false;
-                foreach (var s in paints) if (s.c == a.c && !s.consumed && Vector3.Distance(s.part.transform.TransformPoint(s.local), a.point) < 0.05f) { dup = true; break; }
+                foreach (var s in paints) { Locate(s, cam.position); if (!s.consumed && s.valid && Vector3.Distance(s.anchor, a.point) < 0.05f) { dup = true; break; } }
                 if (dup) continue;
-                var sp = new Spot { c = a.c, part = a.part, local = a.part.transform.InverseTransformPoint(a.point), order = paints.Count, paintedAt = Time.unscaledTime };
+                var sp = new Spot { c = a.c, part = a.part, on = a.on, local = a.on != null ? a.on.InverseTransformPoint(a.point) : a.point, order = paints.Count, paintedAt = Time.unscaledTime };
                 paints.Add(sp);
                 Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
                 ch.HapticShort(0.45f);
@@ -250,7 +269,7 @@ namespace Deadeye
             if (fanAt > 0f && Time.unscaledTime >= fanAt)
             {
                 fanAt = -1f;
-                foreach (var m in paints) if (!m.consumed && m.homing == null && m.c != null && !m.c.isKilled) fan.Enqueue(m);
+                foreach (var m in paints) if (!m.consumed && m.homing == null && m.c != null && !m.c.isKilled) fan.Enqueue(m);   // world marks are for real bullets and throws
                 nextFan = Time.unscaledTime;
             }
             if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
@@ -296,7 +315,7 @@ namespace Deadeye
         {
             var h = Anatomy.Classify(c, part, contact);
             // the mark you hit is done
-            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && Vector3.Distance(s.part.transform.TransformPoint(s.local), contact) < 0.25f) Drop(s); }
+            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) Drop(s); }
             if (h.grade == Anatomy.Grade.None) return;
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
             if (h.grade == Anatomy.Grade.Lethal)

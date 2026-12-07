@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Quick Draw",
-  "description": "Draw a weapon fast with an enemy in sight and Deadeye kicks in on its own for a moment - no slow-mo button needed. Uses the Deadeye core; ready again after 8 seconds.",
+  "description": "Draw a weapon with an enemy in sight and Deadeye kicks in on its own - no slow-mo button. It stays on while the weapon is in your hand; put it back in the holster (or let it go) and Deadeye ends. Uses the Deadeye core.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

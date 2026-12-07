@@ -1,4 +1,4 @@
-# Deadeye 0.8.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.9.0 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
@@ -12,10 +12,10 @@ New run: pick the **Deadeye** starting kit for the Deadeye crystal core, a pouch
 ## Skills
 - **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core: turn your hand over and it's on the back of it.
 - **Cold Blood** (tier 1): kills and critical hits refill the core.
-- **Quick Draw** (tier 2): draw a weapon fast with an enemy in sight and Deadeye kicks in on its own for a moment (about 2.5 seconds), no slow-mo button. Uses the core; ready again after 8 seconds.
+- **Quick Draw** (tier 2): draw a weapon with an enemy in sight and Deadeye kicks in on its own. It stays on while the weapon is in your hand; holster it (or let it go) and Deadeye ends. Uses the core.
 - **Marked** (tier 2): the vital points glow red - brain, eyes, throat, heart, lungs, liver, stomach, spleen, kidneys, guts (where Rage Engine puts them) - and arms, legs and whole feet glow yellow. Hits on a vital point are critical; limbs cripple and disarm.
 - **Steady Hand** (tier 2): the core lasts half again as long.
-- **Mastery** (tier 3): aim anywhere on an enemy - an eye, his throat, his heart, a foot - hold the spell button and pull the trigger: the mark goes on that exact spot (holding a gun, press the spell button). Throw anything or fire a gun and it flies to your next mark; holding a gun, one trigger pull covers every mark your bullets didn't. Marks stay up 4 seconds after Deadeye ends. Nothing shows while you aim; a light buzz tells you when you move onto a different body part or vital point.
+- **Mastery** (tier 3): aim anywhere - an eye, a throat, a heart, a foot, or a wall, the floor, a bottle - hold the spell button and pull the trigger: the mark goes on that exact spot (holding a gun, press the spell button). Throw anything or fire a gun and it flies to your next mark; holding a gun, one trigger pull covers every mark your bullets didn't. Marks stay up 4 seconds after Deadeye ends. Nothing shows while you aim; a light buzz tells you when you move onto a different body part or vital point.
 
 Nothing is ever fired for you: only what you actually throw or shoot goes to a mark.
 
