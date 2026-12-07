@@ -288,14 +288,19 @@ namespace Deadeye
                 float speed = Guns.Speed(fanGun);
                 var gun = fanGun;
                 s.homing = gun;                                                      // reserved until the bullet exists
-                DeadeyeScript.Guard("fan.spawn", () => data.SpawnAsync(b =>
+                int count = Guns.Pellets(gun) ? 6 : 1;
+                for (int i = 0; i < count; i++)
                 {
-                    if (b == null || b.physicBody == null) { if (s.homing == gun) s.homing = null; return; }
-                    claimed[b] = Time.unscaledTime;
-                    if (s.consumed) return;
-                    s.homing = null;
-                    Steer(b, s, speed);
-                }, muzzle + dir * 0.12f, Quaternion.LookRotation(dir)));
+                    var jitter = count > 1 ? Random.insideUnitSphere * 0.03f : Vector3.zero;
+                    DeadeyeScript.Guard("fan.spawn", () => data.SpawnAsync(b =>
+                    {
+                        if (b == null || b.physicBody == null) { if (s.homing == gun) s.homing = null; return; }
+                        claimed[b] = Time.unscaledTime;
+                        if (s.consumed) return;
+                        if (s.homing == gun) s.homing = null;
+                        Steer(b, s, speed, count > 1);
+                    }, muzzle + dir * 0.12f + jitter, Quaternion.LookRotation(dir)));
+                }
                 Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
                 DeadeyeScript.Haptic(0.8f);
                 return;
@@ -397,9 +402,10 @@ namespace Deadeye
 
         /// Right after you pull the trigger, find the bullet your gun just spawned and give it a mark. Runs every physics step,
         /// so the bullet is steered before it has gone anywhere.
+        static readonly Dictionary<Item, Spot> pullMark = new Dictionary<Item, Spot>();
         static void CatchBullets()
         {
-            if (Guns.shotAt.Count == 0) return;
+            if (Guns.shotAt.Count == 0) { pullMark.Clear(); return; }
             float now = Time.unscaledTime;
             shotDone.Clear();
             var all = Item.allActive;
@@ -410,12 +416,12 @@ namespace Deadeye
                 if (all == null || !(On || Lingering) || DeadeyeScript.Level < 3) continue;
                 Guns.Barrel(gun, out var muzzle, out var bdir);
                 string id = Guns.BulletId(gun);
-                Item found = null; float bestD = 2.5f;
+                bool spread = Guns.Pellets(gun);
+                int caught = 0;
                 foreach (var it in all)
                 {
-                    if (it == null || it == gun || it.mainHandler != null || it.physicBody == null || homing.ContainsKey(it)) continue;
+                    if (it == null || it == gun || it.mainHandler != null || it.physicBody == null || homing.ContainsKey(it) || it.data == null) continue;
                     if (claimed.TryGetValue(it, out var ct) && now - ct < 1f) continue;
-                    if (it.data == null) continue;
                     if (id != null) { if (it.data.id != id) continue; }
                     else
                     {
@@ -423,20 +429,24 @@ namespace Deadeye
                         if (n.Contains("casing") || n.Contains("shell")) continue;
                         if (it.physicBody.velocity.sqrMagnitude < 225f) continue;
                     }
-                    float d = Vector3.Distance(it.transform.position, muzzle);
-                    if (d < bestD) { bestD = d; found = it; }
+                    if (Vector3.Distance(it.transform.position, muzzle) > 2.5f) continue;
+                    claimed[it] = now;
+                    if (!pullMark.TryGetValue(gun, out var s) || s == null || s.consumed)
+                    {
+                        s = NextMark(it.transform.position, bdir);
+                        if (s == null) continue;
+                        pullMark[gun] = s;
+                    }
+                    float sp = Mathf.Max(it.physicBody.velocity.magnitude, 60f);
+                    Guns.Learn(gun, it, it.physicBody.velocity.magnitude);
+                    Steer(it, s, Mathf.Max(sp, Guns.Speed(gun)), spread);
+                    caught++;
+                    if (!spread) break;
                 }
-                if (found == null) continue;
-                shotDone.Add(gun);
-                claimed[found] = now;
-                var s = NextMark(found.transform.position, bdir);
-                if (s == null) continue;
-                float sp = Mathf.Max(found.physicBody.velocity.magnitude, 60f);
-                Guns.Learn(gun, found, found.physicBody.velocity.magnitude);
-                Steer(found, s, Mathf.Max(sp, Guns.Speed(gun)));
+                if (caught > 0 && !spread) shotDone.Add(gun);
             }
-            foreach (var g in shotDone) Guns.shotAt.Remove(g);
-            if (claimed.Count > 128) claimed.Clear();
+            foreach (var g in shotDone) { Guns.shotAt.Remove(g); pullMark.Remove(g); }
+            if (claimed.Count > 256) claimed.Clear();
         }
 
         static Spot NextMark(Vector3 from, Vector3 dir)
@@ -454,9 +464,10 @@ namespace Deadeye
             return best ?? first;
         }
 
-        static void Steer(Item b, Spot s, float speed)
+        static void Steer(Item b, Spot s, float speed, bool shared = false)
         {
-            s.homing = b; homing[b] = s; homingSince[b] = Time.unscaledTime; bulletSpeed[b] = speed;
+            if (!shared || s.homing == null) s.homing = b;
+            homing[b] = s; homingSince[b] = Time.unscaledTime; bulletSpeed[b] = speed;
             Guns.Ours(b);
             var rb = b.physicBody.rigidBody;
             if (rb != null) { Vector3 dir = (s.anchor - rb.worldCenterOfMass).normalized; rb.velocity = dir * speed; }

@@ -7,7 +7,7 @@
   "category": "Gunslingers",
   "localizationId": null,
   "title": "2Posse",
-  "description": "A posse rides in: three guns, then three more.",
+  "description": "A posse rides in: three guns, then three more, one of them with a coach gun.",
   "loopBehavior": "NoLoop",
   "totalMaxAlive": 3,
   "alwaysAvailable": false,
@@ -63,8 +63,29 @@
       "overrideMaxMeleeCount": 2,
       "groupHealthMultiplier": 1.0,
       "minMaxCount": {
-        "x": 3,
-        "y": 3
+        "x": 2,
+        "y": 2
+      },
+      "spawnPointIndex": -1,
+      "prereqGroupIndex": 0,
+      "prereqMaxRemainingAlive": 1
+    },
+    {
+      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+      "reference": "Table",
+      "referenceID": "ScavengerAlertMelee",
+      "overrideFaction": false,
+      "factionID": 0,
+      "overrideContainer": true,
+      "overrideContainerID": "DeadeyeGunslingerCoach",
+      "overrideBrain": true,
+      "overrideBrainID": "BrainVYRifle",
+      "overrideMaxMelee": false,
+      "overrideMaxMeleeCount": 2,
+      "groupHealthMultiplier": 1.0,
+      "minMaxCount": {
+        "x": 1,
+        "y": 1
       },
       "spawnPointIndex": -1,
       "prereqGroupIndex": 0,

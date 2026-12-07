@@ -79,7 +79,7 @@ namespace Deadeye
         static Transform Spawner(Item gun)
         {
             if (spawners.TryGetValue(gun, out var t)) return t;
-            t = null; string id = null;
+            t = null; string id = null; int best = -1;
             foreach (var mb in gun.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (mb == null || mb.GetType().Name != "ItemSpawner") continue;
@@ -87,15 +87,18 @@ namespace Deadeye
                 string sid = ty.GetField("itemId")?.GetValue(mb) as string ?? ty.GetProperty("itemId")?.GetValue(mb) as string;
                 if (string.IsNullOrEmpty(sid)) continue;
                 string low = sid.ToLowerInvariant();
-                if (Has(low, notBullet) && !low.Contains("fire") && !low.Contains("bullet")) continue;
-                t = mb.transform; id = sid;
-                if (low.Contains("fire") || low.Contains("bullet") || low.Contains("shot")) break;
+                if (low.Contains("casing") || low.Contains("shell") || low.Contains("loader") || low.Contains("pouch") || low.Contains("mag")) continue;   // what's ejected, not fired
+                int score = low.Contains("pellet") || low.Contains("bullet") ? 3 : low.EndsWith("_fire") || low.Contains("shot") ? 2 : low.Contains("fire") ? 1 : 0;
+                if (score > best) { best = score; t = mb.transform; id = sid; }
             }
             spawners[gun] = t;
             if (id != null) { bulletIds[gun] = id; DeadeyeScript.Log($"{gun.data?.id} fires '{id}'"); }
             if (spawners.Count > 64) { spawners.Clear(); bulletIds.Clear(); }
             return t;
         }
+
+        /// A shotgun fires a spread of pellets per pull.
+        internal static bool Pellets(Item gun) { var id = BulletId(gun); return id != null && id.ToLowerInvariant().Contains("pellet"); }
 
         /// The item id this gun fires (from its bullet spawner, or learned from a bullet we caught). Null for ray guns.
         internal static string BulletId(Item gun)

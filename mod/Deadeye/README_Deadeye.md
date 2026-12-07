@@ -1,4 +1,4 @@
-# Deadeye 0.10.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.12.0 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
@@ -28,5 +28,6 @@ Anything you hit with while time is slowed hits like it would at normal speed (t
 World (Blackout, Old Western, Crimson Noir, Day for Night, Night Vision, Bleach Bypass, Noir, Desert Heat, Teal & Orange, Cold Steel), Enemy glow, Lethal spots, Injury spots, Zone look, Marks, Dark edges, Heartbeat.
 
 ## Gunslinger waves
-Wave book > **Gunslingers**: Showdown (one on one), Posse, Outlaws (endless) and The Sheriff. Gunslingers wear western clothes and carry a revolver on the hip: they draw and shoot it.
-Needs **Colt Police 38 Special** and **VYFireableNPC jsons** (both by vyvince1997). Without the Colt they carry daggers.
+Wave book > **Gunslingers**: Showdown (one on one), Posse, Outlaws (endless), The Sheriff and Scattergun. Gunslingers wear western clothes and carry a revolver on the hip or a coach gun, double-barrel or sawed-off on the back: they draw and shoot.
+Needs **Colt Police 38 Special**, **Shotgun Pack** and **VYFireableNPC jsons** (all by vyvince1997). Without the Colt they carry daggers; without the Shotgun Pack the shotgunners carry short swords.
+In Deadeye, every pellet of a shotgun blast curves onto your mark.

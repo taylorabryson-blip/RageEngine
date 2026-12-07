@@ -88,24 +88,38 @@ outfits = {
                           worn("ApparelOfficerHandR", "de0b0023"), worn("ApparelOfficerHandL", "de0b0024"),
                           wornT("HairsSoldier", "de0b0025"), wornT("BeardsSoldier", "de0b0026")],
 }
+# shotgunners: same western clothes, a shotgun on the back (swapped in at load time from vyvince1997's Shotgun Pack),
+# a short sword as the fallback when the pack isn't installed
+SHOTGUN_SLOT = "de0b0002"
+for gun in ("Coach", "Double", "SawOff"):
+    outfits["DeadeyeGunslinger" + gun] = outfits["DeadeyeGunslinger"]
+def gear(cid):
+    if cid in ("DeadeyeGunslingerCoach", "DeadeyeGunslingerDouble", "DeadeyeGunslingerSawOff"):
+        return [hip("SwordShortCommon", SHOTGUN_SLOT, "BackRight")]
+    return [hip("DaggerCommon", GUN_SLOT)]
 for cid, clothes in outfits.items():
     save('Containers/Container_%s.json' % cid, {"$type": "ThunderRoad.ContainerData, ThunderRoad", "id": cid, "sensitiveContent": "None",
          "sensitiveFilterBehaviour": "Discard", "version": 1, "groupPath": "Deadeye/Gunslingers", "displayName": cid, "description": "Deadeye gunslinger",
-         "containerContents": [hip("DaggerCommon", GUN_SLOT)] + clothes})
+         "containerContents": gear(cid) + clothes})
 
-def group(table, n, container, prereq=-1, left=0):
+def group(table, n, container, prereq=-1, left=0, brain="BrainVYPistols"):
     return {"$type": "ThunderRoad.WaveData+Group, ThunderRoad", "reference": "Table", "referenceID": table, "overrideFaction": False, "factionID": 0,
-            "overrideContainer": True, "overrideContainerID": container, "overrideBrain": True, "overrideBrainID": "BrainVYPistols",
+            "overrideContainer": True, "overrideContainerID": container, "overrideBrain": True, "overrideBrainID": brain,
             "overrideMaxMelee": False, "overrideMaxMeleeCount": 2, "groupHealthMultiplier": 1.0, "minMaxCount": {"x": n[0], "y": n[1]},
             "spawnPointIndex": -1, "prereqGroupIndex": prereq, "prereqMaxRemainingAlive": left}
 SELECTORS = ["DeadeyeWestern", "Arena", "Ruins", "Market", "Canyon", "Citadel"]
 waves = [
     ("Deadeye_Showdown", "1Showdown", "High noon. One gunslinger, one of you.", "NoLoop", 1,
      [group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer")]),
-    ("Deadeye_Posse", "2Posse", "A posse rides in: three guns, then three more.", "NoLoop", 3,
-     [group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger"), group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger", 0, 1)]),
-    ("Deadeye_Outlaws", "3Outlaws", "Outlaws keep coming. Never more than four at once.", "Loop", 4,
-     [group("ScavengerAlertMelee", (4, 4), "DeadeyeGunslinger"), group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 2)]),
+    ("Deadeye_Posse", "2Posse", "A posse rides in: three guns, then three more, one of them with a coach gun.", "NoLoop", 3,
+     [group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger"), group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslinger", 0, 1),
+      group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerCoach", 0, 1, "BrainVYRifle")]),
+    ("Deadeye_Outlaws", "3Outlaws", "Outlaws keep coming: revolvers and shotguns. Never more than four at once.", "Loop", 4,
+     [group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger"), group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerDouble", -1, 0, "BrainVYRifle"),
+      group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 2), group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerSawOff", 0, 2, "BrainVYRifle")]),
+    ("Deadeye_Scattergun", "5Scattergun", "A gang of shotgunners. Get close or get Deadeye.", "NoLoop", 3,
+     [group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslingerCoach", -1, 0, "BrainVYRifle"), group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslingerDouble", 0, 1, "BrainVYRifle"),
+      group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslingerSawOff", 1, 1, "BrainVYRifle")]),
     ("Deadeye_Sheriff", "4The Sheriff", "His deputies first. Then the sheriff himself.", "NoLoop", 4,
      [group("SoldierAlertMelee", (4, 4), "DeadeyeGunslingerOfficer"), group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 0)]),
 ]
@@ -116,3 +130,20 @@ for wid, title, desc, loop, maxAlive, groups in waves:
          "factions": [{"$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad", "factionID": 4, "factionHealthMultiplier": 1.0, "factionMaxAlive": maxAlive}],
          "groups": groups, "groupPath": "Sandbox"})
 print("waves ok")
+
+# ---------------------------------------------------------------- Gunslinger outfit items (the meshes/wardrobes come from the Unity build)
+OUTFIT = [("Torso", "ApparelCivilianChest", "Gunslinger Shirt & Vest", "A linen shirt with rolled sleeves, a worn suede vest and a red bandana.", "Clothes"),
+          ("Legs", "ApparelCivilianLegs", "Gunslinger Trousers & Gun Belt", "Work trousers under a gun belt with a star buckle and a holster on the right hip.", "Clothes"),
+          ("Feet", "ApparelCivilianBoots", "Gunslinger Boots", "Pointed-toe riding boots.", "Leather"),
+          ("Head", "BaronHat", "Gunslinger Hat", "A creased cattleman hat with a curled brim.", "Leather")]
+for part, base, name, desc, cat in OUTFIT:
+    d = load('base_wardrobe_%s.json' % base)
+    d.update({"id": "DeadeyeGunslinger" + part, "localizationId": None, "displayName": name, "description": desc, "author": "Deadeye",
+              "groupPath": "Deadeye/Gunslinger", "category": cat, "prefabAddress": "Deadeye.Item.Gunslinger." + part, "iconAddress": None, "value": 60.0, "tier": 1})
+    for m in d["modules"]:
+        if m.get("$type", "").startswith("ThunderRoad.ItemModuleWardrobe"):
+            m["wardrobes"] = [{"$type": "ThunderRoad.ItemModuleWardrobe+CreatureWardrobe, ThunderRoad", "creatureName": w,
+                               "wardrobeDataAddress": "Deadeye.Wardrobe.%s.Gunslinger.%s" % (w, part), "runtimeBlendshapeActivators": None} for w in ("HumanMale", "HumanFemale")]
+            m["isMetal"] = False
+    save('Items/Item_Wardrobe_DeadeyeGunslinger%s.json' % part, d)
+print("outfit items ok")

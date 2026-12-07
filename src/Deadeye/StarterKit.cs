@@ -2,6 +2,7 @@
 // The game mode isn't overwritten: the choice is added to its list at runtime, so other mods and game updates are left alone.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using ThunderRoad;
 
@@ -83,13 +84,17 @@ namespace Deadeye
         }
 
         // Gunslinger NPCs: their hip slot holds a dagger in the JSON; with the Colt installed it becomes the Colt.
-        const string GunSlot = "de0b0001";
+        const string GunSlot = "de0b0001", ShotgunSlot = "de0b0002";
+        // vyvince1997's Shotgun Pack item ids, per gunslinger loadout
+        static readonly Dictionary<string, string> Shotguns = new Dictionary<string, string>
+        { { "DeadeyeGunslingerCoach", "CoachGun" }, { "DeadeyeGunslingerDouble", "DoubleBarrelShotgun" }, { "DeadeyeGunslingerSawOff", "SawOffShotgun" } };
         static void ArmGunslingers()
         {
-            ItemData gun = null;
+            ItemData colt = null;
+            var byId = new Dictionary<string, ItemData>();
             var items = Catalog.GetDataList(Category.Item);
-            if (items != null) foreach (var d in items) if (d is ItemData it && Prefab(it) == ColtPrefab) { gun = it; break; }
-            if (gun == null) { DeadeyeScript.Log("gunslingers: Colt not installed, they carry daggers"); return; }
+            if (items != null) foreach (var d in items) if (d is ItemData it) { if (Prefab(it) == ColtPrefab) colt = it; if (it.id != null) byId[it.id] = it; }
+            if (colt == null) DeadeyeScript.Log("gunslingers: Colt not installed, they carry daggers");
             var cons = Catalog.GetDataList(Category.Container);
             if (cons == null) return;
             int n = 0;
@@ -101,7 +106,11 @@ namespace Deadeye
                 {
                     if (x == null) continue;
                     var t = x.GetType();
-                    if ((t.GetField("mergeKey")?.GetValue(x) as string) != GunSlot) continue;
+                    string key = t.GetField("mergeKey")?.GetValue(x) as string;
+                    ItemData gun = null;
+                    if (key == GunSlot) gun = colt;
+                    else if (key == ShotgunSlot && Shotguns.TryGetValue(c.id, out var sid)) byId.TryGetValue(sid, out gun);
+                    if (gun == null) continue;
                     Set(t, x, "referenceID", gun.id);
                     for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
                         foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
@@ -109,7 +118,7 @@ namespace Deadeye
                     n++;
                 }
             }
-            DeadeyeScript.Log($"gunslingers: {n} armed with {gun.id}");
+            DeadeyeScript.Log($"gunslingers: {n} guns handed out" + (byId.ContainsKey("CoachGun") ? "" : " (Shotgun Pack not installed: shotgunners carry short swords)"));
         }
 
         static string Prefab(ItemData it)
