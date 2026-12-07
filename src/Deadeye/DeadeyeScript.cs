@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.9.1";
+        public const string Version = "0.9.2";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;

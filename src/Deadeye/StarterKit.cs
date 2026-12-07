@@ -1,4 +1,4 @@
-// Deadeye - adds a "Deadeye" choice to Crystal Hunt's starting kits (Deadeye crystal + throwing daggers).
+// Deadeye - adds a "Deadeye" choice to Crystal Hunt's starting kits (Deadeye crystal + throwing daggers, plus the Colt Police .38 when that mod is installed).
 // The game mode isn't overwritten: the choice is added to its list at runtime, so other mods and game updates are left alone.
 using System;
 using System.Collections;
@@ -20,10 +20,12 @@ namespace Deadeye
             var list = Catalog.GetDataList((Category)gmCat);
             if (list == null || list.Count == 0) return;                     // catalog not ready yet; try again later
             done = true;
-            bool have = false;
+            CatalogData kit = null;
             var cons = Catalog.GetDataList(Category.Container);
-            if (cons != null) foreach (var x in cons) if (x != null && x.id == ContainerId) { have = true; break; }
-            if (!have) { DeadeyeScript.Log("starter kit container not loaded"); return; }
+            if (cons != null) foreach (var x in cons) if (x != null && x.id == ContainerId) { kit = x; break; }
+            if (kit == null) { DeadeyeScript.Log("starter kit container not loaded"); return; }
+            bool colt = false;
+            try { colt = AddColt(kit); } catch (Exception e) { DeadeyeScript.Log("starter kit revolver: " + e.Message); }
             foreach (var d in list)
             {
                 if (d == null || d.id != "CrystalHunt") continue;
@@ -38,12 +40,70 @@ namespace Deadeye
                 Set(t, mine, "titleTextID", null);
                 Set(t, mine, "titleText", "Deadeye");
                 Set(t, mine, "descriptionTextID", null);
-                Set(t, mine, "descriptionText", "Start with the Deadeye crystal core and a pouch of throwing daggers. Slow the world, mark your targets, let them fly.");
+                Set(t, mine, "descriptionText", colt
+                    ? "Start with the Deadeye crystal core, a Colt Police .38 Special with speed loaders, and a pouch of throwing daggers. Slow the world, mark your targets, let them fly."
+                    : "Start with the Deadeye crystal core and a pouch of throwing daggers. Slow the world, mark your targets, let them fly.");
                 starts.Add(mine);
                 DeadeyeScript.Log("added the Deadeye starting kit to Crystal Hunt");
                 return;
             }
         }
+        // The Colt Police .38 Special (vyvince1997's mod) is found by its prefab address, so its item id doesn't matter.
+        // Without that mod installed nothing is added and the kit stays crystal + daggers.
+        const string ColtPrefab = "vy.ColtPolice", LoaderPrefab = "vy.ColtPolice_LoaderPouch", AmmoPrefab = "vy.ColtPolice_AmmoPouch";
+
+        static bool AddColt(CatalogData kit)
+        {
+            ItemData gun = null, pouch = null, ammo = null;
+            var items = Catalog.GetDataList(Category.Item);
+            if (items == null) return false;
+            foreach (var d in items)
+            {
+                if (!(d is ItemData it)) continue;
+                string a = Prefab(it);
+                if (a == ColtPrefab) gun = it; else if (a == LoaderPrefab) pouch = it; else if (a == AmmoPrefab) ammo = it;
+            }
+            if (gun == null) { DeadeyeScript.Log("starter kit: Colt Police .38 not installed, kit stays crystal + daggers"); return false; }
+            if (!(kit.GetType().GetField("containerContents")?.GetValue(kit) is IList contents)) return false;
+            object template = null;
+            foreach (var c in contents)
+            {
+                if (c == null) continue;
+                var r = c.GetType().GetField("referenceID")?.GetValue(c) as string;
+                if (r == gun.id) return true;                                     // already added
+                if (r == "DaggerQuiver") template = c;
+            }
+            if (template == null) return false;
+            Add(contents, template, gun, "de0a0003");
+            if (pouch != null || ammo != null) Add(contents, template, pouch ?? ammo, "de0a0004");
+            var extra = pouch ?? ammo;
+            DeadeyeScript.Log("starter kit: added " + gun.id + (extra == null ? "" : " + " + extra.id));
+            return true;
+        }
+
+        static string Prefab(ItemData it)
+        {
+            var t = it.GetType();
+            var f = t.GetField("prefabAddress", BindingFlags.Public | BindingFlags.Instance);
+            if (f != null) return f.GetValue(it) as string;
+            var p = t.GetProperty("prefabAddress", BindingFlags.Public | BindingFlags.Instance);
+            return p?.GetValue(it) as string;
+        }
+
+        static void Add(IList contents, object template, ItemData data, string key)
+        {
+            var clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
+            var t = clone.GetType();
+            Set(t, clone, "referenceID", data.id);
+            Set(t, clone, "mergeKey", key);
+            Set(t, clone, "quantity", 1);
+            // point any cached item reference at the new item (fields or properties typed ItemData)
+            for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
+                foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                    if (fi.FieldType.IsAssignableFrom(typeof(ItemData)) && fi.FieldType != typeof(object)) fi.SetValue(clone, data);
+            contents.Add(clone);
+        }
+
         static void Set(Type t, object o, string field, object v) { var f = t.GetField(field); if (f != null) f.SetValue(o, v); }
     }
 }

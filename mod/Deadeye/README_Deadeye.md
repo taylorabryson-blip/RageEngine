@@ -7,7 +7,7 @@ Red Dead style Deadeye, with its own crystal and skill tree.
 - If the tree can't load, everything is on, so the mod still works.
 
 ## Crystal Hunt
-New run: pick the **Deadeye** starting kit for the Deadeye crystal core, a pouch of throwing daggers and 6 throwing daggers.
+New run: pick the **Deadeye** starting kit for the Deadeye crystal core, a pouch of throwing daggers and 6 throwing daggers. With the **Colt Police .38 Special** mod (by vyvince1997) installed, the kit also gives you the revolver and its speed-loader pouch.
 
 ## Skills
 - **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core: turn your hand over and it's on the back of it.
