@@ -425,12 +425,13 @@ namespace Nihil
         {
             readonly Layer dark = new Layer("Tether", Blend.Alpha, false, Void);
             readonly Layer stat = new Layer("TetherStatic", Blend.Alpha, false, Static);
-            internal Vector3 from, to; internal float strength; internal bool on = true;
+            internal Vector3 from, to; internal float strength; internal bool on = true, pale;
             float t;
             internal override void Late(float dt, Camera cam)
             {
                 dark.Clear(); stat.Clear();
                 if (!on) { dead = true; return; }
+                dark.color = pale ? new Color(0.82f, 0.82f, 0.85f, 0.75f) : Void;     // a stolen spell flows pale; everything else is black
                 t += dt * (1.5f + strength * 3f);
                 var d = to - from; float len = d.magnitude; if (len < 0.05f) { dark.Build(cam, 0); stat.Build(cam, 0); return; }
                 int n = Mathf.Clamp((int)(len * 8f), 4, 30);

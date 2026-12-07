@@ -1,4 +1,4 @@
-# Nihil Force 0.4
+# Nihil Force 0.5
 
 Get the **Nihil Crystal Core** (black): item book > Crystals in Sandbox, or the **Nihil Force** starting kit in Crystal Hunt. Absorb it and **Nihil Force** is in your spell wheel.
 
@@ -7,7 +7,8 @@ Charge it, then:
 ## Either hand
 | Move | What happens |
 |---|---|
-| Hold it still near someone | The darkness pulls them in; at your hand they turn to ash |
+| Hold it still toward someone | The darkness pulls them in and holds them floating in front of you; let go and they drop. If they're charging a spell, it's torn out of their hands first and their focus flows into yours |
+| Hold it open toward an incoming spell or thrown weapon | It's eaten in your hand (and gives you focus) |
 | Hold it on one of your risen | They're pulled into your hand and stored in your pool |
 | Palm to your eyes | Void Sight on/off: bodies through walls, danger pulses white |
 
@@ -29,7 +30,12 @@ Charge it, then:
 | Right | Whoever you look at turns to dust |
 | Down | Shadow Step: sink into the floor and come out where you're looking |
 
-## Both hands (charge both, bring them together)
+## Both hands
+| Move | What happens |
+|---|---|
+| Charge both, yank them back toward you | Whoever you look at is dragged violently to your feet |
+
+## Both hands merged (charge both, bring them together)
 | Move | What happens |
 |---|---|
 | Slam down: Domain | A black sea opens around you; enemies sink into it and are gone |

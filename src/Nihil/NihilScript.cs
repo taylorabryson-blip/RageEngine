@@ -15,7 +15,7 @@ namespace Nihil
 {
     public sealed partial class NihilScript : ThunderScript
     {
-        public const string Version = "0.4.1";
+        public const string Version = "0.5.0";
         public const string SpellId = "Nihil";
         internal static NihilScript instance;
         internal static string modFolder;
@@ -207,7 +207,7 @@ namespace Nihil
         /// Both hands charged and brought together: the darkness merges, and the two-hand moves are live.
         internal static bool Merged;
         internal static readonly HandState both = new HandState { side = Side.Right };
-        static float mergeTime;
+        static float mergeTime, yankCool;
 
         static void TickHands()
         {
@@ -240,6 +240,12 @@ namespace Nihil
             {
                 if (gl != Gesture.None) { Log($"left hand: {gl}"); Powers.Do(gl, left, head); }
                 if (gr != Gesture.None) { Log($"right hand: {gr}"); Powers.Do(gr, right, head); }
+            }
+            // both hands charged and yanked back toward you at once: drag whoever you look at to your feet
+            if (left.casting && right.casting && Time.unscaledTime > yankCool)
+            {
+                var back = -Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+                if (Vector3.Dot(left.vel, back) > 1.8f && Vector3.Dot(right.vel, back) > 1.8f) { yankCool = Time.unscaledTime + 1f; Guard("yank", () => Powers.Yank(head)); }
             }
             float ch = Mathf.Max(left.casting ? left.charge : 0f, right.casting ? right.charge : 0f);
             Sfx.Hum(ch, Mathf.Max(Powers.PullStrength(left), Powers.PullStrength(right)));
