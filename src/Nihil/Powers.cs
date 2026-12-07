@@ -2,8 +2,9 @@
 //  - Rise: the dead get up as a brand-new body (clean health, clean brain, your side) and go straight for your enemies.
 //  - The pool: pull one of your risen into your hand and it's stored. Swipe up with no body in front of you to call it back.
 //  - Wounds are remembered while NPCs live, so the risen burn with black flame exactly where they were hurt.
-// Everything the mod changes on a creature (tint, colors, colliders) is put back before it goes back to the game's pool,
-// so no other NPC ever spawns black or broken.
+// Nihil never touches a creature's materials or renderers (0.5.1: the old dust tint did, and broke NPC textures game-wide).
+// What it does change (colors through the game's own color system, colliders) is put back before the body goes back to
+// the game's pool, so no other NPC ever spawns black or broken.
 using System.Collections.Generic;
 using ThunderRoad;
 using UnityEngine;
@@ -500,9 +501,8 @@ namespace Nihil
             NihilScript.Haptic(hs, 0.7f);
         }
 
-        sealed class Dis { public float t; public Vector3 suck; public bool toward, quiet; public List<Renderer> rends = new List<Renderer>(); }
+        sealed class Dis { public float t; public Vector3 suck; public bool toward, quiet; public Dictionary<Creature.ColorModifier, Color> colors; }
         static readonly Dictionary<Creature, Dis> dissolving = new Dictionary<Creature, Dis>();
-        static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
 
         internal static void Dissolve(Creature c, Vector3 suck, bool toward, bool quiet = false)
         {
@@ -512,8 +512,15 @@ namespace Nihil
             dustLater.Remove(c);
             NihilScript.Guard("dust.kill", () => { if (!c.isKilled) c.Kill(); });
             var d = new Dis { suck = suck, toward = toward, quiet = quiet };
-            // only the body's own renderers: never held or holstered items (they go back to the world afterwards)
-            NihilScript.Guard("dust.rend", () => { foreach (var rd in c.GetComponentsInChildren<Renderer>()) if (rd != null && rd.GetComponentInParent<Item>() == null) d.rends.Add(rd); });
+            // the body goes dark through the game's own color system (skin, hair, eyes), never by touching its materials or
+            // renderers, and the original colors are put back before the game reuses the body
+            d.colors = Colors(c);
+            NihilScript.Guard("dust.dark", () =>
+            {
+                var dark = new Color(0.02f, 0.02f, 0.022f);
+                foreach (var m in new[] { Creature.ColorModifier.Hair, Creature.ColorModifier.HairSecondary, Creature.ColorModifier.EyesIris, Creature.ColorModifier.EyesSclera }) NihilScript.Guard("dust.dark." + m, () => c.SetColor(dark, m, false));
+                c.SetColor(dark, Creature.ColorModifier.Skin, true);
+            });
             dissolving[c] = d;
             if (burning.TryGetValue(c, out var b)) { foreach (var f in b.flames) f.Stop(); burning.Remove(c); }
             if (!quiet) Sfx.PlayAt("NF_Dust", Center(c), 1f);
@@ -525,7 +532,8 @@ namespace Nihil
             if (c == null) return;
             if (r == null) risen.TryGetValue(c, out r);
             if (r?.original != null) NihilScript.Guard("restore.colors", () => { foreach (var kv in r.original) c.SetColor(kv.Value, kv.Key, false); c.SetColor(r.original.ContainsKey(Creature.ColorModifier.Skin) ? r.original[Creature.ColorModifier.Skin] : Color.white, Creature.ColorModifier.Skin, true); });
-            if (dissolving.TryGetValue(c, out var d)) foreach (var rd in d.rends) if (rd != null) rd.SetPropertyBlock(null);
+            if (dissolving.TryGetValue(c, out var d) && d.colors != null)
+                NihilScript.Guard("restore.dust", () => { foreach (var kv in d.colors) c.SetColor(kv.Value, kv.Key, false); c.SetColor(d.colors.ContainsKey(Creature.ColorModifier.Skin) ? d.colors[Creature.ColorModifier.Skin] : Color.white, Creature.ColorModifier.Skin, true); });
             Moves.RestoreBody(c);
         }
 
@@ -566,13 +574,6 @@ namespace Nihil
             foreach (var kv in dissolving)
             {
                 var d = kv.Value; d.t += dt;
-                float k = Mathf.Clamp01(d.t / 0.55f);
-                var col = Color.Lerp(Color.white, Fx.Void, k);
-                foreach (var r in d.rends)
-                {
-                    if (r == null) continue;
-                    r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", col); mpb.SetColor("_Color", col); r.SetPropertyBlock(mpb);
-                }
                 if (d.t >= 0.55f) (gone ??= new List<Creature>()).Add(kv.Key);
             }
             if (gone != null) foreach (var c in gone)
