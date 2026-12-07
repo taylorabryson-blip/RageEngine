@@ -6,6 +6,7 @@
 - **Bullet reactions:** a shot leg gives under him, a shot arm can drop its weapon, a body shot doubles him over clutching the wound, and a lung shot has him coughing blood.
 - **Real bleeding:** every cut, stab and bullet hole bleeds, and bleeding drains his health. Wounds stack up to 1x bleeding.
 - **Arteries:** opening an artery (side of the neck, inside of the thigh, inside of the upper arm, the wrist, behind the knee) lets bleeding climb to 5x. It pumps out in spurts with his heartbeat and won't close by itself.
+- **A smaller wave book:** Rage Engine's waves are down to four. **Endless** keeps them coming three at a time, forever. **1v1** is you and one man at a time. **Gunslingers** are outlaws with guns. **Super Soldiers** each come with a serum already in their veins.
 
 ## 0.62
 - **New wave: Gunslingers.** Outlaws with guns, in three rounds of 2, 3 and 4. Every man carries a gun from your game, mostly sidearms, mod guns included. They keep their distance, take aim and fire, so close the gap or take cover.
