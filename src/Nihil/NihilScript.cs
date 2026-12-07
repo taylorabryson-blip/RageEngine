@@ -15,7 +15,7 @@ namespace Nihil
 {
     public sealed partial class NihilScript : ThunderScript
     {
-        public const string Version = "0.4.0";
+        public const string Version = "0.4.1";
         public const string SpellId = "Nihil";
         internal static NihilScript instance;
         internal static string modFolder;
@@ -53,6 +53,7 @@ namespace Nihil
             Guard("events.unload", () => EventManager.onLevelUnload += OnLevelUnload);
             Guard("hook.existing", () => { if (Creature.allActive != null) foreach (var c in Creature.allActive) Powers.Hook(c); });
             Log($"Nihil Force {Version} enabled");
+            Guard("xray.check", () => { Fx.Mat(Fx.Blend.Alpha, true); Log("Void Sight sees through walls: " + (Fx.XrayThroughWalls ? "yes (UI shader)" : "fallback (drawn in front of your eyes)")); });
         }
 
         public override void ScriptDisable()

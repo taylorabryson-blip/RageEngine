@@ -94,6 +94,22 @@ namespace Nihil
         {
             string key = b + (xray ? "X" : "W");
             if (mats.TryGetValue(key, out var m) && m != null) return m;
+            if (xray)
+            {
+                // Seeing through walls needs a shader that can skip the depth test. URP's Unlit can't (its depth test is fixed),
+                // but the game's UI shader can: its depth test is a material setting. If it's missing, Layer.Build falls back to
+                // drawing the X-ray right in front of your eyes along the same line of sight.
+                var ui = Shader.Find("UI/Default");
+                if (ui != null && ui.isSupported)
+                {
+                    var mx = new Material(ui) { name = "Nihil_" + key, renderQueue = 4010 + (int)b };
+                    mx.SetFloat("unity_GUIZTestMode", (float)CompareFunction.Always);
+                    mx.mainTexture = Atlas();
+                    mats[key] = mx; XrayThroughWalls = true;
+                    return mx;
+                }
+                XrayThroughWalls = false;
+            }
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
             bool urp = sh != null && sh.isSupported;
             if (!urp) sh = Shader.Find("Sprites/Default") ?? Shader.Find("UI/Default");
@@ -119,6 +135,7 @@ namespace Nihil
             return m;
         }
 
+        internal static bool XrayThroughWalls;
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
         internal static void Tint(Renderer r, Color c) { r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb); }
 
@@ -152,14 +169,15 @@ namespace Nihil
             readonly GameObject go; readonly Mesh mesh; readonly MeshRenderer mr;
             internal readonly List<Q> quads = new List<Q>(64);
             readonly List<Vector3> v = new List<Vector3>(256); readonly List<Vector2> uv = new List<Vector2>(256); readonly List<int> tri = new List<int>(384);
-            internal Color color;
+            readonly List<Color32> vc = new List<Color32>(256);
+            internal Color color; readonly bool xray;
             internal Layer(string name, Blend b, bool xray, Color c)
             {
                 go = new GameObject("Nihil_" + name); go.transform.SetParent(Root, false);
                 mesh = new Mesh { name = "Nihil_" + name }; mesh.MarkDynamic();
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = Mat(b, xray);
+                mr.sharedMaterial = Mat(b, xray); this.xray = xray;
                 mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
                 color = c;
             }
@@ -167,12 +185,20 @@ namespace Nihil
             internal void Clear() => quads.Clear();
             internal void Build(Camera cam, float alpha)
             {
-                v.Clear(); uv.Clear(); tri.Clear();
+                v.Clear(); uv.Clear(); tri.Clear(); vc.Clear();
                 if (cam == null || quads.Count == 0 || alpha <= 0.001f) { mesh.Clear(); mr.enabled = false; return; }
                 mr.enabled = true;
                 Vector3 cr = cam.transform.right, cu = cam.transform.up, cp = cam.transform.position;
-                foreach (var q in quads)
+                bool project = xray && !XrayThroughWalls;
+                foreach (var q0 in quads)
                 {
+                    var q = q0;
+                    if (project)
+                    {
+                        // fallback X-ray: slide each quad toward the eye along its line of sight, shrunk to match
+                        var d = q.p - cp; float dist = d.magnitude;
+                        if (dist > 0.5f) { float k = 0.45f / dist; q.p = cp + d * k; q.w *= k; q.h *= k; }
+                    }
                     Vector3 ax, ay;
                     if (q.flat) { ax = q.orient * Vector3.right; ay = q.orient * Vector3.up; }
                     else if (q.along && q.dir.sqrMagnitude > 1e-6f)
@@ -187,8 +213,9 @@ namespace Nihil
                     uv.Add(new Vector2(q.uv.xMin, q.uv.yMin)); uv.Add(new Vector2(q.uv.xMax, q.uv.yMin));
                     uv.Add(new Vector2(q.uv.xMax, q.uv.yMax)); uv.Add(new Vector2(q.uv.xMin, q.uv.yMax));
                     tri.Add(i); tri.Add(i + 1); tri.Add(i + 2); tri.Add(i); tri.Add(i + 2); tri.Add(i + 3);
+                    for (int k = 0; k < 4; k++) vc.Add(new Color32(255, 255, 255, 255));
                 }
-                mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0, false);
+                mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(vc); mesh.SetTriangles(tri, 0, false);
                 mesh.bounds = new Bounds(cp, Vector3.one * 2000f);
                 var c2 = color; c2.a *= alpha; Tint(mr, c2);
             }

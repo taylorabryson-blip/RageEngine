@@ -1,6 +1,6 @@
 // Nihil Force - Void Sight (palm to your eyes while Nihil is charged; again to close it).
-// The world sinks into black, every body nearby shows through the walls, and danger pulses white:
-// rings on whoever is coming for you or anything flying at you, faster the closer it is, and a white beat across your view.
+// The world dims a little, every body nearby shows through the walls, and danger shows as soft slow white rings:
+// soft slow rings on whoever is coming for you or anything flying at you (no screen flashing).
 using System.Collections.Generic;
 using ThunderRoad;
 using UnityEngine;
@@ -27,12 +27,12 @@ namespace Nihil
         static void Make()
         {
             if (dim != null) return;
-            dim = new Fx.Sprite("SightDim", Fx.Blend.Alpha, true, new Color(0.0f, 0.0f, 0.0f, 0.6f));
+            dim = new Fx.Sprite("SightDim", Fx.Blend.Alpha, false, new Color(0.0f, 0.0f, 0.0f, 0.3f));
             pulse = new Fx.Sprite("SightPulse", Fx.Blend.Add, true, new Color(1f, 1f, 1f, 1f));
-            xEnemy = new Fx.Sprite("XEnemy", Fx.Blend.Add, true, new Color(0.55f, 0.55f, 0.57f, 1f));
-            xRisen = new Fx.Sprite("XRisen", Fx.Blend.Alpha, true, new Color(0f, 0f, 0f, 0.85f));
-            xDead = new Fx.Sprite("XDead", Fx.Blend.Add, true, new Color(0.14f, 0.14f, 0.15f, 1f));
-            for (int i = 0; i < 3; i++) rings[i] = new Fx.Sprite("Ring" + i, Fx.Blend.Add, true, new Color(1f, 1f, 1f, 1f - i * 0.33f));
+            xEnemy = new Fx.Sprite("XEnemy", Fx.Blend.Alpha, true, new Color(0.9f, 0.9f, 0.92f, 0.45f));
+            xRisen = new Fx.Sprite("XRisen", Fx.Blend.Alpha, true, new Color(0.12f, 0.12f, 0.13f, 0.6f));
+            xDead = new Fx.Sprite("XDead", Fx.Blend.Alpha, true, new Color(0.6f, 0.6f, 0.62f, 0.15f));
+            for (int i = 0; i < 3; i++) rings[i] = new Fx.Sprite("Ring" + i, Fx.Blend.Alpha, true, new Color(1f, 1f, 1f, 0.45f - i * 0.15f));
         }
 
         internal static void Tick()
@@ -76,9 +76,7 @@ namespace Nihil
             // the world goes dark, and beats white when danger is close
             var front = ct.position + ct.forward * 0.25f;
             dim.Begin(); dim.Add(new Fx.Q { p = front, w = 3f, h = 3f, uv = Fx.Cell(Fx.Block), flat = true, orient = ct.rotation }); dim.End(cam, fade);
-            float beatHz = Mathf.Lerp(0.8f, 2.6f, nearest);
-            float beat = nearest > 0f ? Mathf.Pow(Mathf.Max(0f, Mathf.Sin(now * beatHz * Mathf.PI * 2f)), 6f) : 0f;
-            pulse.Begin(); pulse.Add(new Fx.Q { p = front, w = 3f, h = 3f, uv = Fx.Cell(Fx.Halo), flat = true, orient = ct.rotation }); pulse.End(cam, fade * beat * 0.16f * (0.4f + nearest));
+            pulse.Begin(); pulse.End(cam, 0f);           // no screen flashing: danger shows only as soft rings on the threat
 
             // bodies through the walls
             xEnemy.Begin(); xRisen.Begin(); xDead.Begin();
@@ -107,9 +105,9 @@ namespace Nihil
             for (int i = 0; i < threats.Count; i++)
             {
                 var p = threats[i]; float d = Vector3.Distance(p, ct.position);
-                float period = Mathf.Lerp(0.35f, 1.2f, Mathf.Clamp01(d / 25f));
+                float period = Mathf.Lerp(1.4f, 2.4f, Mathf.Clamp01(d / 25f));
                 float k = Mathf.Repeat(now / period + i * 0.37f, 1f);
-                float size = Mathf.Lerp(0.3f, 1.9f, k) * Mathf.Clamp(d / 6f, 0.6f, 2.5f);
+                float size = Mathf.Lerp(0.5f, 1.3f, k) * Mathf.Clamp(d / 8f, 0.7f, 2f);
                 rings[Mathf.Min(2, (int)(k * 3f))].Add(new Fx.Q { p = p, w = size, h = size, uv = Fx.Cell(Fx.Ring) });
             }
             foreach (var r in rings) r.End(cam, fade);
