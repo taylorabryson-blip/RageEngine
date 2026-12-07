@@ -457,6 +457,7 @@ namespace RageEngine
             Guard("loadout", () => Loadout47(s, now));
             Guard("gunload60", () => GunLoadout60(s, now));
             Guard("gunner60", () => Gunner60(s, now));
+            Guard("brawl63", () => { HookPlayerFists(); Brawl63(s, now); });
             if (smart51) Guard("smart", () => Smart47(s, now));
             Guard("tick49", () => Tick49(s, now));
             Guard("tick50", () => Tick50(s, now));

@@ -1,5 +1,10 @@
 # Rage Engine changelog
 
+## 0.64
+- **NPCs fight with their fists and feet:** an NPC with nothing in his hands and no weapon nearby squares up and fights barehanded with quick jabs, hooks and crosses, real guards and counters. His punches and kicks land on you. The moment he gets a real weapon, he fights with that instead. (NPCs tab: "NPC fist fighting", on by default.)
+- **Maurer's punch and kick animations:** if you have Maurer's Punching and Kicking mod installed, unarmed NPCs use its punch and kick animations. Rage Engine doesn't need it, but uses it when it's there.
+- **Gunslingers is now Gunmen.**
+
 ## 0.63
 - **Real bullet holes:** a bullet leaves a small dark entry wound with a bruised, scraped rim, plus powder burns at close range. There's a hole in his clothes with blood soaking out around it. If the bullet goes through, there's a torn exit wound on the far side, with blood spraying out of it and onto the ground behind him. A shot that only skims him leaves a graze. Bullets don't dent heads anymore.
 - **New gore:** torn chunks of flesh (skin, fat and meat) and splinters of bone fly out of exit wounds. Head shots also throw skull and brain.

@@ -104,7 +104,7 @@ namespace RageEngine
         void TickFisticuffs(NpcState s)
         {
             var c = s.creature;
-            if (!fistFighting) { ReleaseGuard(s); DropPhantom(s); return; }
+            if (!fistFighting) { ReleaseGuard(s); if (!brawl63) DropPhantom(s); return; }   // 0.64: Brawl63 owns the fists now
             if (c.isKilled || s.fleeing || c.ragdoll == null || c.brain == null || c.brain.instance == null || !c.brain.instance.isActive)
             { ReleaseGuard(s); DropPhantom(s); return; }
             HookPlayerFists();
@@ -176,7 +176,7 @@ namespace RageEngine
             s.phantomAskedAt = Time.time;
             // 0.20 fix (game-breaking bug): never right after spawning (the NPC hasn't drawn its weapon yet), never
             // while a real weapon is in either hand
-            if (Time.time - s.trackedAt < 8f || RealWeapon(c, Side.Left) || RealWeapon(c, Side.Right)) return;
+            if (Time.time - s.trackedAt < 4f || RealWeapon(c, Side.Left) || RealWeapon(c, Side.Right)) return;
             if (phantomData == null)
                 phantomData = FindItem(d => d.type == ItemData.Type.Weapon && Contains(d.id, "dagger") && !Contains(d.id, "offhand") && !Contains(d.id, "throw"))
                               ?? FindItem(d => d.type == ItemData.Type.Weapon && Contains(d.id, "dagger"))
@@ -269,19 +269,23 @@ namespace RageEngine
             if (!modEnabled || hit == null || hit.sourceCollider == null || instance == null) return;
             Guard("fists", () =>
             {
-                var fist = hit.sourceCollider.GetComponentInParent<RagdollHand>();
-                if (fist == null || fist.creature == null || fist.creature.isPlayer || fist.creature.isKilled) return;
-                if (!instance.TryGet(fist.creature, out var s) || (s.phantom == null && s.punchPhase == 0 && Time.time > s.groundSwingUntil)) return;     // only barehanded fighters
+                var limb = hit.sourceCollider.GetComponentInParent<RagdollPart>();
+                var fist = limb as RagdollHand;
+                bool kick = fist == null && limb != null && Has(limb.type, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot);   // 0.64: kicks
+                var who = fist != null ? fist.creature : kick ? limb.ragdoll?.creature : null;
+                if (who == null || who.isPlayer || who.isKilled) return;
+                if (!instance.TryGet(who, out var s) || (s.phantom == null && s.punchPhase == 0 && Time.time > s.groundSwingUntil)) return;     // only barehanded fighters
+                if (kick && s.phantom == null) return;
                 float speed = hit.impactVelocity.magnitude;
                 if (speed < (s.punchPhase != 0 ? 1.2f : 2f) || Time.time < nextPlayerHit) return;
                 s.punchLanded = true; s.hitsLanded++;
                 nextPlayerHit = Time.time + 0.35f;
                 var pc = Player.local.creature;
-                float dmg = npcPunchDamage * Mathf.Clamp(speed / 4f, 0.6f, 1.5f) * (Has(part.type, RagdollPart.Type.Head) ? 1.3f : 1f);
+                float dmg = npcPunchDamage * Mathf.Clamp(speed / 4f, 0.6f, 1.5f) * (Has(part.type, RagdollPart.Type.Head) ? 1.3f : 1f) * (kick ? 1.4f : 1f);
                 Guard("player.damage", () => pc.Damage(dmg));
                 Sfx.PlayAt("NRE_Punch", hit.contactPoint, 1f);
                 Haptics.Pulse(Side.Left, 0.7f, 1); Haptics.Pulse(Side.Right, 0.7f, 1);
-                Log($"{fist.creature.name} punches you ({part.type}, {dmg:0.0} dmg)");
+                Log($"{who.name} {(kick ? "kicks" : "punches")} you ({part.type}, {dmg:0.0} dmg)");
             });
         }
 
