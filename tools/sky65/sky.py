@@ -120,7 +120,7 @@ dm=M(); dm.ring_strip([(np.sin(a)*9, np.cos(a)*14) for a in np.linspace(0,np.pi/
 write('RE_Sky_Dome',np.array(dm.V),dm.F,dm.UV)
 # 4b block tower with setbacks and a lit crown band (like the dark glass block in the photo)
 bk=M()
-def box(o,x0,y0,z0,x1,y1,z1,ts=0.06):
+def box(o,x0,y0,z0,x1,y1,z1,ts=0.1):
     for (a,b,c,d,ax) in [((x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),0),((x1,y0,z1),(x0,y0,z1),(x0,y1,z1),(x1,y1,z1),0),((x0,y0,z1),(x0,y0,z0),(x0,y1,z0),(x0,y1,z1),2),((x1,y0,z0),(x1,y0,z1),(x1,y1,z1),(x1,y1,z0),2),((x0,y1,z0),(x1,y1,z0),(x1,y1,z1),(x0,y1,z1),1)]:
         b0=len(o.V); o.V+=[a,b,c,d]
         w=abs((b[0]-a[0]) if ax!=2 else (b[2]-a[2])); h=abs(c[1]-b[1]) if ax!=1 else abs(z1-z0)
