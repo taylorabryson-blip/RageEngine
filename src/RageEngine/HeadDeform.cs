@@ -82,6 +82,67 @@ namespace RageEngine
             return done;
         }
 
+        /// 0.69 (test): punches a real hole through the body's skin and clothes along a bullet's path - the triangles
+        /// the bullet passes through are taken out of his own copy of the mesh. Returns how many renderers were cut.
+        public static int Hole(Creature c, Vector3 entry, Vector3 dir, float radius, float length)
+        {
+            if (c == null) return 0;
+            int done = 0;
+            if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
+            Vector3 a = entry - dir * 0.05f, b = entry + dir * length;
+            var baked = new Mesh();
+            foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (r == null || r.sharedMesh == null || !r.enabled) continue;
+                var swap = list.Find(x => x.r == r);
+                Mesh src = swap != null ? swap.copy : r.sharedMesh;
+                if (!src.isReadable) { if (!loggedUnreadable) { loggedUnreadable = true; RageEngineScript.Log($"mesh {src.name} is not readable - no hole"); } continue; }
+                if (!r.bounds.Intersects(new Bounds((a + b) * 0.5f, new Vector3(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y), Mathf.Abs(b.z - a.z)) + Vector3.one * radius * 2f))) continue;
+                r.BakeMesh(baked, true);
+                var bv = baked.vertices;
+                if (bv.Length != src.vertexCount) continue;
+                var m = r.transform.localToWorldMatrix;
+                Vector3 ab = b - a; float abl = ab.sqrMagnitude;
+                var hit = new bool[bv.Length]; int nh = 0;
+                float r2 = radius * radius;
+                for (int i = 0; i < bv.Length; i++)
+                {
+                    Vector3 w = m.MultiplyPoint3x4(bv[i]);
+                    float t = Mathf.Clamp01(Vector3.Dot(w - a, ab) / abl);
+                    // ragged edge: the radius wobbles around the hole
+                    float rr = r2 * (0.75f + 0.5f * Mathf.PerlinNoise(w.x * 140f, w.z * 140f + w.y * 70f));
+                    if ((a + ab * t - w).sqrMagnitude < rr) { hit[i] = true; nh++; }
+                }
+                if (nh == 0) continue;
+                if (swap == null)
+                {
+                    var copy = Object.Instantiate(r.sharedMesh);
+                    copy.name = r.sharedMesh.name + "_RageEngineHoles";
+                    swap = new Swap { r = r, original = r.sharedMesh, copy = copy };
+                    list.Add(swap);
+                    src = copy;
+                }
+                int cut = 0;
+                for (int sm = 0; sm < src.subMeshCount; sm++)
+                {
+                    var tris = src.GetTriangles(sm);
+                    var keep = new List<int>(tris.Length);
+                    for (int k = 0; k + 2 < tris.Length; k += 3)
+                    {
+                        int h = (hit[tris[k]] ? 1 : 0) + (hit[tris[k + 1]] ? 1 : 0) + (hit[tris[k + 2]] ? 1 : 0);
+                        if (h >= 2) { cut++; continue; }
+                        keep.Add(tris[k]); keep.Add(tris[k + 1]); keep.Add(tris[k + 2]);
+                    }
+                    if (keep.Count != tris.Length) src.SetTriangles(keep, sm, false);
+                }
+                if (cut == 0) continue;
+                r.sharedMesh = src;
+                done++;
+            }
+            Object.Destroy(baked);
+            return done;
+        }
+
         static float HeadWeight(BoneWeight b, int hi)
         {
             float w = 0f;

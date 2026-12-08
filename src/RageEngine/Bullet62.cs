@@ -99,6 +99,11 @@ namespace RageEngine
                 s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(exit), born = Time.time, heavy = true });
             }
 
+            // ---- 0.69 (test): a real hole in the mesh
+            { var g69 = PlayerGunItem65(); string gn69 = g69 != null ? (g69.data.id + " " + g69.data.displayName).ToLowerInvariant() : "";
+              bool big69 = g69 != null && (GunKind61(g69.data.id, g69.data.displayName) != 0 || gn69.Contains("shotgun"));
+              Guard("hole69", () => Hole69(s, part, p, dir, exit, through, big69)); }
+
             // ---- bleeding (an exit wound bleeds more)
             float bleed = head ? 0.3f : torso ? 0.4f : 0.25f;
             if (through) bleed *= 1.5f;

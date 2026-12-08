@@ -1,5 +1,8 @@
 # Rage Engine changelog
 
+## 0.69
+- **Real bullet holes (test):** bullets cut actual holes in an NPC's body and clothes along the bullet's path, lined with torn flesh inside. A through-and-through shot leaves a hole you can see right through. It's off by default while it's being tested: Gore → "Real bullet holes (test)".
+
 ## 0.68
 - **57 new gore pieces:** torn flesh chunks, bone splinters, tendons, muscle strips, blood vessels, skin flaps, fat and gristle.
 - **Tendons:** a cut-off limb leaves tendons, muscle strips and vessels hanging from the stump and from the limb. Decapitations leave them hanging from the neck.
