@@ -7,8 +7,8 @@
   "category": "0Rage",
   "localizationId": null,
   "title": "21v1",
-  "description": "Just you and him. Ten fighters, one at a time.",
-  "loopBehavior": "NoLoop",
+  "description": "Just you and him. One fighter at a time, forever - it keeps going until you fall.",
+  "loopBehavior": "LoopSeamless",
   "totalMaxAlive": 1,
   "alwaysAvailable": false,
   "waveSelectors": [

@@ -204,12 +204,21 @@ namespace RageEngine
         }
 
         /// Like ShoveBody but without marking them unbalanced (idle shifts, spacing, footwork).
+        /// 0.65: is there floor here (within a step or two down)? Shoves, dodges and backing off check it first.
+        internal static bool GroundAt65(Vector3 p)
+        {
+            if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 3f, ~0, QueryTriggerInteraction.Ignore))
+                return h.collider == null || h.collider.GetComponentInParent<Creature>() == null || Physics.Raycast(h.point - Vector3.up * 0.05f, Vector3.down, 2f, ~0, QueryTriggerInteraction.Ignore);
+            return false;
+        }
+
         static void ShoveBodyQuiet(NpcState s, Vector3 dir, float dv)
         {
             var c = s.creature;
             Vector3 flat = Vector3.ProjectOnPlane(dir, Vector3.up);
             if (flat.sqrMagnitude < 1e-4f || dv < 0.02f) return;
             flat.Normalize();
+            if (!GroundAt65(c.transform.position + flat * 1.1f)) return;                                    // 0.65: never off a ledge
             Guard("shove", () => { var pb = c.locomotion != null ? c.locomotion.physicBody : null; if (pb != null) pb.velocity += flat * Mathf.Min(dv, 2.4f); });
         }
     }

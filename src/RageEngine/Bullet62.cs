@@ -19,6 +19,10 @@ namespace RageEngine
     {
         const float BleedCap62 = 1f, ArteryCap62 = 5f;
 
+        [ModOptionCategory("Gore", 1), ModOptionOrder(30)]
+        [ModOption("Head shots blow heads off", "A head shot from a rifle, shotgun or big handgun takes the head off. A small handgun does it half the time, or when the shot kills.", defaultValueIndex = 1)]
+        public static bool headPop65 = true;
+
         // ================================================================== bullets
         void BulletWound62(NpcState s, CollisionInstance hit, RagdollPart part)
         {
@@ -54,6 +58,22 @@ namespace RageEngine
             Guard("bullet.mist", () => BloodAt62(p, -dir, part.transform));                                 // a little back-spatter at the hole
             if (s.woundSpots.Count >= 12) s.woundSpots.RemoveAt(0);
             s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(p), born = Time.time, heavy = true });
+
+            // ---- 0.65: a head shot with real force behind it takes the head off
+            if (head && headPop65)
+            {
+                var g = PlayerGunItem65();
+                int kind = g != null ? GunKind61(g.data.id, g.data.displayName) : 1;
+                string gn = g != null ? (g.data.id + " " + g.data.displayName).ToLowerInvariant() : "";
+                bool big = kind != 0 || gn.Contains("shotgun") || gn.Contains("magnum") || gn.Contains("deagle") || gn.Contains("desert eagle") || gn.Contains(".44") || gn.Contains("50");
+                if (big || Random.value < 0.5f || c.isKilled)
+                {
+                    HeadDeform.Block = false;
+                    Guard("bullet.headpop", () => HeadPop49(s, part, p, -dir));
+                    Log($"{WhoIs(s)}: HEAD SHOT OFF");
+                    return;
+                }
+            }
 
             // ---- through and through?
             bool through = false; Vector3 exit = p;

@@ -266,7 +266,7 @@ namespace RageEngine
                 var hand = Hand(c, side);
                 if (Random.value < 0.55f && hand != null && hand.grabbedHandle == null && HandUsable(s, side) && Item.allActive != null)
                 {
-                    Item best = null; float bd = 1.5f * 1.5f;
+                    Item best = null; float bd = 0.95f * 0.95f;
                     foreach (var it in Item.allActive)
                     {
                         if (it == null || it.data == null || it.data.type != ItemData.Type.Weapon || it.IsHanded() || it.holder != null || it.isTelekinesisGrabbed || it.physicBody == null || it.data.id == null || it.data.id.StartsWith("RE_")) continue;
@@ -311,13 +311,11 @@ namespace RageEngine
             Vector3 grip = handle.transform.position;
             Vector3 flat = Vector3.ProjectOnPlane(grip - c.transform.position, Vector3.up);
             // a step in if it's a little out of reach, and turn to face it
-            if (flat.magnitude > 0.7f && now >= s.pickupStep61) { s.pickupStep61 = now + 0.45f; ShoveBodyQuiet(s, flat.normalized, 0.55f); }
             if (flat.sqrMagnitude > 0.01f) c.transform.rotation = Quaternion.RotateTowards(c.transform.rotation, Quaternion.LookRotation(flat), 16f);
             SetMelee(s, false, now + 0.5f);
             // bend: the chest goes down toward it, the hand reaches for the grip
             var chest = ChestPart(c);
             float bend = Mathf.Clamp01((now - s.pickupAt61) / 0.5f);
-            if (chest != null && chest.physicBody != null && grip.y < chest.transform.position.y - 0.4f) chest.physicBody.AddForce(Vector3.down * 0.35f * bend + flat.normalized * 0.08f, ForceMode.VelocityChange);
             if (ik != null)
             {
                 if (s.pickupAnchor61 == null) { s.pickupAnchor61 = new GameObject("RageEngine_Reach").transform; s.pickupAnchor61.position = hand.transform.position; s.pickupAnchor61.rotation = hand.transform.rotation; }

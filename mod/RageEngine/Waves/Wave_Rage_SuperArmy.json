@@ -7,8 +7,8 @@
   "category": "0Rage",
   "localizationId": null,
   "title": "4Super Soldiers",
-  "description": "Eight super soldiers, three at a time, every one with a serum already in his veins.",
-  "loopBehavior": "NoLoop",
+  "description": "Super soldiers, three at a time, every one with a serum already in his veins. It keeps going until you fall.",
+  "loopBehavior": "LoopSeamless",
   "totalMaxAlive": 3,
   "alwaysAvailable": false,
   "waveSelectors": [

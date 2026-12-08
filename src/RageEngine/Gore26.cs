@@ -85,6 +85,7 @@ namespace RageEngine
         {
             if (!bonesOut || bareHit34 || s.ribsOut >= 3) return;
             var c = s.creature;
+            if (!RibZone65(c, point)) return;                                                             // 0.65: only where ribs are
             s.ribsOut++;
             Vector3 outward = Vector3.ProjectOnPlane(point - part.transform.position, c.transform.up);
             outward = outward.sqrMagnitude > 1e-4f ? outward.normalized : c.transform.forward;

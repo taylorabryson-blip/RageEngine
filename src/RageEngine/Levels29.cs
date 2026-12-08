@@ -122,8 +122,24 @@ namespace RageEngine
                 books++;
                 Debug.Log($"[RageEngine] wave book '{ui.name}' (stand '{t.name}') moved to the map");
             }
-            Debug.Log($"[RageEngine] waves: {spawners} spawner(s), {points} spawn point(s), {books} wave book(s) moved to the map");
-            Notify(spawners > 0 && books > 0 ? "Wave book is next to you - pick a wave and fight."
+            // 0.65: the item book too - on your other side
+            int ibooks = 0;
+            foreach (var mb in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
+            {
+                if (mb == null || mb.GetType().Name != "UIItemSpawner" || !mb.gameObject.scene.IsValid() || mb.hideFlags != HideFlags.None) continue;
+                Transform t = BookRoot47(mb.transform);
+                if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+                if (!mb.gameObject.activeInHierarchy) mb.gameObject.SetActive(true);
+                Vector3 pos = start + fwd * 1.4f - right * (0.9f + ibooks * 1.2f);
+                if (Physics.Raycast(pos + Vector3.up * 2f, Vector3.down, out var fl2, 4f, ~0, QueryTriggerInteraction.Ignore)) pos = fl2.point;
+                float lift = t == mb.transform ? 1.35f : 0f;
+                t.position = pos + Vector3.up * lift;
+                t.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(start - pos, Vector3.up).normalized, Vector3.up);
+                ibooks++;
+                Debug.Log($"[RageEngine] item book '{mb.name}' (stand '{t.name}') moved to the map");
+            }
+            Debug.Log($"[RageEngine] waves: {spawners} spawner(s), {points} spawn point(s), {books} wave book(s), {ibooks} item book(s) moved to the map");
+            Notify(spawners > 0 && books > 0 ? (ibooks > 0 ? "Wave book on your right, item book on your left." : "Wave book is next to you - pick a wave and fight.")
                  : spawners > 0 ? "Waves are hooked up, but this level has no wave book."
                  : "This level has no wave spawner.");
         }

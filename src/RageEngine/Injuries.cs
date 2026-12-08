@@ -166,7 +166,7 @@ namespace RageEngine
             s.ribsBroken++;
             NoteRib(s, part, hit.contactPoint);
             if (severity >= boneToughness * 1.2f) Guard("ribspoke", () => RibsPoke(s, part, hit.contactPoint, severity));
-            if (severity >= boneToughness * 2.6f && s.ribsBroken >= 2) Guard("ribbone", () => { s.boneMeshes.Add(BoneMesh.Attach(part, hit.contactPoint, hit.contactPoint - part.transform.position, "RE_Bone_Rib")); Stamp(s.creature, hit.contactPoint, 0.045f, "open_fracture"); RageEngineScript.Blood(part.transform); });
+            if (severity >= boneToughness * 2.6f && s.ribsBroken >= 2 && RibZone65(s.creature, hit.contactPoint)) Guard("ribbone", () => { s.boneMeshes.Add(BoneMesh.Attach(part, hit.contactPoint, hit.contactPoint - part.transform.position, "RE_Bone_Rib")); Stamp(s.creature, hit.contactPoint, 0.045f, "open_fracture"); RageEngineScript.Blood(part.transform); });
             s.ribPart = part; s.ribLocal = part.transform.InverseTransformPoint(hit.contactPoint);
             s.ribHesitateAt = now + Random.Range(2f, 4f); s.ribGuardAt = now + 3f;
             // a heavy blow caves the chest wall in a little (real mesh deformation)

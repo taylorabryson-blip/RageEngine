@@ -149,7 +149,7 @@ namespace RageEngine
                 if (Vector3.Dot(pv, -toYou) > 0.6f)
                 {
                     s.nextBump51 = now + 2.5f; s.bumps51++;
-                    ShoveBodyQuiet(s, -toYou, 0.45f);
+                    ShoveBodyQuiet(s, -toYou, 0.15f);                                       // 0.65: a step, not a shove
                     s.lookAt = head.transform.position + toYou; s.lookUntil = now + 2f;
                     if (calm)
                     {

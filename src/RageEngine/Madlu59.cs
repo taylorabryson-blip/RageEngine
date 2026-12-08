@@ -88,7 +88,8 @@ namespace RageEngine
             var c = s.creature; var d = s.def54;
             if (c == null || d == null || c.isKilled || c.brain == null) return;
             if (c.brain.isDodging) { Log($"{WhoIs(s)}: DODGES your swing ({(s.dodgeKind59 == 1 ? "ducks" : "slips it")})"); return; }
-            // it didn't start: once more, as a straight step back (the move the game is least picky about)
+            Log($"{WhoIs(s)}: tried to dodge - no room"); return;                                   // 0.65: no blind step back (it walked men off ledges)
+#pragma warning disable CS0162
             bool started = false;
             Guard("dodge59", () =>
             {
@@ -103,6 +104,7 @@ namespace RageEngine
                 d.dodgeChanceCurve = curve; d.dodgeEnabled = en;
             });
             Log($"{WhoIs(s)}: {(started ? "jumps back from your swing" : "tried to dodge - no room to move")}");
+#pragma warning restore CS0162
         }
 
         // ================================================================== bone breaks by hand

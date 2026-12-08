@@ -54,6 +54,33 @@ namespace RageEngine
         /// 0.61: what's really behind this spot, by real anatomy - measured from his hips to the base of his neck and
         /// out from his centre line. A shoulder, collarbone, flank or arm hit has nothing behind it (null).
         /// inside = always answer (a hand reaching into a wound finds the nearest organ).
+        /// 0.65: where on his torso a point is - t from hips (0) to neck (1), x across (his right +), z front (+).
+        internal static void Torso65(Creature c, Vector3 p, out float t, out float x, out float z)
+        {
+            Vector3 hips = Vector3.zero; int n = 0;
+            Vector3 neck = c.ragdoll.headPart != null ? c.ragdoll.headPart.transform.position - c.transform.up * 0.1f : c.transform.position + Vector3.up * 1.45f;
+            if (c.ragdoll.parts != null)
+                foreach (var rp in c.ragdoll.parts)
+                {
+                    if (rp == null) continue;
+                    if (rp.type == RagdollPart.Type.LeftLeg || rp.type == RagdollPart.Type.RightLeg) { hips += rp.transform.position; n++; }
+                    else if (rp.type == RagdollPart.Type.Neck) neck = rp.transform.position;
+                }
+            hips = n > 0 ? hips / n : c.transform.position + Vector3.up * 0.95f;
+            Vector3 axis = neck - hips; float len = axis.magnitude;
+            if (len < 0.2f) { axis = c.transform.up; len = 0.55f; } else axis /= len;
+            Vector3 right = Vector3.ProjectOnPlane(c.transform.right, axis).normalized, fwd = Vector3.Cross(right, axis);
+            Vector3 d = p - hips;
+            t = Vector3.Dot(d, axis) / len; x = Vector3.Dot(d, right); z = Vector3.Dot(d, fwd);
+        }
+
+        /// 0.65: ribs are only between the bottom of the ribcage and the collarbones, not past the sides of the chest.
+        internal static bool RibZone65(Creature c, Vector3 p)
+        {
+            Torso65(c, p, out float t, out float x, out _);
+            return t > 0.5f && t < 0.84f && Mathf.Abs(x) < 0.17f;
+        }
+
         static string OrganAt49(Creature c, RagdollPart chest, Vector3 p, int region, bool inside = false)
         {
             Vector3 hips = Vector3.zero; int n = 0;

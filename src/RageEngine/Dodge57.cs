@@ -48,6 +48,9 @@ namespace RageEngine
             var d = s.def54; bool done = false;
             Guard("dodge57", () =>
             {
+                Vector3 cf = Vector3.ProjectOnPlane(c.transform.forward, Vector3.up).normalized, cr = Vector3.Cross(Vector3.up, cf);
+                Vector3 cp = c.transform.position;
+                if (!GroundAt65(cp - cf * 1.3f) || !GroundAt65(cp + cr * 1.1f) || !GroundAt65(cp - cr * 1.1f)) { done = false; return; }   // 0.65: no dodging off an edge
                 bool en = d.dodgeEnabled, side = d.sideDodgeEnabled;
                 var curve = d.dodgeChanceCurve; float spd = d.dodgeSpeed;
                 d.dodgeEnabled = true; d.sideDodgeEnabled = true; d.nextAllowedDodgeTime = 0f;

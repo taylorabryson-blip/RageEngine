@@ -75,13 +75,24 @@ namespace RageEngine
             var ai = d != null ? d.moduleAI : null;
             if (ai != null && (ai.primaryClass == ItemModuleAI.WeaponClass.Arrow || ai.primaryClass == ItemModuleAI.WeaponClass.Bolt)) return false;   // arrows push like arrows
             if (it.mainHandler != null) return false;
-            if (playerGun && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && v > 12f && it.data != null && it.data.type != ItemData.Type.Weapon) return true;   // 0.61: whatever your gun sends out
+            // 0.65: with a gun in your hand, anything flying that isn't a thrown weapon is your bullet - however slow
+            // (Deadeye slows bullets right down in its slow time, so speed can't decide it)
+            if (playerGun && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && it.data != null && it.data.type != ItemData.Type.Weapon && it.data.type != ItemData.Type.Shield) return true;
             if (d != null && (Has60(d.id, BulletWords60) || Has60(d.displayName, BulletWords60)) && !Has60(d.id, new[] { "fireball", "snowball", "ballista" })) return true;
             return v > 55f;
         }
 
         // ================================================================== no knockback
         static int pgFrame61 = -1; static bool pgLast61;
+        /// 0.65: the gun in your hand (for how hard it hits).
+        internal static Item PlayerGunItem65()
+        {
+            var pc = Player.local != null ? Player.local.creature : null;
+            if (pc == null) return null;
+            foreach (var h in new[] { pc.handRight, pc.handLeft })
+                if (h != null && h.grabbedHandle != null && IsGun60(h.grabbedHandle.item)) return h.grabbedHandle.item;
+            return null;
+        }
         static bool PlayerGun61()
         {
             if (pgFrame61 == Time.frameCount) return pgLast61;
@@ -213,7 +224,9 @@ namespace RageEngine
             {
                 if (!s.gunMoveSet61) { s.gunMoveSet61 = true; s.mvClose61 = mv.tooCloseDistance; s.mvStrMin61 = mv.strafeMinDelay; s.mvStrMax61 = mv.strafeMaxDelay; s.mvBack61 = mv.locomotionBackwardSpeedMultiplier; }
                 int k = GunKind61(gun.data.id, gun.data.displayName);
-                mv.tooCloseDistance = KeepAway61[k]; mv.strafeMinDelay = 0f; mv.strafeMaxDelay = 2.5f; mv.locomotionBackwardSpeedMultiplier = Mathf.Max(s.mvBack61, 0.9f);
+                Vector3 back = -Vector3.ProjectOnPlane(s.creature.transform.forward, Vector3.up).normalized;
+                bool room = GroundAt65(s.creature.transform.position + back * 1.6f);                       // 0.65: no backing off a ledge
+                mv.tooCloseDistance = room ? KeepAway61[k] : s.mvClose61; mv.strafeMinDelay = 0f; mv.strafeMaxDelay = 2.5f; mv.locomotionBackwardSpeedMultiplier = Mathf.Max(s.mvBack61, 0.9f);
             }
             else if (s.gunMoveSet61)
             {

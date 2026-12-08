@@ -1,5 +1,14 @@
 # Rage Engine changelog
 
+## 0.65
+- **Head shots blow heads off:** a head shot from a rifle, shotgun or big handgun takes the head off: skull, brain and teeth everywhere, and the neck pumping. A small handgun does it half the time, or when the shot kills. (Gore tab, on by default.)
+- **Bullets always count as bullets:** every shot from your gun now gets real bullet wounds, exit holes and bleeding. That includes slowed-down shots in Deadeye's slow time and any gun mod whose bullets fly slowly.
+- **NPCs stay on the map:** nothing pushes an NPC off a ledge anymore. Walking into a man barely moves him. Dodges only happen where there's floor to land on. Gunmen only back off if there's floor behind them. Picking up a weapon no longer drags him around.
+- **Ribs only where ribs are:** broken ribs only come through the chest wall over the ribcage. No more ribs out of shoulders, bellies or sides.
+- **Every wave is endless:** 1v1, Gunmen and Super Soldiers keep going until you fall, like Endless.
+- **The item book is on Rage Engine maps:** the wave book stands on your right and the item book on your left at the start.
+- **Fist fighting starts sooner:** any NPC caught without a weapon in a fight puts his fists up within a second.
+
 ## 0.64
 - **NPCs fight with their fists and feet:** an NPC with nothing in his hands and no weapon nearby squares up and fights barehanded with quick jabs, hooks and crosses, real guards and counters. His punches and kicks land on you. The moment he gets a real weapon, he fights with that instead. (NPCs tab: "NPC fist fighting", on by default.)
 - **Maurer's punch and kick animations:** if you have Maurer's Punching and Kicking mod installed, unarmed NPCs use its punch and kick animations. Rage Engine doesn't need it, but uses it when it's there.

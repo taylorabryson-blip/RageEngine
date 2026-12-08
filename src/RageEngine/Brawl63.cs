@@ -59,10 +59,11 @@ namespace RageEngine
             if (s.phantomPending || s.pickup61 != null) return;
             if (s.bareSince63 <= 0f) { s.bareSince63 = now; return; }
             var pc = Player.local != null ? Player.local.creature : null;
-            bool fighting = pc != null && !pc.isKilled && (now - s.seenAt < 3f || c.brain.currentTarget == pc);
-            if (!fighting || now - s.bareSince63 < 1.5f || now - s.phantomAskedAt < 2f) return;
-            if (FindLoose(c, 1.5f, true) != null && now - s.bareSince63 < 4f) return;                     // he goes for the weapon first
+            bool fighting = pc != null && !pc.isKilled && (s.inCombat || now - s.seenAt < 5f || c.brain.currentTarget == pc);   // 0.65: any fight
+            if (!fighting || now - s.bareSince63 < 1f || now - s.phantomAskedAt < 2f) return;
+            if (FindLoose(c, 0.95f, true) != null && now - s.bareSince63 < 3f) return;                    // a weapon right at his feet: that first
             if (Fists63() != null) phantomData = fists63;
+            Log($"{WhoIs(s)}: puts his fists up{(maurer63 ? " (Maurer's moves)" : "")}");
             EquipPhantom(s);
         }
     }
