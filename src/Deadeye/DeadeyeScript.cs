@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.12.0";
+        public const string Version = "0.13.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -282,6 +282,7 @@ namespace Deadeye
         // ------------------------------------------------------------------ Quick Draw: draw a weapon with enemies in sight and Deadeye kicks in;
         // it stays on while the weapon is in your hand and ends when you put it back (holster it or let it go), or the core runs out.
         static float burstUntil = -1f, quickReadyAt, quickGoneSince = -1f;
+        const float QuickDrawFocusSeconds = 9f;        // a full focus bar lasts this long in Quick Draw
         static Item quickItem;
         static AnimationCurve burstCurve;
         static readonly Item[] heldWas = new Item[2];
@@ -293,6 +294,14 @@ namespace Deadeye
             var pl = Player.local; if (pl == null || pl.creature == null) return;
             if (state == State.Active && burstUntil > 0f)
             {
+                // Quick Draw starts slow-mo itself, so it pays for it out of your focus like your own slow-mo does
+                var fm = PlayerMana; bool inf = false; try { inf = Mana.infiniteFocus; } catch { }
+                if (fm != null && !inf && fm.MaxFocus > 0f)
+                {
+                    fm.currentFocus = Mathf.Max(0f, fm.currentFocus - fm.MaxFocus * Time.unscaledDeltaTime / QuickDrawFocusSeconds);
+                    Core.showUntil = now + 0.5f;
+                    if (fm.currentFocus <= 0f) { End(false); return; }
+                }
                 bool inHand = false;
                 foreach (var hh in new[] { pl.creature.handRight, pl.creature.handLeft })
                     if (hh != null && hh.grabbedHandle != null && hh.grabbedHandle.item != null && (hh.grabbedHandle.item == quickItem || IsWeapon(hh.grabbedHandle.item))) inHand = true;
@@ -424,6 +433,7 @@ namespace Deadeye
                 }
                 if (!fromPlayer) return;
                 Marks.NotePlayerHit(c);
+                Headshot(c, hit);
                 if (state != State.Active || Level < 2) return;
                 var part = hit.damageStruct.hitRagdollPart;
                 if (part == null || c.isKilled) return;
@@ -431,6 +441,25 @@ namespace Deadeye
                 try { Marks.Crit(c, part, hit.contactPoint, hit.damageStruct.damage, gun); }
                 finally { applying = false; }
             });
+        }
+
+        // ------------------------------------------------------------------ headshots pay you back: focus and Deadeye core
+        static readonly Dictionary<Creature, float> lastHeadshot = new Dictionary<Creature, float>();
+        static void Headshot(Creature c, CollisionInstance hit)
+        {
+            if (Level < 1) return;
+            var part = hit.damageStruct.hitRagdollPart;
+            if (part == null) return;
+            var h = Anatomy.Classify(c, part, hit.contactPoint);
+            if (h.grade != Anatomy.Grade.Lethal || !(h.name == "Head" || h.name == "Eye" || h.name == "Throat")) return;
+            float now = Time.unscaledTime;
+            if (lastHeadshot.TryGetValue(c, out var t) && now - t < 0.4f) return;          // one reward per shot, not per pellet
+            lastHeadshot[c] = now;
+            if (lastHeadshot.Count > 64) lastHeadshot.Clear();
+            Core.Add(state == State.Active ? 0.10f : 0.18f);
+            var m = PlayerMana;
+            if (m != null && m.MaxFocus > 0f) m.currentFocus = Mathf.Min(m.MaxFocus, m.currentFocus + m.MaxFocus * 0.15f);
+            Sfx.Play2D("DE_Paint", 0.35f, 1.25f);
         }
 
         internal static void ApplyDamage(Creature c, CollisionInstance ci)

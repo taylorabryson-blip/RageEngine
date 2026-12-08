@@ -1,4 +1,4 @@
-# Deadeye 0.12.0 (Blade & Sorcery: Nomad)
+# Deadeye 0.13.0 (Blade & Sorcery: Nomad)
 
 Red Dead style Deadeye, with its own crystal and skill tree.
 
@@ -31,3 +31,10 @@ World (Blackout, Old Western, Crimson Noir, Day for Night, Night Vision, Bleach 
 Wave book > **Gunslingers**: Showdown (one on one), Posse, Outlaws (endless), The Sheriff and Scattergun. Gunslingers wear western clothes and carry a revolver on the hip or a coach gun, double-barrel or sawed-off on the back: they draw and shoot.
 Needs **Colt Police 38 Special**, **Shotgun Pack** and **VYFireableNPC jsons** (all by vyvince1997). Without the Colt they carry daggers; without the Shotgun Pack the shotgunners carry short swords.
 In Deadeye, every pellet of a shotgun blast curves onto your mark.
+Every gunslinger wave is endless. Gunslingers use Deadeye's own brains: they see and hear you from further off, keep moving between shots, take a moment to aim, find a clear firing line and side-step; shotgunners close in, pistoleers keep their distance.
+
+## Headshots
+Head, eye and throat hits give you back 15% focus and some Deadeye core.
+
+## Quick Draw
+Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar lasts about 9 seconds), on top of the Deadeye core. It ends when either runs out or when you holster.

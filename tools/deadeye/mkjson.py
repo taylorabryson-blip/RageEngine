@@ -147,3 +147,41 @@ for part, base, name, desc, cat in OUTFIT:
             m["isMetal"] = False
     save('Items/Item_Wardrobe_DeadeyeGunslinger%s.json' % part, d)
 print("outfit items ok")
+
+# ---------------------------------------------------------------- smarter gunslinger brains
+# Deadeye's own copies of vyvince1997's gun brains, retuned: they spot and hear you from further (the town is long),
+# share a target faster, keep strafing between shots, take a beat to aim instead of spraying, look for a firing position
+# with a clear line, side-step, and get up quicker. Shotgunners push in close; pistoleers keep their distance.
+def tune(src, bid, close, shoot_radius):
+    d = load(src)
+    d["id"] = bid
+    for m in d["modules"]:
+        t = m["$type"].split(",")[0].split(".")[-1]
+        if t == "BrainModuleMove":
+            m.update({"strafeMinDelay": 0.6, "strafeMaxDelay": 1.8, "tooCloseDistance": close, "runDistance": 6.0, "locomotionRunSpeedMultiplier": 1.6})
+        elif t == "BrainModuleBow":
+            m.update({"aimTime": 0.35, "maxShootAngle": 1.5, "aimMoveSpeed": 14.0, "turnSpeed": 1.6, "aimHitDropDelay": 0.25})
+        elif t == "BrainModuleDetection":
+            m.update({"hearMaxDistance": 35.0, "acquireSharedTargetDelay": 1.0, "alertednessDecreaseDelay": 4.0})
+        elif t == "BrainModuleSightable":
+            m.update({"sightDetectionMaxDistance": 45.0, "sightMaxDistance": 60.0, "shootPositionMinRadius": shoot_radius, "shootPositionCircleSteps": 20})
+        elif t == "BrainModuleDefense":
+            m.update({"sideDodgeEnabled": True, "dodgeSpeed": 1.0})
+        elif t == "BrainModuleHitReaction":
+            m.update({"recoverySpeed": 1.3})
+        elif t == "BrainModuleSpeak":
+            m.update({"randomSpeakCombatChance": 0.12, "randomSpeakDelay": 6.0})
+    save("Brains/Brain_%s.json" % bid.replace("Brain", "", 1), d)
+tune("base/Brain_VYPistols.json", "BrainDeadeyeGunslinger", 6.0, 10)
+tune("base/Brain_VYRifle.json", "BrainDeadeyeShotgunner", 2.5, 4)
+
+# every gunslinger wave is endless
+import glob as _g
+for f in _g.glob(os.path.join(out, "Waves", "Wave_Deadeye_*.json")):
+    w = json.load(open(f))
+    w["loopBehavior"] = "LoopSeamless"
+    for g in w["groups"]:
+        if g.get("overrideBrainID") == "BrainVYPistols": g["overrideBrainID"] = "BrainDeadeyeGunslinger"
+        if g.get("overrideBrainID") == "BrainVYRifle": g["overrideBrainID"] = "BrainDeadeyeShotgunner"
+    json.dump(w, open(f, "w"), indent=2)
+print("brains + endless waves ok")

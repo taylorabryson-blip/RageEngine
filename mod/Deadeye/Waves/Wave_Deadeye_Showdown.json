@@ -8,7 +8,7 @@
   "localizationId": null,
   "title": "1Showdown",
   "description": "High noon. One gunslinger, one of you.",
-  "loopBehavior": "NoLoop",
+  "loopBehavior": "LoopSeamless",
   "totalMaxAlive": 1,
   "alwaysAvailable": false,
   "waveSelectors": [
@@ -37,7 +37,7 @@
       "overrideContainer": true,
       "overrideContainerID": "DeadeyeGunslingerOfficer",
       "overrideBrain": true,
-      "overrideBrainID": "BrainVYPistols",
+      "overrideBrainID": "BrainDeadeyeGunslinger",
       "overrideMaxMelee": false,
       "overrideMaxMeleeCount": 2,
       "groupHealthMultiplier": 1.0,
