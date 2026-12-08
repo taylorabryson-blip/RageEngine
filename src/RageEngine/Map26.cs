@@ -345,6 +345,7 @@ namespace RageEngine
                             break;
                         }
                         case "P": Guard("map.prop", () => MakeProp(root.transform, p[1], new Vector3(PF(p[2]), PF(p[3]), PF(p[4])), PF(p[5]), def)); props++; break;
+                        case "M": Guard("map.mesh", () => MapMesh66(root.transform, p)); props++; break;   // 0.66: modelled pieces (skyline towers, trees)
                         case "L":
                         {
                             var go = new GameObject("Light"); go.transform.SetParent(root.transform, false); go.transform.localPosition = new Vector3(PF(p[1]), PF(p[2]), PF(p[3]));
@@ -487,6 +488,40 @@ namespace RageEngine
             if (m.HasProperty("_DetailAlbedoMap")) m.SetTexture("_DetailAlbedoMap", null);
             if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", Color.black);
             return m;
+        }
+
+        static readonly Dictionary<string, Material> glowMats66 = new Dictionary<string, Material>();
+        /// 0.66: "M mesh texture x y z yaw scale glow [c]" - a modelled piece from Models/, textured from Textures/Map/,
+        /// lit windows glowing (the texture is its own glow map, so only the bright parts light up). c = solid.
+        static void MapMesh66(Transform root, string[] p)
+        {
+            var mesh = BoneModels.Get(p[1]);
+            if (mesh == null) { Debug.Log($"[RageEngine] map mesh {p[1]} missing"); return; }
+            string tex = p[2]; float glow = p.Length > 8 ? PF(p[8]) : 0f; bool solid = p.Length > 9 && p[9].Contains("c");
+            var go = new GameObject("RE_" + p[1]);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(PF(p[3]), PF(p[4]), PF(p[5]));
+            go.transform.localRotation = Quaternion.Euler(0f, PF(p[6]), 0f);
+            go.transform.localScale = Vector3.one * PF(p[7]);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            string key = tex + "|" + glow.ToString("0.00");
+            if (!glowMats66.TryGetValue(key, out var m) || m == null)
+            {
+                m = new Material(MapMat26(tex, 0));
+                if (glow > 0f && m.HasProperty("_EmissionColor"))
+                {
+                    var t = GoreTex.MeshTex("Map/" + tex + ".png");
+                    m.EnableKeyword("_EMISSION");
+                    if (m.HasProperty("_EmissionMap") && t != null) m.SetTexture("_EmissionMap", t);
+                    m.SetColor("_EmissionColor", Color.white * glow);
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                }
+                if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);                                     // leaves: both sides
+                glowMats66[key] = m;
+            }
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = m;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (solid) go.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
 
         static Material MapMat26(string key, int shade)

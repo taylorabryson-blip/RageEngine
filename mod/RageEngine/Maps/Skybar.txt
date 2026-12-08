@@ -1,14 +1,29 @@
 # Rage Skybar - Rage Engine 0.27 runtime map. K = death-zone height, I = weapon item
-B tower_glass -0.400 -260.000 -0.400 30.400 -0.450 24.400 0.100 n
-B tower_glass -70.000 -260.000 -40.000 -44.000 -30.000 -14.000 0.100 n
-B tower_glass 80.000 -260.000 10.000 110.000 18.000 34.000 0.100 n
-B tower_glass -50.000 -260.000 70.000 -28.000 -70.000 100.000 0.100 n
-B tower_glass 40.000 -260.000 -90.000 68.000 -10.000 -62.000 0.100 n
-B tower_glass 110.000 -260.000 90.000 144.000 -90.000 120.000 0.100 n
-B tower_glass -120.000 -260.000 20.000 -90.000 40.000 50.000 0.100 n
-B tower_glass 10.000 -260.000 120.000 34.000 -45.000 144.000 0.100 n
-B tower_glass 150.000 -260.000 -60.000 176.000 -20.000 -28.000 0.100 n
 B asphalt -400.000 -261.000 -400.000 400.000 -260.000 400.000 0.050 n
+# 0.66 skyline - modelled towers, lit windows glow (M mesh texture x y z yaw scale glow [c])
+M RE_Sky_Spire tower_spire 18.000 -260.000 -330.000 20.000 8.500 0.9
+M RE_Sky_Bands tower_bands -110.000 -260.000 -150.000 0.000 5.200 1.3
+M RE_Sky_Curve tower_curve -170.000 -260.000 -40.000 35.000 5.000 1.0
+M RE_Sky_Dome dome_red -60.000 -260.000 -190.000 0.000 4.500 1.4
+M RE_Sky_Block tower_night2 85.000 -260.000 -150.000 10.000 4.200 1.0
+M RE_Sky_Block tower_night 140.000 -260.000 -30.000 40.000 4.600 1.0
+M RE_Sky_Block tower_night -70.000 -260.000 -60.000 -15.000 3.600 1.0
+M RE_Sky_Block tower_night2 -140.000 -260.000 80.000 25.000 4.400 1.0
+M RE_Sky_Block tower_night 70.000 -260.000 140.000 -30.000 4.000 1.0
+M RE_Sky_Block tower_night2 160.000 -260.000 110.000 5.000 4.800 1.0
+M RE_Sky_Bands tower_bands 120.000 -260.000 -260.000 0.000 4.200 1.3
+M RE_Sky_Curve tower_curve 220.000 -260.000 -180.000 -20.000 4.400 1.0
+M RE_Sky_Block tower_night -20.000 -260.000 160.000 15.000 4.100 1.0
+# terrace planters with frangipani trees
+B planter_dark 30.300 0.000 2.300 31.500 0.700 3.500 0.500 -
+B planter_dark 30.300 0.000 14.500 31.500 0.700 15.700 0.500 -
+B planter_dark 34.500 0.000 8.400 35.700 0.700 9.600 0.500 -
+M RE_Tree_Frangipani bark_grey 30.900 0.650 2.900 0.000 1.000 0.0
+M RE_Tree_FrangipaniLeaves leaf_frangipani 30.900 0.650 2.900 0.000 1.000 0.0
+M RE_Tree_Frangipani bark_grey 30.900 0.650 15.100 140.000 0.950 0.0
+M RE_Tree_FrangipaniLeaves leaf_frangipani 30.900 0.650 15.100 140.000 0.950 0.0
+M RE_Tree_Frangipani bark_grey 35.100 0.650 9.000 260.000 1.050 0.0
+M RE_Tree_FrangipaniLeaves leaf_frangipani 35.100 0.650 9.000 260.000 1.050 0.0
 B concrete -0.400 -0.450 -0.400 30.400 -0.020 24.400 0.500 -
 B carpet_dark 0.000 -0.020 0.000 30.000 0.000 18.000 0.500 -
 B marble 0.000 -0.020 18.000 30.000 0.000 24.000 0.500 -

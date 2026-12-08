@@ -1,5 +1,14 @@
 # Rage Engine changelog
 
+## 0.66
+- **Skybar's new skyline:** the plain glass boxes outside are gone, replaced by a modelled downtown at night:
+  - a supertall spire tower;
+  - a round tower ringed in white LED bands;
+  - a curved glass tower with a mast;
+  - a red lattice dome far below;
+  - dark glass towers with scattered warm lit windows.
+- **Terrace trees:** the terrace has dark planters with frangipani trees.
+
 ## 0.65
 - **Head shots blow heads off:** a head shot from a rifle, shotgun or big handgun takes the head off: skull, brain and teeth everywhere, and the neck pumping. A small handgun does it half the time, or when the shot kills. (Gore tab, on by default.)
 - **Bullets always count as bullets:** every shot from your gun now gets real bullet wounds, exit holes and bleeding. That includes slowed-down shots in Deadeye's slow time and any gun mod whose bullets fly slowly.
