@@ -1,5 +1,10 @@
 # Rage Engine changelog
 
+## 0.67
+- **Gore without the blood:** there's a new choice in Gore → "Gore & blood from": **Rage Engine gore, no blood**. You still get wounds, chunks, organs, bones and head shots, but Rage Engine adds no blood sprays, drips, splatter or pools.
+- **Vomiting can be turned off:** Gore tab → "Vomiting".
+- To turn off Rage Engine's sounds, use Gore → "Mod sound effects" (off means only the game's own sounds).
+
 ## 0.66
 - **Skybar's new skyline:** the plain glass boxes outside are gone, replaced by a modelled downtown at night:
   - a supertall spire tower;

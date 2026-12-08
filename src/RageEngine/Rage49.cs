@@ -23,11 +23,12 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         // ================================================================== settings
-        public static ModOptionString[] goreSrcValues = { new ModOptionString("Rage Engine gore, game's blood", null, "rage"), new ModOptionString("My other gore / blood mod", null, "other"), new ModOptionString("Rage Engine gore and blood", null, "rageblood") };
+        public static ModOptionString[] goreSrcValues = { new ModOptionString("Rage Engine gore, game's blood", null, "rage"), new ModOptionString("My other gore / blood mod", null, "other"), new ModOptionString("Rage Engine gore and blood", null, "rageblood"), new ModOptionString("Rage Engine gore, no blood", null, "rage_noblood") };
         [ModOptionCategory("Gore", 1), ModOptionOrder(0)]
-        [ModOption("Gore & blood from", "Rage Engine gore, game's blood: Rage Engine's wounds, chunks and organs, with the game's own blood (or your blood mod's). My other gore / blood mod: Rage Engine's gore is off too. Rage Engine gore and blood: also Rage Engine's blood pools on the floor.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
+        [ModOption("Gore & blood from", "Rage Engine gore, game's blood: Rage Engine's wounds, chunks and organs, with the game's own blood (or your blood mod's). My other gore / blood mod: Rage Engine's gore is off too. Rage Engine gore and blood: also Rage Engine's blood pools on the floor. Rage Engine gore, no blood: wounds, chunks, organs and bones, but no blood sprays, drips, splatter or pools from Rage Engine.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
         public static string goreSource = "rage";
         internal static bool ExternalGore => goreSource == "other";
+        internal static bool NoBlood67 => goreSource == "rage_noblood";                               // 0.67: gore without the blood
 
         [ModOptionCategory("You", 4), ModOptionOrder(10)]
         [ModOption("Rip organs out by hand", "Cut him open, put your hand in the wound and grab: chest = heart or lung, belly = liver, stomach, guts, back = spine.", defaultValueIndex = 1)]

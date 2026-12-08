@@ -75,6 +75,7 @@ namespace RageEngine
         /// Paints a texture stamp (its own colours) at a random angle. Falls back silently.
         static bool Stamp(Creature c, Vector3 at, float radius, string prefix, float alpha = 0.95f, bool cloth = false, float rot = float.NaN)
         {
+            if (NoBlood67 && prefix != null && prefix.StartsWith("blood")) return false;                 // 0.67: no blood
             if (ExternalGore) return false;
             if (bareHit34) return false;                                                       // 0.40: fists leave no painted circles
             if (!bruiseMarks && prefix.StartsWith("bruise")) return false;

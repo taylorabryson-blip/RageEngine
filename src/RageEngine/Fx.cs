@@ -144,7 +144,7 @@ namespace RageEngine
         /// Vanilla game blood (spurt + drip) at a transform.
         public static void Blood(Transform at)
         {
-            if (at == null) return;
+            if (at == null || RageEngineScript.NoBlood67) return;
             RageEngineScript.Guard("blood", () =>
             {
                 var data = Catalog.GetData<EffectData>("PenetrationDeepBleeding", false);

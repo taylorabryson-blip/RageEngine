@@ -189,7 +189,7 @@ namespace RageEngine
         /// Blood at a body part: the game's effect, or the mod's own spray (option / fallback).
         internal static void Blood(Transform at)
         {
-            if (at == null || ExternalGore) return;
+            if (at == null || ExternalGore || NoBlood67) return;
             if (ownBlood && Application.platform != RuntimePlatform.Android) Guard("ownblood", () => BloodBurst(at.position, Vector3.up, 16));
             else Effects.Blood(at);
         }

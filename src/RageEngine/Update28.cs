@@ -130,8 +130,13 @@ namespace RageEngine
             }
         }
 
+        [ModOptionCategory("Gore", 1), ModOptionOrder(31)]
+        [ModOption("Vomiting", "NPCs throw up from gut punches, poisons, drink and some serums. Off: they never do.", defaultValueIndex = 1)]
+        public static bool vomit67 = true;
+
         void Vomit(NpcState s)
         {
+            if (!vomit67) return;                                                                        // 0.67
             var c = s.creature;
             if (s.gutsOut44 || s.gutImpaled || c == null || c.isKilled || s.knockedOut || s.passedOut) return;   // 0.57: not with his guts out, not out cold
             s.gutShots = 1.5f; s.nextVomit = Time.time + 12f;
