@@ -1,5 +1,11 @@
 # Rage Engine changelog
 
+## 0.68
+- **57 new gore pieces:** torn flesh chunks, bone splinters, tendons, muscle strips, blood vessels, skin flaps, fat and gristle.
+- **Tendons:** a cut-off limb leaves tendons, muscle strips and vessels hanging from the stump and from the limb. Decapitations leave them hanging from the neck.
+- **Guns blow limbs off:** a heavy hit can take an arm or leg clean off. That means a shotgun up close, a rifle, a sniper or a big handgun. Small handguns rarely do it. (Gore → "Guns blow limbs off", on by default.)
+- **Bullets tear tissue out:** exit wounds throw a mix of flesh, muscle, skin, fat and bone. Body shots tear out more. Head shots that take the head off throw everything and leave the neck hanging open.
+
 ## 0.67
 - **Gore without the blood:** there's a new choice in Gore → "Gore & blood from": **Rage Engine gore, no blood**. You still get wounds, chunks, organs, bones and head shots, but Rage Engine adds no blood sprays, drips, splatter or pools.
 - **Vomiting can be turned off:** Gore tab → "Vomiting".

@@ -312,7 +312,8 @@ namespace RageEngine
             for (int i = 0; i < count; i++)
             {
                 if (!faceCave && (prefix.StartsWith("RE_Skull") || prefix.StartsWith("RE_Brain") || prefix.StartsWith("RE_Jaw"))) return;      // 0.42: teeth and eyes always
-                Mesh m = BoneModels.Get(prefix) ?? BoneModels.Get(prefix + "_" + Random.Range(1, 7)) ?? BoneModels.Get(prefix + "_" + Random.Range(1, 5)) ?? BoneModels.Get(prefix + "_" + Random.Range(1, 3)) ?? BoneModels.Get(prefix + "_1");
+                int nv = Variants68(prefix);                                                              // 0.68: every variant, not just the first six
+                Mesh m = BoneModels.Get(prefix) ?? (nv > 0 ? BoneModels.Get(prefix + "_" + Random.Range(1, nv + 1)) : null) ?? BoneModels.Get(prefix + "_1");
                 if (m == null) return;
                 while (goreModels.Count > 0 && (goreModels.Count >= PerfGorePieces || goreModels[0] == null)) { if (goreModels[0] != null) Object.Destroy(goreModels[0]); goreModels.RemoveAt(0); }
                 var go = new GameObject("RageEngine_GorePiece");
@@ -358,6 +359,8 @@ namespace RageEngine
             SpawnGoreModels(hp, outv, "RE_Brain", Random.Range(4, 7), BrainMat(), 1.3f, c);
             if (c.jaw != null) SpawnGoreModels(hp, outv, "RE_Tooth", Random.Range(4, 8), ToothMat(), 1.4f, c);
             SpawnChunks(hp, outv, 10, 4.5f, 1.2f, c);
+            TissueBurst68(hp, outv, 3f, c, true);                                                        // 0.68
+            var nk = PartOf(c, RagdollPart.Type.Neck); if (nk != null) Dangle68(nk, hp - Vector3.up * 0.05f, 5, s);
             SpawnChunks(hp, Vector3.ProjectOnPlane(Random.onUnitSphere, Vector3.up).normalized, 6, 3.5f, 1f, c, true);
             for (int i = 0; i < 6; i++) RageEngineScript.Blood(head.transform);
             var neck = PartOf(c, RagdollPart.Type.Neck);

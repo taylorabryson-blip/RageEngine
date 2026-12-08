@@ -218,7 +218,7 @@ namespace ThunderRoad
         public RagdollPart parentPart;
         public PhysicBody physicBody;
         public Ragdoll ragdoll;
-        public bool isSliced;
+        public bool isSliced; public bool sliceAllowed; public bool TrySlice() { return false; }
         public CharacterJoint characterJoint;
         public Ragdoll.Bone bone;
         public Transform meshBone;

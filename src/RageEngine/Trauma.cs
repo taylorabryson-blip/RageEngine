@@ -72,6 +72,7 @@ namespace RageEngine
                 // no surviving that - even if a revive (dying moments / adrenaline) started a moment ago
                 s.finalKill = true; s.dying = false; s.onAdrenaline = false; s.noGasp = true;
                 if (!c.isKilled) Guard("kill", () => c.Kill());
+                if (part.parentPart != null) Guard("dangle68", () => Dangle68(part.parentPart, part.transform.position, Random.Range(4, 7), s));   // 0.68
                 return;
             }
 
@@ -83,6 +84,10 @@ namespace RageEngine
             if (Has(limb, ArmParts)) KillArm(s, Has(limb, LeftArmParts) ? Side.Left : Side.Right);
             else if (Has(limb, LegParts)) { s.lostLeg = true; MakeLimp(s, limb); }
 
+            {   // 0.68: tendons, muscle and vessels hanging from the cut - on the body and on the limb
+                var cut = part.parentPart != null ? part.parentPart : null;
+                if (cut != null) Guard("dangle68", () => { Dangle68(cut, part.transform.position, Random.Range(3, 6), s); Dangle68(part, part.transform.position, Random.Range(2, 4), null); });
+            }
             if (!surviveDismember) return;
             Scream(s, true);
             Sfx.PlayAt("NRE_Dismember", part.transform.position, 1f);

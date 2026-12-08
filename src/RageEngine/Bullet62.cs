@@ -75,6 +75,9 @@ namespace RageEngine
                 }
             }
 
+            // ---- 0.68: a heavy hit can take the limb off
+            if (limb && GunLimb68(s, part, p, dir)) { AddBleed62(s, part, p, 0.6f, true); return; }
+
             // ---- through and through?
             bool through = false; Vector3 exit = p;
             float passChance = head ? 0.7f : neck ? 0.9f : torso ? 0.5f : 0.85f;
@@ -89,8 +92,7 @@ namespace RageEngine
                 Guard("bullet.ground", () => GroundBlood(exit + dir * Random.Range(0.4f, 0.9f), "blood_ground_splat", Random.Range(0.35f, 0.55f), c));
                 Guard("bullet.chunks", () =>
                 {
-                    SpawnGoreModels(exit, dir, "RE_FleshChunk", head ? 2 : Random.Range(1, 3), organMat44("RE_FleshChunk"), 0.9f, c);
-                    if ((head || torso || Random.value < 0.4f) && Random.value < 0.7f) SpawnGoreModels(exit, dir, "RE_BoneChip", Random.Range(1, 3), organMat44("RE_BoneChip"), 1f, c);
+                    TissueBurst68(exit, dir, torso ? 2f : 1f, c, head || torso || Random.value < 0.4f);   // 0.68: real torn tissue
                     if (head) { SpawnGoreModels(exit, dir, "RE_Skull_Frag", Random.Range(1, 3), SkullMat(), 1.1f, c); SpawnGoreModels(exit, dir, "RE_Brain", 1, BrainMat(), 0.9f, c); }
                 });
                 if (s.woundSpots.Count >= 12) s.woundSpots.RemoveAt(0);
