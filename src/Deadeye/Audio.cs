@@ -113,15 +113,44 @@ namespace Deadeye
     {
         internal static float Value = 1f;
         internal static float showUntil;
+        // the yellow bar: extra Deadeye from Snake Oil taken on a full bar; burns first and fades when its time is up
+        internal static float Over, overUntil;
+        // a Cigar: drains at half rate, marks cost half, for a while
+        internal static float boostUntil;
+        internal static bool Boosted => Time.unscaledTime < boostUntil;
 
         internal static void Tick(bool active)
         {
-            float dt = Time.unscaledDeltaTime;
-            if (active) Value -= dt / (DeadeyeScript.CoreSeconds * (DeadeyeScript.SteadyHand ? 1.5f : 1f));
-            else Value += dt / (DeadeyeScript.SecondWind ? 35f : 75f);
+            float dt = Time.unscaledDeltaTime, now = Time.unscaledTime;
+            if (Over > 0f && now > overUntil) Over = Mathf.MoveTowards(Over, 0f, dt * 0.5f);
+            if (active)
+            {
+                float drain = dt / Mathf.Max(1f, DeadeyeScript.CoreSeconds) * (Boosted ? 0.5f : 1f);
+                if (Over > 0f) { float take = Mathf.Min(Over, drain); Over -= take; drain -= take; }
+                Value -= drain;
+            }
+            else Value += dt / 75f;
             Value = Mathf.Clamp01(Value);
         }
 
         internal static void Add(float g) { showUntil = Time.unscaledTime + 2.5f; Value = Mathf.Clamp01(Value + g); }
+
+        /// Spend part of the bar (in segments). False if there isn't enough.
+        internal static bool Spend(float segments)
+        {
+            float f = segments / Mathf.Max(1, DeadeyeScript.Segments);
+            if (Over + Value < f) return false;
+            float fromOver = Mathf.Min(Over, f); Over -= fromOver; Value = Mathf.Clamp01(Value - (f - fromOver));
+            showUntil = Time.unscaledTime + 1.5f;
+            return true;
+        }
+
+        /// Snake Oil: fills the bar; on a full bar it adds the yellow bar (half a bar more, for 60 seconds).
+        internal static void SnakeOil()
+        {
+            showUntil = Time.unscaledTime + 4f;
+            if (Value < 0.999f) Value = 1f;
+            else { Over = Mathf.Min(0.5f, Over + 0.5f); overUntil = Time.unscaledTime + 60f; }
+        }
     }
 }

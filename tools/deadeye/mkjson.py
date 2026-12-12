@@ -12,22 +12,28 @@ RED, EMIT = col(0.72, 0.06, 0.04), col(4.2, 0.55, 0.18)
 
 tree = load('base_tree.json')
 tree.update({"id": "Deadeye", "localizationGroupID": None, "displayName": "Deadeye",
-             "description": "Slow the world and see it like a hunter. Enemies light up, their lethal and weak spots show, and at Mastery everything you throw or shoot finds its mark.",
-             "maxTier": 3, "showInInfuser": True, "costMultiplier": 0.5, "color": RED, "emissionColor": EMIT, "crystalItemId": "CrystalDeadeyeT1",
-             "tierBlockers": ["DeadeyeCore", "DeadeyeMarked", "DeadeyeMastery", None]})
+             "description": "Slow the world and see it like a gunslinger. The further you go, the slower the world gets and the faster your gun fires. Your Deadeye core starts at 3 segments; every tier you master adds 4.",
+             "maxTier": 4, "showInInfuser": True, "costMultiplier": 0.5, "color": RED, "emissionColor": EMIT, "crystalItemId": "CrystalDeadeyeT1",
+             "tierBlockers": ["DeadeyeCore", "DeadeyeMastery", "DeadeyeGunslingerSkill", "DeadeyeOneManStandDown", None]})
 save('SkillTrees/SkillTree_Deadeye.json', tree)
 
 skills = [
-    ("DeadeyeCore", 0, True, [], "Deadeye", "Use your slow-mo to enter Deadeye: the world goes dark, enemies light up, and you move faster than the world around you. The Deadeye core sits on your wrist next to your health.", "PrecisionFocus"),
-    ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Kills and critical hits refill your Deadeye core.", "CombatFocus"),
-    ("DeadeyeQuickDraw", 1, False, ["DeadeyeCore"], "Quick Draw", "Draw a weapon with an enemy in sight and Deadeye kicks in on its own - no slow-mo button. It stays on while the weapon is in your hand; put it back in the holster (or let it go) and Deadeye ends. Uses the Deadeye core.", "DiveStrike"),
-    ("DeadeyeMarked", 1, True, ["DeadeyeCore"], "Marked", "In Deadeye, the vital points show as glowing red spots - brain, eyes, throat, heart, lungs, liver, stomach, kidneys - and arms and legs glow yellow. Hits on a vital point are critical; arms and legs cripple and disarm.", "FocusedReflexes"),
-    ("DeadeyeSteadyHand", 1, False, ["DeadeyeMarked"], "Steady Hand", "Your Deadeye core lasts half again as long.", "RangedExpertise"),
-    ("DeadeyeIronNerves", 0, False, ["DeadeyeCore"], "Iron Nerves", "While you're in Deadeye, you take 40% less damage.", "Juggernaut"),
-    ("DeadeyeSecondWind", 1, False, ["DeadeyeCore"], "Deep Breath", "Your Deadeye core refills twice as fast when you're out of Deadeye.", "FocusCharge"),
-    ("DeadeyeExecutioner", 2, False, ["DeadeyeMastery"], "Executioner", "In Deadeye, a hit on a red vital spot kills outright.", "RipAndTear"),
-    ("DeadeyeMastery", 2, True, ["DeadeyeMarked"], "Mastery", "In Deadeye, aim anywhere - an eye, a throat, a foot, a wall, a bottle - hold the spell button and pull the trigger to mark that exact spot (holding a gun, press the spell button). Anything you throw or shoot flies to your next mark; holding a gun, one trigger pull covers every mark.", "HomingRedirection"),
+    # tier 1
+    ("DeadeyeCore", 0, True, [], "Outlaw Precision", "Your slow-mo becomes Deadeye: the world slows and darkens, enemies light up. Aim any weapon at an enemy and Deadeye marks him for you - each mark costs core, and you can hold 3 marks (+3 for every tier after). Passive: only the head and the heart show (red = always fatal).", "PrecisionFocus"),
+    # tier 2
+    ("DeadeyeMastery", 1, True, ["DeadeyeCore"], "Deadeye", "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every fatal and critical spot shows - red always kills, orange might, yellow only injures.", "HomingRedirection"),
+    # tier 3
+    ("DeadeyeGunslingerSkill", 2, True, ["DeadeyeMastery"], "Gunslinger", "Drawing from the holster is faster, and anything - even a heavy weapon - can be held and swung in one hand, so you can dual wield with anything.", "DiveStrike"),
+    ("DeadeyeEagleEyes", 2, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, things you can throw are highlighted, and you can see treasure chests through walls.", "FocusedReflexes"),
+    # tier 4
+    ("DeadeyeOneManStandDown", 3, True, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Deadeye kicks in instantly and everything in it is faster - marking, firing and the fan of shots.", "RipAndTear"),
+    ("DeadeyeHuntersSight", 3, False, ["DeadeyeGunslingerSkill"], "Hunter's Sight", "In Deadeye, enemies can be seen through walls.", "RangedExpertise"),
+    ("DeadeyeFasterReactions", 3, False, ["DeadeyeGunslingerSkill"], "Faster Reactions", "Deadeye kicks in on its own when anything is thrown or shot at you.", "FocusCharge"),
+    ("DeadeyeDirtAndGrit", 3, False, ["DeadeyeGunslingerSkill"], "Dirt and Grit", "40% more health, and your second wind is replaced by Deadeye: when you're nearly dead, Deadeye kicks in with a fresh core.", "Juggernaut"),
 ]
+skdir = os.path.join(out, 'Skills')
+if os.path.isdir(skdir):
+    for f in os.listdir(skdir): os.remove(os.path.join(skdir, f))   # old skills are replaced
 base = load('base_skill.json')
 for sid, tier, blocker, req, name, desc, icon in skills:
     s = {k: v for k, v in base.items() if k not in ("radius", "minimumVelocity", "velocityThreatAngle", "noOwnerIsThreat")}
@@ -40,17 +46,19 @@ for sid, tier, blocker, req, name, desc, icon in skills:
 
 names = {1: ("Small Deadeye Crystal Core", "A small crystal core holding a hunter's Deadeye."),
          2: ("Deadeye Crystal Core", "A crystal core holding a hunter's Deadeye."),
-         3: ("Great Deadeye Crystal Core", "A great crystal core holding a hunter's Deadeye.")}
-for t in (1, 2, 3):
-    c = load('base_crystal_t%d.json' % t)
+         3: ("Great Deadeye Crystal Core", "A great crystal core holding a hunter's Deadeye."),
+         4: ("Legendary Deadeye Crystal Core", "A legendary crystal core holding a gunslinger's Deadeye.")}
+for t in (1, 2, 3, 4):
+    c = load('base_crystal_t%d.json' % min(t, 3))
     c.update({"id": "CrystalDeadeyeT%d" % t, "groupPath": "Deadeye", "localizationId": None,
               "displayName": names[t][0], "description": names[t][1], "author": "Rage Engine"})
+    if t == 4: c["tier"] = 4
     for m in c["modules"]:
         if m.get("$type", "").startswith("ThunderRoad.ItemModuleCrystal"):
             m.update({"treeName": "Deadeye", "overrideCrystalColors": True,
                       "baseColor": col(0.32, 0.03, 0.02), "internalColor": col(0.9, 0.18, 0.05), "animatedColor": col(1.0, 0.45, 0.1),
                       "emissionColor": EMIT, "linkVfxColor": col(1.0, 0.25, 0.08), "mergeVfxColor": col(1.0, 0.3, 0.1),
-                      "higherTierCrystalId": "CrystalDeadeyeT%d" % (t + 1) if t < 3 else ""})
+                      "higherTierCrystalId": "CrystalDeadeyeT%d" % (t + 1) if t < 4 else ""})
     save('Items/Item_Crystal_CrystalDeadeyeT%d.json' % t, c)
 print("ok")
 
@@ -185,3 +193,13 @@ for f in _g.glob(os.path.join(out, "Waves", "Wave_Deadeye_*.json")):
         if g.get("overrideBrainID") == "BrainVYRifle": g["overrideBrainID"] = "BrainDeadeyeShotgunner"
     json.dump(w, open(f, "w"), indent=2)
 print("brains + endless waves ok")
+
+# ------------------------------------------------------------------ Snake Oil (its model ships in the Deadeye bundle; the drinking is in Abilities.cs)
+# Written to props/ until the bundle exists, so the game never looks for a model that isn't there.
+so = load('base/Item_Potion_PotionHealth.json')
+so.update({"id": "DeadeyeSnakeOil", "localizationId": None, "displayName": "Snake Oil",
+           "description": "Dr. Harlan Holloway's Gunslinger's Tonic. Drink it to refill your Deadeye core. On a full core it pours in a yellow bonus bar on top, for a minute.",
+           "author": "Deadeye", "groupPath": "Deadeye", "value": 50.0, "tier": 1, "prefabAddress": "Deadeye.Item.SnakeOil", "iconAddress": None, "closeUpIconAddress": ""})
+so["modules"] = [m for m in so["modules"] if "ItemModulePotion" not in m["$type"]]
+p = os.path.join(here, 'props', 'Item_DeadeyeSnakeOil.json'); json.dump(so, open(p, 'w', encoding='utf-8'), indent=2)
+print("snake oil json ok (held in tools/deadeye/props until the bundle is built)")

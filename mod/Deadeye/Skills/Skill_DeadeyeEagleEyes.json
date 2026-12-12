@@ -1,6 +1,6 @@
 {
   "$type": "Deadeye.DeadeyeSkill, Deadeye",
-  "id": "DeadeyeMarked",
+  "id": "DeadeyeEagleEyes",
   "sensitiveContent": "None",
   "sensitiveFilterBehaviour": "Discard",
   "version": 0,
@@ -9,13 +9,13 @@
   "prefabAddress": "Bas.Item.Misc.SkillOrb",
   "meshAddress": null,
   "meshSize": 1.0,
-  "tier": 1,
+  "tier": 2,
   "allowSkill": true,
   "forceAllowRefund": false,
   "showInTree": true,
   "hideInSkillMenu": false,
-  "skillTreeDisplayName": "Marked",
-  "description": "In Deadeye, the vital points show as glowing red spots - brain, eyes, throat, heart, lungs, liver, stomach, kidneys - and arms and legs glow yellow. Hits on a vital point are critical; arms and legs cripple and disarm.",
+  "skillTreeDisplayName": "Eagle Eyes",
+  "description": "In Deadeye, things you can throw are highlighted, and you can see treasure chests through walls.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",
@@ -26,13 +26,13 @@
   "isDefaultSkill": false,
   "primarySkillTreeId": "Deadeye",
   "secondarySkillTreeId": "",
-  "isTierBlocker": true,
+  "isTierBlocker": false,
   "canSpawnAsReward": true,
   "allowInRouletteMode": true,
   "combatSkill": false,
   "allowOnFirstWave": true,
   "requiredSkills": [
-    "DeadeyeCore"
+    "DeadeyeMastery"
   ],
   "IsCombinedSkill": false
 }

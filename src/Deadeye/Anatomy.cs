@@ -63,7 +63,7 @@ namespace Deadeye
             into.Add(new Organ { name = "Throat", pos = Vector3.Lerp(f.neck, f.head, 0.25f) + faceFwd * 0.045f, radius = 0.04f, frac = 0.9f });
         }
 
-        internal enum Grade { None, Injury, Lethal }
+        internal enum Grade { None, Injury, Critical, Lethal }   // yellow injures, orange might kill, red always kills
         internal struct Hit { public Grade grade; public string name; public float frac; }
 
         static readonly List<Organ> tmp = new List<Organ>();
@@ -93,7 +93,7 @@ namespace Deadeye
                         if (o.z < -0.03f && z > 0.02f) continue;
                         float dh = (tt - o.t) * f.len, dx = x - o.x;
                         float k = Mathf.Sqrt(dh * dh + dx * dx) / (o.r + 0.02f);
-                        if (k < bestK) { bestK = k; best = new Hit { grade = Grade.Lethal, name = o.n, frac = o.f }; }
+                        if (k < bestK) { bestK = k; best = new Hit { grade = o.n == "Heart" ? Grade.Lethal : Grade.Critical, name = o.n, frac = o.f }; }
                     }
                     if (bestK < 1f) return best;
                 }
@@ -104,6 +104,9 @@ namespace Deadeye
             if (t == RagdollPart.Type.LeftHand || t == RagdollPart.Type.RightHand) return new Hit { grade = Grade.Injury, name = "Hand", frac = 0.12f };
             return new Hit { grade = Grade.Injury, name = "Arm", frac = 0.15f };
         }
+
+        /// The sure kills: red. Everything else vital is orange.
+        internal static bool Sure(string name) => name == "Heart" || name == "Brain" || name == "Head" || name == "Eye" || name == "Throat";
 
         internal static bool IsLeg(RagdollPart.Type t) => t == RagdollPart.Type.LeftLeg || t == RagdollPart.Type.RightLeg || t == RagdollPart.Type.LeftFoot || t == RagdollPart.Type.RightFoot;
         internal static RagdollHand HandFor(Creature c, RagdollPart.Type t) =>

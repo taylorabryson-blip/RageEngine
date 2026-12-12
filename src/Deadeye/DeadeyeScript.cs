@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.13.0";
+        public const string Version = "0.14.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -33,12 +33,27 @@ namespace Deadeye
         }
         internal static void Log(string m) => Debug.Log("[Deadeye] " + m);
 
-        // ------------------------------------------------------------------ the skill tree
-        internal const string SkCore = "DeadeyeCore", SkColdBlood = "DeadeyeColdBlood", SkQuickDraw = "DeadeyeQuickDraw", SkMarked = "DeadeyeMarked", SkSteady = "DeadeyeSteadyHand", SkMastery = "DeadeyeMastery",
-            SkIronNerves = "DeadeyeIronNerves", SkSecondWind = "DeadeyeSecondWind", SkExecutioner = "DeadeyeExecutioner";
-        internal static int Level;               // 0 = no Deadeye, 1 = Deadeye, 2 = Marked, 3 = Mastery
-        internal static bool ColdBlood, SteadyHand, QuickDraw, IronNerves, SecondWind, Executioner;
+        // ------------------------------------------------------------------ the skill tree (4 tiers)
+        // T1 Outlaw Precision (auto-marking, head + heart)   T2 Deadeye (manual marking anywhere, every vital point)
+        // T3 Gunslinger (fast draw = Quick Draw, one-hand anything), Eagle Eyes (throwables + chests)
+        // T4 One Man Stand Down (instant, fast), Hunter's Sight (through walls), Faster Reactions (auto on incoming), Dirt and Grit (+40% HP)
+        internal const string SkOutlaw = "DeadeyeCore", SkManual = "DeadeyeMastery", SkGunslinger = "DeadeyeGunslingerSkill", SkEagle = "DeadeyeEagleEyes",
+            SkOneMan = "DeadeyeOneManStandDown", SkSight = "DeadeyeHuntersSight", SkReactions = "DeadeyeFasterReactions", SkGrit = "DeadeyeDirtAndGrit";
+        internal const string SkCore = SkOutlaw;   // tree check
+        internal static int Level;               // 0 = no Deadeye, 1..4 = the highest tier you've reached
+        internal static bool Gunslinger, EagleEyes, OneMan, HuntersSight, FasterReactions, DirtAndGrit;
+        // kept for older code paths; the new tree has no such skills
+        internal static bool ColdBlood, SteadyHand, IronNerves, SecondWind, Executioner;
+        internal static bool QuickDraw => Gunslinger;
+        internal static bool Manual => Level >= 2;
         static bool treeLoaded; static float nextSkillCheck;
+
+        // ---- progression: the further you are, the slower the world, the faster your gun, the cheaper a mark, the bigger the bar
+        internal static float WorldScale => Level >= 4 ? 0.18f : Level == 3 ? 0.25f : Level == 2 ? 0.35f : 0.45f;
+        internal static float ShotInterval => (Level >= 4 ? 0.12f : Level == 3 ? 0.18f : Level == 2 ? 0.25f : 0.35f) * (OneMan ? 0.8f : 1f);
+        internal static float MarkCost => (Level >= 4 ? 0.2f : Level == 3 ? 0.35f : Level == 2 ? 0.5f : 0.6f) * (Core.Boosted ? 0.5f : 1f);   // in bar segments
+        internal static int Segments => Level <= 0 ? 3 : 3 + 4 * (Level - 1);          // 3, then +4 for every tier mastered
+        internal const float SegmentSeconds = 1.25f;
 
         static void TickSkills()
         {
@@ -47,15 +62,11 @@ namespace Deadeye
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
             treeLoaded = TreeInCatalog();
-            if (!treeChecked) { Level = 0; ColdBlood = SteadyHand = QuickDraw = IronNerves = SecondWind = Executioner = false; return; }   // catalog not ready yet
-            if (!treeLoaded) { Level = 3; ColdBlood = SteadyHand = QuickDraw = IronNerves = SecondWind = Executioner = true; return; }   // the tree never loaded at all: everything on, so the mod still works
-            Level = Learned(c, SkMastery) ? 3 : Learned(c, SkMarked) ? 2 : Learned(c, SkCore) ? 1 : 0;
-            ColdBlood = Learned(c, SkColdBlood);
-            SteadyHand = Learned(c, SkSteady);
-            QuickDraw = Learned(c, SkQuickDraw);
-            IronNerves = Learned(c, SkIronNerves);
-            SecondWind = Learned(c, SkSecondWind);
-            Executioner = Learned(c, SkExecutioner);
+            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = false; return; }
+            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = true; return; }
+            Gunslinger = Learned(c, SkGunslinger); EagleEyes = Learned(c, SkEagle);
+            OneMan = Learned(c, SkOneMan); HuntersSight = Learned(c, SkSight); FasterReactions = Learned(c, SkReactions); DirtAndGrit = Learned(c, SkGrit);
+            Level = (OneMan || HuntersSight || FasterReactions || DirtAndGrit) ? 4 : (Gunslinger || EagleEyes) ? 3 : Learned(c, SkManual) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
             if (Level >= 1) Guard("slowtime", () => SlowTimeGrant.Ensure(c));
         }
 
@@ -163,6 +174,7 @@ namespace Deadeye
                 Marks.Forget(c);
                 Highlight.Forget(c);
                 if (ours && ColdBlood && Level >= 1) Core.Add(state == State.Active ? 0.12f : 0.25f);
+                if (ours && Level >= 1 && state == State.Active) Sfx.Play2D("DE_Strike", 0.25f, 0.8f);
             });
         }
 
@@ -177,6 +189,7 @@ namespace Deadeye
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);
             Guard("quickdraw", TickQuickDraw);
+            Guard("abilities", TickAbilities);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
         }
@@ -185,6 +198,7 @@ namespace Deadeye
         {
             Guard("visuals", () => Visuals.Late(fade));
             Guard("highlight", () => Highlight.Late(state == State.Active, fade));
+            Guard("extras", () => Extras.Late(state == State.Active, fade));
             Guard("marks.late", Marks.Late);
             Guard("wrist", () => Visuals.Wrist(Core.Value, Level >= 1));
         }
@@ -250,9 +264,10 @@ namespace Deadeye
         {
             if (state != State.Idle) return;
             state = State.Active;
-            Visuals.Flash(0.45f);
+            Visuals.Flash(OneMan ? 0.25f : 0.45f);
             Marks.OnBegin();
-            Sfx.Play2D("DE_Enter", 0.9f);
+            Sfx.Play2D("DE_Enter", 0.9f, OneMan ? 1.15f : 1f);
+            Guard("worldscale", () => TimeManager.SetSlowMotion(true, WorldScale, EnterCurve, null, true, false));
             Haptic(0.5f);
             Guard("speed", () =>
             {
@@ -271,7 +286,7 @@ namespace Deadeye
             }
             if (state == State.Idle) { if (hard) { fade = 0f; Sfx.Heartbeat(0f); } return; }
             state = State.Idle;
-            if (burstUntil > 0f) { burstUntil = -1f; quickItem = null; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
+            if (burstUntil > 0f || ownUntil > 0f) { burstUntil = -1f; ownUntil = -1f; quickItem = null; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
             if (!hard) Visuals.Flash(0.2f);
             Marks.OnEnd(hard);
             if (!hard) Sfx.Play2D("DE_Exit", 0.8f);
@@ -323,8 +338,7 @@ namespace Deadeye
                 if (it != null) lastHeldAt[it] = now;
                 if (!drawn || !QuickDraw || Level < 1 || state != State.Idle || now < quickReadyAt) continue;
                 if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled || Core.Value < 0.2f || !IsWeapon(it) || !EnemyInSight(pl)) continue;
-                if (burstCurve == null) burstCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
-                TimeManager.SetSlowMotion(true, 0.3f, burstCurve, null, true, false);
+                TimeManager.SetSlowMotion(true, WorldScale, InstantCurve, null, true, false);       // a gunslinger's draw is instant
                 thisSlowmoSeen = true;
                 Begin();
                 burstUntil = now; quickItem = it; quickGoneSince = -1f;    // on until the weapon goes back
@@ -434,7 +448,7 @@ namespace Deadeye
                 if (!fromPlayer) return;
                 Marks.NotePlayerHit(c);
                 Headshot(c, hit);
-                if (state != State.Active || Level < 2) return;
+                if (state != State.Active || Level < 1) return;
                 var part = hit.damageStruct.hitRagdollPart;
                 if (part == null || c.isKilled) return;
                 applying = true;

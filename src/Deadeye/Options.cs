@@ -28,38 +28,49 @@ namespace Deadeye
         [ModOption("Enemy glow", "How enemies are lit up in Deadeye.", valueSourceName = nameof(glowValues), defaultValueIndex = 0)]
         public static string enemyGlow = "white";
 
+        [ModOptionCategory(Cat, 0), ModOptionOrder(2)]
+        [ModOption("Body glow", "On: the whole enemy glows. Off: enemies don't glow at all - only their fatal spots show.", defaultValueIndex = 1)]
+        public static bool bodyGlow = true;
+
         public static ModOptionString[] lethalValues = {
             new ModOptionString("Red", null, "red"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Pink", null, "pink"),
             new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(2)]
-        [ModOption("Lethal spots", "Head, neck and chest - hits here kill.", valueSourceName = nameof(lethalValues), defaultValueIndex = 0)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(3)]
+        [ModOption("Lethal spots", "Red: brain, eyes, throat and heart - a hit here always kills.", valueSourceName = nameof(lethalValues), defaultValueIndex = 0)]
         public static string lethalColor = "red";
 
         public static ModOptionString[] injuryValues = {
             new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Green", null, "green"),
             new ModOptionString("Blue", null, "blue"), new ModOptionString("White", null, "white") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(3)]
-        [ModOption("Injury spots", "Arms and legs - hits here cripple and disarm.", valueSourceName = nameof(injuryValues), defaultValueIndex = 0)]
+        public static ModOptionString[] criticalValues = {
+            new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Pink", null, "pink"),
+            new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(4)]
+        [ModOption("Critical spots", "Orange: lungs, liver, kidneys, stomach, spleen, guts - a hit here might kill.", valueSourceName = nameof(criticalValues), defaultValueIndex = 0)]
+        public static string criticalColor = "orange";
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(5)]
+        [ModOption("Injury spots", "Yellow: arms, legs and feet - hits here cripple and disarm.", valueSourceName = nameof(injuryValues), defaultValueIndex = 0)]
         public static string injuryColor = "yellow";
 
         public static ModOptionString[] zoneStyleValues = { new ModOptionString("Glow", null, "glow"), new ModOptionString("Solid", null, "solid") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(4)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(6)]
         [ModOption("Zone look", "Glow: a soft glow over each body part. Solid: the zones are painted right onto the body.", valueSourceName = nameof(zoneStyleValues), defaultValueIndex = 0)]
         public static string zoneStyle = "glow";
         internal static bool ZoneSolid => zoneStyle == "solid";
 
         public static ModOptionString[] markValues = {
             new ModOptionString("Red", null, "red"), new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(5)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(7)]
         [ModOption("Marks", "The X on a marked target.", valueSourceName = nameof(markValues), defaultValueIndex = 0)]
         public static string markColor = "red";
 
         public static ModOptionString[] edgeValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Light", null, "0.4"), new ModOptionString("Normal", null, "0.65"), new ModOptionString("Heavy", null, "0.85") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(7)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(8)]
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(8)]
+        [ModOptionCategory(Cat, 0), ModOptionOrder(9)]
         [ModOption("Heartbeat", "The heartbeat you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;
 
@@ -68,7 +79,7 @@ namespace Deadeye
         internal const float AimAreaMetres = 1.5f;        // aim help: how far off a spot (in metres at the target) still counts
         internal const float PlayerSpeedUp = 1.45f;       // you move this much faster while Deadeye is on
         internal const float ThrowSpeedUp = 1.35f;        // things you throw in Deadeye leave your hand this much faster
-        internal static float CoreSeconds => Level >= 3 ? 15f : Level == 2 ? 12f : 10f;
+        internal static float CoreSeconds => Segments * SegmentSeconds;
 
         static float F(string s, float d) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : d;
         internal static float Vignette => F(vignette, 0.65f);
@@ -78,7 +89,7 @@ namespace Deadeye
         {
             switch (worldColor)
             {
-                case "western": return new Color(0.5f, 0.35f, 0.17f);    // Old Western: sepia, like an old photograph
+                case "western": return new Color(0.52f, 0.33f, 0.14f);   // Old Western: deep sepia, like an old photograph
                 case "crimson": return new Color(0.3f, 0.05f, 0.04f);    // Crimson Noir: black and blood red
                 case "night":   return new Color(0.07f, 0.11f, 0.24f);   // Day for Night: the old movie trick, daylight shot dark blue
                 case "nv":      return new Color(0.08f, 0.3f, 0.08f);    // Night Vision: phosphor green
@@ -87,7 +98,7 @@ namespace Deadeye
                 case "desert":  return new Color(0.5f, 0.38f, 0.12f);    // Desert Heat: yellow-brown, sun-baked
                 case "teal":    return new Color(0.08f, 0.27f, 0.3f);    // Teal & Orange: teal world, the bodies glow warm against it
                 case "steel":   return new Color(0.16f, 0.22f, 0.3f);    // Cold Steel: blue-grey, cold
-                default:        return new Color(0.06f, 0.06f, 0.07f);   // Blackout
+                default:        return new Color(0.11f, 0.07f, 0.035f);  // Blackout: near black with a western brown cast
             }
         }
         internal static Color GlowColor()
@@ -98,7 +109,18 @@ namespace Deadeye
                 case "blue": return new Color(0.55f, 0.8f, 1f);
                 case "green": return new Color(0.55f, 1f, 0.6f);
                 case "off": return new Color(0f, 0f, 0f, 0f);
-                default: return new Color(0.95f, 0.95f, 0.92f);
+                default: return new Color(0.98f, 0.9f, 0.74f);          // warm, sun-bleached white
+            }
+        }
+        internal static Color CriticalColor()
+        {
+            switch (criticalColor)
+            {
+                case "amber": return new Color(1f, 0.62f, 0.05f);
+                case "pink": return new Color(1f, 0.4f, 0.55f);
+                case "purple": return new Color(0.75f, 0.3f, 1f);
+                case "white": return Color.white;
+                default: return new Color(1f, 0.42f, 0.04f);
             }
         }
         internal static Color LethalColor()

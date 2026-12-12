@@ -1,0 +1,9 @@
+/tmp/deout/ThunderRoad.deps.json
+/tmp/deout/ThunderRoad.dll
+/tmp/deout/ThunderRoad.pdb
+/home/claude/rageengine/build/obj/Release/netstandard2.1/ThunderRoad.csproj.AssemblyReference.cache
+/home/claude/rageengine/build/obj/Release/netstandard2.1/ThunderRoad.GeneratedMSBuildEditorConfig.editorconfig
+/home/claude/rageengine/build/obj/Release/netstandard2.1/ThunderRoad.csproj.CoreCompileInputs.cache
+/home/claude/rageengine/build/obj/Release/netstandard2.1/ThunderRoad.sourcelink.json
+/home/claude/rageengine/build/obj/Release/netstandard2.1/ThunderRoad.dll
+/home/claude/rageengine/build/obj/Release/netstandard2.1/ThunderRoad.pdb

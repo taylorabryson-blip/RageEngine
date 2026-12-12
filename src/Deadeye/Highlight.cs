@@ -247,8 +247,11 @@ namespace Deadeye
 
             if (active && now >= nextScan) { nextScan = now + 0.25f; Scan(pl, cam); }
 
-            Color g = DeadeyeScript.GlowColor(), le = DeadeyeScript.LethalColor(), inj = DeadeyeScript.InjuryColor();
+            Color g = DeadeyeScript.GlowColor(), le = DeadeyeScript.LethalColor(), inj = DeadeyeScript.InjuryColor(), cr = DeadeyeScript.CriticalColor();
+            bool body = DeadeyeScript.bodyGlow;                 // off: no glowing bodies, only the fatal spots
+            if (!body) g.a = 0f;
             bool glowOn = g.a > 0f;
+            bool limbs = level >= 2 && body;                    // yellow injury zones from tier 2 (and only with the body glow on)
             List<Creature> dead = null;
             foreach (var kv in lit)
             {
@@ -264,7 +267,7 @@ namespace Deadeye
                 foreach (var gp in L.glows)
                 {
                     bool on = show && !solid && gp.part != null && gp.part.transform != null && !gp.part.isSliced;
-                    Color col = level >= 2 && gp.zone == Zone.Lethal ? le : level >= 2 && gp.zone == Zone.Injury ? inj : g;
+                    Color col = level >= 1 && gp.zone == Zone.Lethal ? le : limbs && gp.zone == Zone.Injury ? inj : g;
                     if (on && col.a <= 0f) on = false;
                     if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
                     if (gp.q == null) gp.q = Visuals.Get(2);
@@ -277,21 +280,21 @@ namespace Deadeye
                     float len = Vector3.Distance(a, b);
                     Vector3 mid = (a + b) * 0.5f, up = len > 0.02f ? (b - a) / len : Vector3.up;
                     float h = Mathf.Max(gp.width, len * 1.35f);
-                    float k = gp.zone == Zone.Lethal && level >= 2 ? 1f : gp.zone == Zone.Injury && level >= 2 ? 0.95f : 0.75f;
+                    float k = gp.zone == Zone.Lethal && level >= 1 ? 1f : gp.zone == Zone.Injury && limbs ? 0.95f : 0.75f;
                     Vector3 toCam = (cam.position - mid).normalized;
                     Visuals.PlacePatch(gp.q, mid + toCam * (gp.width * 0.55f), gp.width * 1.15f, h * 1.1f, up, new Color(col.r, col.g, col.b, k * w), cam);
                 }
-                DrawOrgans(L, show && level >= 2, le, w, cam, now);
+                DrawOrgans(L, show && level >= 1, le, cr, level, w, cam, now);
                 foreach (var cp in L.copies)
                 {
                     if (cp.src == null) continue;
                     bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
                     Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.6f * w), cp.src);
                     float flick = 0.9f + 0.1f * Mathf.Sin(now * 9f + c.GetInstanceID());       // heat shimmer
-                    Set(cp.lethal, show && solid && srcOn && level >= 2, Hot(le, 1.0f * w * flick), cp.src);
-                    Set(cp.injury, show && solid && srcOn && level >= 2, Hot(inj, 0.8f * w * flick), cp.src);
-                    Set(cp.lethalHalo, show && solid && srcOn && level >= 2, new Color(le.r, le.g * 0.6f, le.b * 0.5f, 0.35f * w * flick), cp.src);
-                    Set(cp.injuryHalo, show && solid && srcOn && level >= 2, new Color(inj.r, inj.g * 0.8f, inj.b * 0.5f, 0.25f * w * flick), cp.src);
+                    Set(cp.lethal, show && solid && srcOn && level >= 1, Hot(le, 1.0f * w * flick), cp.src);
+                    Set(cp.injury, show && solid && srcOn && limbs, Hot(inj, 0.8f * w * flick), cp.src);
+                    Set(cp.lethalHalo, show && solid && srcOn && level >= 1, new Color(le.r, le.g * 0.6f, le.b * 0.5f, 0.35f * w * flick), cp.src);
+                    Set(cp.injuryHalo, show && solid && srcOn && limbs, new Color(inj.r, inj.g * 0.8f, inj.b * 0.5f, 0.25f * w * flick), cp.src);
                 }
             }
             if (dead != null) foreach (var c in dead) { if (lit.TryGetValue(c, out var L)) Destroy(L); lit.Remove(c); }
@@ -299,10 +302,11 @@ namespace Deadeye
 
         static readonly List<Anatomy.Organ> organs = new List<Anatomy.Organ>();
         /// The vital points: heart, lungs, liver, stomach, spleen, kidneys, guts, brain, eyes, throat - each a hot glowing spot.
-        static void DrawOrgans(Lit L, bool on, Color le, float w, Transform cam, float now)
+        static void DrawOrgans(Lit L, bool on, Color le, Color cr, int level, float w, Transform cam, float now)
         {
             if (!on) { foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear(); return; }
             Anatomy.Organs(L.c, organs);
+            if (level < 2) organs.RemoveAll(o => o.name != "Brain" && o.name != "Heart");   // tier 1: head and heart only
             while (L.organQ.Count < organs.Count) L.organQ.Add(Visuals.Get(6));
             while (L.organQ.Count > organs.Count) { Visuals.Put(L.organQ[L.organQ.Count - 1]); L.organQ.RemoveAt(L.organQ.Count - 1); }
             for (int i = 0; i < organs.Count; i++)
@@ -311,7 +315,8 @@ namespace Deadeye
                 Vector3 toCam = (cam.position - o.pos).normalized;
                 float pull = o.torso ? 0.13f : o.name == "Brain" ? 0.07f : 0.01f;                  // onto the skin in front of it
                 float beat = o.name == "Heart" ? 1f + 0.18f * Mathf.Pow(Mathf.Abs(Mathf.Sin(now * 3.6f)), 6f) : 1f;
-                var col = Color.Lerp(le, new Color(1f, 0.95f, 0.8f), 0.15f); col.a = w;
+                // red = always fatal, orange = might be fatal
+                var col = Color.Lerp(Anatomy.Sure(o.name) ? le : cr, new Color(1f, 0.95f, 0.8f), 0.15f); col.a = w;
                 float size = o.radius * 2.6f * beat;
                 Visuals.PlacePatch(L.organQ[i], o.pos + toCam * pull, size, size, cam.up, col, cam);
             }
@@ -367,6 +372,7 @@ namespace Deadeye
         internal static bool Clear(Vector3 from, Creature c, float dist)
         {
             if (c.ragdoll == null || c.ragdoll.headPart == null) return false;
+            if (DeadeyeScript.HuntersSight) return true;                 // tier 4: walls don't hide them
             if (Line(from, c.ragdoll.headPart.transform.position, c, dist)) return true;
             foreach (var p in c.ragdoll.parts)
                 if (p != null && (p.type == RagdollPart.Type.Torso || p.type == RagdollPart.Type.LeftHand || p.type == RagdollPart.Type.RightHand || p.type == RagdollPart.Type.LeftFoot || p.type == RagdollPart.Type.RightFoot)

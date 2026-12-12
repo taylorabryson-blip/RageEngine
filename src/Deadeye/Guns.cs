@@ -121,6 +121,10 @@ namespace Deadeye
         internal static void Ours(Item b) { if (b == null) return; ours[b] = Time.unscaledTime; lastPlayerShot = Time.unscaledTime; if (ours.Count > 128) ours.Clear(); }
         static bool IsOurs(Item b) => b != null && ours.TryGetValue(b, out var t) && Time.unscaledTime - t < 5f;
 
+        static readonly Dictionary<Item, float> caught = new Dictionary<Item, float>();
+        internal static void NoteCaught(Item gun) { if (gun != null) caught[gun] = Time.unscaledTime; }
+        internal static bool CaughtSince(Item gun, float t) => gun != null && caught.TryGetValue(gun, out var c) && c >= t - 0.01f;
+
         // trigger pulls waiting for their bullet to appear
         internal static readonly Dictionary<Item, float> shotAt = new Dictionary<Item, float>();
 

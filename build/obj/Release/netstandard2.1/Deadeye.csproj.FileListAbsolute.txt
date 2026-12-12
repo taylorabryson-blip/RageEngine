@@ -1,0 +1,6 @@
+/tmp/deout/Deadeye.deps.json
+/tmp/deout/Deadeye.dll
+/home/claude/rageengine/build/obj/Release/netstandard2.1/Deadeye.csproj.AssemblyReference.cache
+/home/claude/rageengine/build/obj/Release/netstandard2.1/Deadeye.GeneratedMSBuildEditorConfig.editorconfig
+/home/claude/rageengine/build/obj/Release/netstandard2.1/Deadeye.csproj.CoreCompileInputs.cache
+/home/claude/rageengine/build/obj/Release/netstandard2.1/Deadeye.dll

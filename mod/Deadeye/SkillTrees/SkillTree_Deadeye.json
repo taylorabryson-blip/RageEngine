@@ -7,8 +7,8 @@
   "groupPath": null,
   "localizationGroupID": null,
   "displayName": "Deadeye",
-  "description": "Slow the world and see it like a hunter. Enemies light up, their lethal and weak spots show, and at Mastery everything you throw or shoot finds its mark.",
-  "maxTier": 3,
+  "description": "Slow the world and see it like a gunslinger. The further you go, the slower the world gets and the faster your gun fires. Your Deadeye core starts at 3 segments; every tier you master adds 4.",
+  "maxTier": 4,
   "showInInfuser": true,
   "color": {
     "r": 0.72,
@@ -34,8 +34,9 @@
   "iconDisabledAddress": "Bas.Ui.SkillTree.Icons[Body_Button]",
   "tierBlockers": [
     "DeadeyeCore",
-    "DeadeyeMarked",
     "DeadeyeMastery",
+    "DeadeyeGunslingerSkill",
+    "DeadeyeOneManStandDown",
     null
   ]
 }

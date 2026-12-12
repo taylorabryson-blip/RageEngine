@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using ThunderRoad;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Deadeye
 {
@@ -35,7 +36,9 @@ namespace Deadeye
             if (held.Count > 64) held.Clear();
         }
         static float nextScan, nextThrowScan, lingerUntil;
-        const int MaxPaints = 10, MaxTargets = 14;
+        const int MaxTargets = 14;
+        // how many marks you can hold: 3 at tier 1, +3 for every tier after (3 / 6 / 9 / 12)
+        internal static int MaxPaints => 3 + 3 * Mathf.Max(0, DeadeyeScript.Level - 1);
 
         static bool On => DeadeyeScript.state == DeadeyeScript.State.Active;
         static bool Lingering => !On && Time.unscaledTime < lingerUntil;
@@ -91,13 +94,14 @@ namespace Deadeye
             var cam = pl.head.cam.transform; float now = Time.unscaledTime;
             NoteHeld(pl);
             if (!active && !Lingering && homing.Count == 0 && fan.Count == 0) { if (paints.Count > 0 || targets.Count > 0) Clear(); return; }
-            if (active && DeadeyeScript.Level >= 3)
+            if (active && DeadeyeScript.Level >= 1)
             {
                 if (now >= nextScan) { nextScan = now + 0.2f; Scan(pl, cam); }
-                Mark(pl, cam);
+                if (DeadeyeScript.Manual) Mark(pl, cam); else AutoMark(pl, cam, now);
             }
             TickFan(pl, cam);
-            if ((active || Lingering) && DeadeyeScript.Level >= 3 && now >= nextThrowScan) { nextThrowScan = now + 0.03f; FindThrows(); }
+            TickRapid(now);
+            if ((active || Lingering) && DeadeyeScript.Level >= 1 && now >= nextThrowScan) { nextThrowScan = now + 0.03f; FindThrows(); }
         }
 
         static void Scan(Player pl, Transform cam)
@@ -221,17 +225,145 @@ namespace Deadeye
                 onWhat[i] = what;
 
                 var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
-                bool gun = it != null && Guns.IsGun(it);
-                bool mark = gun ? spellEdge : trigEdge;              // a gun's trigger shoots, so with a gun the spell button marks
-                if (!mark || !a.ok || paints.Count >= MaxPaints) continue;
+                // any hand marks the same way - gun, knife, bottle or empty: press the spell button. (A non-gun used to need the
+                // spell button held plus a trigger pull, and the game takes that trigger pull for the item's own use, so it never marked.)
+                bool mark = spellEdge;
+                if (!mark || !a.ok) continue;
+                if (paints.Count >= MaxPaints) { ch.HapticShort(0.6f); Sfx.Play2D("DE_Paint", 0.35f, 0.55f); continue; }   // out of marks
                 bool dup = false;
                 foreach (var s in paints) { Locate(s, cam.position); if (!s.consumed && s.valid && Vector3.Distance(s.anchor, a.point) < 0.05f) { dup = true; break; } }
                 if (dup) continue;
+                if (!Core.Spend(DeadeyeScript.MarkCost)) { ch.HapticShort(1f); Sfx.Play2D("DE_Paint", 0.4f, 0.6f); continue; }   // not enough Deadeye left
                 var sp = new Spot { c = a.c, part = a.part, on = a.on, local = a.on != null ? a.on.InverseTransformPoint(a.point) : a.point, order = paints.Count, paintedAt = Time.unscaledTime };
                 paints.Add(sp);
                 Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
                 ch.HapticShort(0.45f);
             }
+        }
+
+        // ------------------------------------------------------------------ Outlaw Precision (tier 1): aim a weapon at an enemy and he's marked for you,
+        // on his head or his heart (whichever you're closer to aiming at). Keep aiming to stack another mark.
+        static readonly Dictionary<Creature, float> aimSince = new Dictionary<Creature, float>(), lastAuto = new Dictionary<Creature, float>();
+        static Creature aimingAt;
+        static void AutoMark(Player pl, Transform cam, float now)
+        {
+            Creature seen = null; Vector3 o = default, d = default; RagdollHand hand = null;
+            foreach (var h in new[] { pl.creature.handRight, pl.creature.handLeft })
+            {
+                var it = h != null && h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                if (it == null) continue;
+                AimOf(h, out o, out d);
+                var a = Aimed(o, d);
+                if (a.ok && a.c != null) { seen = a.c; hand = h; break; }
+            }
+            if (seen == null && hand == null) AutoMarkGolem(pl, now);
+            if (seen != aimingAt) { aimingAt = seen; if (seen != null) aimSince[seen] = now; }
+            if (seen == null || paints.Count >= MaxPaints) return;
+            float dwell = DeadeyeScript.OneMan ? 0.1f : 0.2f;
+            if (now - aimSince[seen] < dwell) return;
+            if (lastAuto.TryGetValue(seen, out var la) && now - la < 0.5f) return;
+            // head or heart
+            Anatomy.Organs(seen, organs);
+            Vector3 best = default; float bestAng = 999f; string name = null;
+            foreach (var org in organs)
+            {
+                if (org.name != "Brain" && org.name != "Heart") continue;
+                float ang = Vector3.Angle(d, org.pos - o);
+                if (ang < bestAng) { bestAng = ang; best = org.pos; name = org.name; }
+            }
+            if (name == null) return;
+            if (!Core.Spend(DeadeyeScript.MarkCost)) { aimSince[seen] = now + 1f; return; }
+            var part = NearestPart(seen, best);
+            if (part == null) return;
+            lastAuto[seen] = now; aimSince[seen] = now;
+            var sp = new Spot { c = seen, part = part, on = part.transform, local = part.transform.InverseTransformPoint(best), order = paints.Count, paintedAt = now };
+            paints.Add(sp);
+            Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
+            if (hand != null && hand.playerHand != null && hand.playerHand.controlHand != null) hand.playerHand.controlHand.HapticShort(0.45f);
+            if (lastAuto.Count > 64) { lastAuto.Clear(); aimSince.Clear(); }
+        }
+
+        // the golem's crystals: aim at one and it's marked like an enemy
+        static Transform golemAim; static float golemSince, golemLast;
+        static void AutoMarkGolem(Player pl, float now)
+        {
+            Transform best = null; Vector3 bo = default; float bestAng = 3f;
+            foreach (var h in new[] { pl.creature.handRight, pl.creature.handLeft })
+            {
+                var it = h != null && h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                if (it == null) continue;
+                AimOf(h, out var o, out var d);
+                foreach (var t in Extras.GolemSpots)
+                {
+                    if (t == null) continue;
+                    float ang = Vector3.Angle(d, t.position - o);
+                    if (ang < bestAng) { bestAng = ang; best = t; bo = o; }
+                }
+            }
+            if (best != golemAim) { golemAim = best; golemSince = now; }
+            if (best == null || now - golemSince < 0.2f || now - golemLast < 0.5f || paints.Count >= MaxPaints) return;
+            if (!Core.Spend(DeadeyeScript.MarkCost)) { golemSince = now + 1f; return; }
+            golemLast = now; golemSince = now;
+            paints.Add(new Spot { c = null, part = null, on = best, local = Vector3.zero, order = paints.Count, paintedAt = now });
+            Sfx.Play2D("DE_Paint", 0.75f, 1f);
+        }
+
+        // ------------------------------------------------------------------ in Deadeye your gun fires faster: a trigger pull the gun itself
+        // doesn't answer (still cycling) is answered by Deadeye with the gun's own bullet - quicker the further you are.
+        static readonly Dictionary<Item, float> rapidAt = new Dictionary<Item, float>(), lastRapid = new Dictionary<Item, float>();
+        static readonly List<Item> rapidDone = new List<Item>();
+        static void TickRapid(float now)
+        {
+            if (rapidAt.Count == 0) return;
+            rapidDone.Clear();
+            foreach (var kv in rapidAt)
+            {
+                var gun = kv.Key;
+                if (gun == null || !On) { rapidDone.Add(gun); continue; }
+                if (now - kv.Value < 0.07f) continue;                                   // give the gun's own bullet a moment
+                rapidDone.Add(gun);
+                if (Guns.CaughtSince(gun, kv.Value)) continue;                         // it fired by itself
+                if (lastRapid.TryGetValue(gun, out var lr) && now - lr < DeadeyeScript.ShotInterval) continue;
+                if (gun.mainHandler == null) continue;
+                lastRapid[gun] = now;
+                FireReal(gun, NextMarkFor(gun));
+            }
+            foreach (var g in rapidDone) rapidAt.Remove(g);
+        }
+
+        static Spot NextMarkFor(Item gun)
+        {
+            Guns.Barrel(gun, out var o, out var d);
+            return NextMark(o, d);
+        }
+
+        /// One real bullet (or a shotgun's spread) from this gun's muzzle: to a mark, or straight down the barrel.
+        static void FireReal(Item gun, Spot s)
+        {
+            string id = Guns.BulletId(gun);
+            var data = id != null ? Catalog.GetData<ItemData>(id, false) : null;
+            if (data == null) return;
+            Guns.Barrel(gun, out var muzzle, out var bdir);
+            var cam = Player.local != null && Player.local.head != null ? Player.local.head.transform.position : muzzle;
+            if (s != null) { Locate(s, cam); if (!s.valid) s = null; }
+            Vector3 dir = s != null ? (s.anchor - muzzle).normalized : bdir;
+            float speed = Guns.Speed(gun);
+            int count = Guns.Pellets(gun) ? 6 : 1;
+            if (s != null) s.homing = gun;
+            for (int i = 0; i < count; i++)
+            {
+                var jitter = count > 1 ? Random.insideUnitSphere * 0.03f : Vector3.zero;
+                DeadeyeScript.Guard("rapid.spawn", () => data.SpawnAsync(b =>
+                {
+                    if (b == null || b.physicBody == null) { if (s != null && s.homing == gun) s.homing = null; return; }
+                    claimed[b] = Time.unscaledTime;
+                    Guns.Ours(b);
+                    if (s != null && !s.consumed) { if (s.homing == gun) s.homing = null; Steer(b, s, speed, count > 1); }
+                    else if (b.physicBody.rigidBody != null) b.physicBody.rigidBody.velocity = (dir + Random.insideUnitSphere * (count > 1 ? 0.04f : 0f)).normalized * speed;
+                }, muzzle + dir * 0.12f + jitter, Quaternion.LookRotation(dir)));
+            }
+            Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
+            DeadeyeScript.Haptic(0.7f);
         }
 
         // ------------------------------------------------------------------ what a Deadeye-guided hit does at a point
@@ -259,7 +391,8 @@ namespace Deadeye
 
         internal static void GunTrigger(Item gun)
         {
-            if (!On || DeadeyeScript.Level < 3 || fan.Count > 0 || fanAt > 0f) return;
+            if (On && DeadeyeScript.Level >= 1) rapidAt[gun] = Time.unscaledTime;
+            if (!On || DeadeyeScript.Level < 1 || fan.Count > 0 || fanAt > 0f) return;
             fanGun = gun;
             fanAt = Time.unscaledTime + 0.15f;
         }
@@ -275,7 +408,7 @@ namespace Deadeye
                 nextFan = Time.unscaledTime;
             }
             if (fan.Count == 0 || Time.unscaledTime < nextFan) return;
-            nextFan = Time.unscaledTime + 0.09f;
+            nextFan = Time.unscaledTime + (DeadeyeScript.OneMan ? 0.05f : 0.09f);
             var s = fan.Dequeue();
             if (s.consumed || s.homing != null || fanGun == null) return;
             Locate(s, cam.position); if (!s.valid) return;
@@ -344,13 +477,19 @@ namespace Deadeye
             for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) Drop(s); }
             if (h.grade == Anatomy.Grade.None) return;
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
-            if (h.grade == Anatomy.Grade.Lethal)
+            if (DeadeyeScript.Level == 1 && !(h.name == "Head" || h.name == "Heart" || h.name == "Eye" || h.name == "Throat")) return;   // tier 1 only knows head and heart
+            if (h.grade == Anatomy.Grade.Lethal)                                       // red: a sure kill
             {
-                // Executioner: a hit on a red spot in Deadeye kills outright
-                DeadeyeScript.ApplyDamage(c, DeadeyeScript.Executioner ? c.currentHealth + c.maxHealth : Mathf.Max(0f, dmg) * 1.2f + c.maxHealth * 0.35f * h.frac);
+                DeadeyeScript.ApplyDamage(c, c.currentHealth + c.maxHealth);
                 Visuals.Burst(contact, DeadeyeScript.LethalColor(), 0.1f, false);
             }
-            else
+            else if (h.grade == Anatomy.Grade.Critical)                                // orange: might kill
+            {
+                bool dies = Random.value < h.frac * 0.6f;
+                DeadeyeScript.ApplyDamage(c, dies ? c.currentHealth + c.maxHealth : Mathf.Max(0f, dmg) * 1.2f + c.maxHealth * 0.35f * h.frac);
+                Visuals.Burst(contact, DeadeyeScript.CriticalColor(), 0.09f, false);
+            }
+            else                                                                        // yellow: injures
             {
                 DeadeyeScript.ApplyDamage(c, Mathf.Max(0f, dmg) * 0.5f + c.maxHealth * 0.06f);
                 Effects(c, part, dir);
@@ -413,7 +552,7 @@ namespace Deadeye
             {
                 var gun = kv.Key;
                 if (gun == null || now - kv.Value > 0.4f) { shotDone.Add(gun); continue; }
-                if (all == null || !(On || Lingering) || DeadeyeScript.Level < 3) continue;
+                if (all == null || !(On || Lingering) || DeadeyeScript.Level < 1) continue;
                 Guns.Barrel(gun, out var muzzle, out var bdir);
                 string id = Guns.BulletId(gun);
                 bool spread = Guns.Pellets(gun);
@@ -431,6 +570,7 @@ namespace Deadeye
                     }
                     if (Vector3.Distance(it.transform.position, muzzle) > 2.5f) continue;
                     claimed[it] = now;
+                    Guns.NoteCaught(gun);                                                  // the gun fired by itself (rapid fire stays out of it)
                     if (!pullMark.TryGetValue(gun, out var s) || s == null || s.consumed)
                     {
                         s = NextMark(it.transform.position, bdir);
@@ -439,6 +579,7 @@ namespace Deadeye
                     }
                     float sp = Mathf.Max(it.physicBody.velocity.magnitude, 60f);
                     Guns.Learn(gun, it, it.physicBody.velocity.magnitude);
+                    Guns.NoteCaught(gun);
                     Steer(it, s, Mathf.Max(sp, Guns.Speed(gun)), spread);
                     caught++;
                     if (!spread) break;

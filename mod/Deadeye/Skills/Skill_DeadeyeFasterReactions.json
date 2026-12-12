@@ -1,6 +1,6 @@
 {
   "$type": "Deadeye.DeadeyeSkill, Deadeye",
-  "id": "DeadeyeSecondWind",
+  "id": "DeadeyeFasterReactions",
   "sensitiveContent": "None",
   "sensitiveFilterBehaviour": "Discard",
   "version": 0,
@@ -9,13 +9,13 @@
   "prefabAddress": "Bas.Item.Misc.SkillOrb",
   "meshAddress": null,
   "meshSize": 1.0,
-  "tier": 1,
+  "tier": 3,
   "allowSkill": true,
   "forceAllowRefund": false,
   "showInTree": true,
   "hideInSkillMenu": false,
-  "skillTreeDisplayName": "Deep Breath",
-  "description": "Your Deadeye core refills twice as fast when you're out of Deadeye.",
+  "skillTreeDisplayName": "Faster Reactions",
+  "description": "Deadeye kicks in on its own when anything is thrown or shot at you.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",
@@ -32,7 +32,7 @@
   "combatSkill": false,
   "allowOnFirstWave": true,
   "requiredSkills": [
-    "DeadeyeCore"
+    "DeadeyeGunslingerSkill"
   ],
   "IsCombinedSkill": false
 }

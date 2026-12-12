@@ -97,6 +97,22 @@ namespace Deadeye
             vignetteTex.SetPixels(px); vignetteTex.Apply(false);
         }
 
+        static Texture2D DrawOutlined(string name, System.Func<float, float, float> inner, System.Func<float, float, float> outer)
+        {
+            const int N = 128;
+            var t = new Texture2D(N, N, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, name = "Deadeye_" + name };
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f;
+                float a = Mathf.Clamp01(inner(u, v)), o = Mathf.Clamp01(outer(u, v));
+                float g = a;                                    // white inside (takes the mark color), black outline around it
+                px[y * N + x] = new Color(g, g, g, Mathf.Max(a, o * 0.92f));
+            }
+            t.SetPixels(px); t.Apply(true);
+            return t;
+        }
+
         static Texture2D Draw(string name, System.Func<float, float, float> alpha)
         {
             const int N = 64;
@@ -125,14 +141,15 @@ namespace Deadeye
                 return Mathf.Max(core, Mathf.Max(ring * 0.9f, glow));
             });
             // painted target: a bold brushed X
-            xTex = Draw("X", (u, v) =>
+            System.Func<float, float, float, float> xShape = (u, v, grow) =>
             {
                 float a = Mathf.Abs(u - v) * 0.7071f, b = Mathf.Abs(u + v) * 0.7071f;
-                float lim = 1f - Smooth(0.78f, 0.9f, Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)));
-                float w1 = 0.11f + 0.03f * Mathf.Sin(u * 9f), w2 = 0.11f + 0.03f * Mathf.Sin(v * 11f);
-                float bar = Mathf.Max(1f - Smooth(w1, w1 + 0.05f, a), 1f - Smooth(w2, w2 + 0.05f, b));
+                float lim = 1f - Smooth(0.72f + grow, 0.8f + grow, Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)));
+                float w1 = 0.10f + 0.025f * Mathf.Sin(u * 9f) + grow, w2 = 0.10f + 0.025f * Mathf.Sin(v * 11f) + grow;
+                float bar = Mathf.Max(1f - Smooth(w1, w1 + 0.03f, a), 1f - Smooth(w2, w2 + 0.03f, b));
                 return bar * lim;
-            });
+            };
+            xTex = DrawOutlined("X", (u, v) => xShape(u, v, 0f), (u, v) => xShape(u, v, 0.07f));      // a bold X with a crisp dark outline
             // the Deadeye core: a revolver cylinder - a dark cylinder face and six chambers that empty as Deadeye drains
             backTex = Draw("CoreBack", (u, v) =>
             {
@@ -170,7 +187,7 @@ namespace Deadeye
             {
                 float r = Mathf.Sqrt(u * u + v * v), ang = Mathf.Atan2(u, v) * Mathf.Rad2Deg;      // 0 = straight up
                 float band = (1f - Smooth(0.92f, 0.95f, r)) * Smooth(0.66f, 0.69f, r);
-                float arc = 1f - Smooth(12f, 13.2f, Mathf.Abs(ang));
+                float arc = 1f - Smooth(10.2f, 11.2f, Mathf.Abs(ang));
                 return band * arc;
             });
             centreTex = Draw("CoreCentre", (u, v) =>
@@ -399,7 +416,7 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ the Deadeye core: turn your hand over and it's on the back of it
         // A ring of 12 segments around a small centre; segments go dark as Deadeye drains (the last one fades).
-        const int Segs = 12;
+        const int Segs = 15;
         static readonly Quad[] seg = new Quad[Segs];
         static Quad centre;
         static bool coreShown;
@@ -434,15 +451,19 @@ namespace Deadeye
             Vector3 pos = hand.transform.position - hand.PalmDir * 0.035f;
             Vector3 dir = (pos - cam.position).normalized;
             Vector3 up = Vector3.ProjectOnPlane(cam.up, dir).normalized, right = Vector3.Cross(up, dir);
-            Color lit = new Color(0.96f, 0.93f, 0.86f), dark = new Color(0.12f, 0.12f, 0.12f);
+            Color lit = new Color(0.96f, 0.93f, 0.86f), dark = new Color(0.12f, 0.12f, 0.12f), yellow = new Color(1f, 0.82f, 0.15f);
+            int n = Mathf.Clamp(DeadeyeScript.Segments, 1, Segs);                     // 3 at the start, +4 for every tier mastered
             for (int i = 0; i < Segs; i++)
             {
                 if (seg[i] == null || seg[i].t == null) seg[i] = Get(4);
+                if (i >= n) { seg[i].t.gameObject.SetActive(false); continue; }
                 seg[i].t.gameObject.SetActive(true);
-                float fill = Mathf.Clamp01(value * Segs - i);
-                var c = Color.Lerp(dark, lit, fill); c.a = (0.7f + 0.3f * fill) * coreFade;
+                float fill = Mathf.Clamp01(value * n - i), over = Mathf.Clamp01(Core.Over * n - i);
+                var c = over > 0f ? Color.Lerp(lit, yellow, over) : Color.Lerp(dark, lit, fill);   // the yellow bar from Snake Oil
+                if (Core.Boosted && over <= 0f && fill > 0f) c = Color.Lerp(c, new Color(1f, 0.6f, 0.35f), 0.35f);   // a cigar warms it
+                c.a = (0.7f + 0.3f * Mathf.Max(fill, over)) * coreFade;
                 seg[i].t.position = pos;
-                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -360f * (i + 0.5f) / Segs);   // clockwise from the top
+                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -24f * (i + 0.5f));   // clockwise from the top, 24 degrees each
                 seg[i].t.localScale = Vector3.one * 0.08f;
                 Tint(seg[i].r, c);
             }

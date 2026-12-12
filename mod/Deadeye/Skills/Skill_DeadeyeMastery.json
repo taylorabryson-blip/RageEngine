@@ -9,13 +9,13 @@
   "prefabAddress": "Bas.Item.Misc.SkillOrb",
   "meshAddress": null,
   "meshSize": 1.0,
-  "tier": 2,
+  "tier": 1,
   "allowSkill": true,
   "forceAllowRefund": false,
   "showInTree": true,
   "hideInSkillMenu": false,
-  "skillTreeDisplayName": "Mastery",
-  "description": "In Deadeye, aim anywhere - an eye, a throat, a foot, a wall, a bottle - hold the spell button and pull the trigger to mark that exact spot (holding a gun, press the spell button). Anything you throw or shoot flies to your next mark; holding a gun, one trigger pull covers every mark.",
+  "skillTreeDisplayName": "Deadeye",
+  "description": "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every fatal and critical spot shows - red always kills, orange might, yellow only injures.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",
@@ -32,7 +32,7 @@
   "combatSkill": false,
   "allowOnFirstWave": true,
   "requiredSkills": [
-    "DeadeyeMarked"
+    "DeadeyeCore"
   ],
   "IsCombinedSkill": false
 }

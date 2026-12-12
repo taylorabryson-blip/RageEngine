@@ -358,6 +358,7 @@ public static partial class DeadeyeBuilder
     }
 
     // ------------------------------------------------------------------ addressables + bundle build + export
+    public static void BuildBundlesPublic(List<(string path, string address)> entries) => BuildBundles(entries);
     static void BuildBundles(List<(string path, string address)> entries)
     {
         var settings = AddressableAssetSettingsDefaultObject.Settings;

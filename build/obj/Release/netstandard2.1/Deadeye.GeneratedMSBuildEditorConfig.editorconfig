@@ -1,0 +1,5 @@
+is_global = true
+build_property.RootNamespace = Deadeye
+build_property.ProjectDir = /home/claude/rageengine/build/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 

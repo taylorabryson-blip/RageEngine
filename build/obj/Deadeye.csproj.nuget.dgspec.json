@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/claude/rageengine/build/Deadeye.csproj": {}
+  },
+  "projects": {
+    "/home/claude/rageengine/build/Deadeye.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/claude/rageengine/build/Deadeye.csproj",
+        "projectName": "Deadeye",
+        "projectPath": "/home/claude/rageengine/build/Deadeye.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/home/claude/rageengine/build/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/root/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "netstandard2.1"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "netstandard2.1": {
+            "targetAlias": "netstandard2.1",
+            "projectReferences": {
+              "/home/claude/rageengine/build/ThunderRoad.csproj": {
+                "projectPath": "/home/claude/rageengine/build/ThunderRoad.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "netstandard2.1": {
+          "targetAlias": "netstandard2.1",
+          "dependencies": {
+            "UnityEngine.Modules": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[2021.3.33, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "NETStandard.Library": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/opt/dotnet/sdk/8.0.428/RuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/home/claude/rageengine/build/ThunderRoad.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/claude/rageengine/build/ThunderRoad.csproj",
+        "projectName": "ThunderRoad",
+        "projectPath": "/home/claude/rageengine/build/ThunderRoad.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/home/claude/rageengine/build/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/root/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "netstandard2.1"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "netstandard2.1": {
+            "targetAlias": "netstandard2.1",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "netstandard2.1": {
+          "targetAlias": "netstandard2.1",
+          "dependencies": {
+            "UnityEngine.Modules": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[2021.3.33, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "NETStandard.Library": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/opt/dotnet/sdk/8.0.428/RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
