@@ -1,0 +1,46 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/ThunderRoad.csproj (in 695 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  RageEngine -> /home/runner/work/RageEngine/RageEngine/out/RageEngine.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.47
+dist/RageEngine/Sounds/NRE_Vomit_1.wav 4.940998 [Parsed_volumedetect_0 @ 0x7ee5d4002000] mean_volume: -18.8 dB
+dist/RageEngine/Sounds/NRE_Retch_1.wav 2.184490 [Parsed_volumedetect_0 @ 0x754d74002000] mean_volume: -21.6 dB
+dist/RageEngine/Sounds/NRE_VomitSplat_1.wav 14.654059 [Parsed_volumedetect_0 @ 0x7fd120002000] mean_volume: -23.6 dB
+dist/RageEngine/Sounds/NRE_Train_1.wav 13.466939 [Parsed_volumedetect_0 @ 0x701860002000] mean_volume: -29.2 dB
+dist/RageEngine/Sounds/NRE_DoorCreak_1.wav 1.586712 [Parsed_volumedetect_0 @ 0x77ae90002000] mean_volume: -17.2 dB
+NRE_HandBell_1.wav mean_volume: -21.1 dB
+coins.cut.wav mean_volume: -31.4 dB
+coins boosted mean_volume: -24.3 dB
+NRE_Rattle_1.wav mean_volume: -22.5 dB
+NRE_Resonance_1.wav mean_volume: -17.9 dB
+NRE_Conch_1.wav mean_volume: -15.9 dB
+NRE_BosunPipe_1.wav mean_volume: -19.3 dB
+-rw-r--r--  1 runner runner  96216 Dec 12 17:44 NRE_Retch_1.wav
+-rw-r--r--  1 runner runner  70638 Dec 12 17:44 NRE_VomitSplat_1.wav
+-rw-r--r--  1 runner runner 112136 Dec 12 17:43 NRE_Vomit_1.wav
+dist/RageEngine/Ambience:
+total 360
+drwxr-xr-x  2 runner runner   4096 Dec 12 17:43 .
+drwxr-xr-x 12 runner runner   4096 Dec 12 17:42 ..
+-rw-r--r--  1 runner runner 358920 Dec 12 17:43 wind.ogg
+
+dist/RageEngine/Music:
+total 14092
+drwxr-xr-x  2 runner runner    4096 Dec 12 17:45 .
+drwxr-xr-x 12 runner runner    4096 Dec 12 17:42 ..
+-rw-r--r--  1 runner runner 1331166 Dec 12 17:43 elevator.ogg
+-rw-r--r--  1 runner runner 2017194 Dec 12 17:43 lounge_1.ogg
+-rw-r--r--  1 runner runner 1325392 Dec 12 17:43 lounge_2.ogg
+-rw-r--r--  1 runner runner 1795261 Dec 12 17:43 lounge_3.ogg
+-rw-r--r--  1 runner runner 2399757 Dec 12 17:43 lounge_4.ogg
+-rw-r--r--  1 runner runner 1461358 Dec 12 17:43 lounge_5.ogg
+-rw-r--r--  1 runner runner 1173586 Dec 12 17:45 wave_1.ogg
+-rw-r--r--  1 runner runner 1105718 Dec 12 17:45 wave_2.ogg
+-rw-r--r--  1 runner runner 1460503 Dec 12 17:45 wave_3.ogg
+-rw-r--r--  1 runner runner  338969 Dec 12 17:45 wave_4.ogg
+-rw-r--r-- 1 runner runner 54524912 Dec 12 17:45 RageEngine-0.70.zip
