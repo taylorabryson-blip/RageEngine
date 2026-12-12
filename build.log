@@ -1,0 +1,103 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/ThunderRoad.csproj (in 468 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  Deadeye -> /home/runner/work/RageEngine/RageEngine/out/Deadeye.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.47
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+DE_Heartbeat.wav mean_volume: -21.8 dB
+paint click at 0.913469387755102 s
+DE_Paint.wav mean_volume: -31.9 dB
+DE_Enter.wav mean_volume: -17.4 dB
+DE_Exit.wav mean_volume: -17.9 dB
+DE_Gunshot_1.wav mean_volume: -15.6 dB
+DE_Gunshot_2.wav mean_volume: -15.5 dB
+DE_Gunshot_3.wav mean_volume: -15.4 dB
+total 4056
+drwxr-xr-x  2 runner runner   4096 Dec 12 18:05 .
+drwxr-xr-x 10 runner runner   4096 Dec 12 18:04 ..
+-rw-r--r--  1 runner runner  32374 Dec 12 18:04 DE_Crit_1.wav
+-rw-r--r--  1 runner runner  54240 Dec 12 18:04 DE_Crit_2.wav
+-rw-r--r--  1 runner runner  36140 Dec 12 18:04 DE_Crit_3.wav
+-rw-r--r--  1 runner runner 979302 Dec 12 18:05 DE_Enter.wav
+-rw-r--r--  1 runner runner 652902 Dec 12 18:05 DE_Exit.wav
+-rw-r--r--  1 runner runner 422502 Dec 12 18:05 DE_Gunshot_1.wav
+-rw-r--r--  1 runner runner 422502 Dec 12 18:05 DE_Gunshot_2.wav
+-rw-r--r--  1 runner runner 422502 Dec 12 18:05 DE_Gunshot_3.wav
+-rw-r--r--  1 runner runner 705678 Dec 12 18:05 DE_Heartbeat.wav
+-rw-r--r--  1 runner runner 146022 Dec 12 18:05 DE_Paint.wav
+-rw-r--r--  1 runner runner  38078 Dec 12 18:04 DE_Strike_1.wav
+-rw-r--r--  1 runner runner  32752 Dec 12 18:04 DE_Strike_2.wav
+-rw-r--r--  1 runner runner  44854 Dec 12 18:04 DE_Strike_3.wav
+-rw-r--r--  1 runner runner  24652 Dec 12 18:04 DE_Strike_4.wav
+-rw-r--r--  1 runner runner  37118 Dec 12 18:04 DE_Strike_5.wav
+-rw-r--r--  1 runner runner  25220 Dec 12 18:04 DE_Whoosh_1.wav
+-rw-r--r--  1 runner runner  27868 Dec 12 18:04 DE_Whoosh_2.wav
+-rw-r--r-- 1 runner runner 2894192 Dec 12 18:05 Deadeye-0.14.0.zip
+Archive:  Deadeye-0.14.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-12 18:05   Deadeye/
+        0  2026-12-12 18:05   Deadeye/Containers/
+     2579  2026-12-12 18:05   Deadeye/Containers/Container_DeadeyeGunslingerOfficer.json
+     2871  2026-12-12 18:05   Deadeye/Containers/Container_DeadeyeGunslingerCoach.json
+     3203  2026-12-12 18:05   Deadeye/Containers/Container_CrystalHuntStartingEquipmentDeadeye.json
+     2873  2026-12-12 18:05   Deadeye/Containers/Container_DeadeyeGunslingerSawOff.json
+     2857  2026-12-12 18:05   Deadeye/Containers/Container_DeadeyeGunslinger.json
+     2873  2026-12-12 18:05   Deadeye/Containers/Container_DeadeyeGunslingerDouble.json
+   110080  2026-12-12 18:05   Deadeye/Deadeye.dll
+     3946  2026-12-12 18:05   Deadeye/README_Deadeye.md
+      895  2026-12-12 18:05   Deadeye/SOUND_CREDITS.md
+        0  2026-12-12 18:05   Deadeye/SkillTrees/
+     1279  2026-12-12 18:05   Deadeye/SkillTrees/SkillTree_Deadeye.json
+        0  2026-12-12 18:05   Deadeye/Skills/
+     1213  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeEagleEyes.json
+     1247  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeDirtAndGrit.json
+     1418  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeMastery.json
+     1365  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeCore.json
+     1261  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeGunslingerSkill.json
+     1230  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeOneManStandDown.json
+     1200  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeFasterReactions.json
+     1178  2026-12-12 18:05   Deadeye/Skills/Skill_DeadeyeHuntersSight.json
+        0  2026-12-12 18:05   Deadeye/Textures/
+    10603  2026-12-12 18:05   Deadeye/Textures/DE_CoreEye.png
+        0  2026-12-12 18:05   Deadeye/Items/
+     6646  2026-12-12 18:05   Deadeye/Items/Item_Crystal_CrystalDeadeyeT1.json
+     6634  2026-12-12 18:05   Deadeye/Items/Item_Crystal_CrystalDeadeyeT2.json
+     6646  2026-12-12 18:05   Deadeye/Items/Item_Crystal_CrystalDeadeyeT3.json
+     6642  2026-12-12 18:05   Deadeye/Items/Item_Crystal_CrystalDeadeyeT4.json
+      860  2026-12-12 18:05   Deadeye/manifest.json
+        0  2026-12-12 18:05   Deadeye/Sounds/
+    32374  2026-12-12 18:05   Deadeye/Sounds/DE_Crit_1.wav
+    27868  2026-12-12 18:05   Deadeye/Sounds/DE_Whoosh_2.wav
+   146022  2026-12-12 18:05   Deadeye/Sounds/DE_Paint.wav
+    25220  2026-12-12 18:05   Deadeye/Sounds/DE_Whoosh_1.wav
+   422502  2026-12-12 18:05   Deadeye/Sounds/DE_Gunshot_2.wav
+   979302  2026-12-12 18:05   Deadeye/Sounds/DE_Enter.wav
+   705678  2026-12-12 18:05   Deadeye/Sounds/DE_Heartbeat.wav
+   422502  2026-12-12 18:05   Deadeye/Sounds/DE_Gunshot_3.wav
+   652902  2026-12-12 18:05   Deadeye/Sounds/DE_Exit.wav
+    37118  2026-12-12 18:05   Deadeye/Sounds/DE_Strike_5.wav
+    36140  2026-12-12 18:05   Deadeye/Sounds/DE_Crit_3.wav
+    32752  2026-12-12 18:05   Deadeye/Sounds/DE_Strike_2.wav
+    24652  2026-12-12 18:05   Deadeye/Sounds/DE_Strike_4.wav
+    54240  2026-12-12 18:05   Deadeye/Sounds/DE_Crit_2.wav
+    44854  2026-12-12 18:05   Deadeye/Sounds/DE_Strike_3.wav
+    38078  2026-12-12 18:05   Deadeye/Sounds/DE_Strike_1.wav
+   422502  2026-12-12 18:05   Deadeye/Sounds/DE_Gunshot_1.wav
+        0  2026-12-12 18:05   Deadeye/Waves/
+     2626  2026-12-12 18:05   Deadeye/Waves/Wave_Deadeye_Posse.json
+     2620  2026-12-12 18:05   Deadeye/Waves/Wave_Deadeye_Scattergun.json
+     1356  2026-12-12 18:05   Deadeye/Waves/Wave_Deadeye_Showdown.json
+     3260  2026-12-12 18:05   Deadeye/Waves/Wave_Deadeye_Outlaws.json
+     1989  2026-12-12 18:05   Deadeye/Waves/Wave_Deadeye_Sheriff.json
+        0  2026-12-12 18:05   Deadeye/Brains/
+    31711  2026-12-12 18:05   Deadeye/Brains/Brain_DeadeyeShotgunner.json
+    31712  2026-12-12 18:05   Deadeye/Brains/Brain_DeadeyeGunslinger.json
+    97625  2026-12-12 18:05   Deadeye/thumbnail.png
+---------                     -------
+  4459204                     58 files

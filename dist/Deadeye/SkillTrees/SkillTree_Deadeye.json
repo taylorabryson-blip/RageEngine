@@ -1,0 +1,42 @@
+{
+  "$type": "ThunderRoad.SkillTreeData, ThunderRoad",
+  "id": "Deadeye",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 0,
+  "groupPath": null,
+  "localizationGroupID": null,
+  "displayName": "Deadeye",
+  "description": "Slow the world and see it like a gunslinger. The further you go, the slower the world gets and the faster your gun fires. Your Deadeye core starts at 3 segments; every tier you master adds 4.",
+  "maxTier": 4,
+  "showInInfuser": true,
+  "color": {
+    "r": 0.72,
+    "g": 0.06,
+    "b": 0.04,
+    "a": 1.0
+  },
+  "emissionColor": {
+    "r": 4.2,
+    "g": 0.55,
+    "b": 0.18,
+    "a": 1.0
+  },
+  "orbPitch": 1.0,
+  "costMultiplier": 0.5,
+  "crystalItemId": "CrystalDeadeyeT1",
+  "orbIconAddress": "Bas.Ui.SkillTree.Icons[Body]",
+  "infuserTopParticleAddress": "Bas.Particle.Infuser.Body",
+  "infuserBeamAudioAddress": "Bas.AudioClip.Infuser.Beam.Body",
+  "musicAddress": "Bas.AudioClip.SkillTree.Music.Body",
+  "videoAddress": "Bas.Video.Infuser.Body",
+  "iconEnabledAddress": "Bas.Ui.SkillTree.Icons[Body_ButtonColor]",
+  "iconDisabledAddress": "Bas.Ui.SkillTree.Icons[Body_Button]",
+  "tierBlockers": [
+    "DeadeyeCore",
+    "DeadeyeMastery",
+    "DeadeyeGunslingerSkill",
+    "DeadeyeOneManStandDown",
+    null
+  ]
+}

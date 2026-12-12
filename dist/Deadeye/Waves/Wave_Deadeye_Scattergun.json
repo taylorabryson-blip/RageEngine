@@ -1,0 +1,96 @@
+{
+  "$type": "ThunderRoad.WaveData, ThunderRoad",
+  "id": "Deadeye_Scattergun",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 2,
+  "category": "Gunslingers",
+  "localizationId": null,
+  "title": "5Scattergun",
+  "description": "A gang of shotgunners. Get close or get Deadeye.",
+  "loopBehavior": "LoopSeamless",
+  "totalMaxAlive": 3,
+  "alwaysAvailable": false,
+  "waveSelectors": [
+    "DeadeyeWestern",
+    "Arena",
+    "Ruins",
+    "Market",
+    "Canyon",
+    "Citadel"
+  ],
+  "factions": [
+    {
+      "$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad",
+      "factionID": 4,
+      "factionHealthMultiplier": 1.0,
+      "factionMaxAlive": 3
+    }
+  ],
+  "groups": [
+    {
+      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+      "reference": "Table",
+      "referenceID": "ScavengerAlertMelee",
+      "overrideFaction": false,
+      "factionID": 0,
+      "overrideContainer": true,
+      "overrideContainerID": "DeadeyeGunslingerCoach",
+      "overrideBrain": true,
+      "overrideBrainID": "BrainDeadeyeShotgunner",
+      "overrideMaxMelee": false,
+      "overrideMaxMeleeCount": 2,
+      "groupHealthMultiplier": 1.0,
+      "minMaxCount": {
+        "x": 2,
+        "y": 2
+      },
+      "spawnPointIndex": -1,
+      "prereqGroupIndex": -1,
+      "prereqMaxRemainingAlive": 0
+    },
+    {
+      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+      "reference": "Table",
+      "referenceID": "ScavengerAlertMelee",
+      "overrideFaction": false,
+      "factionID": 0,
+      "overrideContainer": true,
+      "overrideContainerID": "DeadeyeGunslingerDouble",
+      "overrideBrain": true,
+      "overrideBrainID": "BrainDeadeyeShotgunner",
+      "overrideMaxMelee": false,
+      "overrideMaxMeleeCount": 2,
+      "groupHealthMultiplier": 1.0,
+      "minMaxCount": {
+        "x": 2,
+        "y": 2
+      },
+      "spawnPointIndex": -1,
+      "prereqGroupIndex": 0,
+      "prereqMaxRemainingAlive": 1
+    },
+    {
+      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+      "reference": "Table",
+      "referenceID": "ScavengerAlertMelee",
+      "overrideFaction": false,
+      "factionID": 0,
+      "overrideContainer": true,
+      "overrideContainerID": "DeadeyeGunslingerSawOff",
+      "overrideBrain": true,
+      "overrideBrainID": "BrainDeadeyeShotgunner",
+      "overrideMaxMelee": false,
+      "overrideMaxMeleeCount": 2,
+      "groupHealthMultiplier": 1.0,
+      "minMaxCount": {
+        "x": 2,
+        "y": 2
+      },
+      "spawnPointIndex": -1,
+      "prereqGroupIndex": 1,
+      "prereqMaxRemainingAlive": 1
+    }
+  ],
+  "groupPath": "Sandbox"
+}

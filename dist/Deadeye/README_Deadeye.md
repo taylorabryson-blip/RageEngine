@@ -1,0 +1,40 @@
+# Deadeye 0.13.0 (Blade & Sorcery: Nomad)
+
+Red Dead style Deadeye, with its own crystal and skill tree.
+
+## Getting it
+- Skill tree **Deadeye** with three Deadeye crystal cores (small, normal, great). Infuse them like any crystal; in Sandbox, turn the skills on like the game's own trees.
+- A skill only works once you've learned it. (Only if the tree can't load at all is everything on, so the mod still works.)
+
+## Crystal Hunt
+New run: pick the **Deadeye** starting kit: you start with Deadeye already learned (it replaces your slow-mo, nothing to unlock) and the Deadeye crystal core. Unlearn Deadeye in the tree to get plain slow-mo back. With the **Colt Police .38 Special** mod (by vyvince1997) installed, the kit also gives you the revolver and its speed-loader pouch.
+
+## Skills
+- **Deadeye** (tier 1): your slow-mo becomes Deadeye. The world goes dark, enemies light up, you move faster than the world, and Deadeye has its own core: turn your hand over and it's on the back of it.
+- **Cold Blood** (tier 1): kills and critical hits refill the core.
+- **Iron Nerves** (tier 1): you take 40% less damage in Deadeye.
+- **Quick Draw** (tier 2): draw a weapon with an enemy in sight and Deadeye kicks in on its own. It stays on while the weapon is in your hand; holster it (or let it go) and Deadeye ends. Uses the core.
+- **Marked** (tier 2): the vital points glow red - brain, eyes, throat, heart, lungs, liver, stomach, spleen, kidneys, guts (where Rage Engine puts them) - and arms, legs and whole feet glow yellow. Hits on a vital point are critical; limbs cripple and disarm.
+- **Steady Hand** (tier 2): the core lasts half again as long.
+- **Deep Breath** (tier 2): the core refills twice as fast.
+- **Mastery** (tier 3): aim anywhere - an eye, a throat, a heart, a foot, or a wall, the floor, a bottle - hold the spell button and pull the trigger: the mark goes on that exact spot (holding a gun, press the spell button). Throw anything or fire a gun and it flies to your next mark; holding a gun, the bullet you fire curves onto your first mark and one trigger pull fires the gun's own bullets at every mark left (guns that shoot rays instead of bullets hit each mark directly). Marks stay up 4 seconds after Deadeye ends. Nothing shows while you aim; a light buzz tells you when you move onto a different body part or vital point.
+
+- **Executioner** (tier 3): in Deadeye, a hit on a red vital spot kills outright.
+
+## Hits in slow-mo
+Anything you hit with while time is slowed hits like it would at normal speed (the game turns your extra speed into damage and push, so guns and punches sent NPCs flying).
+
+## Settings (Mod Options > Deadeye)
+World (Blackout, Old Western, Crimson Noir, Day for Night, Night Vision, Bleach Bypass, Noir, Desert Heat, Teal & Orange, Cold Steel), Enemy glow, Lethal spots, Injury spots, Zone look, Marks, Dark edges, Heartbeat.
+
+## Gunslinger waves
+Wave book > **Gunslingers**: Showdown (one on one), Posse, Outlaws (endless), The Sheriff and Scattergun. Gunslingers wear western clothes and carry a revolver on the hip or a coach gun, double-barrel or sawed-off on the back: they draw and shoot.
+Needs **Colt Police 38 Special**, **Shotgun Pack** and **VYFireableNPC jsons** (all by vyvince1997). Without the Colt they carry daggers; without the Shotgun Pack the shotgunners carry short swords.
+In Deadeye, every pellet of a shotgun blast curves onto your mark.
+Every gunslinger wave is endless. Gunslingers use Deadeye's own brains: they see and hear you from further off, keep moving between shots, take a moment to aim, find a clear firing line and side-step; shotgunners close in, pistoleers keep their distance.
+
+## Headshots
+Head, eye and throat hits give you back 15% focus and some Deadeye core.
+
+## Quick Draw
+Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar lasts about 9 seconds), on top of the Deadeye core. It ends when either runs out or when you holster.
