@@ -1,5 +1,9 @@
 # Rage Engine changelog
 
+## 0.70
+- **Head crushing can be turned off:** Gore → "Head crushing". Turn it off and blunt blows, stomps and slams never crack, cave in or pop a skull. Gun head shots have their own switch.
+- **Use another AI mod with Rage Engine:** NPC AI → "Rage Engine AI". Turn it off and Rage Engine leaves NPC behaviour alone: no smarter fighting, dodging, senses, patrols, fist fighting, gunmen, taunts, fear or NPC life. Gore, wounds, bleeding, injuries, serums, toxins, items, maps and waves all keep working. Your AI settings come back exactly as they were when you turn it back on.
+
 ## 0.69
 - **Real bullet holes (test):** bullets cut actual holes in an NPC's body and clothes along the bullet's path, lined with torn flesh inside. A through-and-through shot leaves a hole you can see right through. It's off by default while it's being tested: Gore → "Real bullet holes (test)".
 

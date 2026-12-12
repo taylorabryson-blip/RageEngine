@@ -604,6 +604,7 @@ namespace RageEngine
             Guard("rip", TickRip49);
             if (pendingKill49.Count > 0) TickPendingKill49();
             Guard("music50", TickWaveMusic50);
+            Guard("ai70", Ai70);
             Guard("gest59", Gestures59);
             Guard("guncalm60", GunCalm60);
             Guard("gunaim60", GunAim60);

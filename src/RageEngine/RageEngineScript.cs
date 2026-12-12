@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.69";
+        public const string Version = "0.70";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -171,7 +171,7 @@ namespace RageEngine
             catch (Exception e) { Fail42(feature, e); }
         }
         /// 0.42: hot loops call features directly (no closure per call) - On() before, Fail42() in the catch.
-        internal static bool On(string feature) => !disabled.Contains(feature) && !Muted42(feature);
+        internal static bool On(string feature) => !disabled.Contains(feature) && !Muted42(feature) && !AiBlocked70(feature);
         internal static void Fail42(string feature, Exception e)
         {
             if (e is MissingMethodException || e is MissingFieldException || e is TypeLoadException || e is MissingMemberException)
