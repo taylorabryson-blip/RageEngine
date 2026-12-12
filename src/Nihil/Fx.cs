@@ -295,11 +295,11 @@ namespace Nihil
                     if (s.black) dark.Add(q); else smoke.Add(q);
                 }
                 // black flames licking off it: wisps that curl up and away
-                emit += dt * Mathf.Lerp(10f, 24f, c);
+                emit += dt * Mathf.Lerp(14f, 34f, c) * scale;
                 while (emit >= 1f)
                 {
                     emit -= 1f;
-                    var dir = (Random.onUnitSphere + Vector3.up * 0.9f).normalized;
+                    var dir = (Random.onUnitSphere * 0.7f + Vector3.up * 1.3f).normalized;
                     wisps.Add(new Wisp { p = pos + dir * rad * 0.6f, vel = dir * rad * R(4f, 9f), max = R(0.3f, 0.65f), size = rad * R(0.7f, 1.3f) });
                 }
                 for (int i = wisps.Count - 1; i >= 0; i--)
@@ -309,8 +309,9 @@ namespace Nihil
                     if (pull > 0f) w.vel += (pos - w.p) * pull * 30f * dt;
                     w.p += w.vel * dt; wisps[i] = w;
                     float sz = w.size * (1f - k * 0.5f);
-                    // billowing tendrils of smoke, not spikes
-                    dark.Add(new Q { p = w.p, w = sz * 1.5f * (1f + k * 0.6f), h = sz * 2.4f, uv = Cell(PuffA + Mathf.Min(5, (int)(k * 4))), along = true, dir = w.vel });
+                    // black fire licking up off it: flame tongues near the hand, turning to smoke as they rise
+                    if (k < 0.55f) dark.Add(new Q { p = w.p, w = sz * 1.35f, h = sz * 2.6f, uv = Cell(k < 0.3f ? Tongue : TongueThin), along = true, dir = w.vel + Vector3.up * rad * 4f });
+                    else smoke.Add(new Q { p = w.p, w = sz * 1.5f * (1f + k * 0.6f), h = sz * 2.2f, uv = Cell(PuffA + Mathf.Min(5, (int)(k * 5))), along = true, dir = w.vel });
                 }
                 // the broken signal: tears, static strips and specks jump every 40-140 ms
                 glitchT -= dt;
@@ -357,11 +358,11 @@ namespace Nihil
                 Vector3 src = at != null ? at.TransformPoint(local) : Vector3.zero;
                 if (!stopping)
                 {
-                    emit += dt * 30f;
+                    emit += dt * 42f;
                     while (emit >= 1f)
                     {
                         emit -= 1f;
-                        int kind = Random.value < 0.7f ? 0 : 1;
+                        int kind = Random.value < 0.78f ? 0 : 1;
                         ps.Add(new P { p = src + Random.insideUnitSphere * size * 0.35f, vel = Vector3.up * R(0.5f, 1.1f) * size * 3.2f + Random.insideUnitSphere * size, max = kind == 0 ? R(0.3f, 0.6f) : R(0.6f, 1.2f), size = size * R(0.7f, 1.3f), kind = kind });
                     }
                 }
@@ -372,7 +373,8 @@ namespace Nihil
                     float k = p.life / p.max;
                     p.vel += Vector3.up * size * 2f * dt; p.p += p.vel * dt; ps[i] = p;
                     float s = p.size * (1f - k * 0.5f);
-                    if (p.kind == 0) dark.Add(new Q { p = p.p, w = s * 1.25f, h = s * 2f, uv = Cell(k < 0.45f ? Tongue : TongueThin), along = true, dir = p.vel + Vector3.up * 0.2f });
+                    s *= 0.85f + 0.3f * Mathf.PerlinNoise(p.p.x * 9f + age * 6f, p.p.y * 9f);
+                    if (p.kind == 0) dark.Add(new Q { p = p.p, w = s * 1.45f, h = s * 2.3f, uv = Cell(k < 0.5f ? Tongue : TongueThin), along = true, dir = p.vel + Vector3.up * 0.2f });
                     else smoke.Add(new Q { p = p.p, w = s * 1.4f * (1f + k), h = s * 1.4f * (1f + k), uv = Cell(PuffA + Mathf.Min(5, 1 + (int)(k * 5))), rot = k * 3f });
                 }
                 glitchT -= dt;

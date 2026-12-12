@@ -7,7 +7,7 @@
   "groupPath": null,
   "localizationGroupID": null,
   "displayName": "Nihil Force",
-  "description": "The power of nothing. RIGHT hand - up: raise a body / swap places with an enemy; left: black flame; right: dust; down: a hole in the ground; hand on the floor: Ground Pull. LEFT hand - up: raise / swap with a risen / call from your pool; down: Rally; out: Sacrifice; in: Frenzy; hand on the floor: Army. Hold it toward someone to pull and hold them (it eats their spell first). Palm to your eyes: Void Sight. Both hands: yank back to drag someone to you; merge for Domain, Void Ball, Reap, Eclipse, the Deity. Not charging: your fist burns with darkness.",
+  "description": "The power of nothing. Darkness hand (right by default) - hold out: pull anything to your hand and absorb it; swipe right: disintegrate (second charge: a spear of darkness); push: dark spear shot; up: black fire from the ground; left: swap; down: hole; hand on the floor: sinkhole. Army hand - down: summon a soul; left: frenzy; right: void slash; up: rally; push: sacrifice; hold out: launch what you absorbed; hand on the floor: the army rises. Palm to your eyes: Void Sight. Merge both hands for Domain, Void Ball, Reap, Eclipse and the Deity.",
   "maxTier": 0,
   "showInInfuser": true,
   "color": {

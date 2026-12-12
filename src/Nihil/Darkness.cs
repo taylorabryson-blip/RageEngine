@@ -23,15 +23,15 @@ namespace Nihil
         }
 
         static readonly Dictionary<NihilScript.HandState, float> floorTime = new Dictionary<NihilScript.HandState, float>();
-        static Moves.DomainFx groundFx;
+        static Moves.Hole sink; static Vector3 sinkAt;
         static readonly Dictionary<Creature, bool> dragged = new Dictionary<Creature, bool>();
         static float armyCool;
 
         internal static void Tick(Transform head)
         {
             float dt = Time.unscaledDeltaTime;
-            TickFloor(NihilScript.right, dt, head, true);
-            TickFloor(NihilScript.left, dt, head, false);
+            TickFloor(NihilScript.right, dt, head, NihilScript.IsDarkness(NihilScript.right));
+            TickFloor(NihilScript.left, dt, head, NihilScript.IsDarkness(NihilScript.left));
             TickFists();
             TickBurns(dt);
         }
@@ -42,18 +42,20 @@ namespace Nihil
             floorTime.TryGetValue(hs, out var t); t = on ? t + dt : 0f; floorTime[hs] = t;
             if (isRight)
             {
+                // the Darkness hand on the floor: a sinkhole opens in front of you and drags everyone nearby into it
                 bool pulling = on && t > 0.25f;
                 if (pulling)
                 {
-                    var me = Powers.Me; var feet = me.transform.position;
-                    if (groundFx == null || groundFx.dead) { groundFx = Fx.Add(new Moves.DomainFx { center = feet, radius = 0.1f, on = true }); Sfx.PlayAt("NF_Pull", feet, 1f); }
-                    groundFx.center = feet; groundFx.on = true; groundFx.radius = Mathf.MoveTowards(groundFx.radius, 4.5f, dt * 9f);
+                    var me = Powers.Me; var flat = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+                    if (sink == null || Time.unscaledTime > sink.until) sink = Moves.OpenHole(me.transform.position + flat * 2.2f + Vector3.up * 0.02f, 3.5f, 1f);
+                    sink.until = Time.unscaledTime + 0.6f;                       // stays open while your hand is down
+                    sinkAt = sink.at;
                     if (Creature.allActive != null)
                         foreach (var c in Creature.allActive)
                         {
                             if (!Powers.Valid(c) || Powers.IsRisen(c) || dragged.ContainsKey(c)) continue;
                             if (!c.isKilled && c.factionId == Powers.PlayerFaction) continue;
-                            if (Vector3.Distance(c.transform.position, feet) > 16f || Mathf.Abs(c.transform.position.y - feet.y) > 3f) continue;
+                            if (Vector3.Distance(c.transform.position, sinkAt) > 16f || Mathf.Abs(c.transform.position.y - sinkAt.y) > 3f) continue;
                             var cc = c;
                             NihilScript.Guard("ground.ragdoll", () => cc.ragdoll.SetState(Ragdoll.State.Destabilized));
                             NihilScript.Guard("ground.fear", () => { if (!cc.isKilled) cc.brain?.instance?.GetModule<BrainModuleFear>(false)?.Panic(4f); });
@@ -61,11 +63,7 @@ namespace Nihil
                         }
                     NihilScript.Haptic(hs, 0.2f);
                 }
-                else
-                {
-                    if (groundFx != null) { groundFx.on = false; groundFx = null; }
-                    dragged.Clear();
-                }
+                else { sink = null; dragged.Clear(); }
                 return;
             }
             // left hand on the floor: the Army
@@ -75,12 +73,12 @@ namespace Nihil
         internal static void Fixed()
         {
             var me = Powers.Me; if (me == null || dragged.Count == 0) return;
-            var feet = me.transform.position;
+            var feet = sinkAt;
             foreach (var c in dragged.Keys)
             {
                 if (c == null || c.ragdoll?.parts == null) continue;
                 var to = Vector3.ProjectOnPlane(feet - Powers.Center(c), Vector3.up); float d = to.magnitude;
-                var want = d > 1.3f ? to / d * Mathf.Min(11f, 3f + d * 1.2f) : Vector3.zero;        // across the floor, fast, then they pile at your feet
+                var want = d > 0.3f ? to / d * Mathf.Min(11f, 3f + d * 1.2f) : Vector3.zero;        // across the floor, fast, into the sinkhole
                 foreach (var part in c.ragdoll.parts)
                 {
                     if (part == null || part.physicBody == null) continue;
@@ -200,7 +198,7 @@ namespace Nihil
         internal static void Clear()
         {
             dragged.Clear(); scorches.Clear(); floorTime.Clear();
-            if (groundFx != null) groundFx.on = false; groundFx = null;
+            sink = null;
             foreach (var f in fistFx.Values) f?.Stop(); fistFx.Clear(); imbued.Clear();
         }
 

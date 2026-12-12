@@ -105,38 +105,40 @@ namespace Nihil
         internal static void Do(NihilScript.Gesture g, NihilScript.HandState hs, Transform head)
         {
             if (g == NihilScript.Gesture.Eyes) { Sight.Toggle(hs); return; }
-            if (hs.side == Side.Left)
+            if (NihilScript.IsDarkness(hs))
             {
-                // LEFT hand = your risen
+                // the DARKNESS hand (right by default): pull, absorb, destroy
                 switch (g)
                 {
-                    case NihilScript.Gesture.Up: RiseOrSummon(hs, head); break;            // body: rise / risen: swap places / nothing: call one from the pool
-                    case NihilScript.Gesture.Down: Risen2.Rally(hs); break;               // all risen come to you
-                    case NihilScript.Gesture.Left: Risen2.Sacrifice(hs, head); break;     // the risen you look at bursts into black fire
-                    case NihilScript.Gesture.Right: Risen2.Frenzy(hs); break;             // all risen go berserk
+                    case NihilScript.Gesture.Up: Abilities.Eruption(hs, head); break;                    // black fire bursts out of the ground
+                    case NihilScript.Gesture.Right:
+                        if (hs.level >= 2) Abilities.SummonSpear(hs, head); else DustGesture(hs, head); // 2nd charge: a spear of darkness / else: disintegrate
+                        break;
+                    case NihilScript.Gesture.Left: if (!Darkness.SwapEnemy(head)) NihilScript.Haptic(hs, 0.15f); break;   // swap places
+                    case NihilScript.Gesture.Down: Darkness.Hole(hs, head); break;                       // a hole where you look
+                    case NihilScript.Gesture.Push: Abilities.DarkSpear(hs, head); break;                 // a spear of dark energy shoots out
                 }
                 return;
             }
-            // RIGHT hand = the darkness itself
+            // the ARMY hand (left by default): your souls and your risen
             switch (g)
             {
-                case NihilScript.Gesture.Up:                                              // body: rise / living enemy: swap places with them
-                    if (Moves.RiseReaped(head)) { NihilScript.Haptic(hs, 0.9f); break; }
-                    { var corpse = Pick(head, 50f, 10f, c => Valid(c) && c.isKilled && !IsRisen(c));
-                      if (corpse != null) { Rise(corpse); NihilScript.Haptic(hs, 0.8f); }
-                      else if (Darkness.SwapEnemy(head)) NihilScript.Haptic(hs, 0.8f);
-                      else NihilScript.Haptic(hs, 0.15f); }
-                    break;
-                case NihilScript.Gesture.Left: Ignite(hs, head); break;
-                case NihilScript.Gesture.Right: DustGesture(hs, head); break;
-                case NihilScript.Gesture.Down: Darkness.Hole(hs, head); break;            // a hole of darkness opens where you look
+                case NihilScript.Gesture.Down: if (pool.Count > 0) { Summon(head); NihilScript.Haptic(hs, 0.8f); } else NihilScript.Haptic(hs, 0.15f); break;  // summon one
+                case NihilScript.Gesture.Left: Risen2.Frenzy(hs); break;
+                case NihilScript.Gesture.Right: Abilities.VoidSlash(hs, head); break;
+                case NihilScript.Gesture.Up: Risen2.Rally(hs); break;
+                case NihilScript.Gesture.Push: Risen2.Sacrifice(hs, head); break;
             }
         }
 
         // ------------------------------------------------------------------ the pull: hold the darkness near someone
-        sealed class Pull { public Creature victim; public float k; public Fx.Tether tether; public bool ragdolled; public float drain; public bool drained; public Vector3 hold; }
+        sealed class Pull
+        {
+            public Creature victim; public Item item; public RagdollPart part; public Fx.Flame mark;
+            public float k, drain, atHand; public Fx.Tether tether; public bool ragdolled, drained;
+        }
         static readonly Dictionary<NihilScript.HandState, Pull> pulls = new Dictionary<NihilScript.HandState, Pull>();
-        internal static float PullStrength(NihilScript.HandState hs) => pulls.TryGetValue(hs, out var p) && p.victim != null ? p.k : 0f;
+        internal static float PullStrength(NihilScript.HandState hs) => pulls.TryGetValue(hs, out var p) && (p.victim != null || p.item != null) ? p.k : 0f;
         static readonly Dictionary<NihilScript.HandState, float> emptyHold = new Dictionary<NihilScript.HandState, float>();
 
         /// Is this creature charging a spell right now?
@@ -186,45 +188,26 @@ namespace Nihil
             NihilScript.Log($"drained {c.name}'s spell and focus ({took:0})");
         }
 
+        /// The Darkness hand held out still: whoever (or whatever) you point at is dragged to your hand by the limb nearest
+        /// you, with black fire where the darkness has hold of them. At your hand they're absorbed: people become souls for
+        /// your army, objects are stored for the Army hand to launch. A caster's spell is torn out of their hands first.
         static void TickPull(NihilScript.HandState hs, float dt, Transform head)
         {
             pulls.TryGetValue(hs, out var p);
-            bool holding = hs.casting && !NihilScript.Merged && hs.charge >= 0.5f && hs.still > 0.3f && !Darkness.OnFloor(hs);
-            if (p != null && p.victim != null && (!holding || !Valid(p.victim) || Vector3.Distance(Center(p.victim), hs.orbPos) > 12f))
-            { EndPull(p); p = null; pulls.Remove(hs); }
+            bool holding = hs.casting && NihilScript.IsDarkness(hs) && !NihilScript.Merged && hs.charge >= 0.5f && hs.still > 0.3f && !Darkness.OnFloor(hs);
+            bool lost = p != null && (p.victim != null ? !Valid(p.victim) || Vector3.Distance(p.part != null ? p.part.transform.position : Center(p.victim), hs.orbPos) > 14f
+                                                       : p.item == null || !p.item.gameObject.activeInHierarchy || p.item.IsHanded());
+            if (p != null && (!holding || lost)) { EndPull(p); p = null; pulls.Remove(hs); }
             if (!holding) { emptyHold[hs] = 0f; return; }
             if (p == null)
             {
-                // casters first (their spell gets eaten), then enemies and bodies; one of your risen only if you point right at it
-                Creature best = null, bestRisen = null; float bestS = float.MaxValue, bestRD = float.MaxValue;
-                if (Creature.allActive != null)
-                    foreach (var c in Creature.allActive)
-                    {
-                        if (!Valid(c)) continue;
-                        var to = Center(c) - hs.orbPos; float d = to.magnitude; float ang = Vector3.Angle(hs.aim, to);
-                        if (IsRisen(c)) { if (d < 8f && ang < 20f && d < bestRD) { bestRD = d; bestRisen = c; } continue; }
-                        bool caster = !c.isKilled && Casting(c);
-                        bool inReach = d < 3f || (d < 10f && ang < 25f) || (caster && d < 20f && ang < 30f);
-                        float score = d - (caster ? 10f : 0f);
-                        if (inReach && score < bestS) { bestS = score; best = c; }
-                    }
-                if (best == null) best = bestRisen;
-                if (best == null)
-                {
-                    // nobody around: the darkness waits. If you have risen stored, it tells you they're ready to be called.
-                    emptyHold.TryGetValue(hs, out var e); e += dt; emptyHold[hs] = e;
-                    if (e > 0.4f && e - dt <= 0.4f && pool.Count > 0) { NihilScript.Haptic(hs, 0.35f); Sfx.PlayAt("NF_SightOff", hs.orbPos, 0.5f); }
-                    return;
-                }
-                emptyHold[hs] = 0f;
-                bool drainFirst = !best.isKilled && !IsRisen(best) && Casting(best);
-                p = new Pull { victim = best, tether = Fx.Add(new Fx.Tether { pale = drainFirst }), drained = !drainFirst };
+                p = PickPull(hs);
+                if (p == null) return;
                 pulls[hs] = p;
                 Sfx.PlayAt("NF_Pull", hs.orbPos, 0.8f);
             }
-            var center = Center(p.victim);
-            // 1. a caster: their spell is pulled out of their hand first (a pale stream), then they come
-            if (!p.drained)
+            // a caster: their spell comes out of their hand first (a pale stream), then they come
+            if (p.victim != null && !p.drained)
             {
                 p.drain += dt;
                 p.tether.from = CastingHand(p.victim); p.tether.to = hs.orbPos; p.tether.strength = Mathf.Clamp01(p.drain * 2f);
@@ -234,26 +217,94 @@ namespace Nihil
                 Sfx.PlayAt("NF_SightOff", hs.orbPos, 0.9f); NihilScript.Haptic(hs, 0.8f);
                 if (!Valid(p.victim)) return;
             }
-            // 2. pulled in and held floating in front of you (not destroyed: they drop when you let go)
-            p.k = Mathf.Min(1f, p.k + dt * 1.3f);
-            var flat = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-            p.hold = hs.orbPos + flat * 1.1f + Vector3.down * 0.2f;
-            p.tether.from = center; p.tether.to = hs.orbPos; p.tether.strength = p.k * (Vector3.Distance(center, p.hold) > 0.8f ? 1f : 0.35f);
-            if (!p.ragdolled && p.k > 0.35f)
+            p.k = Mathf.Min(1f, p.k + dt * 1.6f);
+            Vector3 grip = p.victim != null ? (p.part != null ? p.part.transform.position : Center(p.victim)) : p.item.transform.position;
+            p.tether.from = grip; p.tether.to = hs.orbPos; p.tether.strength = p.k * 0.8f;
+            if (p.victim != null && !p.ragdolled)
             {
                 p.ragdolled = true;
                 NihilScript.Guard("pull.ragdoll", () => p.victim.ragdoll.SetState(Ragdoll.State.Destabilized));
                 if (!IsRisen(p.victim)) NihilScript.Guard("pull.fear", () => { if (!p.victim.isKilled) p.victim.brain?.instance?.GetModule<BrainModuleFear>(false)?.Panic(3f); });
             }
-            NihilScript.Haptic(hs, 0.08f + 0.18f * p.k);
-            // your own risen goes into the pool when it reaches you
-            if (IsRisen(p.victim) && Vector3.Distance(center, hs.orbPos) < 1.3f)
+            NihilScript.Haptic(hs, 0.08f + 0.15f * p.k);
+            // at your hand: absorb (grip to take them right away, or keep holding for a moment)
+            if (Vector3.Distance(grip, hs.orbPos) < (p.item != null ? 0.4f : 0.5f)) p.atHand += dt; else p.atHand = 0f;
+            bool gripNow = false;
+            NihilScript.Guard("pull.grip", () => { var ch = hs.hand?.playerHand?.controlHand; gripNow = ch != null && ch.gripPressed; });
+            if (p.atHand > 0.6f || (p.atHand > 0.05f && gripNow))
             {
-                var v = p.victim; EndPull(p); pulls.Remove(hs);
-                Store(v, hs.orbPos); NihilScript.Haptic(hs, 0.9f);
+                var v = p.victim; var it = p.item; EndPull(p); pulls.Remove(hs);
+                if (it != null) Abilities.AbsorbItem(it, hs.orbPos);
+                else if (IsRisen(v)) Store(v, hs.orbPos);
+                else AbsorbSoul(v, hs.orbPos);
+                NihilScript.Haptic(hs, 0.9f);
             }
         }
-        static void EndPull(Pull p) { if (p.tether != null) p.tether.on = false; p.victim = null; }
+
+        static Pull PickPull(NihilScript.HandState hs)
+        {
+            var me = Me;
+            Creature best = null; float bestS = float.MaxValue;
+            if (Creature.allActive != null)
+                foreach (var c in Creature.allActive)
+                {
+                    if (!Valid(c)) continue;
+                    var to = Center(c) - hs.orbPos; float d = to.magnitude; float ang = Vector3.Angle(hs.aim, to);
+                    bool caster = !c.isKilled && !IsRisen(c) && Casting(c);
+                    bool inReach = IsRisen(c) ? d < 10f && ang < 18f : d < 3f || (d < 14f && ang < 25f) || (caster && d < 20f && ang < 30f);
+                    float score = d + ang * 0.1f - (caster ? 10f : 0f);
+                    if (inReach && score < bestS) { bestS = score; best = c; }
+                }
+            Item bestItem = null;
+            if (Item.allActive != null)
+                foreach (var it in Item.allActive)
+                {
+                    if (it == null || it.physicBody == null || !it.gameObject.activeInHierarchy) continue;
+                    if (it.lastHandler != null && it.lastHandler.creature == me && it.IsHanded()) continue;   // never your own held weapon
+                    if (it.GetComponentInParent<Creature>() != null) continue;                               // worn / holstered
+                    if (Abilities.IsDarkWeapon(it)) continue;
+                    var to = it.transform.position - hs.orbPos; float d = to.magnitude; float ang = Vector3.Angle(hs.aim, to);
+                    if (!(d < 2.5f || (d < 12f && ang < 15f))) continue;
+                    float score = d + ang * 0.1f + 1.5f;
+                    if (score < bestS) { bestS = score; bestItem = it; best = null; }
+                }
+            if (best == null && bestItem == null)
+            {
+                emptyHold.TryGetValue(hs, out var e); e += Time.unscaledDeltaTime; emptyHold[hs] = e;
+                return null;
+            }
+            emptyHold[hs] = 0f;
+            var p = new Pull { victim = best, item = bestItem, tether = Fx.Add(new Fx.Tether()) };
+            if (best != null)
+            {
+                bool drainFirst = !best.isKilled && !IsRisen(best) && Casting(best);
+                p.drained = !drainFirst; p.tether.pale = drainFirst;
+                // the darkness takes hold of the limb nearest your hand, and burns there
+                float bd = float.MaxValue;
+                if (best.ragdoll?.parts != null) foreach (var part in best.ragdoll.parts) { if (part == null || part.physicBody == null) continue; float d = Vector3.Distance(part.transform.position, hs.orbPos); if (d < bd) { bd = d; p.part = part; } }
+                if (p.part != null) p.mark = Fx.Add(new Fx.Flame(p.part.transform, Vector3.zero, 0.07f, -1f));
+            }
+            else NihilScript.Guard("pull.disarm", () => { var m = bestItem.GetType().GetMethod("ForceUngrabAll"); if (m != null && m.GetParameters().Length == 0) m.Invoke(bestItem, null); });
+            return p;
+        }
+
+        static void EndPull(Pull p) { if (p.tether != null) p.tether.on = false; p.mark?.Stop(); p.victim = null; p.item = null; }
+
+        /// A person taken into your hand: their soul joins your army (shown on your Army wrist), their body comes apart into the dark.
+        internal static void AbsorbSoul(Creature c, Vector3 into, bool quiet = false)
+        {
+            if (c == null || c.data == null) return;
+            var s = new Stored { data = c.data, colors = Colors(c), wounds = wounds.TryGetValue(c, out var wl) ? new List<Wound>(wl) : null, soul = SoulColor(c) };
+            pool.Add(s);
+            Dissolve(c, into, true, quiet);
+            if (!quiet) { Sfx.PlayAt("NF_Pull", into, 1f); NihilScript.Log($"absorbed a soul ({pool.Count})"); }
+        }
+        /// Every soul has its own pale tint.
+        static Color SoulColor(Creature c)
+        {
+            float h = Mathf.Abs((c.name ?? "x").GetHashCode() % 1000) / 1000f;
+            return Color.HSVToRGB(h, 0.35f, 1f);
+        }
 
         // ------------------------------------------------------------------ eating spells: incoming spells die in your open hand
         static void Absorb(NihilScript.HandState hs)
@@ -299,23 +350,29 @@ namespace Nihil
             NihilScript.Log("yank: " + target.name);
         }
 
+        static Vector3 Toward(Vector3 from, Vector3 to, Vector3 vel, float k, float dt)
+        {
+            var delta = to - from; float d = delta.magnitude;
+            var want = d > 0.05f ? delta / d * Mathf.Min(16f, d * 6f) : Vector3.zero;
+            return (want - vel) * Mathf.Clamp01(Mathf.Lerp(6f, 22f, k) * dt) + Vector3.up * 9.81f * dt;
+        }
+
         internal static void Fixed()
         {
             float dt = Time.fixedDeltaTime;
             foreach (var kv in pulls)
             {
-                var p = kv.Value;
-                if (p.victim == null || !p.ragdolled || p.victim.ragdoll?.parts == null) continue;
-                // the whole body moves as one toward the hold point in front of you, gravity cancelled
-                var delta = p.hold - Center(p.victim); float d = delta.magnitude;
-                var want = d > 0.05f ? delta / d * Mathf.Min(12f, d * 4f) : Vector3.zero;
-                foreach (var part in p.victim.ragdoll.parts)
-                {
-                    if (part == null || part.physicBody == null) continue;
-                    var vel = part.physicBody.velocity;
-                    var dv = (want - vel) * Mathf.Clamp01(Mathf.Lerp(4f, 18f, p.k) * dt) + Vector3.up * 9.81f * dt * p.k;
-                    part.physicBody.AddForce(dv, ForceMode.VelocityChange);
-                }
+                var p = kv.Value; var hs = kv.Key;
+                Rigidbody body = null; Vector3 at;
+                if (p.item != null && p.item.physicBody != null) { at = p.item.transform.position; var dv0 = Toward(at, hs.orbPos, p.item.physicBody.velocity, p.k, dt); p.item.physicBody.AddForce(dv0, ForceMode.VelocityChange); continue; }
+                if (p.victim == null || !p.ragdolled || p.part == null || p.part.physicBody == null) continue;
+                // the limb the darkness holds is dragged straight to your hand; the rest of the body hangs off it
+                var dv = Toward(p.part.transform.position, hs.orbPos, p.part.physicBody.velocity, p.k, dt);
+                p.part.physicBody.AddForce(dv, ForceMode.VelocityChange);
+                if (p.victim.ragdoll?.parts != null)
+                    foreach (var part in p.victim.ragdoll.parts)
+                        if (part != null && part != p.part && part.physicBody != null) part.physicBody.AddForce(dv * 0.25f, ForceMode.VelocityChange);
+                _ = body;
             }
             Moves.Fixed();
             Darkness.Fixed();
@@ -332,7 +389,7 @@ namespace Nihil
         internal static int RisenCount => risen.Count;
 
         /// A risen in storage: enough to rebuild them exactly.
-        internal sealed class Stored { public CreatureData data; public Dictionary<Creature.ColorModifier, Color> colors; public List<Wound> wounds; }
+        internal sealed class Stored { public CreatureData data; public Dictionary<Creature.ColorModifier, Color> colors; public List<Wound> wounds; public Color soul = Color.white; }
         internal static readonly List<Stored> pool = new List<Stored>();
 
         static Dictionary<Creature.ColorModifier, Color> Colors(Creature c)
@@ -368,7 +425,7 @@ namespace Nihil
             SpawnRisen(new Stored { data = data, colors = colors, wounds = w }, pos, yaw, army);
         }
 
-        static void Summon(Transform head)
+        internal static void Summon(Transform head)
         {
             var s = pool[pool.Count - 1]; pool.RemoveAt(pool.Count - 1);
             var fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized; if (fwd.sqrMagnitude < 0.1f) fwd = Vector3.forward;
@@ -457,7 +514,7 @@ namespace Nihil
         internal static void Store(Creature c, Vector3 into)
         {
             if (!risen.TryGetValue(c, out var r)) return;
-            pool.Add(new Stored { data = c.data, colors = r.look ?? new Dictionary<Creature.ColorModifier, Color>(), wounds = r.woundList });
+            pool.Add(new Stored { data = c.data, colors = r.look ?? new Dictionary<Creature.ColorModifier, Color>(), wounds = r.woundList, soul = SoulColor(c) });
             r.StopFx();
             risen.Remove(c);
             Restore(c, r);
@@ -612,6 +669,7 @@ namespace Nihil
             pulls.Clear(); risen.Clear(); burning.Clear(); dissolving.Clear(); dustLater.Clear(); fadeTethers.Clear(); wounds.Clear(); handlers.Clear(); emptyHold.Clear();
             Risen2.Clear();
             Darkness.Clear();
+            Abilities.Clear();
             Moves.Clear();                                                  // the pool stays: your risen follow you between levels
         }
     }

@@ -84,12 +84,13 @@ def orb(cv, cx, cy, rad, seed=1, t=0.4, pull=0.0):
         ang = rnd.uniform(0, 6.28); r = rnd.uniform(0.7, 2.4) * rad * (1 - pull * 0.35); sz = rnd.uniform(1.1, 2.2); tilt = rnd.uniform(-0.5, 0.5)
         x, y = cx + math.cos(ang) * r, cy - math.sin(ang) * r * (0.55 + tilt * 0.4)
         cv.sprite(PUFF + rnd.randint(0, 2), x, y, rad * sz, rad * sz * 1.15, ang * 0.7, VOID if rnd.random() < 0.75 else SMOKE)
-    for i in range(16):
-        d = np.array([rnd.uniform(-1, 1), rnd.uniform(-0.2, 1.2)]); d /= np.linalg.norm(d) + 1e-6
+    for i in range(30):
+        d = np.array([rnd.uniform(-0.8, 0.8), rnd.uniform(0.2, 1.4)]); d /= np.linalg.norm(d) + 1e-6
         k = rnd.random(); dist = rad * (0.6 + k * 2.8)
         x, y = cx + d[0] * dist + math.sin(k * 5) * rad * 0.4, cy - d[1] * dist - k * rad * 1.5
         sz = rad * rnd.uniform(0.7, 1.3) * (1 - k * 0.5)
-        cv.sprite(PUFF + min(5, int(k * 4)), x, y, sz * 1.5 * (1 + k * 0.6), sz * 2.4, math.atan2(d[0], d[1]) * 0.8, VOID)
+        if k < 0.55: cv.sprite(TONGUE if k < 0.3 else TONGUE_THIN, x, y, sz * 1.35, sz * 2.6, math.atan2(d[0], d[1]) * 0.8 + math.pi, VOID)
+        else: cv.sprite(PUFF + min(5, int(k * 5)), x, y, sz * 1.5 * (1 + k * 0.6), sz * 2.2, math.atan2(d[0], d[1]) * 0.8, SMOKE)
     for i in range(rnd.randint(2, 4)):
         ty, th, dx = rnd.uniform(-1.3, 1.3), rnd.uniform(0.08, 0.35), rnd.uniform(-1.6, 1.6)
         cv.sprite(BLOCK if rnd.random() < 0.5 else BLOCK_HALF, cx + dx * rad, cy - ty * rad, rad * rnd.uniform(1.4, 2.8), rad * th, 0, VOID)
@@ -184,6 +185,17 @@ if __name__ == '__main__':
     for (fx, fy, sz) in [(470, 420, 26), (400, 520, 20), (480, 700, 22)]: flame(cv, fx, fy, sz, seed=int(fx * fy) % 97)
     for side in (-1, 1): cv.sprite(SPARK, 450 + side * 16, 240, 14, 6, 0, np.array([0.8, 0.8, 0.82]), add=True, a=0.6)
     cv.save(os.path.join(out, 'nihil_risen.png'))
+    # 3d. souls on the Army wrist: one pale light per absorbed person, circling the wrist on a band of black
+    W, H = 800, 520; cv = Canvas(W, H, background(W, H, 13) * 0.6)
+    cv.sprite(BLOCK, 330, 300, 620, 120, -0.12, np.array([0.33, 0.26, 0.22]))           # forearm (stand-in)
+    cv.sprite(DISC, 660, 250, 170, 190, 0, np.array([0.35, 0.28, 0.24]))                 # hand
+    rnd = random.Random(1); n = 9
+    for i in range(n):
+        a = i / n * 6.283 + 0.4; x, y = 560 + math.cos(a) * 26, 262 + math.sin(a) * 78
+        cv.sprite(PUFF + 2, x, y, 36, 36, 0, VOID, a=0.7)
+        import colorsys; col = np.array(colorsys.hsv_to_rgb(rnd.random(), 0.35, 1.0))
+        cv.sprite(SPARK, x, y, 30, 30, 0, col, add=True, a=0.95)
+    cv.save(os.path.join(out, 'nihil_wrist_souls.png'))
     # 4. Eclipse: a black sun with a boiling black corona over a dimmed world
     W, H = 1200, 640; cv = Canvas(W, H, background(W, H, 7) * 0.55)
     sky = np.clip(1 - np.linspace(0, 1, H)[:, None] * 1.6, 0, 1)[..., None]

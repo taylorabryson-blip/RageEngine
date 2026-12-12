@@ -206,14 +206,14 @@ namespace Nihil
         {
             readonly List<Fx.Flame> flames = new List<Fx.Flame>(); readonly List<GameObject> anchors = new List<GameObject>();
             float t; readonly float life;
-            internal GroundFire(Vector3 at, float radius, float life)
+            internal GroundFire(Vector3 at, float radius, float life, float flameScale = 1f)
             {
                 this.life = life;
                 for (int i = 0; i < 10; i++)
                 {
                     var p = Floor(at + Quaternion.Euler(0, i * 36f + Random.Range(-12f, 12f), 0) * Vector3.forward * Random.Range(0.5f, radius));
                     var go = new GameObject("Nihil_GroundFire"); go.transform.SetParent(Fx.Root, false); go.transform.position = p; anchors.Add(go);
-                    flames.Add(Fx.Add(new Fx.Flame(go.transform, Vector3.zero, Random.Range(0.18f, 0.3f), life)));
+                    flames.Add(Fx.Add(new Fx.Flame(go.transform, Vector3.zero, Random.Range(0.18f, 0.3f) * flameScale, life)));
                 }
             }
             internal override void Late(float dt, Camera cam) { t += dt; if (t > life + 2f) dead = true; }

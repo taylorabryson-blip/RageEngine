@@ -15,7 +15,7 @@ namespace Nihil
 {
     public sealed partial class NihilScript : ThunderScript
     {
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.0";
         public const string SpellId = "Nihil";
         internal static NihilScript instance;
         internal static string modFolder;
@@ -154,7 +154,7 @@ namespace Nihil
         }
 
         // ------------------------------------------------------------------ hands: charge, hold and gestures
-        internal enum Gesture { None, Up, Down, Left, Right, Eyes }
+        internal enum Gesture { None, Up, Down, Left, Right, Push, Eyes }
 
         internal sealed class HandState
         {
@@ -169,7 +169,9 @@ namespace Nihil
             internal float coolUntil, eyeTime; internal bool armed = true, eyeLock;
             internal float still;             // seconds held fairly still (for the pull)
             internal Vector3 vel;
-            internal void Reset() { casting = false; charge = 0f; trail.Clear(); if (orb != null) orb.on = false; still = 0f; }
+            internal int level;               // 1 = charged, 2 = second charge (keep holding a full charge for a second)
+            internal float over;
+            internal void Reset() { casting = false; charge = 0f; trail.Clear(); if (orb != null) { orb.on = false; orb.scale = 1f; } still = 0f; level = 0; over = 0f; }
 
             internal Gesture Track(Transform head, float now)
             {
@@ -194,9 +196,11 @@ namespace Nihil
                 if (now < coolUntil || charge < 0.35f) return Gesture.None;
                 if (d.magnitude < 0.26f || speed < 1.7f) return Gesture.None;
                 var right = Vector3.ProjectOnPlane(head.right, Vector3.up).normalized;
-                float h = Vector3.Dot(d, right), v = Vector3.Dot(d, Vector3.up);
+                var fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+                float h = Vector3.Dot(d, right), v = Vector3.Dot(d, Vector3.up), f = Vector3.Dot(d, fwd);
                 Gesture g = Gesture.None;
-                if (Mathf.Abs(v) > Mathf.Abs(h) * 1.25f && Mathf.Abs(v) > d.magnitude * 0.65f) g = v > 0 ? Gesture.Up : Gesture.Down;
+                if (f > 0.26f && f > d.magnitude * 0.72f) g = Gesture.Push;                       // a punch-like push away from you
+                else if (Mathf.Abs(v) > Mathf.Abs(h) * 1.25f && Mathf.Abs(v) > d.magnitude * 0.65f) g = v > 0 ? Gesture.Up : Gesture.Down;
                 else if (Mathf.Abs(h) > Mathf.Abs(v) * 1.25f && Mathf.Abs(h) > d.magnitude * 0.65f) g = h > 0 ? Gesture.Right : Gesture.Left;
                 if (g != Gesture.None) { armed = false; coolUntil = now + 0.45f; trail.Clear(); still = 0f; }
                 return g;
@@ -252,6 +256,7 @@ namespace Nihil
             Guard("moves", Moves.Tick);
             Guard("risen2", Risen2.Tick);
             Guard("darkness", () => Darkness.Tick(head));
+            Guard("abilities", () => Abilities.Tick(head));
         }
 
         static bool loggedCaster;
@@ -270,11 +275,16 @@ namespace Nihil
             var src = Get(caster, "magicSource") as Transform;
             Guard("hidevanilla", () => HideVanilla(spell));
             hs.casting = true; hs.charge = charge;
+            // the second charge: hold a full charge for one more second
+            hs.over = charge >= 0.98f ? hs.over + Time.unscaledDeltaTime : 0f;
+            int lvl = hs.over >= 1f ? 2 : 1;
+            if (lvl == 2 && hs.level != 2) { Haptic(hs, 1f); Sfx.PlayAt("NF_Ignite", hand.transform.position, 0.7f); Log($"{hs.side} hand: second charge"); }
+            hs.level = lvl;
             hs.orbPos = src != null ? src.position : hand.transform.position;
             Vector3 palm = Vector3.zero; try { palm = hand.PalmDir; } catch { }
             hs.aim = palm.sqrMagnitude > 0.5f ? palm.normalized : head.forward;
             if (hs.orb == null || hs.orb.dead) hs.orb = Fx.Add(new Fx.Orb());
-            hs.orb.on = !Merged; hs.orb.charge = charge; hs.orb.pos = hs.orbPos;
+            hs.orb.on = !Merged; hs.orb.charge = charge; hs.orb.pos = hs.orbPos; hs.orb.scale = hs.level == 2 ? 1.45f : 1f;
             return hs.Track(head, Time.unscaledTime);
         }
 

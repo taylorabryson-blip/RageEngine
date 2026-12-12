@@ -101,14 +101,16 @@ namespace Nihil
         }
 
         // =================================================================== Holes: a pit of darkness opened in the ground
-        sealed class Hole { public Vector3 at; public float r, until; public DomainFx fx; }
+        internal sealed class Hole { public Vector3 at; public float r, until; public DomainFx fx; }
         static readonly List<Hole> holes = new List<Hole>();
-        internal static void OpenHole(Vector3 at, float radius, float seconds)
+        internal static Hole OpenHole(Vector3 at, float radius, float seconds)
         {
             var fx = Fx.Add(new DomainFx { center = at, radius = 0.1f, on = true });
-            holes.Add(new Hole { at = at, r = radius, until = Time.unscaledTime + seconds, fx = fx });
+            var h = new Hole { at = at, r = radius, until = Time.unscaledTime + seconds, fx = fx };
+            holes.Add(h);
             Sfx.PlayAt("NF_Pull", at + Vector3.up, 1f);
             NihilScript.Log("hole opened");
+            return h;
         }
         static void TickHoles(float now)
         {
@@ -258,8 +260,8 @@ namespace Nihil
                 if (s.t >= 1f)
                 {
                     var c = s.c;
-                    NihilScript.Guard("reap.kill", () => { if (!c.isKilled) c.Kill(); });
-                    reaped.Add(c); souls.RemoveAt(i);
+                    souls.RemoveAt(i);
+                    NihilScript.Guard("reap.soul", () => Powers.AbsorbSoul(c, into, quiet: true));   // their soul joins your army
                     NihilScript.Haptic(NihilScript.left, 0.4f); NihilScript.Haptic(NihilScript.right, 0.4f);
                 }
             }
@@ -269,12 +271,15 @@ namespace Nihil
         /// Right after a Reap, swiping up (one hand or both) raises every reaped body at once.
         internal static bool RiseReaped(Transform head)
         {
+            return false;   // 0.7: reaped souls go straight into your army (summon them with the Army hand)
+#pragma warning disable CS0162
             if (Time.unscaledTime > reapedUntil || reaped.Count == 0) return false;
             int n = 0;
             foreach (var c in reaped) if (Powers.Valid(c) && c.isKilled && !Powers.IsRisen(c)) { Powers.Rise(c); n++; }
             reaped.Clear();
             if (n > 0) NihilScript.Log($"mass rise: {n}");
             return n > 0;
+#pragma warning restore CS0162
         }
 
         // =================================================================== Eclipse
