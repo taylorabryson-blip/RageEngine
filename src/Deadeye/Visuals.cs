@@ -1,6 +1,7 @@
 // Deadeye - the look: the tinted world with dark edges, glowing weak spots, painted X's, strike streaks and the core on your wrist.
 // Everything is built at runtime (procedural meshes and textures, the game's own URP Unlit shader) - no asset bundle.
 using System.Collections.Generic;
+using System.Linq;
 using ThunderRoad;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -12,6 +13,7 @@ namespace Deadeye
         static bool urp;
         static Material screenMat, dotMat, xMat, lineMat, glowMat;
         static Texture2D glowTex, segTex, centreTex;
+        static Material sparkMat, shockMat, hotMat, smokeMat;
         static Material segMat, centreMat, organMat;
         static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
         static Material backMat, fullMat, emptyMat;
@@ -203,6 +205,30 @@ namespace Deadeye
             dotMat = MakeOnTop("Spot", 4018, dotTex);
             xMat = MakeOnTop("Paint", 4020, xTex);
             lineMat = Make("Streak", false, 4016, null);
+            // impact effects: additive sparks, shock ring and hot core; an alpha-blended smoke puff
+            var sparkTex = Draw("Spark", (u, v) =>
+            {
+                float t = (v + 1f) * 0.5f;                                          // 0 tail .. 1 head
+                float width = Mathf.Lerp(0.12f, 0.55f, t);
+                return (1f - Smooth(width * 0.3f, width, Mathf.Abs(u))) * Mathf.Pow(t, 1.6f) * (1f - Smooth(0.86f, 1f, v));
+            });
+            var shockTex = Draw("Shock", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v);
+                float band = 1f - Smooth(0.0f, 0.045f, Mathf.Abs(r - 0.86f));
+                float inner = 0.12f * Smooth(0.35f, 0.86f, r) * (1f - Smooth(0.86f, 0.9f, r));
+                return Mathf.Max(band, inner);
+            });
+            var smokeTex = Draw("Smoke", (u, v) =>
+            {
+                float r = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u);
+                float lump = r * (1f + 0.11f * Mathf.Sin(a * 5f) + 0.07f * Mathf.Sin(a * 9f + 1.3f) + 0.05f * Mathf.Sin(a * 13f + 2.1f));
+                return Mathf.Pow(1f - Smooth(0.2f, 0.95f, lump), 1.4f) * 0.85f;
+            });
+            sparkMat = Make("Spark", false, 4023, sparkTex, true);
+            shockMat = Make("Shock", false, 4022, shockTex, true);
+            hotMat = Make("Hot", false, 4024, glowTex, true);
+            smokeMat = MakeOnTop("Smoke", 4017, smokeTex);
         }
 
         internal static void SettingsChanged() { if (vignetteTex != null) BuildVignette(); }
@@ -299,7 +325,7 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ quads (spots, X's, bursts, the wrist core)
         internal sealed class Quad { public Transform t; public Renderer r; public int k; }
-        static readonly Stack<Quad>[] free = { new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>(), new Stack<Quad>() };   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment, 5 core centre, 6 organ
+        static readonly Stack<Quad>[] free = Enumerable.Range(0, 11).Select(_ => new Stack<Quad>()).ToArray();   // 0 dot, 1 X, 2 glow, 3 ring, 4 core segment, 5 core centre, 6 organ, 7 spark, 8 shock ring, 9 smoke, 10 hot glow
 
         internal static Quad Get(bool x) => Get(x ? 1 : 0);
         internal static Quad Get(int k)
@@ -311,7 +337,7 @@ namespace Deadeye
             go.name = k == 1 ? "Deadeye_X" : k == 2 ? "Deadeye_Glow" : k == 3 ? "Deadeye_Reticle" : "Deadeye_Spot";
             Object.Destroy(go.GetComponent<Collider>());
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : k == 5 ? centreMat : k == 6 ? organMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sharedMaterial = k == 7 ? sparkMat : k == 8 ? shockMat : k == 9 ? smokeMat : k == 10 ? hotMat : k == 1 ? xMat : k == 2 ? glowMat : k == 3 ? emptyMat : k == 4 ? segMat : k == 5 ? centreMat : k == 6 ? organMat : dotMat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             go.transform.SetParent(Root(), false);
             return new Quad { t = go.transform, r = r, k = k };
         }
@@ -372,6 +398,83 @@ namespace Deadeye
             bursts.Add(new BurstFx { q = Get(x), pos = pos, c = c, t0 = Time.unscaledTime, dur = 0.32f, size = size });
         }
 
+        // ------------------------------------------------------------------ impacts: what you see when a Deadeye shot lands
+        // A white-hot flash, a shock ring, sparks that streak along their path and fall, a puff of smoke, a few embers.
+        // Everything runs on game time (with a floor), so in Deadeye it plays out in slow motion.
+        sealed class Bit { public Quad q; public int kind; public Vector3 pos, vel; public float age, life, a, b, grav, spin; public Color c, cool; }
+        static readonly List<Bit> bits = new List<Bit>();
+        internal static void Impact(Vector3 pos, Color col, float size, float power, Vector3 toward)
+        {
+            if (bits.Count > 180) return;
+            size = Mathf.Max(0.04f, size); power = Mathf.Clamp01(power);
+            if (toward.sqrMagnitude < 1e-4f) toward = Vector3.up;
+            toward.Normalize();
+            Color hot = Color.Lerp(Color.white, col, 0.25f);
+            void Add(int kind, Vector3 v, float life, float a, float b, float grav, Color c, float spin = 0f)
+                => bits.Add(new Bit { q = Get(kind), kind = kind, pos = pos, vel = v, life = life, a = a, b = b, grav = grav, c = c, cool = col, spin = spin });
+            Add(10, Vector3.zero, 0.16f, size * 2.4f, size * 4.6f, 0f, hot);                         // flash
+            Add(8, Vector3.zero, 0.28f, size * 0.6f, size * (2.6f + 1.2f * power), 0f, new Color(col.r, col.g, col.b, 0.3f));   // a faint heat ripple, not a circle
+            int sparks = 8 + Mathf.RoundToInt(12f * power);
+            for (int i = 0; i < sparks; i++)
+            {
+                Vector3 d = (Random.onUnitSphere + toward * 0.8f).normalized;
+                float sp = Random.Range(1.4f, 4.6f) * (0.6f + power * 0.6f);
+                Add(7, d * sp, Random.Range(0.22f, 0.5f), size * 0.15f, 0.035f + sp * 0.022f, 7f, hot);
+            }
+            for (int i = 0; i < 2 + Mathf.RoundToInt(power * 2f); i++)                               // smoke: a dark, tinted puff
+            {
+                var sc = new Color(col.r * 0.25f + 0.06f, col.g * 0.2f + 0.05f, col.b * 0.2f + 0.05f, 0.55f);
+                Add(9, (toward * 0.12f + Random.insideUnitSphere * 0.1f + Vector3.up * 0.12f), Random.Range(0.6f, 0.95f),
+                    size * 0.7f, size * Random.Range(2.2f, 3.2f), -0.08f, sc, Random.Range(-90f, 90f));
+            }
+            for (int i = 0; i < 3 + Mathf.RoundToInt(power * 4f); i++)                               // embers that hang and fall
+                Add(10, (Random.onUnitSphere + toward).normalized * Random.Range(0.3f, 1.1f), Random.Range(0.6f, 1.1f),
+                    size * 0.16f, size * 0.08f, 1.6f, Color.Lerp(new Color(1f, 0.75f, 0.35f), col, 0.4f));
+        }
+
+        static void TickBits(Transform cam)
+        {
+            float dt = Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime * 0.25f);
+            for (int i = bits.Count - 1; i >= 0; i--)
+            {
+                var p = bits[i]; p.age += dt; float u = p.age / p.life;
+                if (u >= 1f || p.q.t == null) { Put(p.q); bits.RemoveAt(i); continue; }
+                p.vel += Vector3.down * p.grav * dt; p.vel *= 1f - Mathf.Min(0.9f, dt * (p.kind == 9 ? 2.5f : 1.2f));
+                p.pos += p.vel * dt;
+                var c = p.c;
+                switch (p.kind)
+                {
+                    case 7:   // spark: a streak along its velocity, cooling from white to the hit's color
+                    {
+                        var col = Color.Lerp(c, p.cool, Mathf.Min(1f, u * 1.6f)); col.a = (1f - u * u);
+                        Vector3 v = p.vel.sqrMagnitude > 1e-4f ? p.vel : cam.up;
+                        float len = p.b * Mathf.Clamp(p.vel.magnitude / 2.5f, 0.35f, 1.6f);
+                        PlacePatch(p.q, p.pos - v.normalized * len * 0.4f, p.a, len, v, col, cam);
+                        break;
+                    }
+                    case 8:   // shock ring: fast out, fades
+                    {
+                        float e = 1f - Mathf.Pow(1f - u, 3f); c.a *= Mathf.Pow(1f - u, 1.6f);
+                        Place(p.q, p.pos, Mathf.Lerp(p.a, p.b, e), c, cam, 0f);
+                        break;
+                    }
+                    case 9:   // smoke: swells, drifts, thins out
+                    {
+                        float e = 1f - Mathf.Pow(1f - u, 2f); c.a *= Mathf.Sin(Mathf.Min(1f, u * 3f) * Mathf.PI * 0.5f) * (1f - u);
+                        Place(p.q, p.pos, Mathf.Lerp(p.a, p.b, e), c, cam, p.spin * u);
+                        break;
+                    }
+                    default:  // flash / ember
+                    {
+                        float flick = p.life < 0.2f ? 1f : 0.75f + 0.25f * Mathf.Sin(p.age * 40f + i);
+                        c.a *= (1f - u) * (1f - u) * flick;
+                        Place(p.q, p.pos, Mathf.Lerp(p.a, p.b, u), c, cam, 0f);
+                        break;
+                    }
+                }
+            }
+        }
+
         // streaks: a thin line from your hand to the spot a strike lands on
         sealed class Streak { public LineRenderer lr; public float t0; public Color c; }
         static readonly List<Streak> streaks = new List<Streak>();
@@ -393,11 +496,12 @@ namespace Deadeye
             streaks.Add(new Streak { lr = lr, t0 = Time.unscaledTime, c = c });
         }
 
-        internal static bool Animating => bursts.Count > 0 || streaks.Count > 0;
+        internal static bool Animating => bursts.Count > 0 || streaks.Count > 0 || bits.Count > 0;
 
         internal static void TickEffects(Transform cam)
         {
             float now = Time.unscaledTime;
+            TickBits(cam);
             for (int i = bursts.Count - 1; i >= 0; i--)
             {
                 var b = bursts[i]; float u = (now - b.t0) / b.dur;
@@ -482,6 +586,7 @@ namespace Deadeye
             flashT = null; flashR = null;
             AimLine(0, false, default, default, default); AimLine(1, false, default, default, default);
             foreach (var b in bursts) Put(b.q); bursts.Clear();
+            foreach (var p in bits) Put(p.q); bits.Clear();
             foreach (var s in streaks) if (s.lr != null) { s.lr.gameObject.SetActive(false); freeLines.Push(s.lr); }
             streaks.Clear();
         }

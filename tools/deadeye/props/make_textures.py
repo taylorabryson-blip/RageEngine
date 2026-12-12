@@ -71,7 +71,7 @@ ashcol = ashcol * (1 - rings[..., None]) * (0.92 + blotches(W2, H2, 30, 4, 12, 0
 burn = np.exp(-((v - 0.92) ** 2) / (2 * 0.0035 ** 2))[..., None]
 leaf = np.where(ash, ashcol, leaf)
 leaf = leaf * (1 - burn * 0.85) + burn * np.array([0.9, 0.25, 0.05]) * 0.6
-Image.fromarray((np.clip(leaf, 0, 1) * 255).astype(np.uint8)).save("Cigar_Leaf.png")
+Image.fromarray((np.clip(leaf, 0, 1) * 255).astype(np.uint8)).transpose(Image.FLIP_TOP_BOTTOM).save("Cigar_Leaf.png")   # v=0 (image bottom) = mouth end
 
 # ---------------------------------------------------------------- cigar band: wraps all the way round
 W3, H3 = 1024, 128

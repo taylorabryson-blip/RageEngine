@@ -440,7 +440,7 @@ namespace Deadeye
             }
             Strike(s.c, s.part, s.anchor, dir, true);
             Visuals.StreakLine(muzzle, s.anchor, new Color(1f, 0.85f, 0.6f));
-            Visuals.Burst(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 1.2f, true);
+            Visuals.Impact(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 0.9f, 0.7f, cam.position - s.shown);
             Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
             Sfx.PlayAt("DE_Strike", s.anchor, 1f);
             DeadeyeScript.Haptic(0.8f);
@@ -481,19 +481,19 @@ namespace Deadeye
             if (h.grade == Anatomy.Grade.Lethal)                                       // red: a sure kill
             {
                 DeadeyeScript.ApplyDamage(c, c.currentHealth + c.maxHealth);
-                Visuals.Burst(contact, DeadeyeScript.LethalColor(), 0.1f, false);
+                Visuals.Impact(contact, DeadeyeScript.LethalColor(), 0.1f, 1f, -dir);
             }
             else if (h.grade == Anatomy.Grade.Critical)                                // orange: might kill
             {
                 bool dies = Random.value < h.frac * 0.6f;
                 DeadeyeScript.ApplyDamage(c, dies ? c.currentHealth + c.maxHealth : Mathf.Max(0f, dmg) * 1.2f + c.maxHealth * 0.35f * h.frac);
-                Visuals.Burst(contact, DeadeyeScript.CriticalColor(), 0.09f, false);
+                Visuals.Impact(contact, DeadeyeScript.CriticalColor(), 0.09f, 0.8f, -dir);
             }
             else                                                                        // yellow: injures
             {
                 DeadeyeScript.ApplyDamage(c, Mathf.Max(0f, dmg) * 0.5f + c.maxHealth * 0.06f);
                 Effects(c, part, dir);
-                Visuals.Burst(contact, DeadeyeScript.InjuryColor(), 0.08f, false);
+                Visuals.Impact(contact, DeadeyeScript.InjuryColor(), 0.08f, 0.55f, -dir);
             }
             Sfx.PlayAt("DE_Crit", contact, 0.9f);
             DeadeyeScript.Haptic(0.35f);
