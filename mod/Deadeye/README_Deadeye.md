@@ -100,3 +100,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 ## 0.24.0
 - The Housebuilding Song from Red Dead 2 plays on the main menu.
 - Loading screen: a revolver cylinder in the lower right turns one chamber at a time while the level loads.
+- The loading screen's revolver cylinder is now your own cylinder picture.
