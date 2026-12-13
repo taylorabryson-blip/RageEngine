@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.18.3";
+        public const string Version = "0.18.4";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -149,7 +149,11 @@ namespace Deadeye
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
         void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) Guard("loadscreen.show", LoadScreen.Show); }
-        void OnLevelLoadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnEnd) Guard("loadscreen.hide", LoadScreen.Hide); }
+        void OnLevelLoadLS(LevelData d, LevelData.Mode m, EventTime t)
+        {
+            if (t == EventTime.OnStart) Guard("loadscreen.show", LoadScreen.Show);       // every load, from the menu too
+            else Guard("loadscreen.hide", LoadScreen.Hide);
+        }
         void OnSpawn(Creature c) { Guard("hook", () => Hook(c)); Guard("npcguns.spawn", () => NpcGuns.OnSpawn(c)); }
         void OnDespawn(Creature c, EventTime t) { if (t == EventTime.OnStart) Guard("hook", () => Unhook(c)); }
 

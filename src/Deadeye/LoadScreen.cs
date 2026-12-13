@@ -17,7 +17,7 @@ namespace Deadeye
     internal static class LoadScreen
     {
         const float Slide = 7f, Fade = 1.2f, Height = 3.0f, Distance = 3.6f;
-        static GameObject root; static Transform qa, qb; static Material ma, mb;
+        static GameObject root; static Transform qa, qb, dome; static Material ma, mb, domeMat;
         static readonly List<Texture2D> pics = new List<Texture2D>();
         static float shownAt, hideAt = -1f, alpha; static int first;
         static Camera placedFor; static bool loaded;
@@ -56,7 +56,14 @@ namespace Deadeye
                 ma = Mat(4900); mb = Mat(4901); if (ma == null || mb == null) return;
                 root = new GameObject("Deadeye_Loading"); Object.DontDestroyOnLoad(root);
                 qa = Quad("SlideA", ma); qb = Quad("SlideB", mb); qb.localPosition = new Vector3(0f, 0f, -0.01f);
+                // a black dome all around you, drawn over everything except the slides: the game's own loading screen is hidden
+                domeMat = Mat(4899);
+                var d = GameObject.CreatePrimitive(PrimitiveType.Sphere); d.name = "Deadeye_LoadingDome";
+                Object.Destroy(d.GetComponent<Collider>());
+                var dr = d.GetComponent<Renderer>(); dr.sharedMaterial = domeMat; dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                d.transform.localScale = Vector3.one * 12f; Object.DontDestroyOnLoad(d); d.transform.SetParent(root.transform, true); dome = d.transform;
             }
+            if (root.activeSelf && hideAt < 0f) return;                              // already showing (unload, then load start)
             root.SetActive(true); shownAt = Time.unscaledTime; hideAt = -1f; placedFor = null;
             first = Random.Range(0, pics.Count);                                      // a different picture first each time
         }
@@ -95,6 +102,8 @@ namespace Deadeye
             Fit(qa, ma, cur, 1f + 0.06f * u);
             float fadeIn = pics.Count > 1 ? Mathf.Clamp01((t - k * Slide - (Slide - Fade)) / Fade) : 0f;
             Fit(qb, mb, next, 1f);
+            dome.position = ct.position;
+            domeMat.color = new Color(0f, 0f, 0f, alpha);
             ma.color = new Color(1f, 1f, 1f, alpha);
             mb.color = new Color(1f, 1f, 1f, alpha * Mathf.SmoothStep(0f, 1f, fadeIn));
             qb.gameObject.SetActive(fadeIn > 0f);
