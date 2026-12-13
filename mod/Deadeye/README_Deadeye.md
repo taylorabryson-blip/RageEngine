@@ -77,3 +77,7 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 - Marks: a louder, crisper click, and a more forgiving aim.
 - Old Western and the John Marston style use Red Dead's amber Deadeye colors (cream-white bodies, red-orange vitals).
 - Arthur's hunting knife is always in the Crystal Hunt kit when the knife mod is installed.
+
+## 0.21.1
+- Loading screen: a curved screen that wraps around you and fills your view, with black behind it. It stays put and faces one way, so no more spinning or drifting.
+- Loading music: slow western pieces now come with the mod (Deadeye/Music/Load_*.ogg). Drop your own MP3s named Load_something.mp3 in that folder to add them.

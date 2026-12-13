@@ -83,6 +83,16 @@ jobs:
             echo "DE_Enter, DE_Exit, DE_Hawk_*: Red-shouldered hawk recordings by kvgarlic of Freesound.org https://freesound.org/s/377759/ and https://freesound.org/s/683743/ - CC0 (cut, echoed, pitched)" >> /tmp/au/credits.txt
             echo "DE_Enter (underlay): rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed)" >> /tmp/au/credits.txt
           else echo "MISSING sound: hawk" | tee -a build.log; fi
+          # loading-screen music: slow, lonely western pieces (real recordings) - Deadeye/Music/Load_*.ogg
+          M=mod/Deadeye/Music; mkdir -p $M
+          if fs https://freesound.org/s/686838/ /tmp/au/desert.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/desert.mp3 -af "loudnorm=I=-20:TP=-2,afade=t=in:d=3" -c:a libvorbis -q:a 4 $M/Load_Desert.ogg && vol $M/Load_Desert.ogg
+            echo "Music/Load_Desert: \"Desert ambient music\" by ZHRØ of Freesound.org https://freesound.org/s/686838/ - CC0" >> /tmp/au/credits.txt
+          else echo "MISSING music: desert" | tee -a build.log; fi
+          if fs https://freesound.org/s/209334/ /tmp/au/guitar.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/guitar.mp3 -af "aecho=0.8:0.6:70|160:0.25|0.15,loudnorm=I=-20:TP=-2,afade=t=in:d=2" -c:a libvorbis -q:a 4 $M/Load_Guitar.ogg && vol $M/Load_Guitar.ogg
+            echo "Music/Load_Guitar: guitar by Kevin Boucher (kvgarlic) of Freesound.org https://freesound.org/s/209334/ - CC0 (reverb added)" >> /tmp/au/credits.txt
+          else echo "MISSING music: guitar" | tee -a build.log; fi
           # fanning a gun in Deadeye: real black powder revolver shots (cut from one recording of six shots)
           if fs https://freesound.org/s/34708/ /tmp/au/rev.mp3; then
             ffmpeg -nostdin -loglevel error -y -i /tmp/au/rev.mp3 -ac 1 -ar 44100 -c:a pcm_s16le /tmp/au/rev.wav

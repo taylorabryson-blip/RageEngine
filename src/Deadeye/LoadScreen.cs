@@ -66,7 +66,24 @@ namespace Deadeye
             gameImg = null;
         }
 
-        const float Slide = 7f, Fade = 1.2f, Height = 3.0f, Distance = 3.6f;
+        const float Slide = 7f, Fade = 1.2f, Radius = 4f, Arc = 150f, ScreenH = 7.2f;   // a curved screen 150 degrees wide around you
+        static float yaw; static Mesh curved;
+        static Mesh Curved()
+        {
+            if (curved != null) return curved;
+            const int N = 48; var v = new Vector3[(N + 1) * 2]; var uv = new Vector2[v.Length]; var tri = new int[N * 6];
+            for (int i = 0; i <= N; i++)
+            {
+                float f = (float)i / N, a = (f - 0.5f) * Arc * Mathf.Deg2Rad;
+                var x = new Vector3(Mathf.Sin(a) * Radius, 0f, Mathf.Cos(a) * Radius);
+                v[i * 2] = x + Vector3.down * (ScreenH * 0.5f); v[i * 2 + 1] = x + Vector3.up * (ScreenH * 0.5f);
+                uv[i * 2] = new Vector2(f, 0f); uv[i * 2 + 1] = new Vector2(f, 1f);
+                if (i < N) { int b = i * 2, k = i * 6; tri[k] = b; tri[k + 1] = b + 1; tri[k + 2] = b + 2; tri[k + 3] = b + 2; tri[k + 4] = b + 1; tri[k + 5] = b + 3; }
+            }
+            curved = new Mesh { name = "Deadeye_LoadingScreen", vertices = v, uv = uv, triangles = tri };
+            curved.RecalculateBounds(); curved.bounds = new Bounds(Vector3.zero, Vector3.one * 1000f);
+            return curved;
+        }
         static GameObject root; static Transform qa, qb, dome; static Material ma, mb, domeMat;
         static readonly List<Texture2D> pics = new List<Texture2D>();
         static float shownAt, hideAt = -1f, alpha; static int first;
@@ -94,6 +111,7 @@ namespace Deadeye
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = name;
             Object.Destroy(go.GetComponent<Collider>());
             var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            go.GetComponent<MeshFilter>().sharedMesh = Curved();
             go.transform.SetParent(root.transform, false); return go.transform;
         }
 
@@ -105,19 +123,19 @@ namespace Deadeye
             {
                 ma = Mat(4900); mb = Mat(4901); if (ma == null || mb == null) return;
                 root = new GameObject("Deadeye_Loading"); Object.DontDestroyOnLoad(root);
-                qa = Quad("SlideA", ma); qb = Quad("SlideB", mb); qb.localPosition = new Vector3(0f, 0f, -0.01f);
+                qa = Quad("SlideA", ma); qb = Quad("SlideB", mb); qb.localScale = Vector3.one * 0.995f;
                 // a black dome all around you, drawn over everything except the slides: the game's own loading screen is hidden
                 domeMat = Mat(4899);
                 var d = GameObject.CreatePrimitive(PrimitiveType.Sphere); d.name = "Deadeye_LoadingDome";
                 Object.Destroy(d.GetComponent<Collider>());
                 var dr = d.GetComponent<Renderer>(); dr.sharedMaterial = domeMat; dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                d.transform.localScale = Vector3.one * 12f; Object.DontDestroyOnLoad(d); d.transform.SetParent(root.transform, true); dome = d.transform;
+                d.transform.localScale = Vector3.one * 14f; Object.DontDestroyOnLoad(d); d.transform.SetParent(root.transform, true); dome = d.transform;
             }
             if (root.activeSelf && hideAt < 0f) return;                              // already showing (unload, then load start)
             root.SetActive(true); shownAt = Time.unscaledTime; hideAt = -1f; placedFor = null;
             first = Random.Range(0, pics.Count);                                      // a different picture first each time
-            gameImg = null; searchUntil = Time.unscaledTime + 3f;
-            if (dome != null) dome.gameObject.SetActive(false);
+            gameImg = null; searchUntil = Time.unscaledTime;                       // our own screen straight away (swapping the game's
+                                                                                      // picture caught its spinning loading icon instead)
         }
 
         internal static void Hide() { if (root != null && hideAt < 0f) hideAt = Time.unscaledTime + 0.6f; }
@@ -127,7 +145,10 @@ namespace Deadeye
         {
             if (m.mainTexture != t) m.mainTexture = t;
             float aspect = t.height > 0 ? (float)t.width / t.height : 1.6f;
-            q.localScale = new Vector3(Height * aspect * zoom, Height * zoom, 1f);
+            float screen = Arc * Mathf.Deg2Rad * Radius / ScreenH;                // the screen's own width / height
+            Vector2 sc = aspect > screen ? new Vector2(screen / aspect, 1f) : new Vector2(1f, aspect / screen);
+            sc /= zoom;
+            m.mainTextureScale = sc; m.mainTextureOffset = (Vector2.one - sc) * 0.5f;
         }
 
         internal static void Tick()
@@ -140,7 +161,7 @@ namespace Deadeye
             if (alpha <= 0f && target == 0f) { DeadeyeScript.Guard("loadscreen.restore", RestoreGameImage); root.SetActive(false); return; }
             float tt = now - shownAt; int kk = (int)(tt / Slide);
             // look for the game's own loading picture; while we have it, our panel stays hidden and the tips stay visible
-            if (gameImg == null && now < searchUntil && now >= nextSearch)
+            if (false && gameImg == null && now < searchUntil && now >= nextSearch)
             {
                 nextSearch = now + 0.25f;
                 DeadeyeScript.Guard("loadscreen.find", () =>
@@ -166,20 +187,19 @@ namespace Deadeye
             var cam = Camera.main; if (cam == null) { foreach (var c in Camera.allCameras) if (c.enabled) { cam = c; break; } }
             if (cam == null) return;
             var ct = cam.transform;
-            if (placedFor != cam || Vector3.Distance(root.transform.position, ct.position) > 6f)
-            {
-                Vector3 fwd = Vector3.ProjectOnPlane(ct.forward, Vector3.up); if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
-                root.transform.position = ct.position + fwd * Distance;
-                root.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
-                placedFor = cam;
-            }
+            Vector3 fwd = Vector3.ProjectOnPlane(ct.forward, Vector3.up); if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+            float look = Quaternion.LookRotation(fwd, Vector3.up).eulerAngles.y;
+            if (placedFor == null) yaw = look;                                       // faces where you look when loading starts
+            else if (placedFor != cam && Mathf.Abs(Mathf.DeltaAngle(yaw, look)) > 70f) yaw = look;   // new camera facing elsewhere
+            placedFor = cam;
+            root.transform.SetPositionAndRotation(ct.position, Quaternion.Euler(0f, yaw, 0f));
             // the slideshow: this picture slowly zooms in; near the end the next one fades in over it
             float t = now - shownAt; int k = (int)(t / Slide); float u = (t - k * Slide) / Slide;
             var cur = pics[(first + k) % pics.Count]; var next = pics[(first + k + 1) % pics.Count];
             Fit(qa, ma, cur, 1f + 0.06f * u);
             float fadeIn = pics.Count > 1 ? Mathf.Clamp01((t - k * Slide - (Slide - Fade)) / Fade) : 0f;
             Fit(qb, mb, next, 1f);
-            dome.position = ct.position; dome.gameObject.SetActive(false);
+            dome.localPosition = Vector3.zero; dome.gameObject.SetActive(true); domeMat.color = new Color(0f, 0f, 0f, alpha);
             ma.color = new Color(1f, 1f, 1f, alpha);
             mb.color = new Color(1f, 1f, 1f, alpha * Mathf.SmoothStep(0f, 1f, fadeIn));
             qb.gameObject.SetActive(fadeIn > 0f);
