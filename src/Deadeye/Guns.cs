@@ -104,6 +104,23 @@ namespace Deadeye
             return t;
         }
 
+        /// Red Dead's own shot for this kind of gun (Sounds/DE_Shot*), else the plain revolver shot.
+        static readonly string[] rifleWords = { "rifle", "carbine", "winchester", "sniper", "musket", "repeater", "springfield", "lancaster", "henry", "litchfield", "evans", "bolt" };
+        static readonly string[] pistolWords = { "pistol", "mauser", "volcanic", "glock", "beretta", "deagle", "handgun", "semiauto", "m1899", "flintlock" };
+        internal static string ShotSound(Item gun)
+        {
+            string key = "DE_ShotRevolver";
+            if (Pellets(gun)) key = "DE_ShotShotgun";
+            else
+            {
+                var id = ((gun?.data?.id ?? "") + " " + (gun?.data?.displayName ?? "")).ToLowerInvariant();
+                if (id.Contains("shotgun") || id.Contains("sawed") || id.Contains("blunderbuss")) key = "DE_ShotShotgun";
+                else foreach (var w in rifleWords) if (id.Contains(w)) { key = "DE_ShotRifle"; break; }
+                if (key == "DE_ShotRevolver") foreach (var w in pistolWords) if (id.Contains(w)) { key = "DE_ShotPistol"; break; }
+            }
+            return Sfx.Has(key) ? key : "DE_Gunshot";
+        }
+
         /// A shotgun fires a spread of pellets per pull.
         internal static bool Pellets(Item gun) { var id = BulletId(gun); return id != null && id.ToLowerInvariant().Contains("pellet"); }
 

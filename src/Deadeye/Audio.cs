@@ -53,6 +53,7 @@ namespace Deadeye
             return clip;
         }
 
+        internal static bool Has(string key) => clips.TryGetValue(key, out var l) && l.Count > 0;
         static AudioClip Pick(string key) => clips.TryGetValue(key, out var l) && l.Count > 0 ? l[UnityEngine.Random.Range(0, l.Count)] : null;
 
         static GameObject Host()

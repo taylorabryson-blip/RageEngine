@@ -367,7 +367,7 @@ namespace Deadeye
                     else if (b.physicBody.rigidBody != null) b.physicBody.rigidBody.velocity = (dir + Random.insideUnitSphere * (count > 1 ? 0.04f : 0f)).normalized * speed;
                 }, muzzle + dir * 0.12f + jitter, Quaternion.LookRotation(dir)));
             }
-            Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
+            Sfx.PlayAt(Guns.ShotSound(gun), muzzle, 1f);
             DeadeyeScript.Haptic(0.7f);
         }
 
@@ -440,14 +440,14 @@ namespace Deadeye
                         Steer(b, s, speed, count > 1);
                     }, muzzle + dir * 0.12f + jitter, Quaternion.LookRotation(dir)));
                 }
-                Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
+                Sfx.PlayAt(Guns.ShotSound(fanGun), muzzle, 1f);
                 DeadeyeScript.Haptic(0.8f);
                 return;
             }
             Strike(s.c, s.part, s.anchor, dir, true);
             Visuals.StreakLine(muzzle, s.anchor, new Color(1f, 0.85f, 0.6f));
             Visuals.Impact(s.shown, DeadeyeScript.MarkColor(), Visuals.SizeAt(Vector3.Distance(cam.position, s.shown)) * 0.9f, 0.7f, cam.position - s.shown);
-            Sfx.PlayAt("DE_Gunshot", muzzle, 1f);
+            Sfx.PlayAt(Guns.ShotSound(fanGun), muzzle, 1f);
             Sfx.PlayAt("DE_Strike", s.anchor, 1f);
             DeadeyeScript.Haptic(0.8f);
             Drop(s);

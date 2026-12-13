@@ -81,3 +81,9 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 ## 0.21.1
 - Loading screen: a curved screen that wraps around you and fills your view, with black behind it. It stays put and faces one way, so no more spinning or drifting.
 - Loading music: slow western pieces now come with the mod (Deadeye/Music/Load_*.ogg). Drop your own MP3s named Load_something.mp3 in that folder to add them.
+
+## 0.22.0
+- Deadeye shots sound like Red Dead: each kind of gun gets its own shots, from the RWS (Realistic Weapon Sounds) pack for RDR2. Revolvers use the Cattleman, Schofield and LeMat; pistols the Mauser and Volcanic; rifles the Springfield, Carbine and Lancaster; shotguns the double-barrel and sawed-off.
+
+## Red Dead shots
+DE_Shot*: from RWS (Realistic Weapon Sounds) 1.2a for Red Dead Redemption 2, nexusmods file 3650, supplied by the mod author for this mod.
