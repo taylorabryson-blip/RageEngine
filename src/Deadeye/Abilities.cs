@@ -14,14 +14,14 @@ namespace Deadeye
         internal static AnimationCurve InstantCurve => instantCurve ??= new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 1f));
         // the higher your tier, the faster Deadeye takes hold: a slow ease at tier 1, a snap at tier 4
         static AnimationCurve c2, c3;
-        internal static AnimationCurve EnterCurve => OneMan || Level >= 4 ? InstantCurve
+        internal static AnimationCurve EnterCurve => instantOnOff || OneMan || Level >= 4 ? InstantCurve
             : Level == 3 ? (c3 ??= new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.25f, 1f), new Keyframe(1f, 1f)))
             : Level == 2 ? (c2 ??= AnimationCurve.EaseInOut(0f, 0f, 0.55f, 1f))
             : (easeCurve ??= AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
         /// How fast the Deadeye look comes and goes (per second), and how quickly your slow-mo is noticed.
-        internal static float FadeIn => OneMan || Level >= 4 ? 30f : Level == 3 ? 8f : Level == 2 ? 5f : 3.5f;
-        internal static float FadeOut => Level >= 4 ? 30f : Level == 3 ? 7f : Level == 2 ? 4f : 2.8f;
-        internal static float NoticeDelay => OneMan || Level >= 4 ? 0.02f : Level == 3 ? 0.05f : 0.08f;
+        internal static float FadeIn => instantOnOff || OneMan || Level >= 4 ? 30f : Level == 3 ? 8f : Level == 2 ? 5f : 3.5f;
+        internal static float FadeOut => instantOnOff || Level >= 4 ? 30f : Level == 3 ? 7f : Level == 2 ? 4f : 2.8f;
+        internal static float NoticeDelay => instantOnOff || OneMan || Level >= 4 ? 0.02f : Level == 3 ? 0.05f : 0.08f;
 
         // ------------------------------------------------------------------ Deadeye that starts itself (Faster Reactions, Dirt and Grit)
         static float ownUntil = -1f;
@@ -42,8 +42,8 @@ namespace Deadeye
             var pl = Player.local; var me = pl != null ? pl.creature : null;
             if (me == null) return;
             if (state == State.Active && ownUntil > 0f && now > ownUntil) End(false);
-            Guard("reactions", () => Reactions(me, now));
-            Guard("danger", () => Danger(me, now));
+            if (autoStart) Guard("reactions", () => Reactions(me, now));
+            if (autoStart) Guard("danger", () => Danger(me, now));
             Guard("grit", () => Grit(me, now));
             Guard("grip", () => Grip(me));
             Guard("consume", () => Consumables(me, now));
@@ -83,7 +83,7 @@ namespace Deadeye
                     float k = me.maxHealth > 0f ? me.currentHealth / me.maxHealth : 1f;
                     me.maxHealth = gritBase * 1.4f; me.currentHealth = me.maxHealth * k;
                 }
-                if (!me.isKilled && me.maxHealth > 0f && me.currentHealth / me.maxHealth < 0.25f && now > nextGrit && state == State.Idle)
+                if (autoStart && !me.isKilled && me.maxHealth > 0f && me.currentHealth / me.maxHealth < 0.25f && now > nextGrit && state == State.Idle)
                 {
                     nextGrit = now + 45f;
                     Core.Value = Mathf.Max(Core.Value, 0.6f);

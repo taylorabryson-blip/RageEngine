@@ -91,8 +91,21 @@ namespace Deadeye
         [ModOption("Meter in view", "Show your Deadeye core low in your sight while Deadeye is on, so you can watch it drain. The wrist meter still works.", defaultValueIndex = 1)]
         public static bool meterInView = true;
 
+        public static ModOptionString[] versionValues = { new ModOptionString(Version, null, Version) };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(-3)]
+        [ModOption("Installed version", "The Deadeye version the game has loaded. If this isn't the newest, an old copy is installed.", valueSourceName = nameof(versionValues), defaultValueIndex = 0)]
+        public static string installedVersion = Version;
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(-2)]
+        [ModOption("Instant on and off", "Deadeye snaps on the moment you hit slow-mo and snaps off the moment you let go, like Red Dead. Off: it eases in and out, faster at higher tiers.", defaultValueIndex = 1)]
+        public static bool instantOnOff = true;
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(-1)]
+        [ModOption("Starts on its own", "Deadeye may start by itself: drawing a weapon with an enemy in sight, an enemy aiming at you, something flying at your head, or low health. Off: it only starts when you use slow-mo.", defaultValueIndex = 0)]
+        public static bool autoStart = false;
+
         [ModOptionCategory(Cat, 0), ModOptionOrder(99)]
-        [ModOption("Infinite Deadeye (debug)", "Your Deadeye core never runs out. For testing.", defaultValueIndex = 0)]
+        [ModOption("Infinite Deadeye", "Your Deadeye core and your focus never run out, so Deadeye lasts as long as you hold it.", defaultValueIndex = 0)]
         public static bool infiniteDeadeye = false;
 
         [ModOptionCategory(Cat, 0), ModOptionOrder(10)]

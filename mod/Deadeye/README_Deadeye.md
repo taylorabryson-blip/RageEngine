@@ -101,3 +101,9 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - The Housebuilding Song from Red Dead 2 plays on the main menu.
 - Loading screen: a revolver cylinder in the lower right turns one chamber at a time while the level loads.
 - The loading screen's revolver cylinder is now your own cylinder picture.
+
+## 0.24.2
+- "Installed version" at the top of the options shows which Deadeye the game has loaded.
+- "Instant on and off" (on): Deadeye snaps on and off at every tier, like Red Dead.
+- "Starts on its own" (off): Deadeye no longer starts by itself (drawing a weapon, an enemy aiming at you, something thrown at you, low health) unless you turn this on.
+- Infinite Deadeye works: your focus stays full too, so slow-mo no longer runs out underneath it.

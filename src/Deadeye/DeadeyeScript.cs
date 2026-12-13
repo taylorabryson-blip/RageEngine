@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.24.1";
+        public const string Version = "0.24.2";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -270,6 +270,7 @@ namespace Deadeye
             }
             else
             {
+                if (infiniteDeadeye) { var fm = PlayerMana; if (fm != null && fm.MaxFocus > 0f) fm.currentFocus = fm.MaxFocus; }   // infinite: your focus never runs dry either, so slow-mo holds
                 if (slow == TimeManager.SlowMotionState.Disabled || slow == TimeManager.SlowMotionState.Stopping) End(false);
                 else if (Core.Value <= 0f) End(false);                 // core empty: Deadeye fades, plain slow-mo carries on
                 else if (Level < 1) End(false);
@@ -306,7 +307,7 @@ namespace Deadeye
             if (burstUntil > 0f || ownUntil > 0f) { burstUntil = -1f; ownUntil = -1f; quickItem = null; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
             if (!hard) Visuals.Flash(0.2f);
             // tier 3+: the world snaps back to speed instead of the game's slow wind-down
-            if (!hard && Level >= 3 && TimeManager.slowMotionState == TimeManager.SlowMotionState.Stopping)
+            if (!hard && (instantOnOff || Level >= 3) && TimeManager.slowMotionState == TimeManager.SlowMotionState.Stopping)
                 Guard("slowmo.snap", () => TimeManager.SetSlowMotion(false, 1f, InstantCurve, null, true, false));
             Marks.OnEnd(hard);
             if (!hard) Sfx.Play2D(RdrSounds ? "DE_RdrExit" : "DE_Exit", 0.8f);
@@ -356,7 +357,7 @@ namespace Deadeye
                 bool drawn = it != null && it != heldWas[i] && (!lastHeldAt.TryGetValue(it, out var t) || now - t > 2f);
                 heldWas[i] = it;
                 if (it != null) lastHeldAt[it] = now;
-                if (!drawn || !QuickDraw || Level < 1 || state != State.Idle || now < quickReadyAt) continue;
+                if (!drawn || !QuickDraw || !autoStart || Level < 1 || state != State.Idle || now < quickReadyAt) continue;
                 if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled || Core.Value < 0.2f || !IsWeapon(it) || !EnemyInSight(pl)) continue;
                 TimeManager.SetSlowMotion(true, WorldScale, InstantCurve, null, true, false);       // a gunslinger's draw is instant
                 thisSlowmoSeen = true;
