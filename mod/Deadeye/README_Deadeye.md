@@ -92,3 +92,6 @@ DE_Rdr*: Arthur Morgan's Deadeye sound from Red Dead Redemption 2 (Rockstar Game
 
 ## 0.23.0
 - Deadeye sounds: Arthur's own Deadeye from Red Dead 2. The hit going in, the same rush pulled back coming out, and the ticking drone while it's on. "Deadeye sounds" in the options switches back to the hawk and heartbeat.
+
+## 0.23.1
+- Main menu music: songs named Menu_*.mp3/.ogg in Deadeye/Music play on the main menu, with the game's own menu music muted. With no Menu songs, the loading songs play there instead.

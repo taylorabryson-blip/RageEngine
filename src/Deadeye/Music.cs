@@ -21,7 +21,7 @@ namespace Deadeye
 
     internal static class Music
     {
-        static readonly List<string> fight = new List<string>(), load = new List<string>();
+        static readonly List<string> fight = new List<string>(), load = new List<string>(), menu = new List<string>();
         static bool scanned; static AudioSource src; static GameObject host;
         static UnityWebRequest req; static string reqFor; static bool reqLoading;
         static float vol, lastEnemy = -99f; static bool wantLoad;
@@ -36,14 +36,27 @@ namespace Deadeye
             {
                 var ext = Path.GetExtension(f).ToLowerInvariant();
                 if (ext != ".mp3" && ext != ".ogg" && ext != ".wav") continue;
-                (Path.GetFileName(f).StartsWith("Load", System.StringComparison.OrdinalIgnoreCase) ? load : fight).Add(f);
+                var nm = Path.GetFileName(f);
+                (nm.StartsWith("Load", System.StringComparison.OrdinalIgnoreCase) ? load : nm.StartsWith("Menu", System.StringComparison.OrdinalIgnoreCase) ? menu : fight).Add(f);
             }
             for (int i = fight.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); var t = fight[i]; fight[i] = fight[j]; fight[j] = t; }
-            DeadeyeScript.Log($"music: {fight.Count} fight songs, {load.Count} loading songs");
+            DeadeyeScript.Log($"music: {fight.Count} fight songs, {load.Count} loading songs, {menu.Count} menu songs");
         }
 
         internal static void LoadingStarted() { wantLoad = true; }
         internal static void LoadingEnded() { wantLoad = false; }
+
+        // the main menu: Menu_* songs (or the loading songs when there are none)
+        static string lastLevel;
+        static bool InMenu()
+        {
+            var id = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
+            if (id != lastLevel) { lastLevel = id; DeadeyeScript.Log("music: level " + (id ?? "none")); }
+            if (string.IsNullOrEmpty(id)) return false;
+            var l = id.ToLowerInvariant();
+            return l.Contains("menu") || l.Contains("characterselection") || l == "home";
+        }
+        static List<string> MenuSongs => menu.Count > 0 ? menu : load;
 
         static bool InFight()
         {
@@ -64,20 +77,23 @@ namespace Deadeye
             var type = ext == ".mp3" ? AudioType.MPEG : ext == ".ogg" ? AudioType.OGGVORBIS : AudioType.WAV;
             req = UnityWebRequestMultimedia.GetAudioClip("file://" + file, type);
             if (req.downloadHandler is DownloadHandlerAudioClip dh) dh.streamAudio = true;
-            req.SendWebRequest(); reqFor = file; reqLoading = load.Contains(file);
+            req.SendWebRequest(); reqFor = file; reqLoading = load.Contains(file) || menu.Contains(file);
         }
 
         internal static void Tick()
         {
             Scan();
-            if (fight.Count == 0 && load.Count == 0) return;
+            if (fight.Count == 0 && load.Count == 0 && menu.Count == 0) return;
             if (host == null)
             {
                 host = new GameObject("Deadeye_Music"); Object.DontDestroyOnLoad(host);
                 src = host.AddComponent<AudioSource>(); src.spatialBlend = 0f; src.playOnAwake = false; src.loop = false; src.ignoreListenerPause = true;
             }
             float dt = Time.unscaledDeltaTime;
-            bool loading = wantLoad && load.Count > 0, fighting = !wantLoad && fight.Count > 0 && DeadeyeScript.musicVolume > 0f && InFight();
+            bool inMenu = !wantLoad && MenuSongs.Count > 0 && InMenu();
+            bool loading = (wantLoad && load.Count > 0) || inMenu;                 // the menu plays like the loading screen: calm music
+            var calm = wantLoad ? load : MenuSongs;
+            bool fighting = !wantLoad && !inMenu && fight.Count > 0 && DeadeyeScript.musicVolume > 0f && InFight();
             bool want = (loading || fighting) && DeadeyeScript.musicVolume > 0f;
             // finish a load
             if (req != null && req.isDone)
@@ -95,7 +111,7 @@ namespace Deadeye
             if (want && req == null && (!src.isPlaying || playingLoad != loading))
             {
                 if (src.isPlaying && vol > 0.02f) { vol = Mathf.MoveTowards(vol, 0f, dt / 1.2f); }      // fade the wrong one out first
-                else if (loading) Play(load[Random.Range(0, load.Count)]);
+                else if (loading) Play(calm[Random.Range(0, calm.Count)]);
                 else { Play(fight[fightIdx % fight.Count]); fightIdx++; }
             }
             // volume: fade in when wanted, out when not; in Deadeye it dips and slows
