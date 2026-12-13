@@ -471,13 +471,25 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ criticals (Marked): a hit on a vital point or a limb while in Deadeye
+        internal static void DeadHit(Creature c, RagdollPart part, Vector3 contact, bool gun)
+        {
+            var h = Anatomy.Classify(c, part, contact);
+            int marked = 0;
+            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) { Drop(s); marked++; } }
+            if (marked == 0) return;
+            Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
+            DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun));
+        }
+
         internal static void Crit(Creature c, RagdollPart part, Vector3 contact, float dmg, bool gun)
         {
             var h = Anatomy.Classify(c, part, contact);
             // the mark you hit is done
-            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) Drop(s); }
-            if (h.grade == Anatomy.Grade.None) return;
+            int marked = 0;
+            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) { Drop(s); marked++; } }
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
+            if (marked > 0) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun));
+            if (h.grade == Anatomy.Grade.None) return;
             if (DeadeyeScript.Level == 1 && !(h.name == "Head" || h.name == "Heart" || h.name == "Eye" || h.name == "Throat")) return;   // tier 1 only knows head and heart
             if (h.grade == Anatomy.Grade.Lethal)                                       // red: a sure kill
             {

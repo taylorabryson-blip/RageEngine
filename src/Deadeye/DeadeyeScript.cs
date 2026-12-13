@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.15.0";
+        public const string Version = "0.16.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -451,7 +451,8 @@ namespace Deadeye
                 Headshot(c, hit);
                 if (state != State.Active || Level < 1) return;
                 var part = hit.damageStruct.hitRagdollPart;
-                if (part == null || c.isKilled) return;
+                if (part == null) return;
+                if (c.isKilled) { Marks.DeadHit(c, part, hit.contactPoint, gun); return; }   // he died to this shot: marks still blow him apart
                 applying = true;
                 try { Marks.Crit(c, part, hit.contactPoint, hit.damageStruct.damage, gun); }
                 finally { applying = false; }

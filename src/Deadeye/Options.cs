@@ -16,14 +16,22 @@ namespace Deadeye
             new ModOptionString("Blackout", null, "dark"), new ModOptionString("Old Western", null, "western"), new ModOptionString("Crimson Noir", null, "crimson"),
             new ModOptionString("Day for Night", null, "night"), new ModOptionString("Night Vision", null, "nv"), new ModOptionString("Bleach Bypass", null, "bleach"),
             new ModOptionString("Noir", null, "noir"), new ModOptionString("Desert Heat", null, "desert"), new ModOptionString("Teal & Orange", null, "teal"),
-            new ModOptionString("Cold Steel", null, "steel") };
+            new ModOptionString("Cold Steel", null, "steel"), new ModOptionString("Faded Photograph", null, "sepia"), new ModOptionString("Blood Moon", null, "bloodmoon"),
+            new ModOptionString("Gunsmoke", null, "gunsmoke"), new ModOptionString("Golden Hour", null, "golden"), new ModOptionString("Ghost Town", null, "ghost"),
+            new ModOptionString("Purple Haze", null, "purple"), new ModOptionString("Emerald", null, "emerald"), new ModOptionString("Pitch Black", null, "ink"),
+            new ModOptionString("None", null, "off") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
         [ModOption("World", "The film look the world takes in Deadeye. Blackout: everything goes black so only the enemies show.", valueSourceName = nameof(worldValues), defaultValueIndex = 0)]
         public static string worldColor = "dark";
 
+        public static ModOptionString[] worldStrengthValues = { new ModOptionString("Light", null, "0.7"), new ModOptionString("Normal", null, "1"), new ModOptionString("Strong", null, "1.2") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(11)]
+        [ModOption("World strength", "How strongly the World look covers the world in Deadeye.", valueSourceName = nameof(worldStrengthValues), defaultValueIndex = 1)]
+        public static string worldStrength = "1";
+
         public static ModOptionString[] glowValues = {
             new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue"),
-            new ModOptionString("Green", null, "green"), new ModOptionString("Off", null, "off") };
+            new ModOptionString("Green", null, "green"), new ModOptionString("Off", null, "off"), new ModOptionString("Red", null, "red"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(1)]
         [ModOption("Enemy glow", "How enemies are lit up in Deadeye.", valueSourceName = nameof(glowValues), defaultValueIndex = 0)]
         public static string enemyGlow = "white";
@@ -34,17 +42,17 @@ namespace Deadeye
 
         public static ModOptionString[] lethalValues = {
             new ModOptionString("Red", null, "red"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Pink", null, "pink"),
-            new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white") };
+            new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Green", null, "green"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Blue", null, "blue"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(3)]
         [ModOption("Lethal spots", "Red: brain, eyes, throat and heart - a hit here always kills.", valueSourceName = nameof(lethalValues), defaultValueIndex = 0)]
         public static string lethalColor = "red";
 
         public static ModOptionString[] injuryValues = {
             new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Green", null, "green"),
-            new ModOptionString("Blue", null, "blue"), new ModOptionString("White", null, "white") };
+            new ModOptionString("Blue", null, "blue"), new ModOptionString("White", null, "white"), new ModOptionString("Red", null, "red"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
         public static ModOptionString[] criticalValues = {
             new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Pink", null, "pink"),
-            new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white") };
+            new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white"), new ModOptionString("Red", null, "red"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Green", null, "green"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Blue", null, "blue"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(4)]
         [ModOption("Critical spots", "Orange: lungs, liver, kidneys, stomach, spleen, guts - a hit here might kill.", valueSourceName = nameof(criticalValues), defaultValueIndex = 0)]
         public static string criticalColor = "orange";
@@ -60,7 +68,7 @@ namespace Deadeye
         internal static bool ZoneSolid => zoneStyle == "solid";
 
         public static ModOptionString[] markValues = {
-            new ModOptionString("Red", null, "red"), new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue") };
+            new ModOptionString("Red", null, "red"), new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Green", null, "green"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(7)]
         [ModOption("Marks", "The X on a marked target.", valueSourceName = nameof(markValues), defaultValueIndex = 0)]
         public static string markColor = "red";
@@ -92,76 +100,67 @@ namespace Deadeye
         internal static float Vignette => F(vignette, 0.65f);
 
         // ------------------------------------------------------------------ colors
-        internal static Color WorldTint()
+        /// One palette for every color setting.
+        internal static bool Pal(string key, out Color c)
+        {
+            switch (key)
+            {
+                case "red": c = new Color(1f, 0.08f, 0.06f); return true;
+                case "crimson": c = new Color(0.75f, 0.02f, 0.12f); return true;
+                case "orange": c = new Color(1f, 0.42f, 0.04f); return true;
+                case "amber": c = new Color(1f, 0.62f, 0.05f); return true;
+                case "gold": c = new Color(1f, 0.8f, 0.2f); return true;
+                case "yellow": c = new Color(1f, 0.92f, 0.12f); return true;
+                case "lime": c = new Color(0.7f, 1f, 0.15f); return true;
+                case "green": c = new Color(0.3f, 1f, 0.35f); return true;
+                case "teal": c = new Color(0.1f, 0.85f, 0.75f); return true;
+                case "cyan": c = new Color(0.25f, 0.95f, 1f); return true;
+                case "blue": c = new Color(0.25f, 0.6f, 1f); return true;
+                case "purple": c = new Color(0.7f, 0.25f, 1f); return true;
+                case "violet": c = new Color(0.55f, 0.4f, 1f); return true;
+                case "pink": c = new Color(1f, 0.4f, 0.65f); return true;
+                case "magenta": c = new Color(1f, 0.15f, 0.85f); return true;
+                case "white": c = Color.white; return true;
+                case "silver": c = new Color(0.78f, 0.82f, 0.88f); return true;
+                case "bone": c = new Color(0.98f, 0.9f, 0.74f); return true;
+            }
+            c = Color.white; return false;
+        }
+        static Color PalOr(string key, Color d) => Pal(key, out var c) ? c : d;
+
+        /// The World look: a color laid over the world, and how much of the world it covers.
+        internal static Color WorldTint() { WorldLook(out var c, out _); return c; }
+        internal static void WorldLook(out Color c, out float strength)
         {
             switch (worldColor)
             {
-                case "western": return new Color(0.52f, 0.33f, 0.14f);   // Old Western: deep sepia, like an old photograph
-                case "crimson": return new Color(0.3f, 0.05f, 0.04f);    // Crimson Noir: black and blood red
-                case "night":   return new Color(0.07f, 0.11f, 0.24f);   // Day for Night: the old movie trick, daylight shot dark blue
-                case "nv":      return new Color(0.08f, 0.3f, 0.08f);    // Night Vision: phosphor green
-                case "bleach":  return new Color(0.34f, 0.36f, 0.31f);   // Bleach Bypass: drained, grey-green, harsh
-                case "noir":    return new Color(0.27f, 0.27f, 0.27f);   // Noir: grey, high contrast with the glowing bodies
-                case "desert":  return new Color(0.5f, 0.38f, 0.12f);    // Desert Heat: yellow-brown, sun-baked
-                case "teal":    return new Color(0.08f, 0.27f, 0.3f);    // Teal & Orange: teal world, the bodies glow warm against it
-                case "steel":   return new Color(0.16f, 0.22f, 0.3f);    // Cold Steel: blue-grey, cold
-                default:        return new Color(0.11f, 0.07f, 0.035f);  // Blackout: near black with a western brown cast
+                case "western":   c = new Color(0.56f, 0.38f, 0.18f); strength = 0.62f; break;   // Old Western: sepia, like an old photograph
+                case "crimson":   c = new Color(0.25f, 0.02f, 0.02f); strength = 0.72f; break;   // Crimson Noir: black and blood red
+                case "night":     c = new Color(0.03f, 0.06f, 0.16f); strength = 0.7f; break;    // Day for Night
+                case "nv":        c = new Color(0.06f, 0.35f, 0.06f); strength = 0.62f; break;   // Night Vision
+                case "bleach":    c = new Color(0.45f, 0.47f, 0.42f); strength = 0.5f; break;    // Bleach Bypass
+                case "noir":      c = new Color(0.12f, 0.12f, 0.12f); strength = 0.68f; break;   // Noir
+                case "desert":    c = new Color(0.62f, 0.45f, 0.15f); strength = 0.5f; break;    // Desert Heat
+                case "teal":      c = new Color(0.03f, 0.22f, 0.26f); strength = 0.62f; break;   // Teal & Orange
+                case "steel":     c = new Color(0.12f, 0.18f, 0.26f); strength = 0.62f; break;   // Cold Steel
+                case "sepia":     c = new Color(0.68f, 0.58f, 0.42f); strength = 0.6f; break;    // Faded Photograph
+                case "bloodmoon": c = new Color(0.4f, 0.05f, 0.02f); strength = 0.6f; break;     // Blood Moon
+                case "gunsmoke":  c = new Color(0.35f, 0.36f, 0.38f); strength = 0.55f; break;   // Gunsmoke
+                case "golden":    c = new Color(0.75f, 0.48f, 0.12f); strength = 0.45f; break;   // Golden Hour
+                case "ghost":     c = new Color(0.7f, 0.72f, 0.7f); strength = 0.55f; break;     // Ghost Town: pale and washed out
+                case "purple":    c = new Color(0.22f, 0.06f, 0.3f); strength = 0.62f; break;    // Purple Haze
+                case "emerald":   c = new Color(0.02f, 0.25f, 0.12f); strength = 0.62f; break;   // Emerald
+                case "ink":       c = Color.black; strength = 0.95f; break;                       // Pitch Black: only the enemies exist
+                case "off":       c = Color.black; strength = 0f; break;                          // None
+                default:          c = new Color(0.03f, 0.018f, 0.008f); strength = 0.86f; break;  // Blackout: near black with a brown cast
             }
+            strength = Mathf.Clamp01(strength * F(worldStrength, 1f));
         }
-        internal static Color GlowColor()
-        {
-            switch (enemyGlow)
-            {
-                case "gold": return new Color(1f, 0.85f, 0.45f);
-                case "blue": return new Color(0.55f, 0.8f, 1f);
-                case "green": return new Color(0.55f, 1f, 0.6f);
-                case "off": return new Color(0f, 0f, 0f, 0f);
-                default: return new Color(0.98f, 0.9f, 0.74f);          // warm, sun-bleached white
-            }
-        }
-        internal static Color CriticalColor()
-        {
-            switch (criticalColor)
-            {
-                case "amber": return new Color(1f, 0.62f, 0.05f);
-                case "pink": return new Color(1f, 0.4f, 0.55f);
-                case "purple": return new Color(0.75f, 0.3f, 1f);
-                case "white": return Color.white;
-                default: return new Color(1f, 0.42f, 0.04f);
-            }
-        }
-        internal static Color LethalColor()
-        {
-            switch (lethalColor)
-            {
-                case "orange": return new Color(1f, 0.45f, 0.08f);
-                case "pink": return new Color(1f, 0.3f, 0.65f);
-                case "purple": return new Color(0.7f, 0.25f, 1f);
-                case "white": return Color.white;
-                default: return new Color(1f, 0.08f, 0.06f);
-            }
-        }
-        internal static Color InjuryColor()
-        {
-            switch (injuryColor)
-            {
-                case "orange": return new Color(1f, 0.55f, 0.1f);
-                case "green": return new Color(0.35f, 1f, 0.35f);
-                case "blue": return new Color(0.3f, 0.7f, 1f);
-                case "white": return Color.white;
-                default: return new Color(1f, 0.88f, 0.1f);
-            }
-        }
-        internal static Color MarkColor()
-        {
-            switch (markColor)
-            {
-                case "white": return Color.white;
-                case "gold": return new Color(1f, 0.8f, 0.15f);
-                case "blue": return new Color(0.25f, 0.75f, 1f);
-                default: return new Color(0.95f, 0.08f, 0.05f);
-            }
-        }
+        internal static Color GlowColor() => enemyGlow == "off" ? new Color(0f, 0f, 0f, 0f) : PalOr(enemyGlow, new Color(0.98f, 0.9f, 0.74f));
+        internal static Color CriticalColor() => PalOr(criticalColor, new Color(1f, 0.42f, 0.04f));
+        internal static Color LethalColor() => PalOr(lethalColor, new Color(1f, 0.08f, 0.06f));
+        internal static Color InjuryColor() => PalOr(injuryColor, new Color(1f, 0.88f, 0.1f));
+        internal static Color MarkColor() => PalOr(markColor, new Color(0.95f, 0.08f, 0.05f));
     }
 
     /// Saves the Deadeye options to Deadeye_settings.txt and puts them back next session.

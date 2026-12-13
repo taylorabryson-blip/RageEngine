@@ -11,7 +11,8 @@ namespace Deadeye
     internal static class Visuals
     {
         static bool urp;
-        static Material screenMat, dotMat, xMat, lineMat, glowMat;
+        static Material screenMat, dotMat, xMat, lineMat, glowMat, edgeMat;
+        static Transform edgeT; static Renderer edgeR;
         static Texture2D glowTex, segTex, centreTex;
         static Material sparkMat, shockMat, hotMat, smokeMat;
         static readonly Dictionary<string, Material> organMats = new Dictionary<string, Material>();
@@ -95,8 +96,8 @@ namespace Deadeye
             for (int y = 0; y < 128; y++)
             {
                 float ang = y / 127f * 180f;
-                float v = 1f - k * Smooth(24f, 72f, ang);
-                for (int x = 0; x < 4; x++) px[y * 4 + x] = new Color(v, v, v, 1f);
+                float v = Mathf.Clamp01(k * Smooth(22f, 70f, ang));
+                for (int x = 0; x < 4; x++) px[y * 4 + x] = new Color(0f, 0f, 0f, v);
             }
             vignetteTex.SetPixels(px); vignetteTex.Apply(false);
         }
@@ -210,7 +211,8 @@ namespace Deadeye
                 organMats[organOrder[i]] = t != null ? MakeOnTop("Organ_" + organOrder[i], 4006 + i, t) : organMat;
             }
             segMat = MakeOnTop("Segment", 4021, segTex);
-            screenMat = Make("Screen", true, 4000, vignetteTex);
+            screenMat = MakeOnTop("Screen", 4000, null);              // the World look: a plain overlay (works on every renderer)
+            edgeMat = MakeOnTop("Edges", 4001, vignetteTex);           // dark edges: black, alpha from the vignette
             dotMat = MakeOnTop("Spot", 4018, dotTex);
             xMat = MakeOnTop("Paint", 4020, xTex);
             lineMat = Make("Streak", false, 4016, null);
@@ -281,6 +283,7 @@ namespace Deadeye
             if (k <= 0.002f)
             {
                 if (screenR != null) screenR.enabled = false;
+                if (edgeR != null) edgeR.enabled = false;
                 if (flashR != null) { flashAmt = Mathf.MoveTowards(flashAmt, 0f, Time.unscaledDeltaTime * 2.2f); flashR.enabled = flashAmt > 0.01f; if (flashR.enabled) SetColor(flashMat, new Color(1f, 0.97f, 0.9f, flashAmt)); }
                 return;
             }
@@ -297,15 +300,16 @@ namespace Deadeye
                 screen = go.transform; screen.SetParent(cam, false);
                 screen.localPosition = Vector3.zero; screen.localRotation = Quaternion.identity; screen.localScale = Vector3.one * 0.22f;
             }
-            screenR.enabled = true;
-            float s = 1f;
-            var tint = Color.Lerp(Color.white, DeadeyeScript.WorldTint(), s);
+            DeadeyeScript.WorldLook(out var tint, out float strength);
             float a = Mathf.SmoothStep(0f, 1f, k);
             // the heartbeat: the world dips a little darker on every beat
             float beat = Mathf.Pow(Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3.7f)), 10f);
-            tint *= 1f - 0.16f * beat; tint.a = 1f;
-            if (urp) SetColor(screenMat, new Color(tint.r * a, tint.g * a, tint.b * a, a));
-            else SetColor(screenMat, new Color(tint.r * 0.45f, tint.g * 0.35f, tint.b * 0.25f, 0.28f * s * a));
+            tint *= 1f - 0.16f * beat;
+            screenR.enabled = strength > 0.01f;
+            SetColor(screenMat, new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(strength + 0.06f * beat) * a));
+            if (edgeT == null || edgeT.parent != cam) { if (edgeT != null) Object.Destroy(edgeT.gameObject); edgeR = Shell("Deadeye_Edges", edgeMat, cam, 0.21f, ref edgeT); }
+            edgeR.enabled = DeadeyeScript.Vignette > 0.01f;
+            SetColor(edgeMat, new Color(0f, 0f, 0f, a));
             Fx(cam, a);
         }
 
@@ -591,6 +595,7 @@ namespace Deadeye
         {
             if (screen != null) Object.Destroy(screen.gameObject);
             screen = null; screenR = null;
+            if (edgeT != null) Object.Destroy(edgeT.gameObject); edgeT = null; edgeR = null;
             if (flashT != null) Object.Destroy(flashT.gameObject);
             flashT = null; flashR = null;
             AimLine(0, false, default, default, default); AimLine(1, false, default, default, default);
