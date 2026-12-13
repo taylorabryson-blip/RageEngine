@@ -20,7 +20,7 @@ namespace RageEngine
         const float BleedCap62 = 1f, ArteryCap62 = 5f;
 
         [ModOptionCategory("Gore", 1), ModOptionOrder(30)]
-        [ModOption("Head shots blow heads off", "A head shot from a rifle, shotgun or big handgun takes the head off. A small handgun does it half the time, or when the shot kills.", defaultValueIndex = 1)]
+        [ModOption("Head shots blow heads off", "Head shots blow real chunks out of the head - skull and brain showing, bigger bites from shotguns and magnums - and enough of them take the head off. Heavy blows knock chunks out too.", defaultValueIndex = 1)]
         public static bool headPop65 = true;
 
         // ================================================================== bullets
@@ -60,19 +60,12 @@ namespace RageEngine
             s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(p), born = Time.time, heavy = true });
 
             // ---- 0.65: a head shot with real force behind it takes the head off
-            if (head && headPop65)
+            // ---- 0.73: a head shot blows a chunk out of the head; enough of them and the head goes
+            if (head && headPop65 && !ExternalGore)
             {
-                var g = PlayerGunItem65();
-                int kind = g != null ? GunKind61(g.data.id, g.data.displayName) : 1;
-                string gn = g != null ? (g.data.id + " " + g.data.displayName).ToLowerInvariant() : "";
-                bool big = kind != 0 || gn.Contains("shotgun") || gn.Contains("magnum") || gn.Contains("deagle") || gn.Contains("desert eagle") || gn.Contains(".44") || gn.Contains("50");
-                if (big || Random.value < 0.5f || c.isKilled)
-                {
-                    HeadDeform.Block = false;
-                    Guard("bullet.headpop", () => HeadPop49(s, part, p, -dir));
-                    Log($"{WhoIs(s)}: HEAD SHOT OFF");
-                    return;
-                }
+                bool done = false;
+                Guard("bullet.headchunk", () => done = HeadShot73(s, part, p, dir));
+                if (done) return;
             }
 
             // ---- 0.68: a heavy hit can take the limb off

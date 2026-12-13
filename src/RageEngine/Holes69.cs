@@ -66,7 +66,8 @@ namespace RageEngine
             return bowl71;
         }
 
-        GameObject Piece71(RagdollPart part, Mesh mesh, string mat, Vector3 at, Quaternion rot, Vector3 scale, NpcState s)
+        GameObject Piece71(RagdollPart part, Mesh mesh, string mat, Vector3 at, Quaternion rot, Vector3 scale, NpcState s) => Piece71(part, mesh, organMat44(mat), at, rot, scale, s);
+        GameObject Piece71(RagdollPart part, Mesh mesh, Material mat, Vector3 at, Quaternion rot, Vector3 scale, NpcState s)
         {
             var go = new GameObject("RageEngine_WoundFlesh");
             go.transform.SetParent(part.transform, false);
@@ -74,7 +75,7 @@ namespace RageEngine
             Vector3 ls = part.transform.lossyScale; float inv = 1f / Mathf.Max(0.0001f, (ls.x + ls.y + ls.z) / 3f);
             go.transform.localScale = scale * inv;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = organMat44(mat); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             s.boneMeshes.Add(go);
             return go;
         }

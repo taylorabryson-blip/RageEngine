@@ -346,6 +346,7 @@ namespace RageEngine
             Log($"{c.name}: skull caved in ({dented} mesh{(dented == 1 ? "" : "es")} deformed)");
             Guard("skullgore", () => SkullSmashExtras(s, head, point, dir));
             if (severity >= headCrushForce * 1.6f) { Guard("headpop", () => HeadPop49(s, head, point, dir)); return; }   // 0.49: big enough - goo
+            if (severity >= headCrushForce * 1.15f) { Guard("bluntchunk73", () => BluntChunk73(s, head, point, dir, severity)); if (s.headPopped49) return; }   // 0.73
             RageMoment("skull crushed");
             if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawRest = JawRest61(c); }
             if (!c.isKilled) Guard("kill", () => c.Kill());

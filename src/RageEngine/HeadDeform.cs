@@ -10,7 +10,7 @@ namespace RageEngine
 {
     internal static class HeadDeform
     {
-        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; }
+        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; }
         static readonly Dictionary<Creature, List<Swap>> swaps = new Dictionary<Creature, List<Swap>>();
         static bool loggedUnreadable;
 
@@ -141,6 +141,87 @@ namespace RageEngine
             }
             Object.Destroy(baked);
             return done;
+        }
+
+        /// 0.73: blows a chunk out of the head - every triangle of skin, scalp, hair and anything else skinned to the
+        /// head inside a lumpy, ragged blob around centre is taken out of his own copy of the mesh. Repeated hits keep
+        /// eating away at it. Returns how much of the head is gone in total (0..1).
+        public static float Chunk(Creature c, Transform headBone, Vector3 centre, float radius, int seed, out int cut)
+        {
+            cut = 0;
+            if (c == null || headBone == null) return 0f;
+            if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
+            int total = 0, gone = 0;
+            var baked = new Mesh();
+            float sx = seed * 0.37f, sy = seed * 0.71f;
+            foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (r == null || r.sharedMesh == null) continue;
+                var bones = r.bones; int hi = -1;
+                for (int i = 0; i < bones.Length; i++) if (bones[i] == headBone) { hi = i; break; }
+                if (hi < 0) continue;
+                var swap = list.Find(x => x.r == r);
+                Mesh src = swap != null ? swap.copy : r.sharedMesh;
+                if (!src.isReadable) { if (!loggedUnreadable) { loggedUnreadable = true; RageEngineScript.Log($"head mesh {src.name} is not readable - no head chunks"); } continue; }
+                var bw = src.boneWeights;
+                if (bw == null || bw.Length != src.vertexCount) continue;
+                bool[] hit = null; int nh = 0;
+                if (r.enabled && r.bounds.Intersects(new Bounds(centre, Vector3.one * radius * 3f)))
+                {
+                    r.BakeMesh(baked, true);
+                    var bv = baked.vertices;
+                    if (bv.Length == src.vertexCount)
+                    {
+                        var m = r.transform.localToWorldMatrix;
+                        hit = new bool[bv.Length];
+                        for (int i = 0; i < bv.Length; i++)
+                        {
+                            if (HeadWeight(bw[i], hi) < 0.35f) continue;
+                            Vector3 o = m.MultiplyPoint3x4(bv[i]) - centre; float d = o.magnitude;
+                            if (d > radius * 1.45f) continue;
+                            Vector3 n = d > 1e-5f ? o / d : Vector3.up;
+                            // big lobes so it's a torn-out bite, not a circle, plus a fine ragged edge
+                            float lobe = 0.62f + 0.7f * Mathf.PerlinNoise(sx + n.x * 2.3f + n.z * 1.1f, sy + n.y * 2.3f - n.x * 0.9f);
+                            float rag = 0.88f + 0.24f * Mathf.PerlinNoise(o.x * 160f + sx, o.y * 160f + o.z * 90f);
+                            if (d < radius * lobe * rag) { hit[i] = true; nh++; }
+                        }
+                    }
+                }
+                if (nh > 0 && swap == null)
+                {
+                    var copy = Object.Instantiate(r.sharedMesh);
+                    copy.name = r.sharedMesh.name + "_RageEngineChunked";
+                    swap = new Swap { r = r, original = r.sharedMesh, copy = copy };
+                    list.Add(swap);
+                    src = copy;
+                }
+                if (swap != null && swap.gone == null) swap.gone = new bool[src.vertexCount];
+                if (nh > 0)
+                {
+                    int cr = 0;
+                    for (int sm = 0; sm < src.subMeshCount; sm++)
+                    {
+                        var tris = src.GetTriangles(sm);
+                        var keep = new List<int>(tris.Length);
+                        for (int k = 0; k + 2 < tris.Length; k += 3)
+                        {
+                            if (hit[tris[k]] || hit[tris[k + 1]] || hit[tris[k + 2]]) { cr++; continue; }
+                            keep.Add(tris[k]); keep.Add(tris[k + 1]); keep.Add(tris[k + 2]);
+                        }
+                        if (keep.Count != tris.Length) src.SetTriangles(keep, sm, false);
+                    }
+                    for (int i = 0; i < hit.Length; i++) if (hit[i]) swap.gone[i] = true;
+                    if (cr > 0) { r.sharedMesh = src; cut += cr; }
+                }
+                for (int i = 0; i < bw.Length; i++)
+                {
+                    if (HeadWeight(bw[i], hi) < 0.35f) continue;
+                    total++;
+                    if (swap != null && swap.gone != null && i < swap.gone.Length && swap.gone[i]) gone++;
+                }
+            }
+            Object.Destroy(baked);
+            return total > 0 ? (float)gone / total : 0f;
         }
 
         static float HeadWeight(BoneWeight b, int hi)

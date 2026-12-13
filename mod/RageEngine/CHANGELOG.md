@@ -1,5 +1,12 @@
 # Rage Engine changelog
 
+## 0.73
+- **Heads come apart piece by piece.**
+  - A head shot blows a real chunk out of the head where the bullet comes out. You see broken skull around the edge and brain inside, and scalp, bone and brain fly out.
+  - Shotguns, magnums and rifles take bigger bites. Close shotgun blasts also tear away the side they hit.
+  - Every shot eats more of the head away. Once there isn't enough left, the rest goes.
+  - Heavy blows that don't quite crush the skull knock chunks out the same way.
+
 ## 0.72
 - **A switch at the top of every settings tab.** Each part of the mod can now be turned off on its own:
   - **Rage:** "Rage Engine enabled" turns off everything.
