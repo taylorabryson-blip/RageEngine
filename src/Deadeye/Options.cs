@@ -83,7 +83,7 @@ namespace Deadeye
             new ModOptionString("Most (60%)", null, "most"), new ModOptionString("All", null, "all") };
         public static ModOptionString[] styleValues = { new ModOptionString("My colors", null, "custom"), new ModOptionString("John Marston", null, "marston") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
-        [ModOption("Color style", "My colors: the settings below. John Marston: his Deadeye - a red-orange world, every vital spot plain red, no injury colors.", valueSourceName = nameof(styleValues), defaultValueIndex = 0)]
+        [ModOption("Color style", "My colors: the settings below. John Marston: Red Dead's own Deadeye - an amber world, cream-white bodies, every vital spot red-orange, no injury colors.", valueSourceName = nameof(styleValues), defaultValueIndex = 0)]
         public static string colorStyle = "custom";
         internal static bool Marston => colorStyle == "marston";
 
@@ -146,10 +146,10 @@ namespace Deadeye
         internal static Color WorldTint() { WorldLook(out var c, out _); return c; }
         internal static void WorldLook(out Color c, out float strength)
         {
-            if (Marston) { c = new Color(0.62f, 0.2f, 0.05f); strength = Mathf.Clamp01(0.64f * F(worldStrength, 1f)); return; }
+            if (Marston) { c = new Color(0.74f, 0.54f, 0.29f); strength = Mathf.Clamp01(0.56f * F(worldStrength, 1f)); return; }   // Red Dead's amber world
             switch (worldColor)
             {
-                case "western":   c = new Color(0.56f, 0.38f, 0.18f); strength = 0.62f; break;   // Old Western: sepia, like an old photograph
+                case "western":   c = new Color(0.74f, 0.54f, 0.29f); strength = 0.56f; break;   // Old Western: the amber wash of Red Dead's own Deadeye
                 case "crimson":   c = new Color(0.25f, 0.02f, 0.02f); strength = 0.72f; break;   // Crimson Noir: black and blood red
                 case "night":     c = new Color(0.03f, 0.06f, 0.16f); strength = 0.7f; break;    // Day for Night
                 case "nv":        c = new Color(0.06f, 0.35f, 0.06f); strength = 0.62f; break;   // Night Vision
@@ -171,7 +171,8 @@ namespace Deadeye
             }
             strength = Mathf.Clamp01(strength * F(worldStrength, 1f));
         }
-        static readonly Color MarstonRed = new Color(1f, 0.16f, 0.05f), MarstonGlow = new Color(1f, 0.62f, 0.3f);
+        // sampled from Red Dead's Deadeye: a cream-white body, red-orange vitals
+        static readonly Color MarstonRed = new Color(1f, 0.32f, 0.12f), MarstonGlow = new Color(1f, 0.9f, 0.72f);
         internal static Color GlowColor() => Marston ? MarstonGlow : enemyGlow == "off" ? new Color(0f, 0f, 0f, 0f) : PalOr(enemyGlow, new Color(0.98f, 0.9f, 0.74f));
         internal static Color CriticalColor() => Marston ? MarstonRed : PalOr(criticalColor, new Color(1f, 0.42f, 0.04f));
         internal static Color LethalColor() => Marston ? MarstonRed : PalOr(lethalColor, new Color(1f, 0.08f, 0.06f));

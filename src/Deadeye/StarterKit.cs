@@ -143,6 +143,20 @@ namespace Deadeye
                 }
             }
             DeadeyeScript.Log($"hunting knife: {n} daggers swapped for it");
+            // Arthur's knife always goes in the Crystal Hunt kit, dagger or not
+            foreach (var c in cons)
+            {
+                if (c == null || c.id != ContainerId || !(c.GetType().GetField("containerContents")?.GetValue(c) is IList kc)) continue;
+                bool has = false; object template = null;
+                foreach (var x in kc)
+                {
+                    if (x == null) continue;
+                    var id = x.GetType().GetField("referenceID")?.GetValue(x) as string;
+                    if (id == KnifeId) has = true;
+                    if (template == null && x.GetType().Name == "ItemContent") template = x;
+                }
+                if (!has && template != null) { Add(kc, template, knife, "de0b00k1"); DeadeyeScript.Log("starter kit: Arthur's hunting knife"); }
+            }
         }
 
         static void ArmGunslingers()

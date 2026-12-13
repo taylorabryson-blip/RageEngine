@@ -211,7 +211,10 @@ namespace Deadeye
                 var t = LoadPng("DE_Organ_" + organOrder[i] + ".png");
                 organMats[organOrder[i]] = t != null ? MakeOnTop("Organ_" + organOrder[i], 4006 + i, t) : organMat;
             }
-            segMat = MakeOnTop("Segment", 4021, segTex);
+            // the core meter looks like the Deadeye icon: an eye with an X, ringed by 10 brushed segments
+            var iconEye = LoadPng("DE_Core_Eye.png"); var iconSeg = LoadPng("DE_Core_Seg.png");
+            if (iconEye != null) centreMat.mainTexture = iconEye;
+            segMat = MakeOnTop("Segment", 4021, iconSeg != null ? iconSeg : segTex);
             screenMat = MakeOnTop("Screen", 4000, null);              // the World look: a plain overlay (works on every renderer)
             edgeMat = MakeOnTop("Edges", 4001, vignetteTex);           // dark edges: black, alpha from the vignette
             dotMat = MakeOnTop("Spot", 4018, dotTex);
@@ -537,7 +540,7 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ the Deadeye core: turn your hand over and it's on the back of it
         // A ring of 12 segments around a small centre; segments go dark as Deadeye drains (the last one fades).
-        const int Segs = 15;
+        const int Segs = 15, Ring = 10;   // Ring: segments drawn round the eye
         static readonly Quad[] seg = new Quad[Segs];
         static Quad centre;
         static bool coreShown;
@@ -572,8 +575,8 @@ namespace Deadeye
             Vector3 pos = hand.transform.position - hand.PalmDir * 0.035f;
             Vector3 dir = (pos - cam.position).normalized;
             Vector3 up = Vector3.ProjectOnPlane(cam.up, dir).normalized, right = Vector3.Cross(up, dir);
-            Color lit = new Color(0.96f, 0.93f, 0.86f), dark = new Color(0.12f, 0.12f, 0.12f), yellow = new Color(1f, 0.82f, 0.15f);
-            int n = Mathf.Clamp(DeadeyeScript.Segments, 1, Segs);                     // 3 at the start, +4 for every tier mastered
+            Color lit = new Color(0.97f, 0.96f, 0.93f), dark = new Color(0.36f, 0.36f, 0.36f), yellow = new Color(1f, 0.82f, 0.15f);
+            int n = Ring;                                                              // always 10: the ring shows how full your core is
             for (int i = 0; i < Segs; i++)
             {
                 if (seg[i] == null || seg[i].t == null) seg[i] = Get(4);
@@ -584,14 +587,14 @@ namespace Deadeye
                 if (Core.Boosted && over <= 0f && fill > 0f) c = Color.Lerp(c, new Color(1f, 0.6f, 0.35f), 0.35f);   // a cigar warms it
                 c.a = (0.7f + 0.3f * Mathf.Max(fill, over)) * coreFade;
                 seg[i].t.position = pos;
-                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -24f * (i + 0.5f));   // clockwise from the top, 24 degrees each
+                seg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -36f * (i + 0.5f));   // clockwise from the top, 36 degrees each
                 seg[i].t.localScale = Vector3.one * 0.08f;
                 Tint(seg[i].r, c);
             }
             if (centre == null || centre.t == null) centre = Get(5);
             centre.t.gameObject.SetActive(true);
             var cc = Color.Lerp(dark, lit, 0.35f + 0.65f * value); cc.a = coreFade;
-            Place(centre, pos, 0.046f, cc, cam, 0f);
+            Place(centre, pos, 0.08f, cc, cam, 0f);          // the eye texture shares the ring's frame
             coreShown = true;
         }
 
@@ -614,8 +617,8 @@ namespace Deadeye
             Vector3 u = Vector3.Cross(f, r);
             Vector3 pos = cam.position + f * 0.9f - u * 0.28f - r * 0.16f;
             Vector3 dir = (pos - cam.position).normalized, up = Vector3.ProjectOnPlane(u, dir).normalized;
-            Color lit = new Color(0.96f, 0.93f, 0.86f), dark = new Color(0.12f, 0.12f, 0.12f), yellow = new Color(1f, 0.82f, 0.15f);
-            int n = Mathf.Clamp(DeadeyeScript.Segments, 1, Segs);
+            Color lit = new Color(0.97f, 0.96f, 0.93f), dark = new Color(0.36f, 0.36f, 0.36f), yellow = new Color(1f, 0.82f, 0.15f);
+            int n = Ring;                                                              // always 10: the ring shows how full your core is
             for (int i = 0; i < Segs; i++)
             {
                 if (hudSeg[i] == null || hudSeg[i].t == null) hudSeg[i] = Get(4);
@@ -626,14 +629,14 @@ namespace Deadeye
                 if (Core.Boosted && over <= 0f && fill > 0f) c = Color.Lerp(c, new Color(1f, 0.6f, 0.35f), 0.35f);
                 c.a = (0.55f + 0.35f * Mathf.Max(fill, over)) * hudFade;
                 hudSeg[i].t.position = pos;
-                hudSeg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -24f * (i + 0.5f));
+                hudSeg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -36f * (i + 0.5f));
                 hudSeg[i].t.localScale = Vector3.one * 0.075f;
                 Tint(hudSeg[i].r, c);
             }
             if (hudCentre == null || hudCentre.t == null) hudCentre = Get(5);
             hudCentre.t.gameObject.SetActive(true);
             var cc = Color.Lerp(dark, lit, 0.35f + 0.65f * value); cc.a = hudFade * 0.9f;
-            Place(hudCentre, pos, 0.043f, cc, cam, 0f);
+            Place(hudCentre, pos, 0.075f, cc, cam, 0f);
             hudShown = true;
         }
 

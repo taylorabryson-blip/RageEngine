@@ -71,3 +71,9 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 
 ## 0.20.1
 - Precise marks dismember: a shot that lands on a hand-placed mark on an arm or leg takes it off at once, with any weapon.
+
+## 0.21.0
+- The core meter looks like the Deadeye icon: an eye with an X, ringed by 10 brushed segments that empty as you drain. Mastery makes the core last longer instead of adding bars.
+- Marks: a louder, crisper click, and a more forgiving aim.
+- Old Western and the John Marston style use Red Dead's amber Deadeye colors (cream-white bodies, red-orange vitals).
+- Arthur's hunting knife is always in the Crystal Hunt kit when the knife mod is installed.

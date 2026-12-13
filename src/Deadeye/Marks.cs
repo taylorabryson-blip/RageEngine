@@ -190,7 +190,7 @@ namespace Deadeye
         {
             if (part == null) return;
             Vector3 to = p - o; float dist = to.magnitude; if (dist < 0.4f) return;
-            float help = Mathf.Clamp(Mathf.Atan2(0.25f, dist) * Mathf.Rad2Deg, 0.6f, 6f);
+            float help = Mathf.Clamp(Mathf.Atan2(0.45f, dist) * Mathf.Rad2Deg, 1.2f, 10f);   // forgiving: a near miss still marks him
             float miss = Vector3.Angle(d, to);
             if (miss <= help && miss < bestMiss) { bestMiss = miss; best = new Aim { c = c, part = part, on = part.transform, point = p, ok = true }; }
         }
@@ -241,7 +241,7 @@ namespace Deadeye
                 if (!Core.Spend(DeadeyeScript.MarkCost)) { ch.HapticShort(1f); Sfx.Play2D("DE_Paint", 0.4f, 0.6f); continue; }   // not enough Deadeye left
                 var sp = new Spot { c = a.c, part = a.part, on = a.on, local = a.on != null ? a.on.InverseTransformPoint(a.point) : a.point, order = paints.Count, paintedAt = Time.unscaledTime, manual = true };
                 paints.Add(sp);
-                Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
+                Sfx.Play2D("DE_Paint", 1f, 1f + 0.04f * sp.order);
                 ch.HapticShort(0.45f);
             }
         }
@@ -283,7 +283,7 @@ namespace Deadeye
             lastAuto[seen] = now; aimSince[seen] = now;
             var sp = new Spot { c = seen, part = part, on = part.transform, local = part.transform.InverseTransformPoint(best), order = paints.Count, paintedAt = now };
             paints.Add(sp);
-            Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
+            Sfx.Play2D("DE_Paint", 1f, 1f + 0.04f * sp.order);
             if (hand != null && hand.playerHand != null && hand.playerHand.controlHand != null) hand.playerHand.controlHand.HapticShort(0.45f);
             if (lastAuto.Count > 64) { lastAuto.Clear(); aimSince.Clear(); }
         }
@@ -310,7 +310,7 @@ namespace Deadeye
             if (!Core.Spend(DeadeyeScript.MarkCost)) { golemSince = now + 1f; return; }
             golemLast = now; golemSince = now;
             paints.Add(new Spot { c = null, part = null, on = best, local = Vector3.zero, order = paints.Count, paintedAt = now });
-            Sfx.Play2D("DE_Paint", 0.75f, 1f);
+            Sfx.Play2D("DE_Paint", 1f, 1f);
         }
 
         // ------------------------------------------------------------------ in Deadeye your gun fires faster: a trigger pull the gun itself
