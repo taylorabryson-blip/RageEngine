@@ -254,9 +254,21 @@ namespace RageEngine
             return w;
         }
 
+        /// 0.75: his own editable copy of this renderer's mesh (made once, shared by every kind of damage).
+        public static Mesh Editable(Creature c, SkinnedMeshRenderer r)
+        {
+            if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
+            var swap = list.Find(x => x.r == r);
+            if (swap != null) { if (r.sharedMesh != swap.copy) r.sharedMesh = swap.copy; return swap.copy; }
+            var copy = Object.Instantiate(r.sharedMesh); copy.name = r.sharedMesh.name + "_RageEngine";
+            list.Add(new Swap { r = r, original = r.sharedMesh, copy = copy });
+            return copy;
+        }
+
         /// Puts the creature's original meshes back (despawn / re-use).
         public static void Restore(Creature c)
         {
+            Carve.Restore(c);
             if (c == null || !swaps.TryGetValue(c, out var list)) return;
             foreach (var sw in list)
             {
