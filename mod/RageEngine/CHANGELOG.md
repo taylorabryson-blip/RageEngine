@@ -1,5 +1,9 @@
 # Rage Engine changelog
 
+## 0.80
+- **Shotgun pellets count:** shotgun mods like VY's Shotgun Pack make their pellets "arrows", so Rage Engine was treating every pellet like an arrow, which made no gunshot wound. Anything arrow-like that's pellet-sized, or named like shot, is now a bullet. Real arrows and bolts still act like arrows.
+- **No more ham:** on some bodies the flesh layer under the skin sat on top of it and covered the man in meat. It now always sits on the inside, slightly thinner.
+
 ## 0.79
 - **Point-blank shots count:**
   - Guns that shoot by ray report their hits as coming from the gun itself. Up close, those hits were being treated as pistol-whips: no hole, no gore, and a huge shove that launched the man.

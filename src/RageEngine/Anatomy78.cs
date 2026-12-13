@@ -265,7 +265,13 @@ namespace RageEngine
                 float unitsPerM = src.bounds.size.magnitude / Mathf.Max(1e-4f, r.bounds.size.magnitude);
                 var v = shell.vertices; var nn = shell.normals;
                 if (nn == null || nn.Length != v.Length) { shell.RecalculateNormals(); nn = shell.normals; }
-                for (int i = 0; i < v.Length; i++) { v[i] -= nn[i] * 0.0045f * unitsPerM; nn[i] = -nn[i]; }
+                // 0.80: which way is "in"? Some meshes' normals point into the body - pushing "in" along them blew
+                // the lining up outside his skin and turned him to ham. Check against the middle of the mesh.
+                Vector3 mid = Vector3.zero; for (int i = 0; i < v.Length; i++) mid += v[i]; mid /= Mathf.Max(1, v.Length);
+                float outward = 0f; int step = Mathf.Max(1, v.Length / 400);
+                for (int i = 0; i < v.Length; i += step) outward += Vector3.Dot(nn[i], (v[i] - mid).normalized);
+                float sign = outward >= 0f ? 1f : -1f;
+                for (int i = 0; i < v.Length; i++) { v[i] -= nn[i] * sign * 0.003f * unitsPerM; nn[i] = -nn[i] * sign; }
                 shell.vertices = v; shell.normals = nn;
                 for (int sm = 0; sm < shell.subMeshCount; sm++)
                 {

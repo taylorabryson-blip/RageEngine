@@ -58,6 +58,18 @@ namespace RageEngine
 
         internal static bool IsGun60(Item it) => it != null && it.data != null && IsGunData60(it.data);
 
+        static readonly Dictionary<ItemData, float> size80 = new Dictionary<ItemData, float>();
+        /// How big an item is, end to end (metres), from all its colliders. Cached per kind of item.
+        static float ItemSize80(Item it)
+        {
+            if (it == null || it.data == null) return 1f;
+            if (size80.TryGetValue(it.data, out var sz)) return sz;
+            var cols = it.GetComponentsInChildren<Collider>();
+            if (cols.Length == 0) return size80[it.data] = 1f;
+            var b = cols[0].bounds; foreach (var cc in cols) if (cc != null) b.Encapsulate(cc.bounds);
+            return size80[it.data] = b.size.magnitude;
+        }
+
         /// Was this hit a gunshot? A bullet in flight, a gun's own hit (guns that shoot by ray), or something far too fast for a hand.
         internal static bool IsGunHit60(CollisionInstance hit)
         {
@@ -80,7 +92,10 @@ namespace RageEngine
             if (IsGun60(it)) return it.mainHandler == null || col.bounds.SqrDistance(hit.contactPoint) > 0.08f * 0.08f || v > 15f;
             var d = it.data;
             var ai = d != null ? d.moduleAI : null;
-            if (ai != null && (ai.primaryClass == ItemModuleAI.WeaponClass.Arrow || ai.primaryClass == ItemModuleAI.WeaponClass.Bolt)) return false;   // arrows push like arrows
+            // 0.80: shotgun mods (VY's Shotgun Pack and others) make their pellets "arrows" - a pellet is no arrow:
+            // anything arrow-class that's small, or named like shot, is a bullet. Real arrows and bolts stay arrows.
+            if (ai != null && (ai.primaryClass == ItemModuleAI.WeaponClass.Arrow || ai.primaryClass == ItemModuleAI.WeaponClass.Bolt))
+                return ItemSize80(it) < 0.16f || (d != null && (Has60(d.id, BulletWords60) || Has60(d.displayName, BulletWords60)));
             if (it.mainHandler != null) return false;
             // 0.65: with a gun in your hand, anything flying that isn't a thrown weapon is your bullet - however slow
             // (Deadeye slows bullets right down in its slow time, so speed can't decide it)
