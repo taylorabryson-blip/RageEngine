@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "AE0KHoyjkuI=",
+  "dgSpecHash": "2RVDfeoq+lw=",
   "success": true,
-  "projectFilePath": "/home/claude/rageengine/build/Deadeye.csproj",
+  "projectFilePath": "/home/claude/rageengine/build/ThunderRoad.csproj",
   "expectedPackageFiles": [
     "/root/.nuget/packages/unityengine.modules/2021.3.33/unityengine.modules.2021.3.33.nupkg.sha512"
   ],
