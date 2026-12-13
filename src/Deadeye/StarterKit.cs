@@ -113,6 +113,35 @@ namespace Deadeye
             }
             DeadeyeScript.Log(pack ? $"Wild West Armor Pack found: gunslingers dress western ({changed} plain pieces swapped out)"
                                    : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
+            HuntingKnife(cons);
+        }
+
+        // The RDR2 hunting knife (Jaslet's model, shipped next to Deadeye): the gunslingers carry it on the hip instead of a dagger,
+        // and the Crystal Hunt kit starts with it. Without it they keep the game's daggers.
+        const string KnifeId = "RDR2HuntingKnife";
+        static void HuntingKnife(List<CatalogData> cons)
+        {
+            var knife = Catalog.GetData<ItemData>(KnifeId, false);
+            if (knife == null) { DeadeyeScript.Log("hunting knife not installed: daggers stay"); return; }
+            int n = 0;
+            foreach (var c in cons)
+            {
+                if (c == null || c.id == null || !(c.id.StartsWith("DeadeyeGunslinger") || c.id == ContainerId)) continue;
+                if (!(c.GetType().GetField("containerContents")?.GetValue(c) is IList contents)) continue;
+                foreach (var x in contents)
+                {
+                    if (x == null) continue;
+                    var t = x.GetType();
+                    var id = t.GetField("referenceID")?.GetValue(x) as string;
+                    if (id != "DaggerCommon" && id != "DaggerAntique") continue;
+                    Set(t, x, "referenceID", KnifeId);
+                    for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
+                        foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                            if (fi.FieldType.IsAssignableFrom(typeof(ItemData)) && fi.FieldType != typeof(object)) fi.SetValue(x, knife);
+                    n++;
+                }
+            }
+            DeadeyeScript.Log($"hunting knife: {n} daggers swapped for it");
         }
 
         static void ArmGunslingers()

@@ -14,13 +14,13 @@ namespace Deadeye
         static readonly string[] ShotgunIds = { "CoachGun", "DoubleBarrelShotgun", "SawOffShotgun", "DoubleBarrelShotgun2" };
 
         internal static float Chance => DeadeyeScript.npcGuns == "off" ? 0f : InWestern ? 1f : DeadeyeScript.npcGuns == "some" ? 0.3f : DeadeyeScript.npcGuns == "all" ? 1f : 0.6f;
-        /// Western maps (Bullcreek Town): every outlaw carries iron.
+        /// Maps with "Western" in their id: every outlaw carries iron.
         static bool InWestern
         {
             get
             {
                 var id = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
-                return id != null && (id.IndexOf("Bullcreek", System.StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("Western", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                return id != null && id.IndexOf("Western", System.StringComparison.OrdinalIgnoreCase) >= 0;
             }
         }
 

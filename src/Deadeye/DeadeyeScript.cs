@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.17.0";
+        public const string Version = "0.18.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -115,6 +115,7 @@ namespace Deadeye
             instance = this;
             Guard("events.kill", () => EventManager.onCreatureKill += OnKill);
             Guard("events.spawn", () => EventManager.onCreatureSpawn += OnSpawn);
+            Guard("events.loading", () => { EventManager.onLevelUnload += OnLevelUnloadLS; EventManager.onLevelLoad += OnLevelLoadLS; });
             Guard("events.despawn", () => EventManager.onCreatureDespawn += OnDespawn);
             Guard("events.unload", () => EventManager.onLevelUnload += OnLevelUnload);
             Guard("hook.existing", () => { if (Creature.allActive != null) foreach (var c in Creature.allActive) Hook(c); });
@@ -125,6 +126,7 @@ namespace Deadeye
         {
             Guard("events.kill", () => EventManager.onCreatureKill -= OnKill);
             Guard("events.spawn", () => EventManager.onCreatureSpawn -= OnSpawn);
+            Guard("events.loading", () => { EventManager.onLevelUnload -= OnLevelUnloadLS; EventManager.onLevelLoad -= OnLevelLoadLS; });
             Guard("events.despawn", () => EventManager.onCreatureDespawn -= OnDespawn);
             Guard("events.unload", () => EventManager.onLevelUnload -= OnLevelUnload);
             foreach (var c in new List<Creature>(hooked)) Unhook(c);
@@ -146,6 +148,8 @@ namespace Deadeye
         static readonly HashSet<Creature> hooked = new HashSet<Creature>();
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
+        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) Guard("loadscreen.show", LoadScreen.Show); }
+        void OnLevelLoadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnEnd) Guard("loadscreen.hide", LoadScreen.Hide); }
         void OnSpawn(Creature c) { Guard("hook", () => Hook(c)); Guard("npcguns.spawn", () => NpcGuns.OnSpawn(c)); }
         void OnDespawn(Creature c, EventTime t) { if (t == EventTime.OnStart) Guard("hook", () => Unhook(c)); }
 
@@ -191,6 +195,7 @@ namespace Deadeye
             Guard("quickdraw", TickQuickDraw);
             Guard("abilities", TickAbilities);
             Guard("npcguns", NpcGuns.Tick);
+            Guard("loadscreen", LoadScreen.Tick);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
         }

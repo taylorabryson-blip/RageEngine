@@ -72,6 +72,7 @@ namespace Deadeye
             r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb);
         }
 
+        internal static Texture2D LoadTexture(string file) => LoadPng(file);
         static Texture2D LoadPng(string file)
         {
             try

@@ -465,6 +465,7 @@ namespace ThunderRoad
         public static event Item.BreakStartDelegate OnItemBrokenStart;
         public static event RagdollSlicedEvent onRagdollSliced;
         public static event LevelLoadEvent onLevelUnload;
+        public static event LevelLoadEvent onLevelLoad;
     }
 
     public class ModManager { public class ModData { public string fullPath; public string Name; public string ModVersion; public string folderName; public List<string> assemblyPaths; public List<ModOption> modOptions; } public static HashSet<ModData> loadedMods; public static bool gameModsLoaded; public static void RefreshModOptionsUI() { } }
