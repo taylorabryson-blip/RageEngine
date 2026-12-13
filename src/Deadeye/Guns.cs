@@ -68,6 +68,7 @@ namespace Deadeye
             }
             if (m != null) { o = m.position; d = m.forward; }
             else { o = gun.transform.position; d = gun.transform.forward; }
+            if (fireDir.TryGetValue(gun, out var ld)) d = gun.transform.TransformDirection(ld);
         }
 
         // ------------------------------------------------------------------ the gun's own bullet: gun mods (VY's guns and others) fire by spawning a
@@ -84,11 +85,17 @@ namespace Deadeye
             {
                 if (mb == null || mb.GetType().Name != "ItemSpawner") continue;
                 var ty = mb.GetType();
-                string sid = ty.GetField("itemId")?.GetValue(mb) as string ?? ty.GetProperty("itemId")?.GetValue(mb) as string;
+                string sid = null;
+                foreach (var fn in new[] { "referenceId", "itemId" })
+                {
+                    sid = ty.GetField(fn)?.GetValue(mb) as string ?? ty.GetProperty(fn)?.GetValue(mb) as string;
+                    if (!string.IsNullOrEmpty(sid)) break;
+                }
                 if (string.IsNullOrEmpty(sid)) continue;
                 string low = sid.ToLowerInvariant();
                 if (low.Contains("casing") || low.Contains("shell") || low.Contains("loader") || low.Contains("pouch") || low.Contains("mag")) continue;   // what's ejected, not fired
-                int score = low.Contains("pellet") || low.Contains("bullet") ? 3 : low.EndsWith("_fire") || low.Contains("shot") ? 2 : low.Contains("fire") ? 1 : 0;
+                int score = low.Contains("pellet") || low.Contains("bullet") ? 3 : low.EndsWith("_fire") || low.Contains("shot") || low.Contains("slug") ? 2 : low.Contains("fire") ? 1 : 0;
+                if (Catalog.GetData<ItemData>(sid, false) == null) score -= 10;           // an ammo type that isn't installed
                 if (score > best) { best = score; t = mb.transform; id = sid; }
             }
             spawners[gun] = t;
@@ -107,9 +114,12 @@ namespace Deadeye
             Spawner(gun);
             return bulletIds.TryGetValue(gun, out var id) ? id : null;
         }
+        static readonly Dictionary<Item, Vector3> fireDir = new Dictionary<Item, Vector3>();
         internal static void Learn(Item gun, Item bullet, float speed)
         {
             if (gun == null || bullet == null || bullet.data == null) return;
+            if (bullet.physicBody != null && speed > 15f && !Pellets(gun))             // a single bullet's path is the barrel's true line
+                fireDir[gun] = gun.transform.InverseTransformDirection(bullet.physicBody.velocity.normalized);
             if (!bulletIds.ContainsKey(gun)) bulletIds[gun] = bullet.data.id;
             if (speed > 20f) speeds[gun] = speed;
         }
@@ -202,7 +212,11 @@ namespace Deadeye
                 var h = s == 0 ? pl.creature.handRight : pl.creature.handLeft;
                 bool down = false;
                 if (h != null && h.playerHand != null && h.playerHand.controlHand != null && h.grabbedHandle != null && h.grabbedHandle.item != null && IsGun(h.grabbedHandle.item))
-                    down = h.playerHand.controlHand.usePressed;
+                {
+                    var it = h.grabbedHandle.item;
+                    bool grip = (it.mainHandleRight == null && it.mainHandleLeft == null) || h.grabbedHandle == it.mainHandleRight || h.grabbedHandle == it.mainHandleLeft;
+                    down = grip && h.playerHand.controlHand.usePressed;
+                }
                 if (down && !was[s]) { lastPlayerShot = Time.unscaledTime; shotAt[h.grabbedHandle.item] = Time.unscaledTime; Marks.GunTrigger(h.grabbedHandle.item); }
                 was[s] = down;
             }

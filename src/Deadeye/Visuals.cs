@@ -14,6 +14,8 @@ namespace Deadeye
         static Material screenMat, dotMat, xMat, lineMat, glowMat;
         static Texture2D glowTex, segTex, centreTex;
         static Material sparkMat, shockMat, hotMat, smokeMat;
+        static readonly Dictionary<string, Material> organMats = new Dictionary<string, Material>();
+        internal static Material OrganMat(string name) { EnsureAssets(); return organMats.TryGetValue(name, out var m) ? m : organMat; }
         static Material segMat, centreMat, organMat;
         static Texture2D vignetteTex, dotTex, xTex, backTex, fullTex, emptyTex;
         static Material backMat, fullMat, emptyMat;
@@ -200,6 +202,13 @@ namespace Deadeye
             var eye = LoadPng("DE_CoreEye.png");
             centreMat = MakeOnTop("CoreCentre", 4021, eye != null ? eye : centreTex);
             organMat = MakeOnTop("Organ", 4014, glowTex);
+            // real organ art (mod/Deadeye/Textures/DE_Organ_*.png), layered back to front: the heart sits over the lungs
+            string[] organOrder = { "Guts", "Kidney", "Spleen", "Liver", "Stomach", "Lung", "Heart", "Brain", "Throat", "Eye" };
+            for (int i = 0; i < organOrder.Length; i++)
+            {
+                var t = LoadPng("DE_Organ_" + organOrder[i] + ".png");
+                organMats[organOrder[i]] = t != null ? MakeOnTop("Organ_" + organOrder[i], 4006 + i, t) : organMat;
+            }
             segMat = MakeOnTop("Segment", 4021, segTex);
             screenMat = Make("Screen", true, 4000, vignetteTex);
             dotMat = MakeOnTop("Spot", 4018, dotTex);

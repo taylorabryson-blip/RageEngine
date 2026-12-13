@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Eagle Eyes",
-  "description": "In Deadeye, things you can throw are highlighted, and you can see treasure chests through walls.",
+  "description": "In Deadeye, items around you are outlined, even through walls: red for anything you can throw or fight with, rose gold for healing, food, valuables and treasure chests.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

@@ -312,13 +312,42 @@ namespace Deadeye
             for (int i = 0; i < organs.Count; i++)
             {
                 var o = organs[i];
+                var q = L.organQ[i];
+                var m = Visuals.OrganMat(o.name);
+                if (q.r.sharedMaterial != m) q.r.sharedMaterial = m;
                 Vector3 toCam = (cam.position - o.pos).normalized;
                 float pull = o.torso ? 0.13f : o.name == "Brain" ? 0.07f : 0.01f;                  // onto the skin in front of it
-                float beat = o.name == "Heart" ? 1f + 0.18f * Mathf.Pow(Mathf.Abs(Mathf.Sin(now * 3.6f)), 6f) : 1f;
+                float beat = o.name == "Heart" ? 1f + 0.12f * Mathf.Pow(Mathf.Abs(Mathf.Sin(now * 3.6f)), 6f) : 1f;
                 // red = always fatal, orange = might be fatal
-                var col = Color.Lerp(Anatomy.Sure(o.name) ? le : cr, new Color(1f, 0.95f, 0.8f), 0.15f); col.a = w;
-                float size = o.radius * 2.6f * beat;
-                Visuals.PlacePatch(L.organQ[i], o.pos + toCam * pull, size, size, cam.up, col, cam);
+                var col = Color.Lerp(Anatomy.Sure(o.name) ? le : cr, new Color(1f, 0.95f, 0.8f), 0.12f); col.a = w;
+                OrganSize(o.name, out float ow, out float oh, out float side);
+                Visuals.PlacePatch(q, o.pos + toCam * pull, ow * beat, oh * beat, o.up.sqrMagnitude > 0.1f ? o.up : cam.up, col, cam);
+                // the art shows the organ's outer side on the right: flip it when that side is on your left
+                if (side != 0f && o.lateral.sqrMagnitude > 0.1f)
+                {
+                    Vector3 screenRight = Vector3.Cross(o.up, -toCam);
+                    if (Vector3.Dot(o.lateral, screenRight) * side < 0f) { var sc = q.t.localScale; sc.x = -sc.x; q.t.localScale = sc; }
+                }
+            }
+        }
+
+        /// Real sizes in metres (the art includes a little glow), and which side of the art faces away from the body's middle.
+        static void OrganSize(string n, out float w, out float h, out float side)
+        {
+            side = 0f;
+            switch (n)
+            {
+                case "Heart": w = 0.15f; h = 0.16f; side = 1f; break;
+                case "Lung": w = 0.15f; h = 0.26f; side = 1f; break;
+                case "Liver": w = 0.25f; h = 0.18f; side = -1f; break;
+                case "Stomach": w = 0.15f; h = 0.14f; side = 1f; break;
+                case "Spleen": w = 0.08f; h = 0.11f; side = 1f; break;
+                case "Kidney": w = 0.08f; h = 0.13f; side = 1f; break;
+                case "Guts": w = 0.28f; h = 0.26f; break;
+                case "Brain": w = 0.16f; h = 0.14f; break;
+                case "Throat": w = 0.05f; h = 0.12f; break;
+                case "Eye": w = 0.032f; h = 0.032f; break;
+                default: w = h = 0.1f; break;
             }
         }
 

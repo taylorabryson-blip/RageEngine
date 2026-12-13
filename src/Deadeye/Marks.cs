@@ -393,6 +393,7 @@ namespace Deadeye
         {
             if (On && DeadeyeScript.Level >= 1) rapidAt[gun] = Time.unscaledTime;
             if (!On || DeadeyeScript.Level < 1 || fan.Count > 0 || fanAt > 0f) return;
+            if (NextMarkFor(gun) == null) return;                                // just aiming and shooting: no fan, no tracking
             fanGun = gun;
             fanAt = Time.unscaledTime + 0.15f;
         }
@@ -517,16 +518,14 @@ namespace Deadeye
                 seen.Add(it);
                 if (thrown && Time.unscaledTime - lastSeenHeld(it) > 1.5f) continue;
                 if (!havePaints) { if (thrown && On) it.physicBody.velocity = v * DeadeyeScript.ThrowSpeedUp; continue; }
-                Spot best = null, first = null; float bestAng = 20f;
+                Spot best = null; float bestAng = 25f;                               // only a mark you threw toward
                 foreach (var s in paints)
                 {
                     if (s.consumed || s.homing != null) continue;
                     Locate(s, camPos); if (!s.valid) continue;
-                    if (first == null) first = s;
                     float a = Vector3.Angle(v, s.anchor - it.transform.position);
                     if (a < bestAng) { bestAng = a; best = s; }
                 }
-                if (best == null) best = first;
                 if (best == null) continue;
                 best.homing = it; homing[it] = best; homingSince[it] = Time.unscaledTime;
                 havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
@@ -593,16 +592,15 @@ namespace Deadeye
         static Spot NextMark(Vector3 from, Vector3 dir)
         {
             var camPos = Player.local != null && Player.local.head != null ? Player.local.head.transform.position : from;
-            Spot best = null, first = null; float bestAng = 20f;
+            Spot best = null; float bestAng = 15f;
             foreach (var s in paints)
             {
                 if (s.consumed || s.homing != null) continue;
                 Locate(s, camPos); if (!s.valid) continue;
-                if (first == null) first = s;
                 float a = Vector3.Angle(dir, s.anchor - from);
                 if (a < bestAng) { bestAng = a; best = s; }
             }
-            return best ?? first;
+            return best;
         }
 
         static void Steer(Item b, Spot s, float speed, bool shared = false)

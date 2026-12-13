@@ -24,7 +24,7 @@ skills = [
     ("DeadeyeMastery", 1, True, ["DeadeyeCore"], "Deadeye", "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every fatal and critical spot shows - red always kills, orange might, yellow only injures.", "HomingRedirection"),
     # tier 3
     ("DeadeyeGunslingerSkill", 2, True, ["DeadeyeMastery"], "Gunslinger", "Drawing from the holster is faster, and anything - even a heavy weapon - can be held and swung in one hand, so you can dual wield with anything.", "DiveStrike"),
-    ("DeadeyeEagleEyes", 2, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, things you can throw are highlighted, and you can see treasure chests through walls.", "FocusedReflexes"),
+    ("DeadeyeEagleEyes", 2, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, items around you are outlined, even through walls: red for anything you can throw or fight with, rose gold for healing, food, valuables and treasure chests.", "FocusedReflexes"),
     # tier 4
     ("DeadeyeOneManStandDown", 3, True, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Deadeye kicks in instantly and everything in it is faster - marking, firing and the fan of shots.", "RipAndTear"),
     ("DeadeyeHuntersSight", 3, False, ["DeadeyeGunslingerSkill"], "Hunter's Sight", "In Deadeye, enemies can be seen through walls.", "RangedExpertise"),

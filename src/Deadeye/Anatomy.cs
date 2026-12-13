@@ -9,7 +9,7 @@ namespace Deadeye
 {
     internal static class Anatomy
     {
-        internal struct Organ { public string name; public Vector3 pos; public float radius, frac; public bool torso; }
+        internal struct Organ { public string name; public Vector3 pos, up, lateral; public float radius, frac; public bool torso; }
 
         // t = height between hips (0) and neck (1), x = his right (+), z = his front (+); radius in metres; frac = share of his health a Deadeye shot takes
         static readonly (string n, float t, float x, float z, float r, float f)[] torso = {
@@ -55,12 +55,12 @@ namespace Deadeye
             into.Clear();
             var f = BodyFrame(c); if (!f.ok) return;
             foreach (var o in torso)
-                into.Add(new Organ { name = o.n, pos = f.hips + f.axis * (o.t * f.len) + f.right * o.x + f.fwd * o.z, radius = o.r, frac = o.f, torso = true });
+                into.Add(new Organ { name = o.n, pos = f.hips + f.axis * (o.t * f.len) + f.right * o.x + f.fwd * o.z, up = f.axis, lateral = Mathf.Abs(o.x) > 0.01f ? f.right * Mathf.Sign(o.x) : Vector3.zero, radius = o.r, frac = o.f, torso = true });
             Vector3 faceFwd = Vector3.ProjectOnPlane(f.fwd, f.headUp).normalized, faceRight = Vector3.Cross(f.headUp, faceFwd);
-            into.Add(new Organ { name = "Brain", pos = f.head + f.headUp * 0.04f, radius = 0.07f, frac = 1f });
-            into.Add(new Organ { name = "Eye", pos = f.head + faceFwd * 0.085f + f.headUp * 0.03f - faceRight * 0.032f, radius = 0.02f, frac = 1f });
-            into.Add(new Organ { name = "Eye", pos = f.head + faceFwd * 0.085f + f.headUp * 0.03f + faceRight * 0.032f, radius = 0.02f, frac = 1f });
-            into.Add(new Organ { name = "Throat", pos = Vector3.Lerp(f.neck, f.head, 0.25f) + faceFwd * 0.045f, radius = 0.04f, frac = 0.9f });
+            into.Add(new Organ { name = "Brain", up = f.headUp, pos = f.head + f.headUp * 0.04f, radius = 0.07f, frac = 1f });
+            into.Add(new Organ { name = "Eye", up = f.headUp, pos = f.head + faceFwd * 0.085f + f.headUp * 0.03f - faceRight * 0.032f, radius = 0.02f, frac = 1f });
+            into.Add(new Organ { name = "Eye", up = f.headUp, pos = f.head + faceFwd * 0.085f + f.headUp * 0.03f + faceRight * 0.032f, radius = 0.02f, frac = 1f });
+            into.Add(new Organ { name = "Throat", up = f.headUp, pos = Vector3.Lerp(f.neck, f.head, 0.25f) + faceFwd * 0.045f, radius = 0.04f, frac = 0.9f });
         }
 
         internal enum Grade { None, Injury, Critical, Lethal }   // yellow injures, orange might kill, red always kills

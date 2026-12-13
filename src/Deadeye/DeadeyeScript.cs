@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.14.0";
+        public const string Version = "0.15.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static ModManager.ModData myModData;
@@ -146,7 +146,7 @@ namespace Deadeye
         static readonly HashSet<Creature> hooked = new HashSet<Creature>();
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
-        void OnSpawn(Creature c) => Guard("hook", () => Hook(c));
+        void OnSpawn(Creature c) { Guard("hook", () => Hook(c)); Guard("npcguns.spawn", () => NpcGuns.OnSpawn(c)); }
         void OnDespawn(Creature c, EventTime t) { if (t == EventTime.OnStart) Guard("hook", () => Unhook(c)); }
 
         static void Hook(Creature c)
@@ -190,6 +190,7 @@ namespace Deadeye
             Guard("state", TickState);
             Guard("quickdraw", TickQuickDraw);
             Guard("abilities", TickAbilities);
+            Guard("npcguns", NpcGuns.Tick);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
         }

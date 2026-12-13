@@ -70,6 +70,13 @@ namespace Deadeye
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";
 
+        public static ModOptionString[] npcGunValues = {
+            new ModOptionString("Off", null, "off"), new ModOptionString("Some (30%)", null, "some"),
+            new ModOptionString("Most (60%)", null, "most"), new ModOptionString("All", null, "all") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(10)]
+        [ModOption("NPC guns", "How many enemy humans spawn with a revolver or shotgun (and shoot it). Needs VY's guns.", valueSourceName = nameof(npcGunValues), defaultValueIndex = 2)]
+        public static string npcGuns = "most";
+
         [ModOptionCategory(Cat, 0), ModOptionOrder(9)]
         [ModOption("Heartbeat", "The heartbeat you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;
