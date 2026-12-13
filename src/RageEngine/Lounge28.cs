@@ -231,7 +231,7 @@ namespace RageEngine
                 {
                     if (now < toDress28[i].Value) continue;
                     var c = toDress28[i].Key; toDress28.RemoveAt(i);
-                    if (c != null && !c.isKilled && dressLife54.TryGetValue(c, out int dl) && Same54(c, dl)) Guard("suit", () => DressSuit28(c));
+                    if (c != null && !c.isKilled && dressLife54.TryGetValue(c, out int dl) && Same54(c, dl)) { if (On("suit")) try { DressSuit28(c); } catch (System.Exception __ge) { Fail42("suit", __ge); } }
                     if (c != null) dressLife54.Remove(c);
                 }
         }

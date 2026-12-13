@@ -102,7 +102,7 @@ namespace RageEngine
                     c.currentHealth = Mathf.Max(1f, c.maxHealth * frac);
                 });
                 s.healthApplied = true;
-                Guard("hpscale", () => ScaleByHp(s));
+                { if (On("hpscale")) try { ScaleByHp(s); } catch (System.Exception __ge) { Fail42("hpscale", __ge); } }
                 n++;
             }
             Debug.Log($"[RageEngine] style {style}: {n} NPCs re-done ({npcHealth:0} HP, stay on feet x{stayOnFeet:0.##})");
@@ -169,7 +169,7 @@ namespace RageEngine
             if (!s.vomitHold44) return;
             s.vomitHold44 = false;
             var c = s.creature;
-            if (c != null) Guard("vomit.hold", () => c.locomotion.globalMoveSpeedMultiplier.Remove(VomitHold));
+            if (c != null) { if (On("vomit.hold")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(VomitHold); } catch (System.Exception __ge) { Fail42("vomit.hold", __ge); } }
         }
 
         /// Puts the puddle on the floor under the stream - never on his own legs.
@@ -249,7 +249,7 @@ namespace RageEngine
             s.nextNeckGrab44 = Time.time + 2.5f;
             StartClutch(s, part, hit.contactPoint, null, false, false);
             if (s.clutching) s.clutchUntil = Time.time + Random.Range(2f, 3.5f) + severity;
-            if (severity >= 0.9f) { Guard("second", () => SecondHand(s)); SetMelee(s, false, Time.time + 2f); }
+            if (severity >= 0.9f) { { if (On("second")) try { SecondHand(s); } catch (System.Exception __ge) { Fail42("second", __ge); } } SetMelee(s, false, Time.time + 2f); }
             Speak(s, "choke");
             s.daze = Mathf.Max(s.daze, 0.3f * severity);
             Log($"{WhoIs(s)}: hit in the throat - grabs his neck");
@@ -283,7 +283,7 @@ namespace RageEngine
             guts44.Add(root); Object.Destroy(root, 90f);
             Stamp(c, p, 0.08f, "torn_flesh", 1f);
             Sfx.Play("NRE_GoreTear", part.transform, 1f); Sfx.Play("NRE_Squelch", part.transform, 0.9f);
-            for (int i = 0; i < 3; i++) Guard("blood", () => RageEngineScript.Blood(part.transform));
+            for (int i = 0; i < 3; i++) { if (On("blood")) try { RageEngineScript.Blood(part.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             s.bleedRate += 0.6f * bleedingRate; s.pain = 1f;
             StartClutch(s, part, p, null, false, true); if (s.clutching) s.clutchUntil = Time.time + 5f;
             Scream(s, true);

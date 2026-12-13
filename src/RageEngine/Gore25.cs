@@ -33,11 +33,11 @@ namespace RageEngine
                     s.noseBroken = true;
                     Sfx.Play("NRE_BoneCrunch", part.transform, 0.7f);
                     var bone = part.meshBone != null ? part.meshBone : part.bone != null ? part.bone.mesh : null;
-                    if (bone != null) Guard("nose", () => HeadDeform.Dent(c, bone, nose, -ce.forward, 0.03f, 0.006f));
+                    if (bone != null) { if (On("nose")) try { HeadDeform.Dent(c, bone, nose, -ce.forward, 0.03f, 0.006f); } catch (System.Exception __ge) { Fail42("nose", __ge); } }
                     Stamp(c, nose, 0.035f, "bruise_fresh", 0.8f);
                     s.noseBleedUntil = Time.time + 70f; s.nextNoseDrip = Time.time;
                     s.daze = Mathf.Max(s.daze, 0.8f);
-                    Guard("face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Pain, 0, null));
+                    { if (On("face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Pain, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                     Log($"{WhoIs(s)}: NOSE BROKEN");
                 }
                 // ---- teeth
@@ -47,10 +47,10 @@ namespace RageEngine
                     s.teethLost += n;
                     Sfx.PlayAt("NRE_Teeth", mouth, 1f);
                     Stamp(c, mouth, 0.03f, "blood_drip", 0.85f);
-                    { var mt = Mouth(c); var nn = n; Guard("teeth50", () => TeethFx50(s, mt != null ? mt : part.transform, nn)); }
+                    { var mt = Mouth(c); var nn = n; { if (On("teeth50")) try { TeethFx50(s, mt != null ? mt : part.transform, nn); } catch (System.Exception __ge) { Fail42("teeth50", __ge); } } }
                     Vector3 outv = (ce.forward + Vector3.up * 0.3f).normalized;
                     SpawnGoreModels(mouth, outv + (p - mouth).normalized * -0.3f, "RE_Tooth", n, ToothMat(), 1.1f, c);
-                    Guard("spit", () => SpitBlood(s, 1));
+                    { if (On("spit")) try { SpitBlood(s, 1); } catch (System.Exception __ge) { Fail42("spit", __ge); } }
                     Sfx.Play("NRE_BoneCrunch", part.transform, 0.45f, 1.4f);
                     Log($"{WhoIs(s)}: {n} teeth knocked out ({s.teethLost} lost)");
                 }
@@ -65,7 +65,7 @@ namespace RageEngine
                 Stamp(c, p, 0.05f, "laceration_deep", 0.95f);
                 Sfx.Play("NRE_Squelch", part.transform, 0.8f);
                 StartClutch(s, part, p, null, false, true);
-                Guard("second", () => SecondHand(s));
+                { if (On("second")) try { SecondHand(s); } catch (System.Exception __ge) { Fail42("second", __ge); } }
                 Speak(s, "choke");
                 SetMelee(s, false, Time.time + 6f);
                 Log($"{WhoIs(s)}: THROAT CUT");
@@ -86,8 +86,8 @@ namespace RageEngine
                     float left = (s.throatCutUntil - now) / 12f;
                     s.nextSpurt = now + Mathf.Lerp(0.9f, 0.45f, left);                         // the heart slows down
                     Vector3 at = s.throatPart.transform.TransformPoint(s.throatLocal);
-                    Guard("spurt", () => RageEngineScript.Blood(s.throatPart.transform));
-                    if (Random.value < 0.5f) { var at2 = at; Guard("ground", () => GroundBlood(at2, "blood_ground_splat", Mathf.Lerp(0.15f, 0.3f, left), c)); }
+                    { if (On("spurt")) try { RageEngineScript.Blood(s.throatPart.transform); } catch (System.Exception __ge) { Fail42("spurt", __ge); } }
+                    if (Random.value < 0.5f) { var at2 = at; { if (On("ground")) try { GroundBlood(at2, "blood_ground_splat", Mathf.Lerp(0.15f, 0.3f, left), c); } catch (System.Exception __ge) { Fail42("ground", __ge); } } }
                     if (Random.value < 0.25f) Speak(s, "choke");
                     if (now > s.throatCutUntil - 8f && !c.isKilled && c.ragdoll.state == Ragdoll.State.Standing) Sink(s, now);
                 }
@@ -100,9 +100,9 @@ namespace RageEngine
                 if (s.gutPart != null && !c.isKilled)
                 {
                     Sfx.Play("NRE_Squelch", s.gutPart.transform, 0.9f);
-                    for (int i = 0; i < 3; i++) Guard("blood", () => RageEngineScript.Blood(s.gutPart.transform));
+                    for (int i = 0; i < 3; i++) { if (On("blood")) try { RageEngineScript.Blood(s.gutPart.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
                     var gp = s.gutPart.transform.position;
-                    Guard("ground", () => GroundBlood(gp, "blood_pool", 0.3f, c));
+                    { if (On("ground")) try { GroundBlood(gp, "blood_pool", 0.3f, c); } catch (System.Exception __ge) { Fail42("ground", __ge); } }
                     s.bleedRate += 0.3f * bleedingRate;
                     var chest = ChestPart(c);
                     if (chest != null && chest.physicBody != null) chest.physicBody.AddForce(Vector3.down * 3f - c.transform.forward * 1.5f, ForceMode.Impulse);   // doubles over
@@ -156,19 +156,19 @@ namespace RageEngine
             }
             Vector3 ep = e.transform.position;
             e.transform.localScale = Vector3.zero;                                              // the eye is gone
-            Guard("eye.hide", () => HideEye49(c, e, ep, c.ragdoll.headPart != null ? c.ragdoll.headPart.transform : null));
+            { if (On("eye.hide")) try { HideEye49(c, e, ep, c.ragdoll.headPart != null ? c.ragdoll.headPart.transform : null); } catch (System.Exception __ge) { Fail42("eye.hide", __ge); } }
             Stamp(c, ep, 0.03f, "stab", 0.95f);
             Stamp(c, ep - Vector3.up * 0.03f, 0.04f, "blood_drip", 0.9f);
             Sfx.Play("NRE_Squelch", c.ragdoll.headPart.transform, 1f, 1.15f);
-            Guard("blood", () => RageEngineScript.Blood(c.ragdoll.headPart.transform));
+            { if (On("blood")) try { RageEngineScript.Blood(c.ragdoll.headPart.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             Scream(s, true);
             s.bleedRate += 0.15f * bleedingRate;
             s.pain = Mathf.Min(1f, s.pain + 0.5f);
             s.defSkill *= 0.6f;                                                                  // can't see your hands coming on that side
             StartClutch(s, c.ragdoll.headPart, ep, null, false, false);
             s.blindEyes |= 1 << i;                                                               // 0.42: gone for good
-            Guard("vision", () => UpdateVision(s));
-            Guard("eye.hang", () => HangEye42(c.ragdoll.headPart.transform, ep, (ep - c.ragdoll.headPart.transform.position).normalized, s));
+            { if (On("vision")) try { UpdateVision(s); } catch (System.Exception __ge) { Fail42("vision", __ge); } }
+            { if (On("eye.hang")) try { HangEye42(c.ragdoll.headPart.transform, ep, (ep - c.ragdoll.headPart.transform.position).normalized, s); } catch (System.Exception __ge) { Fail42("eye.hang", __ge); } }
             if (AllBlind(s)) s.blind42 = true;
             Log($"{WhoIs(s)}: EYE GOUGED ({e.eyeTag})");
         }

@@ -42,7 +42,7 @@ namespace RageEngine
             var c = s.creature;
             var rag = c.ragdoll;
             if (rag == null) return;
-            if (s.spineBroken && !c.isKilled && rag.state == Ragdoll.State.Standing) { AllowFallAlways(s, 1.5f); Guard("fall", () => rag.SetState(Ragdoll.State.Destabilized)); }
+            if (s.spineBroken && !c.isKilled && rag.state == Ragdoll.State.Standing) { AllowFallAlways(s, 1.5f); { if (On("fall")) try { rag.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } }
             UpdatePosture(s);
 
             float max = MaxBalance(s);
@@ -63,7 +63,7 @@ namespace RageEngine
             if (!Mathf.Approximately(speed, s.lastSpeedMult))
             {
                 s.lastSpeedMult = speed;
-                Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Add(PostureHandler, speed));
+                { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Add(PostureHandler, speed); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
             }
 
             TickRecovery(s);
@@ -116,7 +116,7 @@ namespace RageEngine
             s.shakyUntil = Time.time + s.shakyDuration;
             s.balance = Mathf.Min(s.balance, 0.6f);
             SetCancelGetUp(s, false);
-            Guard("charge", () => OnGotUpAngry(s));
+            { if (On("charge")) try { OnGotUpAngry(s); } catch (System.Exception __ge) { Fail42("charge", __ge); } }
         }
 
         /// Hurt NPCs stay on the ground longer (and writhe / hold their wounds there); everyone recovers differently.
@@ -128,7 +128,7 @@ namespace RageEngine
             if (!hold && Time.time >= s.nextBlockCheck) { s.nextBlockCheck = Time.time + 0.5f; s.getUpBlocked = GetUpBlocked(s); if (s.getUpBlocked && debugLog) Log($"{WhoIs(s)} can't get up - something on top of him"); }
             hold |= s.getUpBlocked;
             SetCancelGetUp(s, hold);
-            if (hold && rag.standingUp) Guard("getup", () => rag.CancelGetUp());
+            if (hold && rag.standingUp) { if (On("getup")) try { rag.CancelGetUp(); } catch (System.Exception __ge) { Fail42("getup", __ge); } }
 
             // writhing on the ground
             if (hold && s.pain > 0.4f && Time.time >= s.nextWrithe)

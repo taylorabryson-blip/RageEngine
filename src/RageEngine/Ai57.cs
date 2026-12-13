@@ -31,7 +31,7 @@ namespace RageEngine
             s.pat57Tried = true;
             if (InWave57()) return;                                                   // wave fighters come straight at you
             BrainModulePatrol mp = null;
-            Guard("patrol57.module", () => mp = c.brain.instance?.GetModule<BrainModulePatrol>(false));
+            { if (On("patrol57.module")) try { mp = c.brain.instance?.GetModule<BrainModulePatrol>(false); } catch (System.Exception __ge) { Fail42("patrol57.module", __ge); } }
             if (mp == null) return;                                                   // his brain has no patrol
             if (mp.waypoints != null && mp.waypoints.Length > 0) return;              // the game already patrols him
             if (Random.value > 0.55f) return;                                         // he keeps his post
@@ -114,11 +114,11 @@ namespace RageEngine
         static void Room57(NpcState s)
         {
             var c = s.creature; if (c == null) return;
-            SpawnableArea a = null; Guard("room57.area", () => a = c.currentArea);
+            SpawnableArea a = null; { if (On("room57.area")) try { a = c.currentArea; } catch (System.Exception __ge) { Fail42("room57.area", __ge); } }
             if (a == null) return;
             bool want = fov54 == "real";
             if (want ? roomOrig57.ContainsKey(a) : !roomOrig57.ContainsKey(a)) return;
-            if (!sharedLooked57) { sharedLooked57 = true; Guard("room57.field", () => shared57 = typeof(SpawnableArea).GetField("_isSharedNPCAlert", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)); }
+            if (!sharedLooked57) { sharedLooked57 = true; { if (On("room57.field")) try { shared57 = typeof(SpawnableArea).GetField("_isSharedNPCAlert", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance); } catch (System.Exception __ge) { Fail42("room57.field", __ge); } } }
             if (shared57 == null) return;
             Guard("room57.set", () =>
             {

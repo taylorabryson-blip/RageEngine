@@ -196,11 +196,11 @@ namespace RageEngine
             if (Time.time >= s.toxReactAt57 && c.ragdoll.state == Ragdoll.State.Standing && !s.knockedOut)
             {
                 s.toxReactAt57 = Time.time + 3f;
-                Guard("tox.flinch", () => Flinch(s, point, 0.7f));
+                { if (On("tox.flinch")) try { Flinch(s, point, 0.7f); } catch (System.Exception __ge) { Fail42("tox.flinch", __ge); } }
                 s.lookAt = point; s.lookUntil = Time.time + 1.6f;
                 if (!s.clutching) StartClutch(s, part, point, null, false, false);
                 if (s.clutching) s.clutchUntil = Time.time + (t == Tox.Acid ? 3f : 1.6f);
-                Guard("tox.face", () => c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Pain, 0, null));
+                { if (On("tox.face")) try { c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Pain, 0, null); } catch (System.Exception __ge) { Fail42("tox.face", __ge); } }
                 if (t == Tox.Acid) Scream(s, false); else Speak(s, "pain");
             }
         }
@@ -212,7 +212,7 @@ namespace RageEngine
             switch (t)
             {
                 case Tox.Hemotoxin: s.bleedRate += 0.35f * dose * bleedingRate; break;
-                case Tox.Acid: Stamp(c, point, 0.05f, "burn"); Guard("acid2", () => c.Damage(4f * dose)); s.pain = 1f; break;
+                case Tox.Acid: Stamp(c, point, 0.05f, "burn"); { if (On("acid2")) try { c.Damage(4f * dose); } catch (System.Exception __ge) { Fail42("acid2", __ge); } } s.pain = 1f; break;
                 case Tox.Sedative: s.drunk = Mathf.Min(1.4f, s.drunk + 0.35f * dose); break;
                 case Tox.Neurotoxin: s.drunk = Mathf.Min(1.2f, s.drunk + 0.2f * dose); SetMelee(s, false, Time.time + 1.5f * dose); break;
                 case Tox.Paralytic: s.weakArmLUntil = s.weakArmRUntil = Mathf.Max(s.weakArmLUntil, Time.time + 6f * dose); break;
@@ -244,8 +244,8 @@ namespace RageEngine
                     {
                         // purple spreading out from the wound, and the lips/face going blue-purple
                         float r = Mathf.Min(0.12f, 0.03f + t * 0.006f);
-                        Guard("tox.paint", () => SkinPaint.Paint(c, wound + Random.insideUnitSphere * r, r, new Color(0.38f, 0.12f, 0.6f, 0.45f), GoreTex.Pick("bruise_deep") ?? TexGen.Bruise(), false, Random.Range(0f, 360f)));
-                        if (t > 4f && c.jaw != null) Guard("tox.lips", () => SkinPaint.Paint(c, c.jaw.position, 0.04f, new Color(0.35f, 0.15f, 0.55f, 0.5f), TexGen.Bruise()));
+                        { if (On("tox.paint")) try { SkinPaint.Paint(c, wound + Random.insideUnitSphere * r, r, new Color(0.38f, 0.12f, 0.6f, 0.45f), GoreTex.Pick("bruise_deep") ?? TexGen.Bruise(), false, Random.Range(0f, 360f)); } catch (System.Exception __ge) { Fail42("tox.paint", __ge); } }
+                        if (t > 4f && c.jaw != null) { if (On("tox.lips")) try { SkinPaint.Paint(c, c.jaw.position, 0.04f, new Color(0.35f, 0.15f, 0.55f, 0.5f), TexGen.Bruise()); } catch (System.Exception __ge) { Fail42("tox.lips", __ge); } }
                     }
                     if (t > 4f && s.toxStage < 1)
                     {
@@ -263,7 +263,7 @@ namespace RageEngine
                     }
                     if (t > 12f && s.toxStage < 2) { s.toxStage = 2; s.cantStand = true; Sink(s, now); Log($"{WhoIs(s)} collapses, convulsing"); }
                     if (s.toxStage == 2) Convulse(s, 0.6f);
-                    if (t > 26f && s.toxStage < 3) { s.toxStage = 3; if (toxinsKill) { s.finalKill = true; s.noGasp = false; Guard("kill", () => c.Kill()); Log($"{WhoIs(s)} suffocates - neurotoxin"); } }
+                    if (t > 26f && s.toxStage < 3) { s.toxStage = 3; if (toxinsKill) { s.finalKill = true; s.noGasp = false; { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } Log($"{WhoIs(s)} suffocates - neurotoxin"); } }
                     if (!toxinsKill && t > 45f) EndToxin(s, "the neurotoxin wears off");
                     break;
 
@@ -274,7 +274,7 @@ namespace RageEngine
                     if (t > 10f && s.toxStage < 3) { s.toxStage = 3; s.buckleLegs |= LegParts; s.buckleUntil = float.MaxValue; }
                     if (t > 13f && s.toxStage < 4) { s.toxStage = 4; s.cantStand = true; Sink(s, now); Log($"{WhoIs(s)}: FULLY PARALYSED - awake, can't move"); }
                     if (s.toxStage >= 4 && fx && Random.value < 0.08f) Speak(s, "muffled");
-                    if (t > 40f && s.toxStage < 5) { s.toxStage = 5; if (toxinsKill) { s.finalKill = true; Guard("kill", () => c.Kill()); Log($"{WhoIs(s)}: breathing stops - paralytic"); } }
+                    if (t > 40f && s.toxStage < 5) { s.toxStage = 5; if (toxinsKill) { s.finalKill = true; { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } Log($"{WhoIs(s)}: breathing stops - paralytic"); } }
                     break;
 
                 case Tox.Hemotoxin:
@@ -301,8 +301,8 @@ namespace RageEngine
                         s.toxStage = 1;
                         s.knockedOut = true; s.koWakeAt = now + 35f; s.koLimbs = s.limpParts;
                         s.eyesShutUntil = float.MaxValue;
-                        Guard("brain", () => c.brain.Stop());
-                        AllowFallAlways(s, 3f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+                        { if (On("brain")) try { c.brain.Stop(); } catch (System.Exception __ge) { Fail42("brain", __ge); } }
+                        AllowFallAlways(s, 3f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
                         Log($"{WhoIs(s)} falls ASLEEP - sedative");
                     }
                     if (s.toxStage >= 1 && !s.knockedOut) EndToxin(s, "wakes from the sedative");
@@ -320,7 +320,7 @@ namespace RageEngine
                         float dmg = 2.2f * s.toxDose;                                               // 0.57: every half second
                         if (Random.value < 0.3f) Convulse(s, 0.25f);                                // writhing from the burn
                         if (!toxinsKill) dmg = Mathf.Min(dmg, Mathf.Floor(c.currentHealth - 1f));
-                        if (dmg >= 1f) Guard("acid", () => c.Damage(dmg));
+                        if (dmg >= 1f) { if (On("acid")) try { c.Damage(dmg); } catch (System.Exception __ge) { Fail42("acid", __ge); } }
                     }
                     if (t > 22f) EndToxin(s, "the acid has burned out");
                     break;
@@ -333,7 +333,7 @@ namespace RageEngine
                         Scream(s, true);
                         Log($"{WhoIs(s)} goes BERSERK");
                     }
-                    if (s.toxStage == 1) { s.pain = 0f; if (fx && head != null) Guard("flush", () => SkinPaint.Paint(c, head.transform.position, 0.06f, new Color(0.8f, 0.1f, 0.1f, 0.2f), TexGen.Bruise())); }
+                    if (s.toxStage == 1) { s.pain = 0f; if (fx && head != null) { if (On("flush")) try { SkinPaint.Paint(c, head.transform.position, 0.06f, new Color(0.8f, 0.1f, 0.1f, 0.2f), TexGen.Bruise()); } catch (System.Exception __ge) { Fail42("flush", __ge); } } }
                     if (t > 30f && s.toxStage < 2)
                     {
                         s.toxStage = 2; s.drunk = 1.2f; s.fatigue = 1f;
@@ -347,9 +347,9 @@ namespace RageEngine
                     if (s.toxStage < 1)
                     {
                         s.toxStage = 1; s.fleeing = true; s.rnasDirty = true;
-                        foreach (var sd in new[] { Side.Left, Side.Right }) { var h = Hand(c, sd); if (h != null && h.grabbedHandle != null) Guard("drop", () => h.UnGrab(false)); }
+                        foreach (var sd in new[] { Side.Left, Side.Right }) { var h = Hand(c, sd); if (h != null && h.grabbedHandle != null) { if (On("drop")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } }
                         Scream(s, true);
-                        Guard("face", () => c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Fear, 0, null));
+                        { if (On("face")) try { c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Fear, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                         Log($"{WhoIs(s)} is TERRIFIED - drops everything and runs");
                     }
                     SetMelee(s, false, now + 0.5f);
@@ -365,7 +365,7 @@ namespace RageEngine
             Log($"{WhoIs(s)} {why}");
             s.tox = -1;
             var c = s.creature;
-            Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(ToxHandler));
+            { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(ToxHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
         }
 
         static void Convulse(NpcState s, float k)

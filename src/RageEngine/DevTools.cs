@@ -13,7 +13,7 @@ namespace RageEngine
 
         public static ModOptionString[] runButton = { new ModOptionString("Run", null, "run") };
 
-        public static void RegenerateButton(string _) => Guard("dev", () => instance?.Regenerate());
+        public static void RegenerateButton(string _) { if (On("dev")) try { instance?.Regenerate(); } catch (System.Exception __ge) { Fail42("dev", __ge); } }
 
         public static void LogConditionsButton(string _) => Guard("dev", () =>
         {

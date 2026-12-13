@@ -152,7 +152,7 @@ namespace RageEngine
                 if (block != (k == 0 ? s.gripBlockL : s.gripBlockR))
                 {
                     if (k == 0) s.gripBlockL = block; else s.gripBlockR = block;
-                    Guard("blockgrab", () => hand.SetBlockGrab(block, true));       // also stops the game's AI from picking things up with it
+                    { if (On("blockgrab")) try { hand.SetBlockGrab(block, true); } catch (System.Exception __ge) { Fail42("blockgrab", __ge); } }       // also stops the game's AI from picking things up with it
                 }
                 bool holding = hand.grabbedHandle != null && !(hand.grabbedHandle is HandleRagdoll)
                                && !(hand.grabbedHandle.item != null && phantoms.Contains(hand.grabbedHandle.item));
@@ -162,7 +162,7 @@ namespace RageEngine
                     if (ruined)
                     {
                         Log($"{c.name}: {side} hand can't close any more (grip {grip * 100f:0}%) - drops {hand.grabbedHandle.item?.data?.id}");
-                        Guard("drop", () => hand.UnGrab(false));
+                        { if (On("drop")) try { hand.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
                         fat = 0f; continue;
                     }
                     float weak = 1f - Mathf.Min(grip, arm);
@@ -173,7 +173,7 @@ namespace RageEngine
                         if (fat >= 1f)
                         {
                             Log($"{c.name}: {side} {(grip < arm ? "grip" : "arm")} gave out ({Mathf.Min(grip, arm) * 100f:0}%) - drops {hand.grabbedHandle.item?.data?.id}");
-                            Guard("drop", () => hand.UnGrab(false));
+                            { if (On("drop")) try { hand.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
                             fat = 0.3f;
                             if (k == 0) s.weakArmLUntil = Mathf.Max(s.weakArmLUntil, now + 3f); else s.weakArmRUntil = Mathf.Max(s.weakArmRUntil, now + 3f);
                         }
@@ -228,7 +228,7 @@ namespace RageEngine
                 var h = Hand(c, side);
                 if (h == null || h.grabbedHandle == null || h.grabbedHandle is HandleRagdoll) continue;
                 var h2 = h;
-                Guard("drop", () => h2.UnGrab(false));
+                { if (On("drop")) try { h2.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
                 dropped = true;
             }
             SetMelee(s, false, s.agonyUntil);
@@ -242,7 +242,7 @@ namespace RageEngine
             for (int i = 0; i < s.muscles.Length; i++) s.muscles[i] = 0f;
             s.holdFatigueL = s.holdFatigueR = 0f; s.agonyUntil = 0f; s.musclesDirty = false;
             if (c == null) return;
-            Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(MuscleHandler));
+            { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(MuscleHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
             if (s.gripBlockL || s.gripBlockR)
                 Guard("blockgrab", () =>
                 {

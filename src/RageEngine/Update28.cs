@@ -47,7 +47,7 @@ namespace RageEngine
                 extra = Mathf.Min(extra / Tough33(s), c.maxHealth * 0.06f);              // 0.35: one punch is never a quarter of his life
                 // leave the killing blow to the rules below so it reads as a knockout / finisher, not a silent HP drain
                 float room = c.currentHealth - 1f;
-                if (room > 0f) Guard("punchdmg", () => c.Damage(Mathf.Min(extra, room)));
+                if (room > 0f) { if (On("punchdmg")) try { c.Damage(Mathf.Min(extra, room)); } catch (System.Exception __ge) { Fail42("punchdmg", __ge); } }
                 if (speed > 5f && Time.time >= s.nextShrugLog) { s.nextShrugLog = Time.time + 1f; Log($"{WhoIs(s)}: your punch {speed:0.0} m/s -> +{extra:0} damage (HP {c.currentHealth:0}/{c.maxHealth:0})"); }
             }
             severity *= 1f + 0.05f * Mathf.Clamp(speed - 6f, 0f, 4f);
@@ -56,7 +56,7 @@ namespace RageEngine
             if (!tank && head && speed >= 9f && !c.isKilled && !s.knockedOut)
             {
                 float hp = HpFrac(c);
-                if (hp <= 0.08f) { s.finalKill = true; Log($"{WhoIs(s)}: haymaker ({speed:0.0} m/s) - lights out for good"); Guard("kill", () => c.Kill()); }
+                if (hp <= 0.08f) { s.finalKill = true; Log($"{WhoIs(s)}: haymaker ({speed:0.0} m/s) - lights out for good"); { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } }
                 else if (hp <= 0.15f && Random.value < 0.4f / Tough33(s)) { AllowFall(s, 3f); Knockout(s, hit.impactVelocity, true); }
             }
             return severity;
@@ -91,7 +91,7 @@ namespace RageEngine
                         Stamp(c, p, 0.05f, "hematoma", 0.9f);
                         Log($"{WhoIs(s)}: blow to the back of the head - dead ({s.occiput:0.0})");
                         RageMoment("back of the head");
-                        Guard("kill", () => c.Kill());
+                        { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                         return;
                     }
                     if (s.occiput >= 1.6f && !s.knockedOut && Random.value < 0.5f) { AllowFall(s, 3f); Knockout(s, hit.impactVelocity, true); }
@@ -161,10 +161,10 @@ namespace RageEngine
                 if (mouth != null)
                 {
                     bool first = s.nextVomitSpurt - now > 0f && s.vomitUntil - now > 1.9f;
-                    Guard("vomit.lean", () => VomitLean44(s, now));
+                    { if (On("vomit.lean")) try { VomitLean44(s, now); } catch (System.Exception __ge) { Fail42("vomit.lean", __ge); } }
                     Vector3 fw = c.centerEyes != null ? c.centerEyes.forward : c.transform.forward;
                     Vector3 vdir = (Vector3.ProjectOnPlane(fw, Vector3.up).normalized * 0.6f + Vector3.down).normalized;     // down toward the floor
-                    Guard("vomit", () => Spurt41(mouth.position, vdir, c, first));
+                    { if (On("vomit")) try { Spurt41(mouth.position, vdir, c, first); } catch (System.Exception __ge) { Fail42("vomit", __ge); } }
                     if (first) Sfx.Play("NRE_Vomit", mouth, 1f, FemaleLift56(c));
                 }
             }
@@ -181,9 +181,9 @@ namespace RageEngine
                     var mouth = Mouth(c); if (mouth != null) Sfx.Play("NRE_DeathGasp", mouth, 0.6f, FemaleLift56(c));
                     var chest = ChestPart(c);
                     if (chest != null && chest.physicBody != null) chest.physicBody.AddForce(Vector3.up * 0.9f + Random.insideUnitSphere * 0.3f, ForceMode.VelocityChange);
-                    if (!Tank(s)) Guard("choke.dmg", () => c.Damage(Mathf.Max(2f, c.maxHealth * 0.035f)));
+                    if (!Tank(s)) { if (On("choke.dmg")) try { c.Damage(Mathf.Max(2f, c.maxHealth * 0.035f)); } catch (System.Exception __ge) { Fail42("choke.dmg", __ge); } }
                 }
-                if (now - s.chokeBloodSince > 22f && !Tank(s)) { s.finalKill = true; Log($"{WhoIs(s)}: choked on his blood"); Guard("kill", () => c.Kill()); return; }
+                if (now - s.chokeBloodSince > 22f && !Tank(s)) { s.finalKill = true; Log($"{WhoIs(s)}: choked on his blood"); { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } return; }
             }
             else s.chokeBloodSince = 0f;
             // ---- punch-drunk and in agony: down he goes, convulsing
@@ -191,7 +191,7 @@ namespace RageEngine
             {
                 s.convulseUntil = now + Random.Range(4f, 7f); s.nextConvulse = now + 25f;
                 AllowFall(s, 8f);
-                if (c.ragdoll.state == Ragdoll.State.Standing) Guard("convulse.fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+                if (c.ragdoll.state == Ragdoll.State.Standing) { if (On("convulse.fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("convulse.fall", __ge); } }
                 Guard("convulse.drop", () => { foreach (Side sd in new[] { Side.Left, Side.Right }) { var h = Hand(c, sd); if (h != null && h.grabbedHandle != null) h.UnGrab(false); } });
                 Scream(s, true);
                 Log($"{WhoIs(s)}: dazed and in agony - collapses, convulsing");
@@ -219,7 +219,7 @@ namespace RageEngine
                 bool beaten = s.beatHits42 >= 1 && now - s.beatAt42 < 10f;
                 bool waiting = now - s.unarmedSince > 4f;
                 if (d2 < 5f * 5f && (beaten || waiting) && now - s.unarmedSince > 0.8f)
-                { s.nextKnife49 = now + 3f; Guard("knife", () => PullKnife(s)); }
+                { s.nextKnife49 = now + 3f; { if (On("knife")) try { PullKnife(s); } catch (System.Exception __ge) { Fail42("knife", __ge); } } }
             }
             if (s.knifeOut && !HasRealWeapon42(s)) { s.knifeOut = false; s.hasKnife = Random.value < 0.35f; s.nextKnife49 = now + 8f; }   // lost it - maybe a spare
         }
@@ -269,14 +269,14 @@ namespace RageEngine
             {
                 s.knifePending = false;
                 if (item == null) return;
-                if (s.creature != c || c.isKilled || hand.grabbedHandle != null) { Guard("despawn", () => item.Despawn()); return; }
+                if (s.creature != c || c.isKilled || hand.grabbedHandle != null) { { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } } return; }
                 var handle = side == Side.Right && item.mainHandleRight != null ? item.mainHandleRight
                            : side == Side.Left && item.mainHandleLeft != null ? item.mainHandleLeft
                            : item.handles != null && item.handles.Count > 0 ? item.handles[0] : null;
-                if (handle == null) { Guard("despawn", () => item.Despawn()); return; }
+                if (handle == null) { { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } } return; }
                 bool ok = false;
                 Guard("grab", () => { hand.Grab(handle, true); ok = hand.grabbedHandle != null; });
-                if (!ok) { Guard("despawn", () => item.Despawn()); return; }
+                if (!ok) { { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } } return; }
                 s.knifeOut = true; s.unarmedSince = 0f;
                 Sfx.Play("NRE_Swoosh", hand.transform, 0.6f, 1.3f);
                 Speak(s, "attackmelee");
@@ -307,14 +307,14 @@ namespace RageEngine
                 if (now < p.at || !TryGet(p.c, out var s)) continue;
                 pendingBuilds.RemoveAt(i);
                 s.hpOverride = p.hp; s.healthApplied = false; s.healthCheckAt = 0f;
-                Guard("mixed.size", () => p.c.SetHeight(p.c.GetHeight() * p.size));
+                { if (On("mixed.size")) try { p.c.SetHeight(p.c.GetHeight() * p.size); } catch (System.Exception __ge) { Fail42("mixed.size", __ge); } }
                 Debug.Log($"[RageEngine] mixed wave: {p.c.name} -> {p.hp:0} HP, size x{p.size:0.00}");
             }
         }
 
         public static ModOptionString[] mixedSizes = { new ModOptionString("5", null, "5"), new ModOptionString("3", null, "3"), new ModOptionString("8", null, "8") };
         public static string mixedSize = "5";
-        public static void MixedWaveButton(string _) => Guard("mixedwave", () => instance?.SpawnMixedWave());
+        public static void MixedWaveButton(string _) { if (On("mixedwave")) try { instance?.SpawnMixedWave(); } catch (System.Exception __ge) { Fail42("mixedwave", __ge); } }
 
         void SpawnMixedWave()
         {

@@ -60,10 +60,10 @@ namespace RageEngine
         public static string labColor = "Auto (blend)";
         public static float labStrength = 1f;
         public static float labDuration = 1f;
-        public static void LabSave(string _) => Guard("lab", () => SaveSlot(Slot()));
-        public static void LabDuplicate(string _) => Guard("lab", () => DuplicateSlot(Slot()));
+        public static void LabSave(string _) { if (On("lab")) try { SaveSlot(Slot()); } catch (System.Exception __ge) { Fail42("lab", __ge); } }
+        public static void LabDuplicate(string _) { if (On("lab")) try { DuplicateSlot(Slot()); } catch (System.Exception __ge) { Fail42("lab", __ge); } }
         public static void LabDelete(string _) => Guard("lab", () => { recipes[Slot()] = null; SaveRecipes(); Log($"lab: slot {Slot() + 1} deleted"); RefreshCustomDevices(); });
-        public static void LabLoad(string _) => Guard("lab", () => LoadSlot(Slot()));
+        public static void LabLoad(string _) { if (On("lab")) try { LoadSlot(Slot()); } catch (System.Exception __ge) { Fail42("lab", __ge); } }
 
         static int Slot() { int.TryParse(labSlot, out int n); return Mathf.Clamp(n - 1, 0, LabSlots - 1); }
 
@@ -201,18 +201,18 @@ namespace RageEngine
             new Reaction { name = "Bloodrage", needs = new[] { iOverload, tBerserk }, seconds = 20f, text = "Last Stand at once: no pain, charging, for 20 s",
                 onStart = (e, s) => { s.bioLastStandUntil = Time.time + 20f; s.rushUntil = Time.time + 3f; Scream(s, true); RageMoment("Bloodrage"); } },
             new Reaction { name = "Night Terror", needs = new[] { iHalluc, tTerror }, seconds = 25f, text = "drops everything and runs from what he sees",
-                onStart = (e, s) => { foreach (var sd in new[] { Side.Left, Side.Right }) { var h = Hand(s.creature, sd); if (h != null && h.grabbedHandle != null) { var hh = h; Guard("drop", () => hh.UnGrab(false)); } } Scream(s, true); },
+                onStart = (e, s) => { foreach (var sd in new[] { Side.Left, Side.Right }) { var h = Hand(s.creature, sd); if (h != null && h.grabbedHandle != null) { var hh = h; { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } } } Scream(s, true); },
                 onTick = (e, s, now) => { if (Random.value < 0.08f) Scream(s, false); SetMelee(s, false, now + 0.5f); } },
             new Reaction { name = "Iron Statue", needs = new[] { iColossus, iMotor }, seconds = 20f, text = "frozen on his feet, takes almost no damage",
                 onStart = (e, s) => { s.creature.damageMultipliers[LabDmgHandler] = 0.15f; },
                 onTick = (e, s, now) => { SetMelee(s, false, now + 0.5f); s.balance = 0f; },
                 onEnd = (e, s) => { s.creature.damageMultipliers.Remove(LabDmgHandler); } },
             new Reaction { name = "Green Rot", needs = new[] { iVerdant, tAcid }, seconds = 30f, text = "burns spread fast and keep eating",
-                onTick = (e, s, now) => { if (Random.value < 0.06f && s.creature.ragdoll != null) { var parts = s.creature.ragdoll.parts; var p = parts[Random.Range(0, parts.Count)]; if (p != null) Stamp(s.creature, p.transform.position, 0.05f, "burn"); Guard("dmg", () => s.creature.Damage(2f)); } } },
+                onTick = (e, s, now) => { if (Random.value < 0.06f && s.creature.ragdoll != null) { var parts = s.creature.ragdoll.parts; var p = parts[Random.Range(0, parts.Count)]; if (p != null) Stamp(s.creature, p.transform.position, 0.05f, "burn"); { if (On("dmg")) try { s.creature.Damage(2f); } catch (System.Exception __ge) { Fail42("dmg", __ge); } } } } },
             new Reaction { name = "Dead Sleep", needs = new[] { iCryo, tPara }, seconds = 30f, text = "drops asleep at once, deep",
                 onStart = (e, s) => { e.Sleep(s, 30f); } },
             new Reaction { name = "Ashes to Fire", needs = new[] { iPhoenix, tHemo }, seconds = 600f, text = "bleeds hard - but his rebirth heals him completely",
-                onTick = (e, s, now) => { var c = s.creature; if (c.maxHealth > 0f && c.currentHealth / c.maxHealth < 0.1f && !s.labRebirthUsed) { s.labRebirthUsed = true; Guard("heal", () => c.Heal(c.maxHealth)); s.bleedRate = 0f; Scream(s, true); RageMoment("Ashes to Fire"); } } },
+                onTick = (e, s, now) => { var c = s.creature; if (c.maxHealth > 0f && c.currentHealth / c.maxHealth < 0.1f && !s.labRebirthUsed) { s.labRebirthUsed = true; { if (On("heal")) try { c.Heal(c.maxHealth); } catch (System.Exception __ge) { Fail42("heal", __ge); } } s.bleedRate = 0f; Scream(s, true); RageMoment("Ashes to Fire"); } } },
             new Reaction { name = "Hive Fever", needs = new[] { iOvermind, iNeuro }, seconds = 30f, text = "his allies go punch-drunk instead of sharp",
                 onTick = (e, s, now) => { if (Random.value < 0.1f) foreach (var o in e.pool) if (o != s && o.active && o.creature != null && !o.creature.isKilled && (o.creature.transform.position - s.creature.transform.position).sqrMagnitude < 64f) o.drunk = Mathf.Max(o.drunk, 0.7f); } },
             new Reaction { name = "Ghost Rush", needs = new[] { iPhantom, iSurge }, seconds = 25f, text = "blindingly fast, then a hard crash",
@@ -284,7 +284,7 @@ namespace RageEngine
                 s.labRx.RemoveAll(a => a.rx == x);                                                   // no duplicate registration
                 s.labRx.Add(new ActiveRx { rx = x, until = Time.time + rx.seconds * r.duration });
                 var rx2 = rx;
-                Guard("lab.rx", () => rx2.onStart?.Invoke(this, s));
+                { if (On("lab.rx")) try { rx2.onStart?.Invoke(this, s); } catch (System.Exception __ge) { Fail42("lab.rx", __ge); } }
                 Log($"{WhoIs(s)}: REACTION {rx.name} - {rx.text}");
             }
             s.labSerum = r.name; s.labUntil = Time.time + 75f * r.duration; s.labColor = r.color;
@@ -303,20 +303,20 @@ namespace RageEngine
                 if (now >= a.until || s.creature.isKilled)
                 {
                     s.labRx.RemoveAt(i);
-                    Guard("lab.end", () => rx.onEnd?.Invoke(this, s));
+                    { if (On("lab.end")) try { rx.onEnd?.Invoke(this, s); } catch (System.Exception __ge) { Fail42("lab.end", __ge); } }
                     Log($"{WhoIs(s)}: reaction {rx.name} wears off");
                     continue;
                 }
-                Guard("lab.tick", () => rx.onTick?.Invoke(this, s, now));
+                { if (On("lab.tick")) try { rx.onTick?.Invoke(this, s, now); } catch (System.Exception __ge) { Fail42("lab.tick", __ge); } }
             }
         }
 
         /// Body recycled: end every reaction cleanly (multipliers off).
         void ClearLab(NpcState s)
         {
-            foreach (var a in s.labRx) { var rx = Reactions[a.rx]; Guard("lab.end", () => rx.onEnd?.Invoke(this, s)); }
+            foreach (var a in s.labRx) { var rx = Reactions[a.rx]; { if (On("lab.end")) try { rx.onEnd?.Invoke(this, s); } catch (System.Exception __ge) { Fail42("lab.end", __ge); } } }
             s.labRx.Clear(); s.labSerum = ""; s.labUntil = 0f; s.labRebirthUsed = false;
-            if (s.creature != null) Guard("lab.dmg", () => s.creature.damageMultipliers.Remove(LabDmgHandler));
+            if (s.creature != null) { if (On("lab.dmg")) try { s.creature.damageMultipliers.Remove(LabDmgHandler); } catch (System.Exception __ge) { Fail42("lab.dmg", __ge); } }
         }
 
         static void LabResearch(NpcState s, Recipe r, Resolution res, float dose)

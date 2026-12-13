@@ -153,7 +153,7 @@ namespace RageEngine
                     s.lookAt = head.transform.position + toYou; s.lookUntil = now + 2f;
                     if (calm)
                     {
-                        Guard("face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Angry, 0, null));
+                        { if (On("face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Angry, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                         SayLike51(s, "bump|watch|hey|move|insult|annoy", s.bumps51 >= 2 ? "taunt" : null);
                         if (s.bumps51 >= 2 && !s.ally) { Gesture43(s, 5, 1.2f); AddTag(s, Tag.Anger, 6f, 0.6f); }
                         Log($"{WhoIs(s)}: bumped ({s.bumps51})");
@@ -261,7 +261,7 @@ namespace RageEngine
             Log($"{WhoIs(s)}: morale {s.morale51:0.00} ({why})");
             if (s.morale51 > 0f || s.ally) return;
             s.morale51 = 0.6f;
-            if (Random.value < 0.5f || !HasRealWeapon42(s)) { Guard("surrender", () => EnterSurrender(s)); Log($"{WhoIs(s)}: GIVES UP ({why})"); }
+            if (Random.value < 0.5f || !HasRealWeapon42(s)) { { if (On("surrender")) try { EnterSurrender(s); } catch (System.Exception __ge) { Fail42("surrender", __ge); } } Log($"{WhoIs(s)}: GIVES UP ({why})"); }
             else { Panic(s, Random.Range(5f, 10f)); FearVoice49(s, true); Log($"{WhoIs(s)}: RUNS ({why})"); }
         }
 
@@ -289,8 +289,8 @@ namespace RageEngine
                 bool use = false, alt = false;
                 if (it != null && it.data != null && it.data.id == "RE_NPCSpawner")
                 {
-                    if (!dressed51.Contains(it)) Guard("spawner.dress", () => DressSpawner51(it));
-                    Guard("spawner.look", () => TickSpawnerLook51(it));
+                    if (!dressed51.Contains(it)) { if (On("spawner.dress")) try { DressSpawner51(it); } catch (System.Exception __ge) { Fail42("spawner.dress", __ge); } }
+                    { if (On("spawner.look")) try { TickSpawnerLook51(it); } catch (System.Exception __ge) { Fail42("spawner.look", __ge); } }
                     try { var ch = h.playerHand.controlHand; use = ch.usePressed; alt = ch.alternateUsePressed; } catch { }
                     if (alt && !altWas51[k])
                     {
@@ -298,7 +298,7 @@ namespace RageEngine
                         Notify($"NPC Spawner: {spawnModes51[spawnMode51]}");
                         Haptics.Pulse(h.side, 0.4f, 1);
                     }
-                    if (use && !useWas51[k] && Time.time >= nextSpawn51) { nextSpawn51 = Time.time + 0.6f; var it2 = it; var h2 = h; Guard("spawner.spawn", () => Spawn51(it2, h2)); }
+                    if (use && !useWas51[k] && Time.time >= nextSpawn51) { nextSpawn51 = Time.time + 0.6f; var it2 = it; var h2 = h; { if (On("spawner.spawn")) try { Spawn51(it2, h2); } catch (System.Exception __ge) { Fail42("spawner.spawn", __ge); } } }
                 }
                 useWas51[k] = use; altWas51[k] = alt;
             }
@@ -427,12 +427,12 @@ namespace RageEngine
         // ================================================================== per NPC / per frame
         void Tick51(NpcState s, float now)
         {
-            Guard("life51", () => Life51(s, now));
+            { if (On("life51")) try { Life51(s, now); } catch (System.Exception __ge) { Fail42("life51", __ge); } }
         }
 
         void Frame51()
         {
-            Guard("spawner51", TickSpawner51);
+            { if (On("spawner51")) try { TickSpawner51(); } catch (System.Exception __ge) { Fail42("spawner51", __ge); } }
             if (disarm51.Count > 0) TickDisarm51();
         }
     }

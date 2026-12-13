@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.76";
+        public const string Version = "0.77";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -195,9 +195,9 @@ namespace RageEngine
             instance = this;
             try { modFolder = modData.fullPath; } catch { }
             myModData = modData;
-            Guard("sounds", () => Sfx.LoadAll(modFolder));
-            Guard("textures", () => TexGen.LoadFiles(modFolder));
-            Guard("models", () => BoneModels.Load(modFolder));
+            { if (On("sounds")) try { Sfx.LoadAll(modFolder); } catch (System.Exception __ge) { Fail42("sounds", __ge); } }
+            { if (On("textures")) try { TexGen.LoadFiles(modFolder); } catch (System.Exception __ge) { Fail42("textures", __ge); } }
+            { if (On("models")) try { BoneModels.Load(modFolder); } catch (System.Exception __ge) { Fail42("models", __ge); } }
         }
 
         public override void ScriptEnable()
@@ -205,41 +205,41 @@ namespace RageEngine
             base.ScriptEnable();
             instance = this;
             for (int i = 0; i < MaxTracked; i++) pool[i] = new NpcState();
-            Guard("events.kill", () => EventManager.onCreatureKill += OnCreatureKill);
-            Guard("events.slice", () => EventManager.onRagdollSliced += OnRagdollSliced);
-            Guard("events.unload", () => EventManager.onLevelUnload += OnLevelUnload);
-            Guard("events.spawn54", () => EventManager.onCreatureSpawn += OnSpawn54);
-            Guard("events.despawn54", () => EventManager.onCreatureDespawn += OnDespawn54);
-            Guard("events.parry54", () => EventManager.onCreatureAttackParry += OnParry54);
-            Guard("events.broken54", () => EventManager.OnItemBrokenStart += OnBroken54);
-            Guard("audit54", StartupAudit54);
-            Guard("dupes56", CheckDuplicates56);
-            Guard("loot55", InjectLoot55);
+            { if (On("events.kill")) try { EventManager.onCreatureKill += OnCreatureKill; } catch (System.Exception __ge) { Fail42("events.kill", __ge); } }
+            { if (On("events.slice")) try { EventManager.onRagdollSliced += OnRagdollSliced; } catch (System.Exception __ge) { Fail42("events.slice", __ge); } }
+            { if (On("events.unload")) try { EventManager.onLevelUnload += OnLevelUnload; } catch (System.Exception __ge) { Fail42("events.unload", __ge); } }
+            { if (On("events.spawn54")) try { EventManager.onCreatureSpawn += OnSpawn54; } catch (System.Exception __ge) { Fail42("events.spawn54", __ge); } }
+            { if (On("events.despawn54")) try { EventManager.onCreatureDespawn += OnDespawn54; } catch (System.Exception __ge) { Fail42("events.despawn54", __ge); } }
+            { if (On("events.parry54")) try { EventManager.onCreatureAttackParry += OnParry54; } catch (System.Exception __ge) { Fail42("events.parry54", __ge); } }
+            { if (On("events.broken54")) try { EventManager.OnItemBrokenStart += OnBroken54; } catch (System.Exception __ge) { Fail42("events.broken54", __ge); } }
+            { if (On("audit54")) try { StartupAudit54(); } catch (System.Exception __ge) { Fail42("audit54", __ge); } }
+            { if (On("dupes56")) try { CheckDuplicates56(); } catch (System.Exception __ge) { Fail42("dupes56", __ge); } }
+            { if (On("loot55")) try { InjectLoot55(); } catch (System.Exception __ge) { Fail42("loot55", __ge); } }
             Debug.Log("[RageEngine] Rage Engine " + Version + " enabled (grounded=" + groundedReactions + ", deaths by other mod=" + DeathsHandledElsewhere + ")");
         }
 
         public override void ScriptDisable()
         {
-            Guard("events.kill", () => EventManager.onCreatureKill -= OnCreatureKill);
-            Guard("events.slice", () => EventManager.onRagdollSliced -= OnRagdollSliced);
-            Guard("events.unload", () => EventManager.onLevelUnload -= OnLevelUnload);
-            Guard("events.spawn54", () => EventManager.onCreatureSpawn -= OnSpawn54);
-            Guard("events.despawn54", () => EventManager.onCreatureDespawn -= OnDespawn54);
-            Guard("events.parry54", () => EventManager.onCreatureAttackParry -= OnParry54);
-            Guard("events.broken54", () => EventManager.OnItemBrokenStart -= OnBroken54);
+            { if (On("events.kill")) try { EventManager.onCreatureKill -= OnCreatureKill; } catch (System.Exception __ge) { Fail42("events.kill", __ge); } }
+            { if (On("events.slice")) try { EventManager.onRagdollSliced -= OnRagdollSliced; } catch (System.Exception __ge) { Fail42("events.slice", __ge); } }
+            { if (On("events.unload")) try { EventManager.onLevelUnload -= OnLevelUnload; } catch (System.Exception __ge) { Fail42("events.unload", __ge); } }
+            { if (On("events.spawn54")) try { EventManager.onCreatureSpawn -= OnSpawn54; } catch (System.Exception __ge) { Fail42("events.spawn54", __ge); } }
+            { if (On("events.despawn54")) try { EventManager.onCreatureDespawn -= OnDespawn54; } catch (System.Exception __ge) { Fail42("events.despawn54", __ge); } }
+            { if (On("events.parry54")) try { EventManager.onCreatureAttackParry -= OnParry54; } catch (System.Exception __ge) { Fail42("events.parry54", __ge); } }
+            { if (On("events.broken54")) try { EventManager.OnItemBrokenStart -= OnBroken54; } catch (System.Exception __ge) { Fail42("events.broken54", __ge); } }
             ReleaseAll();
-            Guard("steal", RestoreStealFlags);
+            { if (On("steal")) try { RestoreStealFlags(); } catch (System.Exception __ge) { Fail42("steal", __ge); } }
             Guard("slowmo", () => { if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) TimeManager.StopSlowMotion(); });
-            Guard("roster", () => SaveRosterIfDirty(true));
-            Guard("grounded", UngroundAll);
+            { if (On("roster")) try { SaveRosterIfDirty(true); } catch (System.Exception __ge) { Fail42("roster", __ge); } }
+            { if (On("grounded")) try { UngroundAll(); } catch (System.Exception __ge) { Fail42("grounded", __ge); } }
             base.ScriptDisable();
         }
 
         void UpdateCore()
         {
             if (!modEnabled) { if (byCreature.Count > 0) ReleaseAll(); return; }
-            if (OrgansOnly) { if (byCreature.Count > 0) ReleaseAll(); Guard("settings", TickSettingsSave); return; }                  // 0.47: only the organs (they run from the hit event)
-            Guard("life54", Flush54);                                                      // 0.54: a body the game handed to someone new drops the old injuries first
+            if (OrgansOnly) { if (byCreature.Count > 0) ReleaseAll(); { if (On("settings")) try { TickSettingsSave(); } catch (System.Exception __ge) { Fail42("settings", __ge); } } return; }                  // 0.47: only the organs (they run from the hit event)
+            { if (On("life54")) try { Flush54(); } catch (System.Exception __ge) { Fail42("life54", __ge); } }                                                      // 0.54: a body the game handed to someone new drops the old injuries first
             float now = Time.time;
             // muscles every frame while a reaction is running, so the game's own pin updates can't cancel it
             for (int i = 0; i < MaxTracked; i++)
@@ -253,32 +253,32 @@ namespace RageEngine
                 if (now < m.followUntil && now >= m.heldUntil && On("follow")) try { FollowBody(m); } catch (Exception e) { Fail42("follow", e); }
                 if (fistFighting && m.punchPhase != 0 && !m.shocked && On("punch")) try { TickPunch(m); } catch (Exception e) { Fail42("punch", e); }
             }
-            Guard("ikwatch", IkWatchdog);                                                  // 0.22: map-centre fix
-            Guard("rage", TickRageMoment);
-            if (now >= nextScan) { nextScan = now + ScanInterval; Guard("scan", ScanForNpcs); Guard("roster", () => SaveRosterIfDirty()); Guard("heat", TickHeat); }
-            Guard("tools", TickTools);
-            Guard("coats", TickCoats);
-            Guard("devices", TickDevices);
-            Guard("corpses", TickCorpses);
-            Guard("mapfix", TickMapFix);
-            Guard("castinput", PollCastInput);
-            Guard("self", TickSelf);
-            Guard("mixed", TickMixed28);
-            Guard("cheats", TickCheats28);
-            Guard("map26", TickMap26);
-            Guard("waves42", TickWaves42);
-            Guard("settings", TickSettingsSave);
-            Guard("duelspawn", TickDuelSpawns);
-            Guard("pending", TickPending);
-            if (test54 != null) Guard("test54", TickTest54);
-            Guard("combat54", TickCombat54);
-            Guard("patrol54", TickPatrol54);
-            Guard("items54", TickItems54);
-            Guard("arsenal55", TickArsenal55);
-            Guard("senses56", TickSenses56);
-            Guard("later56", TickLater56);
-            Guard("paint56", SkinPaint.Flush);
-            Guard("shop54", TickShop54);
+            { if (On("ikwatch")) try { IkWatchdog(); } catch (System.Exception __ge) { Fail42("ikwatch", __ge); } }                                                  // 0.22: map-centre fix
+            { if (On("rage")) try { TickRageMoment(); } catch (System.Exception __ge) { Fail42("rage", __ge); } }
+            if (now >= nextScan) { nextScan = now + ScanInterval; { if (On("scan")) try { ScanForNpcs(); } catch (System.Exception __ge) { Fail42("scan", __ge); } } { if (On("roster")) try { SaveRosterIfDirty(); } catch (System.Exception __ge) { Fail42("roster", __ge); } } { if (On("heat")) try { TickHeat(); } catch (System.Exception __ge) { Fail42("heat", __ge); } } }
+            { if (On("tools")) try { TickTools(); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
+            { if (On("coats")) try { TickCoats(); } catch (System.Exception __ge) { Fail42("coats", __ge); } }
+            { if (On("devices")) try { TickDevices(); } catch (System.Exception __ge) { Fail42("devices", __ge); } }
+            { if (On("corpses")) try { TickCorpses(); } catch (System.Exception __ge) { Fail42("corpses", __ge); } }
+            { if (On("mapfix")) try { TickMapFix(); } catch (System.Exception __ge) { Fail42("mapfix", __ge); } }
+            { if (On("castinput")) try { PollCastInput(); } catch (System.Exception __ge) { Fail42("castinput", __ge); } }
+            { if (On("self")) try { TickSelf(); } catch (System.Exception __ge) { Fail42("self", __ge); } }
+            { if (On("mixed")) try { TickMixed28(); } catch (System.Exception __ge) { Fail42("mixed", __ge); } }
+            { if (On("cheats")) try { TickCheats28(); } catch (System.Exception __ge) { Fail42("cheats", __ge); } }
+            { if (On("map26")) try { TickMap26(); } catch (System.Exception __ge) { Fail42("map26", __ge); } }
+            { if (On("waves42")) try { TickWaves42(); } catch (System.Exception __ge) { Fail42("waves42", __ge); } }
+            { if (On("settings")) try { TickSettingsSave(); } catch (System.Exception __ge) { Fail42("settings", __ge); } }
+            { if (On("duelspawn")) try { TickDuelSpawns(); } catch (System.Exception __ge) { Fail42("duelspawn", __ge); } }
+            { if (On("pending")) try { TickPending(); } catch (System.Exception __ge) { Fail42("pending", __ge); } }
+            if (test54 != null) { if (On("test54")) try { TickTest54(); } catch (System.Exception __ge) { Fail42("test54", __ge); } }
+            { if (On("combat54")) try { TickCombat54(); } catch (System.Exception __ge) { Fail42("combat54", __ge); } }
+            { if (On("patrol54")) try { TickPatrol54(); } catch (System.Exception __ge) { Fail42("patrol54", __ge); } }
+            { if (On("items54")) try { TickItems54(); } catch (System.Exception __ge) { Fail42("items54", __ge); } }
+            { if (On("arsenal55")) try { TickArsenal55(); } catch (System.Exception __ge) { Fail42("arsenal55", __ge); } }
+            { if (On("senses56")) try { TickSenses56(); } catch (System.Exception __ge) { Fail42("senses56", __ge); } }
+            { if (On("later56")) try { TickLater56(); } catch (System.Exception __ge) { Fail42("later56", __ge); } }
+            { if (On("paint56")) try { SkinPaint.Flush(); } catch (System.Exception __ge) { Fail42("paint56", __ge); } }
+            { if (On("shop54")) try { TickShop54(); } catch (System.Exception __ge) { Fail42("shop54", __ge); } }
             if (now >= nextTick)
             {
                 float dt = TickInterval;
@@ -299,16 +299,16 @@ namespace RageEngine
         {
             base.ScriptLateUpdate();
             if (!modEnabled) return;
-            if (!OrgansOnly) Guard("life54", Flush54);
-            Guard("jaw", LateUpdateJaws);
-            Guard("eyes", LateUpdateCorpses);
-            Guard("gaze", LateUpdateGaze);
-            Guard("faces", LateUpdateFaces);
-            Guard("eyes2", LateUpdateLivingEyes);
-            Guard("gore", LateUpdateCrushedHeads);
-            Guard("frame49", Frame49);
-            Guard("bars52", LateUpdateBars52);
-            if (eyeHides49.Count > 0) Guard("eyehide49", LateUpdateEyeHides49);
+            if (!OrgansOnly) { if (On("life54")) try { Flush54(); } catch (System.Exception __ge) { Fail42("life54", __ge); } }
+            { if (On("jaw")) try { LateUpdateJaws(); } catch (System.Exception __ge) { Fail42("jaw", __ge); } }
+            { if (On("eyes")) try { LateUpdateCorpses(); } catch (System.Exception __ge) { Fail42("eyes", __ge); } }
+            { if (On("gaze")) try { LateUpdateGaze(); } catch (System.Exception __ge) { Fail42("gaze", __ge); } }
+            { if (On("faces")) try { LateUpdateFaces(); } catch (System.Exception __ge) { Fail42("faces", __ge); } }
+            { if (On("eyes2")) try { LateUpdateLivingEyes(); } catch (System.Exception __ge) { Fail42("eyes2", __ge); } }
+            { if (On("gore")) try { LateUpdateCrushedHeads(); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
+            { if (On("frame49")) try { Frame49(); } catch (System.Exception __ge) { Fail42("frame49", __ge); } }
+            { if (On("bars52")) try { LateUpdateBars52(); } catch (System.Exception __ge) { Fail42("bars52", __ge); } }
+            if (eyeHides49.Count > 0) { if (On("eyehide49")) try { LateUpdateEyeHides49(); } catch (System.Exception __ge) { Fail42("eyehide49", __ge); } }
         }
 
         // ---------------- tracking ----------------
@@ -341,7 +341,7 @@ namespace RageEngine
             for (int i = 0; i < MaxTracked; i++) if (!pool[i].active) { s = pool[i]; break; }
             if (s == null) return;
             Reset(s);
-            Guard("ik", () => ClearOurIk(c, null));                                       // 0.22: a recycled body may carry an old anchor
+            { if (On("ik")) try { ClearOurIk(c, null); } catch (System.Exception __ge) { Fail42("ik", __ge); } }                                       // 0.22: a recycled body may carry an old anchor
             s.active = true; s.creature = c;
             s.gen54 = ++genSeq54; s.life54 = LifeOf54(c); s.deadSeen54 = false;          // 0.54: this state now belongs to this life of this body
             s.personality = personalitiesEnabled ? Personality.Pick(UnityEngine.Random.value) : Personality.All[0];
@@ -354,30 +354,30 @@ namespace RageEngine
             s.balanceStability = UnityEngine.Random.Range(0.75f, 1.3f) * s.personality.postureStrength;
             s.painSensitivity = UnityEngine.Random.Range(0.8f, 1.15f) * (s.personality.type == PersonalityType.Nervous ? 1.1f : s.personality.type == PersonalityType.Aggressive ? 0.85f : 1f);   // 0.21: narrower - a poke shouldn't floor anyone
             s.adrenProfile = PickAdrenProfile(s);
-            Guard("identity", () => AssignIdentity(s));
-            Guard("meshcheck", () => SkinPaint.LogReadable(c));
-            Guard("traits", () => RollTraits(s));
+            { if (On("identity")) try { AssignIdentity(s); } catch (System.Exception __ge) { Fail42("identity", __ge); } }
+            { if (On("meshcheck")) try { SkinPaint.LogReadable(c); } catch (System.Exception __ge) { Fail42("meshcheck", __ge); } }
+            { if (On("traits")) try { RollTraits(s); } catch (System.Exception __ge) { Fail42("traits", __ge); } }
             s.fairFighter = (s.brave || s.personality.type == PersonalityType.Confident || s.personality.type == PersonalityType.Aggressive) && UnityEngine.Random.value < 0.35f;
-            Guard("vanilla", () => VanillaOnTrack(s));
-            Guard("scars", () => ShowOldScars(s));
-            Guard("pressure", () => ApplyPersistentZones(s, s.identity));
-            Guard("defense", () => DefenseOnTrack(s));
-            Guard("prof", () => ProfOnTrack(s));
-            Guard("vary55", () => Vary55(s));                                          // 0.55: Weak / Normal / Tough / Elite
-            Guard("face61", () => FaceTrack61(c));                                     // 0.61: his true face back first
-            Guard("iris", () => s.irisOrig = Iris61(c));
-            Guard("enhanced", () => MaybeSpawnEnhanced(s));
-            Guard("face", () => SkinPaint.FindFace(s));
+            { if (On("vanilla")) try { VanillaOnTrack(s); } catch (System.Exception __ge) { Fail42("vanilla", __ge); } }
+            { if (On("scars")) try { ShowOldScars(s); } catch (System.Exception __ge) { Fail42("scars", __ge); } }
+            { if (On("pressure")) try { ApplyPersistentZones(s, s.identity); } catch (System.Exception __ge) { Fail42("pressure", __ge); } }
+            { if (On("defense")) try { DefenseOnTrack(s); } catch (System.Exception __ge) { Fail42("defense", __ge); } }
+            { if (On("prof")) try { ProfOnTrack(s); } catch (System.Exception __ge) { Fail42("prof", __ge); } }
+            { if (On("vary55")) try { Vary55(s); } catch (System.Exception __ge) { Fail42("vary55", __ge); } }                                          // 0.55: Weak / Normal / Tough / Elite
+            { if (On("face61")) try { FaceTrack61(c); } catch (System.Exception __ge) { Fail42("face61", __ge); } }                                     // 0.61: his true face back first
+            { if (On("iris")) try { s.irisOrig = Iris61(c); } catch (System.Exception __ge) { Fail42("iris", __ge); } }
+            { if (On("enhanced")) try { MaybeSpawnEnhanced(s); } catch (System.Exception __ge) { Fail42("enhanced", __ge); } }
+            { if (On("face")) try { SkinPaint.FindFace(s); } catch (System.Exception __ge) { Fail42("face", __ge); } }
             s.rnasDirty = true;
             s.trackedAt = Time.time; s.wp57 = null; s.pat57Tried = false; s.unc57 = false;
             byCreature[c] = s;
-            Guard("events.damage", () => c.OnDamageEvent += OnCreatureDamaged);
-            Guard("events.contact", () => c.ragdoll.OnContactStartEvent += OnContact);
-            Guard("spawn", () => s.spawnTime = c.spawnTime);
+            { if (On("events.damage")) try { c.OnDamageEvent += OnCreatureDamaged; } catch (System.Exception __ge) { Fail42("events.damage", __ge); } }
+            { if (On("events.contact")) try { c.ragdoll.OnContactStartEvent += OnContact; } catch (System.Exception __ge) { Fail42("events.contact", __ge); } }
+            { if (On("spawn")) try { s.spawnTime = c.spawnTime; } catch (System.Exception __ge) { Fail42("spawn", __ge); } }
             ApplyHealth(s);
-            Guard("personality", () => c.locomotion.globalMoveSpeedMultiplier.Add(SpeedHandler, s.personality.moveSpeed));
+            { if (On("personality")) try { c.locomotion.globalMoveSpeedMultiplier.Add(SpeedHandler, s.personality.moveSpeed); } catch (System.Exception __ge) { Fail42("personality", __ge); } }
             s.brawler = IsBrawler(c);
-            Guard("grounded", () => GroundBrain(s));
+            { if (On("grounded")) try { GroundBrain(s); } catch (System.Exception __ge) { Fail42("grounded", __ge); } }
             Guard("eyes", () => { s.scleraOrig = c.GetColor(Creature.ColorModifier.EyesSclera); s.scleraTinted = true; });
             if (tougherLimbs) ToughenLimbs(s, true);
             Log($"tracking {c.name} as {s.personality.type}{(s.brave ? " (brave)" : "")} durability {s.toughness:0.00} balance {s.balanceStability:0.00} pain {s.painSensitivity:0.00} adrenaline {s.adrenProfile}{(s.glassJaw ? " GLASS JAW" : "")}");
@@ -398,7 +398,7 @@ namespace RageEngine
             var c = s.creature;
             s.healthCheckAt = Time.time + 1f;
             float npcHealth = s.hpOverride > 0f ? s.hpOverride : RageEngineScript.npcHealth;      // 0.28: mixed waves give each NPC his own HP
-            if (npcHealth <= 0f || c.isKilled) { s.healthApplied = true; Guard("hpscale", () => ScaleByHp(s)); return; }
+            if (npcHealth <= 0f || c.isKilled) { s.healthApplied = true; { if (On("hpscale")) try { ScaleByHp(s); } catch (System.Exception __ge) { Fail42("hpscale", __ge); } } return; }
             Guard("health", () =>
             {
                 // 0.20: absolute HP (0-5000) - work out the multiplier from the game's own base health
@@ -414,7 +414,7 @@ namespace RageEngine
 
         static void Reset(NpcState s)
         {
-            Guard("gouged", () => RestoreGouged(s));
+            { if (On("gouged")) try { RestoreGouged(s); } catch (System.Exception __ge) { Fail42("gouged", __ge); } }
             Wipe54(s);                                                                    // 0.54: every plain field back to a new NPC's value first
             s.stealthKilled = s.punchedThrough = s.neckSnapped = s.paralysed = s.ally = s.castPrevL = s.castPrevR = s.neckGrabL = s.neckGrabR = s.spineShrugged = s.regenClean = s.crawlFlip = s.passedOut = s.knifeOut = s.knifePending = false; s.hasKnife = UnityEngine.Random.value < 0.65f; s.nextKnife49 = 0f; s.occiput = s.gutShots = s.nextVomit = s.vomitUntil = s.nextVomitSpurt = s.chokeBloodSince = s.nextChokeCough = s.convulseUntil = s.nextConvulse = s.hpOverride = 0f; s.hpT = 1f; s.eyeDmg[0] = s.eyeDmg[1] = 0f; s.headSaves = 0; s.saltsT = 0f; ClearKnots(s); s.ribsL = s.ribsR = s.bodyShots = s.faceStage = s.fingersOut = s.ribsOut = 0; s.faceDepth = s.nextShrugLog = s.groundSince = s.nextGroundAct = s.groundSwingUntil = s.faceDmg = s.nextFaceCave = 0f; s.comboPlan = s.comboLast = null; s.nextSpineShrug = 0f; s.neckGrabAt = s.neckSnapUsedAt = s.injectFlashUntil = s.nextRegenStep = s.regenGlowUntil = 0f; s.eyeTintKey = -1f; if (s.fxMark != null) UnityEngine.Object.Destroy(s.fxMark); s.fxMark = null; s.mouthT = s.nextIntegrityTrip = 0f; s.integrity = 100f; System.Array.Clear(s.blackEye, 0, s.blackEye.Length);
             s.energyAt50 = s.brain50 = s.concussUntil50 = s.shockEnd50 = s.nextDumb50 = s.fireAt50 = s.burnTime50 = s.nextChar50 = s.fireOutAt50 = s.flingPeak50 = s.flingAt50 = s.nextFloat50 = 0f; s.throatPunchAt50 = -10f; s.energyPart50 = null; s.charMarks50 = 0; s.shockScarred50 = s.ash50 = s.fireDecided50 = s.fireWins50 = s.fireRoll50 = false;
@@ -479,14 +479,14 @@ namespace RageEngine
         void Release(NpcState s)
         {
             var c = s.creature;
-            Guard("fibres71", () => ClearFibres71(s));
+            { if (On("fibres71")) try { ClearFibres71(s); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }
             ForgetCarve75(s);
-            Guard("identity", () => CloseIdentity(s));
+            { if (On("identity")) try { CloseIdentity(s); } catch (System.Exception __ge) { Fail42("identity", __ge); } }
             if (c != null)
             {
-                Guard("events.damage", () => c.OnDamageEvent -= OnCreatureDamaged);
-                Guard("events.contact", () => c.ragdoll.OnContactStartEvent -= OnContact);
-                Guard("health", () => c.healthModifier.Remove(HealthHandler));
+                { if (On("events.damage")) try { c.OnDamageEvent -= OnCreatureDamaged; } catch (System.Exception __ge) { Fail42("events.damage", __ge); } }
+                { if (On("events.contact")) try { c.ragdoll.OnContactStartEvent -= OnContact; } catch (System.Exception __ge) { Fail42("events.contact", __ge); } }
+                { if (On("health")) try { c.healthModifier.Remove(HealthHandler); } catch (System.Exception __ge) { Fail42("health", __ge); } }
                 Guard("posture", () => { ReleaseReflexes(s); SetCancelGetUp(s, false); });
                 Guard("personality", () =>
                 {
@@ -505,31 +505,31 @@ namespace RageEngine
                     if (s.blind42 && s.move54 != null) s.move54.allowMove = true;                    // 0.61
                     if (s.gunMoveSet61) GunMove61(s, null);
                 });
-                Guard("wounds", () => ClearWounds(s));
-                Guard("musculature", () => ClearMusculature(s));
+                { if (On("wounds")) try { ClearWounds(s); } catch (System.Exception __ge) { Fail42("wounds", __ge); } }
+                { if (On("musculature")) try { ClearMusculature(s); } catch (System.Exception __ge) { Fail42("musculature", __ge); } }
                 if (s.physForced) SetForcePhysic(s, false);
                 Guard("fists", () => { if (s.punchPhase != 0) EndPunch(s, true); ReleaseGuard(s); DropPhantom(s); });
-                Guard("ik", () => ClearOurIk(c, s));
-                Guard("defense", () => DefenseOnRelease(s));
-                Guard("prof", () => ProfOnRelease(s));
-                Guard("combat54", () => CombatOnRelease54(s));                          // 0.54: the game's guard / dodge / riposte / senses values back
-                Guard("bio", () => ClearBio(s));
-                Guard("lab", () => ClearLab(s));
+                { if (On("ik")) try { ClearOurIk(c, s); } catch (System.Exception __ge) { Fail42("ik", __ge); } }
+                { if (On("defense")) try { DefenseOnRelease(s); } catch (System.Exception __ge) { Fail42("defense", __ge); } }
+                { if (On("prof")) try { ProfOnRelease(s); } catch (System.Exception __ge) { Fail42("prof", __ge); } }
+                { if (On("combat54")) try { CombatOnRelease54(s); } catch (System.Exception __ge) { Fail42("combat54", __ge); } }                          // 0.54: the game's guard / dodge / riposte / senses values back
+                { if (On("bio")) try { ClearBio(s); } catch (System.Exception __ge) { Fail42("bio", __ge); } }
+                { if (On("lab")) try { ClearLab(s); } catch (System.Exception __ge) { Fail42("lab", __ge); } }
                 Guard("eyetint", () => { if (s.eyeTintKey > -1.5f && s.eyeTintKey != -1f) c.SetColor(s.irisOrig, Creature.ColorModifier.EyesIris, true); s.eyeTintKey = -1f; if (s.fxMark != null) UnityEngine.Object.Destroy(s.fxMark); s.fxMark = null; });
-                Guard("eyes-rest", () => RestoreEyes(s));
-                Guard("gouged", () => RestoreGouged(s));                                 // 0.54: put gouged eyes back on THIS body (Reset runs after the body is gone)
-                Guard("vanilla", () => VanillaOnRelease(s));
+                { if (On("eyes-rest")) try { RestoreEyes(s); } catch (System.Exception __ge) { Fail42("eyes-rest", __ge); } }
+                { if (On("gouged")) try { RestoreGouged(s); } catch (System.Exception __ge) { Fail42("gouged", __ge); } }                                 // 0.54: put gouged eyes back on THIS body (Reset runs after the body is gone)
+                { if (On("vanilla")) try { VanillaOnRelease(s); } catch (System.Exception __ge) { Fail42("vanilla", __ge); } }
                 Guard("face", () => { if (s.faceSmr != null && s.faceShape >= 0) s.faceSmr.SetBlendShapeWeight(s.faceShape, 0f); });
-                Guard("settle", () => Unsettle(s));
+                { if (On("settle")) try { Unsettle(s); } catch (System.Exception __ge) { Fail42("settle", __ge); } }
                 Guard("surrender", () => { if (s.surrendered || s.behavior == Behavior.Surrender) ExitSurrender(s); });
                 Guard("pry", () => { if (s.pryAnchor && c.ragdoll.ik != null) { c.ragdoll.ik.SetHandAnchor(s.prySide, null); c.ragdoll.ik.SetHandState(s.prySide, false, false); } s.pryAnchor = false; });
                 if (s.meleeOff) SetMelee(s, true, 0f);
                 ForgetSkin(c);
                 RestoreBody(s);
                 ToughenLimbs(s, false);
-                Guard("muscles", () => RestoreMuscles(s));
-                Guard("vary55", () => VaryRelease55(s));                               // 0.55: after the serum's own size reset
-                Guard("patrol57", () => PatrolRelease57(s));
+                { if (On("muscles")) try { RestoreMuscles(s); } catch (System.Exception __ge) { Fail42("muscles", __ge); } }
+                { if (On("vary55")) try { VaryRelease55(s); } catch (System.Exception __ge) { Fail42("vary55", __ge); } }                               // 0.55: after the serum's own size reset
+                { if (On("patrol57")) try { PatrolRelease57(s); } catch (System.Exception __ge) { Fail42("patrol57", __ge); } }
                 Guard("unc57", () => { if (s.unc57 && c.brain != null) c.brain.isUnconscious = false; s.unc57 = false; });
                 byCreature.Remove(c);
             }
@@ -559,16 +559,16 @@ namespace RageEngine
         void OnContact(CollisionInstance hit, RagdollPart part)
         {
             if (!modEnabled || OrgansOnly || hit == null || part == null || part.ragdoll == null) return;
-            Guard("contact", () => HandleContact(hit, part));
+            { if (On("contact")) try { HandleContact(hit, part); } catch (System.Exception __ge) { Fail42("contact", __ge); } }
         }
 
         void OnCreatureDamaged(CollisionInstance hit, EventTime time)
         {
             if (!modEnabled || hit == null) return;
-            if (time == EventTime.OnStart) { Guard("gun60.start", () => GunHitStart60(hit)); return; }      // 0.60: bullets don't push
+            if (time == EventTime.OnStart) { { if (On("gun60.start")) try { GunHitStart60(hit); } catch (System.Exception __ge) { Fail42("gun60.start", __ge); } } return; }      // 0.60: bullets don't push
             if (time != EventTime.OnEnd) return;
-            if (OrgansOnly) { Guard("organs", () => OrganOnlyHit47(hit)); return; }
-            Guard("hit", () => HandleHit(hit));
+            if (OrgansOnly) { { if (On("organs")) try { OrganOnlyHit47(hit); } catch (System.Exception __ge) { Fail42("organs", __ge); } } return; }
+            { if (On("hit")) try { HandleHit(hit); } catch (System.Exception __ge) { Fail42("hit", __ge); } }
         }
 
         void HandleHit(CollisionInstance hit)
@@ -579,53 +579,53 @@ namespace RageEngine
             lastHandled = hit;
             ClassifyHit34(hit);
             if (!TryGet(c, out var s) || s.knockedOutUntil > 0f) return;
-            { bool ig = false; Guard("ignore47", () => ig = Ignore47(s, hit)); if (ig) return; }
+            { bool ig = false; { if (On("ignore47")) try { ig = Ignore47(s, hit); } catch (System.Exception __ge) { Fail42("ignore47", __ge); } } if (ig) return; }
             var t = part.type;
             HeadDeform.Block = false;
             float severity = HitSeverity(hit);
-            { float sv = severity; Guard("toughen", () => sv = Toughen(s, hit, sv)); severity = sv; }
-            bool gunHit = s.gunShot60 == Time.frameCount; if (!gunHit) Guard("gun60.is", () => gunHit = IsGunHit60(hit));
-            if (gunHit) { s.gunCalm60 = Time.time + 0.45f; s.gunHitAt76 = Time.time; Guard("gun61.after", () => GunAfter61(s, part)); severity = Mathf.Min(severity, 1.25f); }   // 0.61: a bullet is a wound, not a bomb
+            { float sv = severity; { if (On("toughen")) try { sv = Toughen(s, hit, sv); } catch (System.Exception __ge) { Fail42("toughen", __ge); } } severity = sv; }
+            bool gunHit = s.gunShot60 == Time.frameCount; if (!gunHit) { if (On("gun60.is")) try { gunHit = IsGunHit60(hit); } catch (System.Exception __ge) { Fail42("gun60.is", __ge); } }
+            if (gunHit) { s.gunCalm60 = Time.time + 0.45f; s.gunHitAt76 = Time.time; { if (On("gun61.after")) try { GunAfter61(s, part); } catch (System.Exception __ge) { Fail42("gun61.after", __ge); } } severity = Mathf.Min(severity, 1.25f); }   // 0.61: a bullet is a wound, not a bomb
             float push = gunHit ? Mathf.Min(severity, 0.5f) : severity;                                  // 0.60: a bullet wounds, it doesn't shove
-            if (gunHit) { HeadDeform.Block = true; Guard("bullet62", () => BulletWound62(s, hit, part)); }   // 0.62: a real bullet wound, no dents
-            else Guard("bleed62", () => Bleed62(s, hit, part, false));
-            Guard("reactions", () => ApplyImpactReaction(s, hit, part, t, push));
-            Guard("injuries", () => ApplyInjuries(s, hit, part, t, severity));
-            Guard("pressure", () => PressureHit(s, part, hit.contactPoint, hit.damageStruct.damageType, severity));
-            if (!gunHit) Guard("woundpaint", () => PaintWound(s, hit, part, severity));
-            Guard("toxin", () => ToxinHit(s, hit, part));
-            Guard("perk56", () => Perk56(s, hit, part, t, severity));
-            Guard("self57", () => SelfHit57(s, hit, part, t, severity));
-            Guard("device", () => DeviceHit(s, hit, part));
-            Guard("gore25", () => Gore25Hit(s, hit, part, t, severity));
-            Guard("gore42", () => Gore42Hit(s, hit, part, t, severity));
-            Guard("bio43", () => Bio43Hit(s, hit, part, t, severity));
-            Guard("combat25", () => Combat25Hit(s, hit, part, t, push));
-            if (!c.isKilled) Guard("follow", () => StartFollow(s, push));
-            Guard("wounds", () => ApplyWounds(s, hit, part, t));
-            Guard("director", () => DirectReaction(s, hit, part, t, push));
+            if (gunHit) { HeadDeform.Block = true; { if (On("bullet62")) try { BulletWound62(s, hit, part); } catch (System.Exception __ge) { Fail42("bullet62", __ge); } } }   // 0.62: a real bullet wound, no dents
+            else { if (On("bleed62")) try { Bleed62(s, hit, part, false); } catch (System.Exception __ge) { Fail42("bleed62", __ge); } }
+            { if (On("reactions")) try { ApplyImpactReaction(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("reactions", __ge); } }
+            { if (On("injuries")) try { ApplyInjuries(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("injuries", __ge); } }
+            { if (On("pressure")) try { PressureHit(s, part, hit.contactPoint, hit.damageStruct.damageType, severity); } catch (System.Exception __ge) { Fail42("pressure", __ge); } }
+            if (!gunHit) { if (On("woundpaint")) try { PaintWound(s, hit, part, severity); } catch (System.Exception __ge) { Fail42("woundpaint", __ge); } }
+            { if (On("toxin")) try { ToxinHit(s, hit, part); } catch (System.Exception __ge) { Fail42("toxin", __ge); } }
+            { if (On("perk56")) try { Perk56(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("perk56", __ge); } }
+            { if (On("self57")) try { SelfHit57(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("self57", __ge); } }
+            { if (On("device")) try { DeviceHit(s, hit, part); } catch (System.Exception __ge) { Fail42("device", __ge); } }
+            { if (On("gore25")) try { Gore25Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("gore25", __ge); } }
+            { if (On("gore42")) try { Gore42Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("gore42", __ge); } }
+            { if (On("bio43")) try { Bio43Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("bio43", __ge); } }
+            { if (On("combat25")) try { Combat25Hit(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("combat25", __ge); } }
+            if (!c.isKilled) { if (On("follow")) try { StartFollow(s, push); } catch (System.Exception __ge) { Fail42("follow", __ge); } }
+            { if (On("wounds")) try { ApplyWounds(s, hit, part, t); } catch (System.Exception __ge) { Fail42("wounds", __ge); } }
+            { if (On("director")) try { DirectReaction(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("director", __ge); } }
             s.rnasDirty = true;
             NoteHit(s, t);
             if (hit.damageStruct.damageType != DamageType.Blunt || severity > 1.2f) s.scarMask |= (int)t;
-            Guard("allies", () => AlliesSeeHurt(s, severity));
-            if (s.surrendered) Guard("surrender", () => SurrenderBetrayed(s));
-            Guard("agony", () => AgonyCheck(s, severity));
-            Guard("sound", () => HitSound(s, hit, part));
-            if (hit.damageStruct.damageType == DamageType.Blunt) Guard("drunk", () => AddDrunk(s, t, severity));
-            if (hit.damageStruct.damageType == DamageType.Blunt) Guard("bruises", () => AddBruise(s, part, hit.contactPoint, hit.contactNormal, severity));
-            if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head)) Guard("face", () => FaceInjury(s, part, hit.contactPoint, severity));
-            Guard("tool27", () => ToolHit27(s, hit, part, severity));
-            if (hit.damageStruct.damageType == DamageType.Blunt) Guard("vitals28", () => Vitals28(s, hit, part, severity));
-            if (hit.damageStruct.damageType == DamageType.Blunt) { Guard("swell27", () => Swell27(s, part, hit.contactPoint, severity)); Guard("passout", () => MaybePassOut(s, hit, severity)); }
-            if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head)) Guard("facecave", () => FaceCave(s, part, hit.contactPoint, severity, hit));
-            if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Neck)) Guard("neck", () => NeckBlow(s, part, hit.contactPoint, severity));
-            Guard("trauma", () => OnHurt(s, severity));
+            { if (On("allies")) try { AlliesSeeHurt(s, severity); } catch (System.Exception __ge) { Fail42("allies", __ge); } }
+            if (s.surrendered) { if (On("surrender")) try { SurrenderBetrayed(s); } catch (System.Exception __ge) { Fail42("surrender", __ge); } }
+            { if (On("agony")) try { AgonyCheck(s, severity); } catch (System.Exception __ge) { Fail42("agony", __ge); } }
+            { if (On("sound")) try { HitSound(s, hit, part); } catch (System.Exception __ge) { Fail42("sound", __ge); } }
+            if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("drunk")) try { AddDrunk(s, t, severity); } catch (System.Exception __ge) { Fail42("drunk", __ge); } }
+            if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("bruises")) try { AddBruise(s, part, hit.contactPoint, hit.contactNormal, severity); } catch (System.Exception __ge) { Fail42("bruises", __ge); } }
+            if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head)) { if (On("face")) try { FaceInjury(s, part, hit.contactPoint, severity); } catch (System.Exception __ge) { Fail42("face", __ge); } }
+            { if (On("tool27")) try { ToolHit27(s, hit, part, severity); } catch (System.Exception __ge) { Fail42("tool27", __ge); } }
+            if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("vitals28")) try { Vitals28(s, hit, part, severity); } catch (System.Exception __ge) { Fail42("vitals28", __ge); } }
+            if (hit.damageStruct.damageType == DamageType.Blunt) { { if (On("swell27")) try { Swell27(s, part, hit.contactPoint, severity); } catch (System.Exception __ge) { Fail42("swell27", __ge); } } { if (On("passout")) try { MaybePassOut(s, hit, severity); } catch (System.Exception __ge) { Fail42("passout", __ge); } } }
+            if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head)) { if (On("facecave")) try { FaceCave(s, part, hit.contactPoint, severity, hit); } catch (System.Exception __ge) { Fail42("facecave", __ge); } }
+            if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Neck)) { if (On("neck")) try { NeckBlow(s, part, hit.contactPoint, severity); } catch (System.Exception __ge) { Fail42("neck", __ge); } }
+            { if (On("trauma")) try { OnHurt(s, severity); } catch (System.Exception __ge) { Fail42("trauma", __ge); } }
             // a swung blunt weapon hard enough tears flesh (held-weapon momentum is ignored on contact - this is the path)
             float bdmg = hit.damageStruct.damage * BluntGoreScale(s);
             if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head) && (bdmg < bluntGoreDamage || !fleshTearing))
             {
                 Vector3 sdir = hit.impactVelocity.sqrMagnitude > 0.1f ? hit.impactVelocity.normalized : -hit.contactNormal;
-                Guard("skull", () => SkullHit(s, hit, part, bdmg, sdir));
+                { if (On("skull")) try { SkullHit(s, hit, part, bdmg, sdir); } catch (System.Exception __ge) { Fail42("skull", __ge); } }
             }
             if (hit.damageStruct.damageType == DamageType.Blunt && bdmg >= bluntGoreDamage && fleshTearing)
                 Guard("gore", () =>
@@ -648,15 +648,15 @@ namespace RageEngine
 
         void OnCreatureKill(Creature victim, Player player, CollisionInstance hit, EventTime time)
         {
-            if (time == EventTime.OnEnd) Guard("death51", () => NoteDeath51(victim));
+            if (time == EventTime.OnEnd) { if (On("death51")) try { NoteDeath51(victim); } catch (System.Exception __ge) { Fail42("death51", __ge); } }
             if (!modEnabled || OrgansOnly || victim == null || victim.isPlayer) return;
-            if (time == EventTime.OnEnd) Guard("death", () => HandleKill(victim, hit));
+            if (time == EventTime.OnEnd) { if (On("death")) try { HandleKill(victim, hit); } catch (System.Exception __ge) { Fail42("death", __ge); } }
         }
 
         void HandleKill(Creature victim, CollisionInstance hit)
         {
             TryGet(victim, out var dead);
-            if (dead != null && !dead.dying) { bool turned = false; Guard("rules27", () => turned = DeathRules27(dead, victim, hit)); if (turned) return; }
+            if (dead != null && !dead.dying) { bool turned = false; { if (On("rules27")) try { turned = DeathRules27(dead, victim, hit); } catch (System.Exception __ge) { Fail42("rules27", __ge); } } if (turned) return; }
             if (dead != null && dead.dying) { dead.dying = false; dead.finalKill = true; }            // second blow while dying: down now
             else if (dead != null && !dead.finalKill && !Tank(dead) && !HeavyPlayerBlow(hit) && !DeathsHandledElsewhere && !HeadOrNeckBlow(victim, hit)
                      && (TryAdrenaline(dead, hit) || TryDyingMoments(dead, hit))) return;
@@ -666,13 +666,13 @@ namespace RageEngine
                 // death voice comes from the game's own voice acting; add a body-fall thud
                 var root = victim.ragdoll != null && victim.ragdoll.rootPart != null ? victim.ragdoll.rootPart.transform : victim.transform;
                 Sfx.Play("NRE_BodyFall", root, 0.7f);
-                Guard("muscles", () => RestoreMuscles(dead));
-                Guard("wounds", () => ReleaseClutch(dead));
+                { if (On("muscles")) try { RestoreMuscles(dead); } catch (System.Exception __ge) { Fail42("muscles", __ge); } }
+                { if (On("wounds")) try { ReleaseClutch(dead); } catch (System.Exception __ge) { Fail42("wounds", __ge); } }
                 dead.deathTime = Time.time;
             }
-            Guard("death", () => OnFinalDeath(victim, dead));
-            Guard("stim", () => Emit(victim.transform.position + Vector3.up, 10f, Stim.Death, victim));
-            if (awarenessEnabled) Guard("awareness", () => Witness(victim));
+            { if (On("death")) try { OnFinalDeath(victim, dead); } catch (System.Exception __ge) { Fail42("death", __ge); } }
+            { if (On("stim")) try { Emit(victim.transform.position + Vector3.up, 10f, Stim.Death, victim); } catch (System.Exception __ge) { Fail42("stim", __ge); } }
+            if (awarenessEnabled) { if (On("awareness")) try { Witness(victim); } catch (System.Exception __ge) { Fail42("awareness", __ge); } }
         }
 
         /// Head or neck killing blow (decapitation, skull crush, throat): always instant, no revives.
@@ -702,7 +702,7 @@ namespace RageEngine
 
         void OnLevelUnload(LevelData data, LevelData.Mode mode, EventTime time)
         {
-            if (time == EventTime.OnStart) { Guard("unload", ReleaseAll); Guard("roster", () => SaveRosterIfDirty(true)); test54 = null; Guard("unload54", Unload54); Guard("unload55", Unload55); }
+            if (time == EventTime.OnStart) { { if (On("unload")) try { ReleaseAll(); } catch (System.Exception __ge) { Fail42("unload", __ge); } } { if (On("roster")) try { SaveRosterIfDirty(true); } catch (System.Exception __ge) { Fail42("roster", __ge); } } test54 = null; { if (On("unload54")) try { Unload54(); } catch (System.Exception __ge) { Fail42("unload54", __ge); } } { if (On("unload55")) try { Unload55(); } catch (System.Exception __ge) { Fail42("unload55", __ge); } } }
         }
 
         // ---------------- shared helpers ----------------

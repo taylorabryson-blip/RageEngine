@@ -109,7 +109,7 @@ namespace RageEngine
                 string o = OrganAt49(c, chest, p, Region49(c, chest, p));                              // 0.49: what's actually behind the cut
                 if (o == null) { Stamp(c, p, 0.06f, "torn_flesh", 1f); return; }                       // 0.61: nothing behind a shoulder
                 SpawnGoreModels(p + outDir * 0.05f, outDir + Vector3.down * 0.35f, o, 1, organMat44(o), 0.9f, c);   // 0.53: out of the body like 0.48
-                if (s != null) Guard("vital56", () => VitalOut56(s, o));                                    // 0.56: losing a heart or lung kills
+                if (s != null) { if (On("vital56")) try { VitalOut56(s, o); } catch (System.Exception __ge) { Fail42("vital56", __ge); } }                                    // 0.56: losing a heart or lung kills
                 Sfx.Play("NRE_GoreTear", part.transform, 1f); Sfx.Play("NRE_Squelch", part.transform, 0.8f, 0.9f);
                 if (s != null) { s.bleedRate += 0.4f * bleedingRate; s.pain = 1f; Scream(s, true); }
                 Log($"{c.name}: chest cut open - {o.Substring(9).ToLower()} out");
@@ -127,7 +127,7 @@ namespace RageEngine
                     string o = OrganAt49(c, chest, i == 0 ? p : q, Region49(c, chest, q));
                     if (o == null) continue;
                     SpawnGoreModels(p + outDir * 0.05f, outDir + Random.insideUnitSphere * 0.5f, o, 1, organMat44(o), 1.1f, c);
-                    if (s != null && i == 0) { var oo = o; Guard("vital56", () => VitalOut56(s, oo)); }
+                    if (s != null && i == 0) { var oo = o; { if (On("vital56")) try { VitalOut56(s, oo); } catch (System.Exception __ge) { Fail42("vital56", __ge); } } }
                 }
                 Stamp(c, p, 0.09f, "torn_flesh", 1f);
                 Sfx.Play("NRE_GoreTear", part.transform, 1f);
@@ -154,7 +154,7 @@ namespace RageEngine
             guts44.Add(root); Object.Destroy(root, 90f);
             Stamp(c, p, 0.08f, "torn_flesh", 1f);
             Sfx.Play("NRE_GoreTear", part.transform, 1f); Sfx.Play("NRE_Squelch", part.transform, 0.9f);
-            for (int i = 0; i < 3; i++) Guard("blood", () => RageEngineScript.Blood(part.transform));
+            for (int i = 0; i < 3; i++) { if (On("blood")) try { RageEngineScript.Blood(part.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             if (s != null)
             {
                 s.bleedRate += 0.6f * bleedingRate; s.pain = 1f;
@@ -171,7 +171,7 @@ namespace RageEngine
                     Vector3 q = p + Random.insideUnitSphere * 0.06f;                                     // 0.61: its neighbours, not any organ
                     string o = k == 0 ? first : OrganAt49(c, ch2, q, 1);
                     if (o == null || o == "RE_Organ_Heart" || o == "RE_Organ_Lung" || o == "RE_Organ_Gut") continue;
-                    var oo = o; Guard("organ49", () => Organ49(oo, q, ov, c, 0.5f));
+                    var oo = o; { if (On("organ49")) try { Organ49(oo, q, ov, c, 0.5f); } catch (System.Exception __ge) { Fail42("organ49", __ge); } }
                 }
             }
             Log($"{c.name}: GUTTED - his insides come out");
@@ -226,11 +226,11 @@ namespace RageEngine
             pick.SpawnAsync(item =>
             {
                 if (item == null) return;
-                if (s.creature != c || c.isKilled || hand == null) { Guard("despawn", () => item.Despawn()); return; }
+                if (s.creature != c || c.isKilled || hand == null) { { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } } return; }
                 var handle = side == Side.Right && item.mainHandleRight != null ? item.mainHandleRight
                            : side == Side.Left && item.mainHandleLeft != null ? item.mainHandleLeft
                            : item.handles != null && item.handles.Count > 0 ? item.handles[0] : null;
-                if (handle == null) { Guard("despawn", () => item.Despawn()); return; }
+                if (handle == null) { { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } } return; }
                 Guard("swap", () =>
                 {
                     if (hand.grabbedHandle != null) hand.UnGrab(false);
@@ -278,7 +278,7 @@ namespace RageEngine
                     if (best != null) { s.pickup61 = best; s.pickupSide61 = side; s.pickupAt61 = now; Log($"{WhoIs(s)}: reaches down for the {best.data.id}"); }
                 }
             }
-            if (s.pickup61 != null) Guard("pickup", () => PickupStep47(s));
+            if (s.pickup61 != null) { if (On("pickup")) try { PickupStep47(s); } catch (System.Exception __ge) { Fail42("pickup", __ge); } }
             // ---- tells his friends where you are
             if (now >= s.nextShare47 && now - s.seenAt < 1f)
             {
@@ -327,7 +327,7 @@ namespace RageEngine
             if (reach < 0.22f || reach < 0.4f && now - s.pickupAt61 > 1.6f)
             {
                 s.lastGrabbed = it; s.lastGrabTime = now;
-                Guard("pickup.grab", () => hand.Grab(handle, true));
+                { if (On("pickup.grab")) try { hand.Grab(handle, true); } catch (System.Exception __ge) { Fail42("pickup.grab", __ge); } }
                 Log($"{WhoIs(s)}: picks up the {it.data.id}");
                 EndPickup61(s);
             }

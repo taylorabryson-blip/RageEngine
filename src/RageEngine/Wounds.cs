@@ -22,7 +22,7 @@ namespace RageEngine
             bool deep = ds.penetration == DamageStruct.Penetration.Skewer || ds.penetrationDeepReached;
             Vector3 point = hit.contactPoint;
             if (!Has(t, RagdollPart.Type.Head) && dmg >= 0.5f) CutMuscle(s, part, point, dmg, deep);   // 0.14: the muscle under the blade
-            if (dmg >= woundThreshold * 0.6f) Guard("clothblood", () => SkinPaint.Paint(c, point, Mathf.Clamp(0.02f + dmg * 0.002f, 0.025f, 0.06f), new Color(0.32f, 0.02f, 0.03f, 0.8f), TexGen.Bruise(), true));   // 0.19: blood soaks the clothes
+            if (dmg >= woundThreshold * 0.6f) { if (On("clothblood")) try { SkinPaint.Paint(c, point, Mathf.Clamp(0.02f + dmg * 0.002f, 0.025f, 0.06f), new Color(0.32f, 0.02f, 0.03f, 0.8f), TexGen.Bruise(), true); } catch (System.Exception __ge) { Fail42("clothblood", __ge); } }   // 0.19: blood soaks the clothes
 
             // blood in the eyes: any cut across the upper head
             bool nearEyes = c.centerEyes != null && Vector3.Distance(point, c.centerEyes.position) < 0.09f;
@@ -86,7 +86,7 @@ namespace RageEngine
                 // "Leg wounds drop them" option is on
                 s.legWounded = true;
                 MakeLimp(s, LimbOf(t));
-                Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Add(WoundHandler, 0.6f));
+                { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Add(WoundHandler, 0.6f); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
                 if (legWoundsDrop && severe && c.ragdoll.state == Ragdoll.State.Standing)
                     Stagger(s, -c.transform.forward, BrainModuleHitReaction.PushBehaviour.Effect.Destabilize, t);
                 else if (c.ragdoll.state == Ragdoll.State.Standing)
@@ -136,7 +136,7 @@ namespace RageEngine
                 if (!Dead(s, other) && HandFree(c, other)) { side = other; hand = Hand(c, side); }
                 else if ((dropWeapon && Random.value < 0.3f * (1f - 0.7f * s.hpK)) || PainDrops(s) || hand.grabbedHandle is HandleRagdoll)   // 0.25: rarely lets go of a weapon just to clutch
                 {
-                    var h = hand; Guard("drop", () => h.UnGrab(false));              // hurts too much to keep holding it
+                    var h = hand; { if (On("drop")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }              // hurts too much to keep holding it
                 }
                 else { s.clutchSide = side; s.nextReclutch = Time.time + Random.Range(0.6f, 1.4f); return; }
             }
@@ -242,7 +242,7 @@ namespace RageEngine
                 }
                 else if (PainDrops(s) && standing && !Dead(s, side) && Hand(c, side) != null && Hand(c, side).grabbedHandle != null)
                 {
-                    var h = Hand(c, side); Guard("drop", () => h.UnGrab(false));   // it hurts too much: lets go to hold it
+                    var h = Hand(c, side); { if (On("drop")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }   // it hurts too much: lets go to hold it
                     s.nextReclutch = Time.time + 0.3f;
                 }
                 else s.nextReclutch = Time.time + 1f;
@@ -277,7 +277,7 @@ namespace RageEngine
             s.clutchAnchor = null;
             if (s.clutchAnchor2 != null) Object.Destroy(s.clutchAnchor2.gameObject);
             s.clutchAnchor2 = null;
-            Guard("speed", () => s.creature?.locomotion?.globalMoveSpeedMultiplier.Remove(RushHandler));
+            { if (On("speed")) try { s.creature?.locomotion?.globalMoveSpeedMultiplier.Remove(RushHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
             var c = s.creature;
             if (c != null)
             {

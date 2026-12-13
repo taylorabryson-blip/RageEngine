@@ -154,14 +154,14 @@ namespace RageEngine
                 {
                     if (it == null || it.data == null || it.data.id == null || !it.data.id.StartsWith("RE_") || arms55.ContainsKey(it)) continue;
                     var d = Def55Of(it.data.id);
-                    if (d != null) { var item = it; Guard("arsenal.dress", () => Dress55(item, d)); }
+                    if (d != null) { var item = it; { if (On("arsenal.dress")) try { Dress55(item, d); } catch (System.Exception __ge) { Fail42("arsenal.dress", __ge); } } }
                 }
                 List<Item> gone = null;
                 foreach (var kv in arms55)
                 {
                     if (kv.Key == null || kv.Value.root == null) { (gone ??= new List<Item>()).Add(kv.Key); continue; }
                     // items are pooled: if this one came back as something else, give it its own look back
-                    if (kv.Key.data != null && kv.Key.data.id != kv.Value.def.id) { var a0 = kv.Value; Guard("arsenal.undress", () => Undress55(a0)); (gone ??= new List<Item>()).Add(kv.Key); }
+                    if (kv.Key.data != null && kv.Key.data.id != kv.Value.def.id) { var a0 = kv.Value; { if (On("arsenal.undress")) try { Undress55(a0); } catch (System.Exception __ge) { Fail42("arsenal.undress", __ge); } } (gone ??= new List<Item>()).Add(kv.Key); }
                     else if (kv.Value.swap != null) KeepOff56(kv.Value.swap);
                 }
                 if (gone != null) foreach (var g in gone) arms55.Remove(g);
@@ -177,7 +177,7 @@ namespace RageEngine
                     if (it != null && arms55.TryGetValue(it, out var a) && a.def.id == HollowEyeId55)
                     {
                         try { use = h.playerHand.controlHand.usePressed; } catch { }
-                        if (use) { var aa = a; var hh = h; Guard("eye.beam", () => Beam55(aa, hh, now, dt)); }
+                        if (use) { var aa = a; var hh = h; { if (On("eye.beam")) try { Beam55(aa, hh, now, dt); } catch (System.Exception __ge) { Fail42("eye.beam", __ge); } } }
                     }
                     armUse55[k] = use;
                 }
@@ -189,11 +189,11 @@ namespace RageEngine
                     a.spin.localRotation = Quaternion.Euler(0f, 0f, (now * 50f + a.seed * 30f) % 360f) * Quaternion.Euler(0f, (now * 35f) % 360f, 0f);
                     a.spin.localPosition = new Vector3(0f, Mathf.Sin(now * 1.7f + a.seed) * 0.0025f, 0f);
                 }
-                if (a.def.id == HollowEyeId55) { var aa = a; Guard("eye.idle", () => EyeIdle55(aa, now, dt)); }
-                else if (a.def.id == CompassId55) { var aa = a; Guard("compass", () => Compass55(aa, now, dt)); }
+                if (a.def.id == HollowEyeId55) { var aa = a; { if (On("eye.idle")) try { EyeIdle55(aa, now, dt); } catch (System.Exception __ge) { Fail42("eye.idle", __ge); } } }
+                else if (a.def.id == CompassId55) { var aa = a; { if (On("compass")) try { Compass55(aa, now, dt); } catch (System.Exception __ge) { Fail42("compass", __ge); } } }
             }
-            Guard("rare55", () => TickRare55(now));
-            Guard("rewards57", () => TickRewards57(now));
+            { if (On("rare55")) try { TickRare55(now); } catch (System.Exception __ge) { Fail42("rare55", __ge); } }
+            { if (On("rewards57")) try { TickRewards57(now); } catch (System.Exception __ge) { Fail42("rewards57", __ge); } }
             // the loot tables: again every 20 s (a catalog refresh would drop them) and straight away when "NPC weapons" changes
             if (now >= nextLoot55) { nextLoot55 = now + 20f; InjectLoot55(); }
         }
@@ -234,8 +234,8 @@ namespace RageEngine
             }
             // 0.56: our own hitboxes at real size; the 0.55 stretch-to-fit only if that fails
             bool own = false;
-            if (d.fit == Fit55.Blade) Guard("hitbox56", () => own = RebuildBlade56(it, a));
-            else Guard("hitbox56", () => own = RebuildSmall56(it, a));
+            if (d.fit == Fit55.Blade) { if (On("hitbox56")) try { own = RebuildBlade56(it, a); } catch (System.Exception __ge) { Fail42("hitbox56", __ge); } }
+            else { if (On("hitbox56")) try { own = RebuildSmall56(it, a); } catch (System.Exception __ge) { Fail42("hitbox56", __ge); } }
             if (!own)
             {
                 if (a.swap != null) { Restore56(a.swap); a.swap = null; }
@@ -441,10 +441,10 @@ namespace RageEngine
                 var ds = new DamageStruct { damageType = DamageType.Energy, damage = 4.5f, pushLevel = 0, hitRagdollPart = rp };
                 var ci = new CollisionInstance { damageStruct = ds, contactPoint = end, contactNormal = -dir, impactVelocity = dir * 2f };
                 float before = -1f, after = -1f;
-                Guard("health", () => before = c.currentHealth);
-                Guard("eye.damage", () => c.Damage(ci));
-                Guard("health", () => after = c.currentHealth);
-                if (!c.isKilled && before >= 0f && after >= before - 0.01f) Guard("eye.damage2", () => c.Damage(4.5f));
+                { if (On("health")) try { before = c.currentHealth; } catch (System.Exception __ge) { Fail42("health", __ge); } }
+                { if (On("eye.damage")) try { c.Damage(ci); } catch (System.Exception __ge) { Fail42("eye.damage", __ge); } }
+                { if (On("health")) try { after = c.currentHealth; } catch (System.Exception __ge) { Fail42("health", __ge); } }
+                if (!c.isKilled && before >= 0f && after >= before - 0.01f) { if (On("eye.damage2")) try { c.Damage(4.5f); } catch (System.Exception __ge) { Fail42("eye.damage2", __ge); } }
                 if (rp.physicBody != null) rp.physicBody.AddForce(dir * 0.6f, ForceMode.VelocityChange);
                 if (TryGet(c, out var s)) { s.pain = Mathf.Min(1f, s.pain + 0.03f); s.lastHitTime = now; s.lastHitDir = dir; }
                 if (Random.value < 0.25f) Sfx.Play("NRE_Fuse", rp.transform, 0.18f, 1.6f);
@@ -546,7 +546,7 @@ namespace RageEngine
         void InjectLoot55()
         {
             List<LootTable> tables = null;
-            Guard("loot55.list", () => tables = Catalog.GetDataList<LootTable>());
+            { if (On("loot55.list")) try { tables = Catalog.GetDataList<LootTable>(); } catch (System.Exception __ge) { Fail42("loot55.list", __ge); } }
             if (tables == null) return;
             bool kits = true;                                                                           // 0.57: back - each faction carries only its own (own hitboxes now)
             int added = 0, removed = 0, kitTables = 0, rackTables = 0, treasureTables = 0;
@@ -586,7 +586,7 @@ namespace RageEngine
                 }
                 // 0.57: chests, side rooms and enemy drops in outposts and Dalgarian ruins
                 changed |= Chest57(low, lvl, ref added);
-                if (changed) { var t = lt; Guard("loot55.refresh", () => t.OnCatalogRefresh()); }
+                if (changed) { var t = lt; { if (On("loot55.refresh")) try { t.OnCatalogRefresh(); } catch (System.Exception __ge) { Fail42("loot55.refresh", __ge); } } }
             }
             kitsOn55 = kits;
             if (added > 0 || removed > 0) Log($"loot: +{added} / -{removed} drops (NPC kit tables {kitTables}, Baron racks {rackTables}, treasure tables {treasureTables})");
@@ -653,8 +653,8 @@ namespace RageEngine
                 string want = rareWant55[0]; rareWant55.RemoveAt(0);
                 var data = Catalog.GetData<ItemData>(want, false); if (data == null) { Log($"dungeon find: {want} isn't loaded - skipped"); return; }
                 Vector3 p = it.transform.position; Quaternion q = it.transform.rotation; string was = it.data.id;
-                Guard("rare55.spawn", () => data.SpawnAsync(n => { if (n != null) Log($"dungeon find: {want} placed where a {was} was"); }, p + Vector3.up * 0.03f, q));
-                Guard("rare55.despawn", () => it.Despawn());
+                { if (On("rare55.spawn")) try { data.SpawnAsync(n => { if (n != null) Log($"dungeon find: {want} placed where a {was} was"); }, p + Vector3.up * 0.03f, q); } catch (System.Exception __ge) { Fail42("rare55.spawn", __ge); } }
+                { if (On("rare55.despawn")) try { it.Despawn(); } catch (System.Exception __ge) { Fail42("rare55.despawn", __ge); } }
                 return;
             }
         }

@@ -118,15 +118,15 @@ namespace RageEngine
             if (forceOpen)
             {
                 Vector3 outDir = (point - part.transform.position);
-                Guard("bonemesh", () => s.boneMeshes.Add(BoneMesh.Attach(part, point, outDir)));
-                Guard("gore", () => AddCrater(s, part, point, outDir.normalized, 1.5f));
+                { if (On("bonemesh")) try { s.boneMeshes.Add(BoneMesh.Attach(part, point, outDir)); } catch (System.Exception __ge) { Fail42("bonemesh", __ge); } }
+                { if (On("gore")) try { AddCrater(s, part, point, outDir.normalized, 1.5f); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
                 Stamp(c, point, 0.055f, "open_fracture");
                 RageEngineScript.Blood(part.transform);
                 s.bleedRate += 0.3f * bleedingRate;
             }
-            Guard("joint", () => LoosenJoint(part));
+            { if (On("joint")) try { LoosenJoint(part); } catch (System.Exception __ge) { Fail42("joint", __ge); } }
             MakeLimp(s, limb);
-            Guard("fracturevis", () => FractureLook(s, part, point, forceOpen));
+            { if (On("fracturevis")) try { FractureLook(s, part, point, forceOpen); } catch (System.Exception __ge) { Fail42("fracturevis", __ge); } }
             BoneBreakShock(s, part, severity);                                    // 0.20: every break - scream + full-body jolt
             if (s.identity != null && leg) s.identity.brokenLegs |= 1;
 
@@ -134,7 +134,7 @@ namespace RageEngine
             {
                 s.legWounded = true;
                 s.balance = MinBalance;
-                Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Add(InjuryHandler, BrokenLegSpeed));
+                { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Add(InjuryHandler, BrokenLegSpeed); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
                 if (c.ragdoll.state == Ragdoll.State.Standing) Stagger(s, -c.transform.forward, BrainModuleHitReaction.PushBehaviour.Effect.Destabilize, t);
             }
             else
@@ -143,7 +143,7 @@ namespace RageEngine
                 s.balance = Mathf.Max(MinBalance, s.balance - 0.3f);
             }
             Log($"{c.name} {(leg ? "LEG" : "ARM")} BROKEN ({t})");
-            Guard("bonereact", () => BoneReact42(s, part, point, leg));
+            { if (On("bonereact")) try { BoneReact42(s, part, point, leg); } catch (System.Exception __ge) { Fail42("bonereact", __ge); } }
         }
 
         /// Blunt trauma to the chest/stomach: winded (doubles over, holds it) and, if hard enough, cracked ribs.
@@ -165,7 +165,7 @@ namespace RageEngine
             if (s.ribsBroken >= 4) return;                                        // 0.17: stop re-cracking forever
             s.ribsBroken++;
             NoteRib(s, part, hit.contactPoint);
-            if (severity >= boneToughness * 1.2f) Guard("ribspoke", () => RibsPoke(s, part, hit.contactPoint, severity));
+            if (severity >= boneToughness * 1.2f) { if (On("ribspoke")) try { RibsPoke(s, part, hit.contactPoint, severity); } catch (System.Exception __ge) { Fail42("ribspoke", __ge); } }
             if (severity >= boneToughness * 2.6f && s.ribsBroken >= 2 && RibZone65(s.creature, hit.contactPoint)) Guard("ribbone", () => { s.boneMeshes.Add(BoneMesh.Attach(part, hit.contactPoint, hit.contactPoint - part.transform.position, "RE_Bone_Rib")); Stamp(s.creature, hit.contactPoint, 0.045f, "open_fracture"); RageEngineScript.Blood(part.transform); });
             s.ribPart = part; s.ribLocal = part.transform.InverseTransformPoint(hit.contactPoint);
             s.ribHesitateAt = now + Random.Range(2f, 4f); s.ribGuardAt = now + 3f;
@@ -174,7 +174,7 @@ namespace RageEngine
             {
                 Transform bone = part.meshBone != null ? part.meshBone : part.bone != null ? part.bone.mesh : null;
                 Vector3 inward = (part.transform.position - hit.contactPoint).normalized;
-                if (bone != null) Guard("ribdent", () => HeadDeform.Dent(c, bone, hit.contactPoint, inward, 0.05f, 0.009f * Mathf.Clamp(severity / boneToughness, 1f, 2f)));
+                if (bone != null) { if (On("ribdent")) try { HeadDeform.Dent(c, bone, hit.contactPoint, inward, 0.05f, 0.009f * Mathf.Clamp(severity / boneToughness, 1f, 2f)); } catch (System.Exception __ge) { Fail42("ribdent", __ge); } }
             }
             s.pain = 1f;
             s.balance = Mathf.Max(MinBalance, s.balance - 0.3f);
@@ -200,12 +200,12 @@ namespace RageEngine
             {
                 held = hand.grabbedHandle;
                 Guard("drop", () => { if (hand.grabbedHandle != null) hand.UnGrab(false); });
-                Guard("blockgrab", () => hand.SetBlockGrab(true, true));
+                { if (On("blockgrab")) try { hand.SetBlockGrab(true, true); } catch (System.Exception __ge) { Fail42("blockgrab", __ge); } }
             }
             // they don't give up: the weapon goes to the good hand and they keep fighting
             var other = Hand(c, Other(side));
             if (held != null && !(held is HandleRagdoll) && other != null && other.grabbedHandle == null && !Dead(s, Other(side)))
-                Guard("swap", () => other.Grab(held));
+                { if (On("swap")) try { other.Grab(held); } catch (System.Exception __ge) { Fail42("swap", __ge); } }
             if (s.clutching && s.clutchSide == side) ReleaseClutch(s);
             MakeLimp(s, side == Side.Left ? LeftArmParts : RightArmParts);
         }
@@ -319,7 +319,7 @@ namespace RageEngine
                 {
                     float dmg = Mathf.Floor(s.bleedAccum); s.bleedAccum -= dmg;
                     if (!bleedOutKills) dmg = Mathf.Min(dmg, Mathf.Floor(c.currentHealth - 1f));     // 0.21: bleeding never takes the last HP
-                    if (!s.onAdrenaline && dmg >= 1f) Guard("bleed", () => c.Damage(dmg));
+                    if (!s.onAdrenaline && dmg >= 1f) { if (On("bleed")) try { c.Damage(dmg); } catch (System.Exception __ge) { Fail42("bleed", __ge); } }
                 }
                 s.bleedRate = Mathf.Max(0f, s.bleedRate - s.bleedRate * (s.artery62 ? 0.0015f : 0.01f) * dt);   // an artery doesn't close by itself
                 if (s.bleedRate < 0.02f) { s.bleedRate = 0f; s.bloodInAirway = false; s.artery62 = false; }

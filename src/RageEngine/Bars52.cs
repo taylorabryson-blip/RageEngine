@@ -179,7 +179,7 @@ namespace RageEngine
                     Tint52(b.trim, b.mpb, new Color(0.78f, 0.6f, 0.22f, 0.95f * fade));
                 }
                 foreach (var tk in b.ticks) Tint52(tk, b.mpb, new Color(0.02f, 0.02f, 0.02f, fade));
-                Guard("bar.num", () => Number56(b, c, h, fade));
+                { if (On("bar.num")) try { Number56(b, c, h, fade); } catch (System.Exception __ge) { Fail42("bar.num", __ge); } }
             }
             // clean up bars whose NPC is gone or no longer tracked
             if (Time.frameCount % 30 == 0)

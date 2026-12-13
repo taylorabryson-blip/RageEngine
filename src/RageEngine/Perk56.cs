@@ -72,7 +72,7 @@ namespace RageEngine
                     var hand = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? c.handLeft : Has(t, RagdollPart.Type.RightArm | RagdollPart.Type.RightHand) ? c.handRight : null;
                     if (hand == null || hand.grabbedHandle == null || severity < 0.6f) { done = false; break; }
                     var hh = hand;
-                    Guard("khopesh", () => hh.UnGrab(false));
+                    { if (On("khopesh")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("khopesh", __ge); } }
                     break;
                 }
                 case "RE_SandwormFang_KharTib":                                                 // 0.57: Dust-amber in the eyes, worm teeth tear
@@ -81,7 +81,7 @@ namespace RageEngine
                     {
                         s.eyesShutUntil = Mathf.Max(s.eyesShutUntil, now + 3f); UpdateVision(s);
                         SetMelee(s, false, now + 1.2f); s.lookAt = c.transform.position + Vector3.down; s.lookUntil = now + 1.5f;
-                        Guard("fang.later", () => StartCoroutine56(3.1f, () => { if (s.creature == c) UpdateVision(s); }));
+                        { if (On("fang.later")) try { StartCoroutine56(3.1f, () => { if (s.creature == c) UpdateVision(s); }); } catch (System.Exception __ge) { Fail42("fang.later", __ge); } }
                     }
                     break;
                 case "RE_GutterCleaver_Outlaw":                                                 // 0.57b: chops deep, knocks him back

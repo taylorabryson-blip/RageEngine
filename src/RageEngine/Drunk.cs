@@ -47,7 +47,7 @@ namespace RageEngine
             // 0.35: punch-drunk enough and his stomach turns
             if (s.drunk >= 0.85f && now >= s.nextVomit && s.vomitUntil < now)
             {
-                if (Random.value < 0.4f) Guard("drunk.vomit", () => Vomit(s));
+                if (Random.value < 0.4f) { if (On("drunk.vomit")) try { Vomit(s); } catch (System.Exception __ge) { Fail42("drunk.vomit", __ge); } }
                 else s.nextVomit = now + 4f;
             }
 
@@ -114,7 +114,7 @@ namespace RageEngine
             s.drunk = 0f; s.drunkStage = 0; s.lastDrunkTick = 0f; s.nextLurch = 0f; s.nextDrunkGroan = 0f;
             s.drunkPhase = Random.Range(0f, 6.28f);
             var c = s.creature;
-            if (c != null) Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(DrunkHandler));
+            if (c != null) { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(DrunkHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
         }
     }
 }

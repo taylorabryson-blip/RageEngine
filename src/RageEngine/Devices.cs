@@ -58,7 +58,7 @@ namespace RageEngine
             if (now >= nextDevScan)
             {
                 nextDevScan = now + 0.5f;
-                if (!catalogReported && now > 15f) Guard("catalog", CatalogReport);
+                if (!catalogReported && now > 15f) { if (On("catalog")) try { CatalogReport(); } catch (System.Exception __ge) { Fail42("catalog", __ge); } }
                 var all = Item.allActive;
                 if (all != null)
                     foreach (var it in all)
@@ -77,7 +77,7 @@ namespace RageEngine
                         int special = 0;
                         if (id == "RE_Bio_Loyalty") { kind = 2; comp = -1; special = 1; }
                         if (kind < 0) continue;
-                        Guard("dev.dress", () => DressDevice(it, kind, comp, tox, custom, special));
+                        { if (On("dev.dress")) try { DressDevice(it, kind, comp, tox, custom, special); } catch (System.Exception __ge) { Fail42("dev.dress", __ge); } }
                     }
                 var gone = new List<Item>();
                 foreach (var kv in devices) if (kv.Key == null) gone.Add(kv.Key);
@@ -87,10 +87,10 @@ namespace RageEngine
             {
                 var d = kv.Value;
                 if (d.item == null || d.root == null) continue;
-                if (d.state == DevState.Injecting) Guard("dev.inject", () => TickInjection(d, now));
+                if (d.state == DevState.Injecting) { if (On("dev.inject")) try { TickInjection(d, now); } catch (System.Exception __ge) { Fail42("dev.inject", __ge); } }
                 if (d.refillT >= 0f) TickRefillAnim(d, now);
             }
-            if (now >= nextRefillCheck) { nextRefillCheck = now + 0.1f; Guard("dev.refill", CheckRefills); Guard("dev.oil", CheckOils); }
+            if (now >= nextRefillCheck) { nextRefillCheck = now + 0.1f; { if (On("dev.refill")) try { CheckRefills(); } catch (System.Exception __ge) { Fail42("dev.refill", __ge); } } { if (On("dev.oil")) try { CheckOils(); } catch (System.Exception __ge) { Fail42("dev.oil", __ge); } } }
         }
 
         // model lengths (needle tip to back end), metres - from the .obj files
@@ -170,7 +170,7 @@ namespace RageEngine
                 root.rotation = Quaternion.LookRotation(fwd, up.normalized);
             }
             root.localScale = new Vector3(1f / Mathf.Max(0.01f, ls.x), 1f / Mathf.Max(0.01f, ls.y), 1f / Mathf.Max(0.01f, ls.z));
-            Guard("grip", () => FitToGrip(it, root, kind));                                  // 0.25.3: the hand holds the barrel / the vial
+            { if (On("grip")) try { FitToGrip(it, root, kind); } catch (System.Exception __ge) { Fail42("grip", __ge); } }                                  // 0.25.3: the hand holds the barrel / the vial
             d.root = root;
             string K = "RE_Dev" + kind + "_";
             string labelKey = special == 1 ? "Loyalty" : custom >= 0 ? "Custom_" + (custom + 1) : tox >= 0 ? "Oil_" + ToxName[tox] : comp >= 0 ? CompKey[comp] : "Empty";

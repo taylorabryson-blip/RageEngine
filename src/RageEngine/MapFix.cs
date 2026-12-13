@@ -19,7 +19,7 @@ namespace RageEngine
         void TickMapFix()
         {
             float now = Time.time;
-            if (mapActive) Guard("rescue", () => MapRescue(now));
+            if (mapActive) { if (On("rescue")) try { MapRescue(now); } catch (System.Exception __ge) { Fail42("rescue", __ge); } }
             if (now < nextMapCheck) return;
             nextMapCheck = now + 2f;
             for (int i = 0; i < SceneManager.sceneCount; i++)
@@ -57,7 +57,7 @@ namespace RageEngine
                     RenderSettings.ambientLight = new Color(0.55f, 0.53f, 0.5f);
                 });
                 Log($"Red Room Diner: rebuilt {fixedN} of {n} materials on the game's own shader");
-                Guard("anchor", () => AnchorMap(roots));
+                { if (On("anchor")) try { AnchorMap(roots); } catch (System.Exception __ge) { Fail42("anchor", __ge); } }
             }
         }
 
@@ -134,7 +134,7 @@ namespace RageEngine
                 nextRescue = now + 2f;
                 mapRescues++;
                 Debug.Log($"[RageEngine] Red Room Diner: player {(y < mapFloorY ? "fell through" : "floated up")} to y {y:0.0} - back to the start (#{mapRescues})");
-                Guard("teleport", () => pl.Teleport(mapSpawn, mapSpawnRot, false, true));
+                { if (On("teleport")) try { pl.Teleport(mapSpawn, mapSpawnRot, false, true); } catch (System.Exception __ge) { Fail42("teleport", __ge); } }
             }
             else nextRescue = now + 0.25f;
         }

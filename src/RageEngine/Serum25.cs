@@ -26,7 +26,7 @@ namespace RageEngine
             col.a = 1f;
             s.injectColor = col;
             s.injectFlashUntil = Time.time + 1.2f;
-            if (bioIndicators) Guard("inject.puff", () => Puff(site, col, 14, 0.35f));
+            if (bioIndicators) { if (On("inject.puff")) try { Puff(site, col, 14, 0.35f); } catch (System.Exception __ge) { Fail42("inject.puff", __ge); } }
         }
 
         /// One-shot puff of glowing particles (cleans itself up).
@@ -96,7 +96,7 @@ namespace RageEngine
             {
                 s.eyeTintKey = key;
                 var cc = col; var orig = s.irisOrig;
-                Guard("eyetint", () => c.SetColor(has ? new Color(cc.r, cc.g, cc.b, 1f) : orig, Creature.ColorModifier.EyesIris, true));
+                { if (On("eyetint")) try { c.SetColor(has ? new Color(cc.r, cc.g, cc.b, 1f) : orig, Creature.ColorModifier.EyesIris, true); } catch (System.Exception __ge) { Fail42("eyetint", __ge); } }
             }
             // ---- status marker
             bool flash = now < s.injectFlashUntil;
@@ -121,7 +121,7 @@ namespace RageEngine
                 // (shared, cached) material every frame on the Quest while it was still being drawn - the injection crash.
                 var want56 = new Color(mc.r, mc.g, mc.b, 1f);
                 if (s.fxMarkMat56 == null) { s.fxMarkMat56 = new Material(GlowMat(want56)) { name = "RageEngine_StatusMark" }; s.fxMarkCol56 = want56; }
-                else if (s.fxMarkCol56 != want56) { s.fxMarkCol56 = want56; var mm = s.fxMarkMat56; Guard("mark.col", () => BoneMesh.Recolour(mm, want56, 0.9f)); }
+                else if (s.fxMarkCol56 != want56) { s.fxMarkCol56 = want56; var mm = s.fxMarkMat56; { if (On("mark.col")) try { BoneMesh.Recolour(mm, want56, 0.9f); } catch (System.Exception __ge) { Fail42("mark.col", __ge); } } }
                 if (mr.sharedMaterial != s.fxMarkMat56) mr.sharedMaterial = s.fxMarkMat56;
                 float pulse = flash ? 1.6f + 1.2f * (s.injectFlashUntil - now) : 1f + 0.22f * Mathf.Sin(now * 7f);
                 if (now < s.regenGlowUntil) pulse *= 1.3f;
@@ -175,11 +175,11 @@ namespace RageEngine
                 }
                 else { s.brokenParts = 0; s.limpParts = 0; s.leftArmDead = s.rightArmDead = false; Guard("regen.pins", () => { RestoreMuscles(s); c.ragdoll.ResetPinForce(); }); healed = "his limbs"; }
             }
-            else if (s.ribsBroken > 0) { s.ribsBroken = Mathf.Max(0, s.ribsBroken - 2); healed = "ribs"; Guard("regen.rib", () => c.locomotion.globalMoveSpeedMultiplier.Remove(RibHandler)); }
+            else if (s.ribsBroken > 0) { s.ribsBroken = Mathf.Max(0, s.ribsBroken - 2); healed = "ribs"; { if (On("regen.rib")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(RibHandler); } catch (System.Exception __ge) { Fail42("regen.rib", __ge); } } }
             else if (s.bleedRate > 0.02f || s.legWounded || s.throatCutUntil > now || s.gutImpaled)
             {
                 s.bleedRate = 0f; s.bleedAccum = 0f; s.legWounded = false; s.throatCutUntil = 0f; s.gutImpaled = false; s.bloodInAirway = false;
-                Guard("regen.wounds", () => c.locomotion.globalMoveSpeedMultiplier.Remove(WoundHandler));
+                { if (On("regen.wounds")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(WoundHandler); } catch (System.Exception __ge) { Fail42("regen.wounds", __ge); } }
                 healed = "the wounds close";
             }
             else if (s.jawBroken || s.noseBroken || s.gouged != 0 || HasBlackEye(s))
@@ -188,9 +188,9 @@ namespace RageEngine
                 s.jawBroken = s.jawTorn = false;
                 Guard("regen.jaw", () => { var speak = c.brain.instance.GetModule<BrainModuleSpeak>(false); if (speak != null) speak.moveMouth = true; });
                 s.noseBroken = false;
-                if (s.gouged != 0) Guard("regen.eyes", () => RestoreGouged(s));
+                if (s.gouged != 0) { if (On("regen.eyes")) try { RestoreGouged(s); } catch (System.Exception __ge) { Fail42("regen.eyes", __ge); } }
                 System.Array.Clear(s.blackEye, 0, s.blackEye.Length);
-                Guard("regen.face", () => HeadDeform.Restore(c));
+                { if (On("regen.face")) try { HeadDeform.Restore(c); } catch (System.Exception __ge) { Fail42("regen.face", __ge); } }
                 if (c.ragdoll.headPart != null) at = c.ragdoll.headPart.transform.position;
                 healed = "the face";
             }
@@ -199,7 +199,7 @@ namespace RageEngine
                 // fully healed: the blood and bruises clear
                 s.regenClean = true;
                 Guard("regen.decals", () => { if (c.revealDecals != null) foreach (var d in c.revealDecals) if (d != null) d.Reset(); });
-                Guard("regen.skin", () => SkinPaint.Restore(c));
+                { if (On("regen.skin")) try { SkinPaint.Restore(c); } catch (System.Exception __ge) { Fail42("regen.skin", __ge); } }
                 foreach (var b in s.bruises) if (b.go != null) Object.Destroy(b.go);
                 s.bruises.Clear(); s.bruiseSpots.Clear(); s.woundSpots.Clear(); s.swellCount = 0;
                 ClearKnots(s);
@@ -213,7 +213,7 @@ namespace RageEngine
                 if (healed != "the blood and bruises") s.regenClean = false;
                 s.pain = Mathf.Min(s.pain, 0.2f); s.shock = 0f; s.shockDeathAt = 0f; s.daze = 0f;
                 s.regenGlowUntil = now + 0.8f;
-                if (bioIndicators) Guard("regen.puff", () => Puff(at, RegenGreen, 18, 0.25f));
+                if (bioIndicators) { if (On("regen.puff")) try { Puff(at, RegenGreen, 18, 0.25f); } catch (System.Exception __ge) { Fail42("regen.puff", __ge); } }
                 Log($"{WhoIs(s)}: REGENERATES - {healed}");
             }
 
@@ -244,8 +244,8 @@ namespace RageEngine
             s.nextSpineShrug = Time.time + 1.5f;
             Sfx.PlayAt("NRE_BoneCrunch", point, 0.7f);
             s.pain = Mathf.Min(1f, s.pain + 0.3f);
-            Guard("shrug", () => Stagger(s, part.transform.position - point, BrainModuleHitReaction.PushBehaviour.Effect.StaggerMedium, part.type));
-            if (bioIndicators) Guard("shrug.puff", () => Puff(point, RegenGreen, 10, 0.2f));
+            { if (On("shrug")) try { Stagger(s, part.transform.position - point, BrainModuleHitReaction.PushBehaviour.Effect.StaggerMedium, part.type); } catch (System.Exception __ge) { Fail42("shrug", __ge); } }
+            if (bioIndicators) { if (On("shrug.puff")) try { Puff(point, RegenGreen, 10, 0.2f); } catch (System.Exception __ge) { Fail42("shrug.puff", __ge); } }
             Log($"{WhoIs(s)}: spine-breaking blow - the serum holds it together");
             return true;
         }

@@ -95,7 +95,7 @@ namespace RageEngine
             if (!Grounded521(c)) return;                                            // 0.52.1: never mid-air; 0.57: try again next frame while the window lasts
             if (Time.time - s.blockWindowStart > 3f) { s.blockWindowStart = Time.time; s.blockedFalls = 0; }
             if (++s.blockedFalls > 3) return;
-            Guard("antifall", () => rag.SetState(Ragdoll.State.Standing));
+            { if (On("antifall")) try { rag.SetState(Ragdoll.State.Standing); } catch (System.Exception __ge) { Fail42("antifall", __ge); } }
             s.prevState = Ragdoll.State.Standing; s.downSince49 = 0f;
             Log($"{c.name}: kept on his feet");
         }
@@ -192,7 +192,7 @@ namespace RageEngine
                 s.phantomPending = false;
                 if (item == null) return;
                 if (s.creature != c || c.isKilled || RealWeapon(c, Side.Left) || RealWeapon(c, Side.Right) || hand.grabbedHandle != null)
-                { Guard("despawn", () => item.Despawn()); return; }
+                { { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } } return; }
                 phantoms.Add(item);
                 foreach (var r in item.GetComponentsInChildren<Renderer>(true)) r.enabled = false;          // invisible
                 foreach (var col in item.GetComponentsInChildren<Collider>(true)) col.enabled = false;      // touches nothing
@@ -218,7 +218,7 @@ namespace RageEngine
                 foreach (var side in new[] { Side.Left, Side.Right })
                 {
                     var h = Hand(c, side);
-                    if (h != null && h.grabbedHandle != null && h.grabbedHandle.item == it) Guard("grab", () => h.UnGrab(false));
+                    if (h != null && h.grabbedHandle != null && h.grabbedHandle.item == it) { if (On("grab")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("grab", __ge); } }
                 }
             DespawnPhantom(it);
         }
@@ -232,7 +232,7 @@ namespace RageEngine
             {
                 if (it.handlers != null) foreach (var h in it.handlers.ToArray()) if (h != null) h.UnGrab(false);
             });
-            Guard("despawn", () => it.Despawn());
+            { if (On("despawn")) try { it.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } }
         }
 
         /// 0.20 watchdog: an NPC hand holding something that isn't actually at the hand (> 0.6 m away) is a broken
@@ -249,7 +249,7 @@ namespace RageEngine
                 if (side == Side.Left ? ++s.looseL < 3 : ++s.looseR < 3) continue;                                                   // must stay loose for 3 checks
                 var item = hd.item;
                 Log($"{c.name}: {(item != null && phantoms.Contains(item) ? "fist tool" : item?.data?.id)} came loose from the hand ({Vector3.Distance(hd.transform.position, h.transform.position):0.0} m) - released");
-                Guard("ungrab", () => h.UnGrab(false));
+                { if (On("ungrab")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("ungrab", __ge); } }
                 if (item != null && phantoms.Contains(item)) { if (s.phantom == item) s.phantom = null; DespawnPhantom(item); }
             }
         }
@@ -259,9 +259,9 @@ namespace RageEngine
         {
             var pc = Player.local != null ? Player.local.creature : null;
             if (pc == null || pc == hookedPlayer || pc.ragdoll == null) return;
-            if (hookedPlayer != null && hookedPlayer.ragdoll != null) Guard("events.contact", () => hookedPlayer.ragdoll.OnContactStartEvent -= OnPlayerContact);
+            if (hookedPlayer != null && hookedPlayer.ragdoll != null) { if (On("events.contact")) try { hookedPlayer.ragdoll.OnContactStartEvent -= OnPlayerContact; } catch (System.Exception __ge) { Fail42("events.contact", __ge); } }
             hookedPlayer = pc;
-            Guard("events.contact", () => pc.ragdoll.OnContactStartEvent += OnPlayerContact);
+            { if (On("events.contact")) try { pc.ragdoll.OnContactStartEvent += OnPlayerContact; } catch (System.Exception __ge) { Fail42("events.contact", __ge); } }
         }
 
         static void OnPlayerContact(CollisionInstance hit, RagdollPart part)
@@ -282,7 +282,7 @@ namespace RageEngine
                 nextPlayerHit = Time.time + 0.35f;
                 var pc = Player.local.creature;
                 float dmg = npcPunchDamage * Mathf.Clamp(speed / 4f, 0.6f, 1.5f) * (Has(part.type, RagdollPart.Type.Head) ? 1.3f : 1f) * (kick ? 1.4f : 1f);
-                Guard("player.damage", () => pc.Damage(dmg));
+                { if (On("player.damage")) try { pc.Damage(dmg); } catch (System.Exception __ge) { Fail42("player.damage", __ge); } }
                 Sfx.PlayAt("NRE_Punch", hit.contactPoint, 1f);
                 Haptics.Pulse(Side.Left, 0.7f, 1); Haptics.Pulse(Side.Right, 0.7f, 1);
                 Log($"{who.name} {(kick ? "kicks" : "punches")} you ({part.type}, {dmg:0.0} dmg)");
@@ -388,7 +388,7 @@ namespace RageEngine
         void TickGuard(NpcState s, float now)
         {
             var c = s.creature;
-            if (s.blockUntil > 0f && now >= s.blockUntil) { s.blockUntil = 0f; var hd = c.ragdoll.headPart; if (hd != null && s.stanceOn && s.punchPhase == 0) Guard("guard", () => RaiseGuard(s, hd)); }
+            if (s.blockUntil > 0f && now >= s.blockUntil) { s.blockUntil = 0f; var hd = c.ragdoll.headPart; if (hd != null && s.stanceOn && s.punchPhase == 0) { if (On("guard")) try { RaiseGuard(s, hd); } catch (System.Exception __ge) { Fail42("guard", __ge); } } }
             if (s.guardUntil > 0f && now >= s.guardUntil && !s.stanceOn) ReleaseGuard(s);
             // 0.25: a boxer in stance has his guard up all the time - he still has to actively block (this used to return here)
             if (now < s.nextGuard || (s.guardUntil > 0f && !s.stanceOn) || now < s.blockUntil) return;

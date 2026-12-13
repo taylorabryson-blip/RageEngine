@@ -35,9 +35,9 @@ namespace RageEngine
             {
                 severity *= selfPower;
                 float extra = hit.damageStruct.damage * (selfPower - 1f);
-                if (extra > 0.5f && !c.isKilled) Guard("selfpower", () => c.Damage(extra));
+                if (extra > 0.5f && !c.isKilled) { if (On("selfpower")) try { c.Damage(extra); } catch (System.Exception __ge) { Fail42("selfpower", __ge); } }
             }
-            { float sv2 = severity; Guard("punchpower", () => sv2 = PunchPower28(s, hit, sv2)); severity = sv2; }
+            { float sv2 = severity; { if (On("punchpower")) try { sv2 = PunchPower28(s, hit, sv2); } catch (System.Exception __ge) { Fail42("punchpower", __ge); } } severity = sv2; }
             // big HP pool = hard man (0.28: gentler - 0.26 made everyone feel like a tank)
             severity *= 1f - (blunt ? 0.3f : 0.12f) * s.hpK;
             if (Tank(s))
@@ -46,7 +46,7 @@ namespace RageEngine
                 {
                     severity *= 0.5f;
                     float back = hit.damageStruct.damage * 0.4f;
-                    if (back > 0.1f && !c.isKilled && c.currentHealth > 0f) Guard("tank.heal", () => c.Heal(back));
+                    if (back > 0.1f && !c.isKilled && c.currentHealth > 0f) { if (On("tank.heal")) try { c.Heal(back); } catch (System.Exception __ge) { Fail42("tank.heal", __ge); } }
                 }
                 else severity *= 0.7f;
                 s.pain = Mathf.Min(s.pain, 0.35f);

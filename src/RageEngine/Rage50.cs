@@ -90,7 +90,7 @@ namespace RageEngine
                     Log($"{WhoIs(s)}: CONCUSSED ({severity:0.0})");
                 }
             }
-            Guard("jaw51", () => Jaw51(s, part, hit, severity));
+            { if (On("jaw51")) try { Jaw51(s, part, hit, severity); } catch (System.Exception __ge) { Fail42("jaw51", __ge); } }
             if (severity >= 0.6f && !Has(t, RagdollPart.Type.Head)) { s.wounds51++; s.lastWoundPart51 = part; }
             if (throatPunch51 && Has(t, RagdollPart.Type.Neck) && dt == DamageType.Blunt && severity >= 0.45f && now >= s.throatPunchAt50 + 4f && s.throatCutUntil <= 0f)
                 ThroatPunch50(s, part, hit, severity);
@@ -110,7 +110,7 @@ namespace RageEngine
             Speak(s, "choke");
             s.fatigue = Mathf.Max(s.fatigue, 0.9f);
             s.pain = Mathf.Min(1f, s.pain + 0.5f);
-            if (severity >= 1.1f && !ExternalGore) { var m = Mouth(c); if (m != null) Guard("spit", () => Spray28(m.position, c.transform.forward + Vector3.down * 0.3f, new Color(0.5f, 0.03f, 0.03f), 12, 1.2f)); }
+            if (severity >= 1.1f && !ExternalGore) { var m = Mouth(c); if (m != null) { if (On("spit")) try { Spray28(m.position, c.transform.forward + Vector3.down * 0.3f, new Color(0.5f, 0.03f, 0.03f), 12, 1.2f); } catch (System.Exception __ge) { Fail42("spit", __ge); } } }
             Sfx.Play("NRE_Punch", neck.transform, 1f, 0.8f);
             Log($"{WhoIs(s)}: THROAT PUNCH - gagging");
         }
@@ -121,8 +121,8 @@ namespace RageEngine
             var c = s.creature; if (mouth == null) return;
             Sfx.Play("NRE_ToothCrack", mouth, 1f, Random.Range(0.95f, 1.1f));
             if (ExternalGore) return;
-            Guard("toothblood", () => Spray28(mouth.position, c.transform.forward + Vector3.down * 0.35f, new Color(0.55f, 0.03f, 0.03f), 10 + n * 6, 1.6f));
-            for (int i = 0; i < Mathf.Min(3, 1 + n / 2); i++) Guard("blood", () => RageEngineScript.Blood(mouth));
+            { if (On("toothblood")) try { Spray28(mouth.position, c.transform.forward + Vector3.down * 0.35f, new Color(0.55f, 0.03f, 0.03f), 10 + n * 6, 1.6f); } catch (System.Exception __ge) { Fail42("toothblood", __ge); } }
+            for (int i = 0; i < Mathf.Min(3, 1 + n / 2); i++) { if (On("blood")) try { RageEngineScript.Blood(mouth); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             Stamp(c, mouth.position - Vector3.up * 0.04f, 0.045f, "blood_drip", 0.95f);
             Stamp(c, mouth.position - Vector3.up * 0.09f, 0.06f, "blood_drip", 0.85f);
             s.bleedRate += 0.05f * n * bleedingRate;
@@ -132,12 +132,12 @@ namespace RageEngine
         void Tick50(NpcState s, float now)
         {
             var c = s.creature;
-            Guard("fire50", () => Fire50(s, now));
-            if (slams51) Guard("fling50", () => Fling50(s, now));
+            { if (On("fire50")) try { Fire50(s, now); } catch (System.Exception __ge) { Fail42("fire50", __ge); } }
+            if (slams51) { if (On("fling50")) try { Fling50(s, now); } catch (System.Exception __ge) { Fail42("fling50", __ge); } }
             if (c.isKilled) return;
             // ---- lightning: the moment the game's electrocution starts
             bool zapped = s.shocked || StatusNamed53(c, "Electrocute") != null || now - s.energyAt50 < 0.3f && s.energyBig50;      // 0.53: status by name + big energy hits
-            if (zapped && !s.shockScarred50) { s.shockScarred50 = true; s.shockEnd50 = now; Guard("scar", () => LightningScar50(s)); }
+            if (zapped && !s.shockScarred50) { s.shockScarred50 = true; s.shockEnd50 = now; { if (On("scar")) try { LightningScar50(s); } catch (System.Exception __ge) { Fail42("scar", __ge); } } }
             if (zapped) s.shockEnd50 = now;
             if (!zapped && s.shockScarred50 && now - s.shockEnd50 > 4f) s.shockScarred50 = false;
             // ---- brain damage / concussion: a dumber, slower fighter
@@ -153,7 +153,7 @@ namespace RageEngine
                     if (Random.value < k * 0.6f && c.ragdoll.state == Ragdoll.State.Standing && !s.impaled49)
                     {
                         SetMelee(s, false, now + Random.Range(1.2f, 2.8f) * (0.6f + k));
-                        Guard("face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Confusion, 0, null));
+                        { if (On("face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Confusion, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                         if (Random.value < 0.5f) ShoveBodyQuiet(s, Vector3.ProjectOnPlane(Random.onUnitSphere, Vector3.up).normalized, 0.35f);
                         if (Random.value < 0.3f) Speak(s, "pain");
                     }
@@ -219,7 +219,7 @@ namespace RageEngine
                 if (burnToAsh50 && !ExternalGore && !s.ash50)
                 {
                     float charred = Get53(b, "CharAmount", 0f);
-                    if (charred >= 0.97f || s.burnTime50 >= 14f) { s.ash50 = true; Guard("ash", () => Ash50(c)); }
+                    if (charred >= 0.97f || s.burnTime50 >= 14f) { s.ash50 = true; { if (On("ash")) try { Ash50(c); } catch (System.Exception __ge) { Fail42("ash", __ge); } } }
                 }
                 return;
             }
@@ -243,7 +243,7 @@ namespace RageEngine
             }
             if (s.fireRoll50)
             {
-                if (c.ragdoll.state == Ragdoll.State.Standing) { AllowFall(s, 3f); Guard("drop", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); }
+                if (c.ragdoll.state == Ragdoll.State.Standing) { AllowFall(s, 3f); { if (On("drop")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("drop", __ge); } } }
                 var ch = ChestPart(c); if (ch != null && ch.physicBody != null) ch.physicBody.angularVelocity += c.transform.forward * 0.6f;
             }
             else if (c.ragdoll.state == Ragdoll.State.Standing)
@@ -255,7 +255,7 @@ namespace RageEngine
             if (now >= s.nextFearVoice49) FearVoice49(s);
             if (s.fireWins50 && now >= s.fireOutAt50)
             {
-                Guard("putout", () => ClearStatus53(c, b));
+                { if (On("putout")) try { ClearStatus53(c, b); } catch (System.Exception __ge) { Fail42("putout", __ge); } }
                 s.fireAt50 = 0f; s.fireDecided50 = false;
                 if (s.despPose43 == 6) s.despUntil43 = now;
                 Log($"{WhoIs(s)}: put the fire out");
@@ -291,7 +291,7 @@ namespace RageEngine
             pile.GetComponent<Renderer>().sharedMaterial = ashMat50;
             Object.Destroy(pile, 90f);
             Sfx.Play("NRE_BodyFall", c.ragdoll.rootPart.transform, 0.6f, 0.7f);
-            Guard("ash.despawn", () => c.Despawn(0f));
+            { if (On("ash.despawn")) try { c.Despawn(0f); } catch (System.Exception __ge) { Fail42("ash.despawn", __ge); } }
             Debug.Log($"[RageEngine] {c.name}: BURNED TO ASH");
         }
 
@@ -339,8 +339,8 @@ namespace RageEngine
             Sfx.Play("NRE_BoneCrunch", root.transform, Mathf.Clamp01(speed / 14f));
             if (!ExternalGore)
             {
-                Guard("wall", () => GroundBlood(surf + n * 0.3f, "blood_splatter", Mathf.Clamp(speed / 12f, 0.5f, 1.4f), c));
-                for (int i = 0; i < Mathf.Clamp((int)(speed / 4f), 1, 5); i++) Guard("blood", () => RageEngineScript.Blood(root.transform));
+                { if (On("wall")) try { GroundBlood(surf + n * 0.3f, "blood_splatter", Mathf.Clamp(speed / 12f, 0.5f, 1.4f), c); } catch (System.Exception __ge) { Fail42("wall", __ge); } }
+                for (int i = 0; i < Mathf.Clamp((int)(speed / 4f), 1, 5); i++) { if (On("blood")) try { RageEngineScript.Blood(root.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             }
             // break what hit first: the parts closest to the surface
             int breaks = speed >= 16f ? 4 : speed >= 12f ? 2 : speed >= 10f ? 1 : 0;
@@ -350,14 +350,14 @@ namespace RageEngine
             {
                 if (breaks <= 0) break;
                 if (rp == null || !Has(rp.type, ArmParts | LegParts)) continue;
-                var p = rp; Guard("fracture", () => Fracture(s, p, p.transform.position, 2f, speed >= 14f)); breaks--;
+                var p = rp; { if (On("fracture")) try { Fracture(s, p, p.transform.position, 2f, speed >= 14f); } catch (System.Exception __ge) { Fail42("fracture", __ge); } } breaks--;
             }
             if (!c.isKilled)
             {
-                if (speed >= 18f) { s.finalKill = true; s.dying = false; Guard("kill", () => c.Kill()); }
-                else Guard("dmg", () => c.Damage(speed * 4f));
+                if (speed >= 18f) { s.finalKill = true; s.dying = false; { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } }
+                else { if (On("dmg")) try { c.Damage(speed * 4f); } catch (System.Exception __ge) { Fail42("dmg", __ge); } }
             }
-            if (speed >= 18f && !ExternalGore) { Guard("burst", () => SpawnChunks(at, n, 10, 4f, 1.1f, c)); Log($"{c.name}: SPLATTERED ({speed:0.0} m/s)"); }
+            if (speed >= 18f && !ExternalGore) { { if (On("burst")) try { SpawnChunks(at, n, 10, 4f, 1.1f, c); } catch (System.Exception __ge) { Fail42("burst", __ge); } } Log($"{c.name}: SPLATTERED ({speed:0.0} m/s)"); }
             else Log($"{c.name}: slammed at {speed:0.0} m/s");
             AddTag(s, Tag.Agony, 4f, 0.8f);
         }

@@ -82,7 +82,7 @@ namespace RageEngine
             var t = GoreTex.Pick(prefix);
             if (t == null) return false;
             bool ok = false;
-            Guard("stamp", () => ok = SkinPaint.Paint(c, at, radius, new Color(1f, 1f, 1f, alpha), t, cloth, float.IsNaN(rot) ? Random.Range(0f, 360f) : rot));
+            { if (On("stamp")) try { ok = SkinPaint.Paint(c, at, radius, new Color(1f, 1f, 1f, alpha), t, cloth, float.IsNaN(rot) ? Random.Range(0f, 360f) : rot); } catch (System.Exception __ge) { Fail42("stamp", __ge); } }
             return ok;
         }
 
@@ -146,7 +146,7 @@ namespace RageEngine
                 {
                     spot.swells++; s.swellCount++;
                     bool head = Has(part.type, RagdollPart.Type.Head);
-                    Guard("swell", () => HeadDeform.Dent(c, bone, point, normal, head ? 0.03f : 0.04f, head ? 0.0045f : 0.006f));
+                    { if (On("swell")) try { HeadDeform.Dent(c, bone, point, normal, head ? 0.03f : 0.04f, head ? 0.0045f : 0.006f); } catch (System.Exception __ge) { Fail42("swell", __ge); } }
                 }
             }
             if (stage >= 3 && spot.stage == 3 && spot.swells <= 2)
@@ -279,7 +279,7 @@ namespace RageEngine
                 // cracked: fracture lines + a dent; he's in a bad way
                 Stamp(s.creature, p, 0.05f, "skull_fracture");
                 var bone = head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
-                if (bone != null) Guard("dent", () => HeadDeform.Dent(s.creature, bone, p, (head.transform.position - p).normalized, 0.04f, 0.007f));
+                if (bone != null) { if (On("dent")) try { HeadDeform.Dent(s.creature, bone, p, (head.transform.position - p).normalized, 0.04f, 0.007f); } catch (System.Exception __ge) { Fail42("dent", __ge); } }
                 Sfx.Play("NRE_BoneCrunch", head.transform, 0.9f);
                 SpawnGoreModels(p, -dir + Vector3.up * 0.4f, "RE_Skull_Frag", 1, SkullMat(), 0.35f, s.creature);
                 s.daze = Mathf.Max(s.daze, 1.2f); s.drunk = Mathf.Max(s.drunk, 0.9f);
@@ -368,7 +368,7 @@ namespace RageEngine
             GroundBlood(hp, "blood_ground_splat", 1.2f, c);
             GroundBlood(hp + Random.insideUnitSphere * 0.5f, "blood_ground_splat", 0.8f, c);
             s.bleedRate += 3f * bleedingRate;
-            if (!c.isKilled) Guard("kill", () => c.Kill());
+            if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
             RageMoment("head popped");
             Log($"{WhoIs(s)}: HEAD TURNED TO GOO");
         }

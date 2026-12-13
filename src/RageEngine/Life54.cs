@@ -119,7 +119,7 @@ namespace RageEngine
             }
             if (ended54.Count == 0) return;
             flushing54.Clear(); flushing54.AddRange(ended54); ended54.Clear();
-            for (int i = 0; i < flushing54.Count; i++) { var c = flushing54[i]; if (c != null) Guard("life.purge", () => Purge54(c)); }
+            for (int i = 0; i < flushing54.Count; i++) { var c = flushing54[i]; if (c != null) { if (On("life.purge")) try { Purge54(c); } catch (System.Exception __ge) { Fail42("life.purge", __ge); } } }
             flushing54.Clear();
         }
 
@@ -127,7 +127,7 @@ namespace RageEngine
         static void Purge54(Creature c)
         {
             // on the body itself
-            Guard("purge.eyes", () => RestoreEyes49(c));
+            { if (On("purge.eyes")) try { RestoreEyes49(c); } catch (System.Exception __ge) { Fail42("purge.eyes", __ge); } }
             Guard("purge.head", () =>
             {
                 for (int i = crushedHeads.Count - 1; i >= 0; i--)
@@ -139,9 +139,9 @@ namespace RageEngine
                     crushedHeads.RemoveAt(i);
                 }
             });
-            Guard("purge.deform", () => HeadDeform.Restore(c));
-            Guard("purge.skin", () => SkinPaint.Restore(c));
-            Guard("purge.skincache", () => ForgetSkin(c));
+            { if (On("purge.deform")) try { HeadDeform.Restore(c); } catch (System.Exception __ge) { Fail42("purge.deform", __ge); } }
+            { if (On("purge.skin")) try { SkinPaint.Restore(c); } catch (System.Exception __ge) { Fail42("purge.skin", __ge); } }
+            { if (On("purge.skincache")) try { ForgetSkin(c); } catch (System.Exception __ge) { Fail42("purge.skincache", __ge); } }
             Guard("purge.eyelids", () =>
             {
                 c.autoEyeClipsActive = true;
@@ -308,7 +308,7 @@ namespace RageEngine
             t.data.SpawnAsync(t.pos, t.rotY, null, true, null, cr =>
             {
                 if (test54 != t || cr == null) return;
-                Guard("test.faction", () => cr.SetFaction(2));                       // on your side: the test NPCs leave you alone
+                { if (On("test.faction")) try { cr.SetFaction(2); } catch (System.Exception __ge) { Fail42("test.faction", __ge); } }                       // on your side: the test NPCs leave you alone
                 if (first) t.a = cr; else t.b = cr;
             });
         }
@@ -330,13 +330,13 @@ namespace RageEngine
                 }
                 case 2:   // kill him
                     if (now - t.at < 0.6f) return;
-                    Guard("test.kill", () => t.a.Kill());
+                    { if (On("test.kill")) try { t.a.Kill(); } catch (System.Exception __ge) { Fail42("test.kill", __ge); } }
                     t.stage = 3; t.at = now;
                     break;
                 case 3:   // despawn the body (it goes back to the game's pool), then ask for a new NPC of the same type
                     if (now - t.at < 0.8f) return;
                     var a = t.a;
-                    Guard("test.despawn", () => a.Despawn(0f));
+                    { if (On("test.despawn")) try { a.Despawn(0f); } catch (System.Exception __ge) { Fail42("test.despawn", __ge); } }
                     SpawnTest54(false);
                     break;
                 case 4:   // B spawned and tracked: check he starts clean
@@ -353,7 +353,7 @@ namespace RageEngine
                     if (t.b != null && TryGet(t.b, out var s)) CheckTest54(s, true);
                     else t.fails.Add($"round {t.cycle + 1}: new NPC was lost before the late check");
                     var b = t.b; t.b = null;
-                    if (b != null) Guard("test.despawn", () => b.Despawn(0f));
+                    if (b != null) { if (On("test.despawn")) try { b.Despawn(0f); } catch (System.Exception __ge) { Fail42("test.despawn", __ge); } }
                     t.cycle++;
                     if (t.cycle >= t.cycles) { FinishTest54(); return; }
                     t.a = null; t.stage = 6; t.at = now;
@@ -375,12 +375,12 @@ namespace RageEngine
             s.pain = 1f; s.bleedRate = 1f; s.brain50 = 5f; s.daze = 1f; s.jawDmg51 = 9f;
             // a broken leg (bone meshes, limp), a gouged eye (eye scale, empty socket, dangling eyeball), a hanging jaw
             var leg = PartOf(c, RagdollPart.Type.LeftLeg);
-            if (leg != null) Guard("test.fracture", () => Fracture(s, leg, leg.transform.position, 1f, true));
-            if (c.allEyes != null && c.allEyes.Count > 0 && c.allEyes[0] != null) { var e = c.allEyes[0]; Guard("test.gouge", () => Gouge(s, 0, e, null)); }
+            if (leg != null) { if (On("test.fracture")) try { Fracture(s, leg, leg.transform.position, 1f, true); } catch (System.Exception __ge) { Fail42("test.fracture", __ge); } }
+            if (c.allEyes != null && c.allEyes.Count > 0 && c.allEyes[0] != null) { var e = c.allEyes[0]; { if (On("test.gouge")) try { Gouge(s, 0, e, null); } catch (System.Exception __ge) { Fail42("test.gouge", __ge); } } }
             if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawSkew = 12f; s.jawRest = JawRest61(c); }
             // things remembered outside the NPC's own state, and things scheduled for later
             var chest = ChestPart(c);
-            if (chest != null) Guard("test.wound", () => AddWound49(c, chest, chest.transform.position));
+            if (chest != null) { if (On("test.wound")) try { AddWound49(c, chest, chest.transform.position); } catch (System.Exception __ge) { Fail42("test.wound", __ge); } }
             takenFrom49[c] = 3; gutted47[c] = now; chestOpen47[c] = now; superDone50.Add(c);
             t.killAt = now + 3.5f;
             pendingKill49.Add((c, t.killAt, life));                              // a delayed death meant for A only
@@ -416,8 +416,8 @@ namespace RageEngine
         {
             var t = test54; test54 = null;
             if (t == null) return;
-            if (t.a != null && t.a.isKilled) { var a = t.a; Guard("test.despawn", () => a.Despawn(0f)); }
-            if (t.b != null) { var b = t.b; Guard("test.despawn", () => b.Despawn(0f)); }
+            if (t.a != null && t.a.isKilled) { var a = t.a; { if (On("test.despawn")) try { a.Despawn(0f); } catch (System.Exception __ge) { Fail42("test.despawn", __ge); } } }
+            if (t.b != null) { var b = t.b; { if (On("test.despawn")) try { b.Despawn(0f); } catch (System.Exception __ge) { Fail42("test.despawn", __ge); } } }
             string msg = t.fails.Count == 0
                 ? $"Injury leak test PASSED {t.passed}/{t.cycles} (body re-used {t.reused}x)"
                 : $"Injury leak test FAILED: {string.Join(" | ", t.fails)}";

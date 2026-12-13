@@ -110,8 +110,8 @@ namespace RageEngine
             pgFrame61 = Time.frameCount; pgLast61 = false;
             var pc = Player.local != null ? Player.local.creature : null;
             if (pc == null) return false;
-            foreach (var h in new[] { pc.handLeft, pc.handRight })
-                if (h != null && h.grabbedHandle != null && IsGun60(h.grabbedHandle.item)) { pgLast61 = true; break; }
+            var hl = pc.handLeft; var hr = pc.handRight;                                                  // 0.77: no array every frame
+            pgLast61 = (hl != null && hl.grabbedHandle != null && IsGun60(hl.grabbedHandle.item)) || (hr != null && hr.grabbedHandle != null && IsGun60(hr.grabbedHandle.item));
             return pgLast61;
         }
 
@@ -197,7 +197,7 @@ namespace RageEngine
                 if (pg && s.active && s.gunCalm60 <= now && s.creature != null && s.creature.ragdoll != null && s.creature.ragdoll.parts != null && now - s.heldAt49 > 1.5f)
                     foreach (var p in s.creature.ragdoll.parts)
                         if (p != null && p.physicBody != null && (p.type == RagdollPart.Type.Torso || p.type == RagdollPart.Type.Head) && p.physicBody.velocity.sqrMagnitude > 7f * 7f) { s.gunCalm60 = now + 0.3f; break; }
-                if (s.active && s.creature != null && s.creature.ragdoll != null && s.creature.ragdoll.parts != null) Guard("crumple76", () => Crumple76(s, now));
+                if (s.active && s.creature != null && s.creature.ragdoll != null && s.creature.ragdoll.parts != null) { if (On("crumple76")) try { Crumple76(s, now); } catch (System.Exception __ge) { Fail42("crumple76", __ge); } }
                 if (!s.active || s.gunCalm60 <= now || s.creature == null || s.creature.ragdoll == null || s.creature.ragdoll.parts == null) continue;
                 var c = s.creature;
                 float cap = c.isKilled ? 1.8f : 2.6f;
@@ -347,12 +347,12 @@ namespace RageEngine
         {
             var c = s.creature;
             var gun = HeldGun60(s, out var hand);
-            Guard("gun61.move", () => GunMove61(s, c.isKilled ? null : gun));
+            { if (On("gun61.move")) try { GunMove61(s, c.isKilled ? null : gun); } catch (System.Exception __ge) { Fail42("gun61.move", __ge); } }
             if (gun == null || c.isKilled || s.knockedOut || s.surrendered || s.ally || c.ragdoll.state != Ragdoll.State.Standing || s.despUntil43 > now)
             { if (s.gunAiming60) StopAim60(s); return; }
             // a shot fired last time? (recoil, a bullet out of the barrel, or a man hit)
             if (s.gunCheck60 > 0f && now >= s.gunCheck60) { s.gunCheck60 = 0f; ShotCheck60(s, gun); if (HeldGun60(s, out hand) == null) return; }
-            if (s.gunTriggerDown60 && now >= s.gunTriggerUp60) { s.gunTriggerDown60 = false; Guard("gun60.up", () => PullTrigger60(gun, hand, false)); }
+            if (s.gunTriggerDown60 && now >= s.gunTriggerUp60) { s.gunTriggerDown60 = false; { if (On("gun60.up")) try { PullTrigger60(gun, hand, false); } catch (System.Exception __ge) { Fail42("gun60.up", __ge); } } }
             var pc = Player.local != null ? Player.local.creature : null;
             if (pc == null || pc.isKilled || pc.ragdoll == null) { if (s.gunAiming60) StopAim60(s); return; }
             var head = pc.ragdoll.headPart != null ? pc.ragdoll.headPart.transform.position : pc.transform.position + Vector3.up * 1.6f;
@@ -376,7 +376,7 @@ namespace RageEngine
             s.gunItems60 = Item.allActive != null ? Item.allActive.Count : 0;
             s.gunFiredAt60 = now; s.gunPlayerHp60 = pc.currentHealth;
             bool pulled = false;
-            Guard("gun60.fire", () => pulled = PullTrigger60(gun, hand, true));
+            { if (On("gun60.fire")) try { pulled = PullTrigger60(gun, hand, true); } catch (System.Exception __ge) { Fail42("gun60.fire", __ge); } }
             s.gunTriggerDown60 = pulled; s.gunTriggerUp60 = now + 0.09f;
             s.gunCheck60 = now + 0.12f;                                                                  // 0.61: if the gun didn't go off by itself, he fires it anyway
             s.gunBurst60++;
@@ -416,7 +416,7 @@ namespace RageEngine
             if (fired) { s.gunMiss60 = 0; return; }
             // 0.61: the gun only listens to a player's trigger - so he fires the shot himself: the gun's own sound and flash, a real bullet's path
             s.gunMiss60++;
-            Guard("gun61.shot", () => OwnShot61(s, gun));
+            { if (On("gun61.shot")) try { OwnShot61(s, gun); } catch (System.Exception __ge) { Fail42("gun61.shot", __ge); } }
         }
 
         /// A shot fired for a gun that won't take an NPC's trigger: its own fire sound and muzzle flash if it has them
@@ -454,7 +454,7 @@ namespace RageEngine
                     var rp = h.collider.GetComponentInParent<RagdollPart>();
                     bool head = rp != null && (rp.type == RagdollPart.Type.Head || rp.type == RagdollPart.Type.Neck);
                     float dmg = cr.isPlayer ? cr.maxHealth * (head ? 0.3f : 0.14f) : Mathf.Min(GunCap61(cr, rp), cr.maxHealth * (head ? 0.6f : 0.25f));
-                    var hc = cr; Guard("gun61.dmg", () => hc.Damage(dmg));
+                    var hc = cr; { if (On("gun61.dmg")) try { hc.Damage(dmg); } catch (System.Exception __ge) { Fail42("gun61.dmg", __ge); } }
                     Log($"{WhoIs(s)}: his shot hits {(cr.isPlayer ? "you" : cr.name)}{(head ? " in the head" : "")} ({dmg:0})");
                 }
                 break;
@@ -464,7 +464,7 @@ namespace RageEngine
         void DropGun60(NpcState s, Item gun, RagdollHand hand, string why)
         {
             StopAim60(s);
-            if (hand != null) Guard("gun60.drop", () => hand.UnGrab(false));
+            if (hand != null) { if (On("gun60.drop")) try { hand.UnGrab(false); } catch (System.Exception __ge) { Fail42("gun60.drop", __ge); } }
             s.gunMiss60 = 0;
             Log($"{WhoIs(s)}: drops the {gun?.data?.id} - it {why}");
         }
@@ -485,7 +485,7 @@ namespace RageEngine
             {
                 var s = pool[i];
                 if (!s.active || !s.gunAiming60 || s.creature == null || s.creature.isKilled) continue;
-                Guard("gun60.aim", () => HoldAim60(s, now));
+                { if (On("gun60.aim")) try { HoldAim60(s, now); } catch (System.Exception __ge) { Fail42("gun60.aim", __ge); } }
             }
         }
 

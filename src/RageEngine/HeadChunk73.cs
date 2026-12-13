@@ -125,7 +125,7 @@ namespace RageEngine
                 gone = HeadDeform.Chunk(c, bone, at, radius, Random.Range(0, 1000), out cut);
                 if (cut == 0) return false;
                 var torn = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
-                if (torn != null) Guard("chunk.piece", () => TornPiece74(s, head, torn, at, outward, throwDir));
+                if (torn != null) { if (On("chunk.piece")) try { TornPiece74(s, head, torn, at, outward, throwDir); } catch (System.Exception __ge) { Fail42("chunk.piece", __ge); } }
                 Vector3 inPt = at - outward * radius * 0.45f;
                 Quaternion face = Quaternion.LookRotation(outward) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
                 Piece71(head, Bowl71(), BrainMat(), inPt, face, Vector3.one * radius * 1.2f, s);
@@ -175,13 +175,13 @@ namespace RageEngine
                     float r = big ? Random.Range(0.05f, 0.07f) : Random.Range(0.03f, 0.045f);
                     Stamp(c, exit, r * 1.2f, "gunshot_exit", 1f);
                     popped = HeadChunk73(s, head, exit, o, dir, r);
-                    if (!popped && !Carve75(s, head, entry, (entry - hc).normalized, -dir, 0.011f, 0.6f, 0f)) Guard("headshot.entry", () => HeadDeform.Hole(c, entry, dir, 0.012f, 0.05f));   // a neat hole going in
+                    if (!popped && !Carve75(s, head, entry, (entry - hc).normalized, -dir, 0.011f, 0.6f, 0f)) { if (On("headshot.entry")) try { HeadDeform.Hole(c, entry, dir, 0.012f, 0.05f); } catch (System.Exception __ge) { Fail42("headshot.entry", __ge); } }   // a neat hole going in
                 }
                 else
                     popped = HeadChunk73(s, head, entry + dir * 0.01f, (entry - hc).normalized, -dir, big ? 0.05f : 0.032f);
             }
             AddBleed62(s, head, entry, 0.4f, true);
-            if (!c.isKilled) Guard("headshot.kill", () => c.Kill());
+            if (!c.isKilled) { if (On("headshot.kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("headshot.kill", __ge); } }
             RageMoment(popped ? "head shot off" : "head shot");
             return true;
         }

@@ -24,13 +24,13 @@ namespace RageEngine
 
         public static ModOptionString[] spawnButton = { new ModOptionString("Spawn", null, "spawn") };
 
-        public static void SpawnTestPistol(string _) => Guard("tools", () => SpawnTool(ToolKind.Pistol));
+        public static void SpawnTestPistol(string _) { if (On("tools")) try { SpawnTool(ToolKind.Pistol); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
 
-        public static void SpawnTestDynamite(string _) => Guard("tools", () => SpawnTool(ToolKind.Dynamite));
+        public static void SpawnTestDynamite(string _) { if (On("tools")) try { SpawnTool(ToolKind.Dynamite); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
 
-        public static void SpawnBat(string _) => Guard("tools", () => SpawnTool(ToolKind.Bat));
+        public static void SpawnBat(string _) { if (On("tools")) try { SpawnTool(ToolKind.Bat); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
 
-        public static void SpawnPipe(string _) => Guard("tools", () => SpawnTool(ToolKind.Pipe));
+        public static void SpawnPipe(string _) { if (On("tools")) try { SpawnTool(ToolKind.Pipe); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
 
         public static float pistolDamage = 25f;
 
@@ -67,13 +67,13 @@ namespace RageEngine
             {
                 if (item == null) return;
                 tools[item] = kind;
-                item.OnHeldActionEvent += (hand, handle, action) => Guard("tools", () => OnToolAction(item, kind, hand, action));
-                if (kind == ToolKind.Pistol) item.OnGrabEvent += (handle, hand) => Guard("grip", () => FitToHand(item, kind, hand));
+                item.OnHeldActionEvent += (hand, handle, action) => { if (On("tools")) try { OnToolAction(item, kind, hand, action); } catch (System.Exception __ge) { Fail42("tools", __ge); } };
+                if (kind == ToolKind.Pistol) item.OnGrabEvent += (handle, hand) => { if (On("grip")) try { FitToHand(item, kind, hand); } catch (System.Exception __ge) { Fail42("grip", __ge); } };
                 bool dressed = false;
-                Guard("model", () => dressed = Dress(item, kind));
-                if (!dressed) Guard("tint", () => Tint(item, kind == ToolKind.Pistol ? new Color(0.18f, 0.18f, 0.2f) : kind == ToolKind.Dynamite ? new Color(0.75f, 0.08f, 0.05f) : new Color(0.6f, 0.42f, 0.25f)));
+                { if (On("model")) try { dressed = Dress(item, kind); } catch (System.Exception __ge) { Fail42("model", __ge); } }
+                if (!dressed) { if (On("tint")) try { Tint(item, kind == ToolKind.Pistol ? new Color(0.18f, 0.18f, 0.2f) : kind == ToolKind.Dynamite ? new Color(0.75f, 0.08f, 0.05f) : new Color(0.6f, 0.42f, 0.25f)); } catch (System.Exception __ge) { Fail42("tint", __ge); } }
                 Log($"spawned {kind} from '{data.id}'");
-                if (then != null) Guard("tool.then", () => then(item));
+                if (then != null) { if (On("tool.then")) try { then(item); } catch (System.Exception __ge) { Fail42("tool.then", __ge); } }
             }, pos, rot, null, false);                                                     // 0.20: not pooled (its looks are changed)
         }
 
@@ -163,7 +163,7 @@ namespace RageEngine
 
         static void OnToolAction(Item item, ToolKind kind, RagdollHand hand, Interactable.Action action)
         {
-            if (action == Interactable.Action.Grab) { Guard("grip", () => FitToHand(item, kind, hand)); return; }
+            if (action == Interactable.Action.Grab) { { if (On("grip")) try { FitToHand(item, kind, hand); } catch (System.Exception __ge) { Fail42("grip", __ge); } } return; }
             if (action != Interactable.Action.UseStart) return;
             if (kind == ToolKind.Pistol) Fire(item, hand);
             else if (kind == ToolKind.Dynamite) Light(item, hand);
@@ -201,7 +201,7 @@ namespace RageEngine
             }
             // aim assist: a body part within 25 cm of the bullet's path counts as hit (VR aiming is hard)
             if (target == null) target = AimAssist(origin, dir, wallDist, ref tp, ref tn);
-            Guard("fx", () => MuzzleFx(origin, tp));
+            { if (On("fx")) try { MuzzleFx(origin, tp); } catch (System.Exception __ge) { Fail42("fx", __ge); } }
             if (target != null) Bullet(target.ragdoll.creature, target, tp, tn, dir);
             else if (wallRb != null) wallRb.AddForceAtPosition(dir * 4f, tp, ForceMode.Impulse);
             Log($"BANG -> {(target != null ? target.ragdoll.creature.name + " " + target.type : "missed")}");
@@ -256,15 +256,15 @@ namespace RageEngine
             };
             var ci = new CollisionInstance { damageStruct = ds, contactPoint = point, contactNormal = normal, impactVelocity = dir * 12f };
             float before = -1f, after = -1f;
-            Guard("health", () => before = c.currentHealth);
+            { if (On("health")) try { before = c.currentHealth; } catch (System.Exception __ge) { Fail42("health", __ge); } }
             bool head = (rp.type & (RagdollPart.Type.Head | RagdollPart.Type.Neck)) != 0;
             float dmg = pistolDamage * (head ? 2.5f : 1f);
             lastHandled = null;
-            if (!c.isKilled) Guard("gun.damage", () => c.Damage(ci));
-            Guard("health", () => after = c.currentHealth);
+            if (!c.isKilled) { if (On("gun.damage")) try { c.Damage(ci); } catch (System.Exception __ge) { Fail42("gun.damage", __ge); } }
+            { if (On("health")) try { after = c.currentHealth; } catch (System.Exception __ge) { Fail42("health", __ge); } }
             // the game ignored it (no damage taken): apply it directly
-            if (!c.isKilled && before >= 0f && after >= before - 0.01f) Guard("gun.damage2", () => c.Damage(dmg));
-            if (lastHandled != ci && instance != null) Guard("hit", () => instance.HandleHit(ci));
+            if (!c.isKilled && before >= 0f && after >= before - 0.01f) { if (On("gun.damage2")) try { c.Damage(dmg); } catch (System.Exception __ge) { Fail42("gun.damage2", __ge); } }
+            if (lastHandled != ci && instance != null) { if (On("hit")) try { instance.HandleHit(ci); } catch (System.Exception __ge) { Fail42("hit", __ge); } }
 
             // knockback: the hit part snaps back, the body rocks; it's partial ragdoll, not a flying cartoon
             float f = bulletForce * (c.isKilled ? 1.6f : 1f);
@@ -308,7 +308,7 @@ namespace RageEngine
                 fuses.RemoveAt(i);
                 Vector3 pos = f.item.transform.position;
                 tools.Remove(f.item);
-                Guard("tools", () => f.item.Despawn());
+                { if (On("tools")) try { f.item.Despawn(); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
                 Explode(pos);
             }
         }
@@ -335,11 +335,11 @@ namespace RageEngine
                 if (f <= 0f) continue;
                 if (instance != null) instance.PhysicalNow(c, 5f);
                 if (instance != null && instance.TryGet(c, out var fs)) AllowFallAlways(fs, 3f);
-                if (f > 0.15f) Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
-                if (f > 0.6f && instance != null && instance.TryGet(c, out var gs)) Guard("gore", () => instance.TearFlesh(gs, rp, rp.transform.position, (rp.transform.position - pos).normalized, 4f * f * power));
+                if (f > 0.15f) { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
+                if (f > 0.6f && instance != null && instance.TryGet(c, out var gs)) { if (On("gore")) try { instance.TearFlesh(gs, rp, rp.transform.position, (rp.transform.position - pos).normalized, 4f * f * power); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
                 if (instance != null && instance.TryGet(c, out var s)) { s.balance = MinBalance; s.pain = Mathf.Min(1f, s.pain + f); s.lastHitDir = (root - pos).normalized; }
                 float dmg = 90f * f * f * power;
-                if (!c.isKilled) Guard("blast.damage", () => c.Damage(dmg));
+                if (!c.isKilled) { if (On("blast.damage")) try { c.Damage(dmg); } catch (System.Exception __ge) { Fail42("blast.damage", __ge); } }
                 Log($"BLAST -> {c.name} f={f:0.00} dmg={dmg:0}");
             }
             // then throw every loose body part and object

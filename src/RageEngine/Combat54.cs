@@ -97,7 +97,7 @@ namespace RageEngine
                 d.sightDetectionHorizontalFov = o[0]; d.sightDetectionVerticalFov = o[1]; d.hearMaxDistance = o[2]; d.canHear = o[3] > 0.5f;
                 if (o.Length >= 8) { d.crouchingMultiplier = o[4]; d.enemyInFOVIncrease = o[5]; d.alertednessLossPerSec = o[6]; d.acquireSharedTargetDelay = o[7]; }
             });
-            if (s.move54 != null && s.walking54) Guard("move54.stop", () => s.move54.StopMove());
+            if (s.move54 != null && s.walking54) { if (On("move54.stop")) try { s.move54.StopMove(); } catch (System.Exception __ge) { Fail42("move54.stop", __ge); } }
             s.walking54 = false;
             s.brainInst54 = null; s.melee54 = null; s.def54 = null; s.hit54 = null; s.det54 = null; s.move54 = null;
             s.defO54 = s.meleeO54 = s.detO54 = null;
@@ -139,11 +139,11 @@ namespace RageEngine
             // what he did since the last look
             if (s.melee54 != null)
             {
-                float t = 0f; var m = s.melee54; Guard("exert.atk", () => t = m.lastAttackStartTime);
+                float t = 0f; var m = s.melee54; { if (On("exert.atk")) try { t = m.lastAttackStartTime; } catch (System.Exception __ge) { Fail42("exert.atk", __ge); } }
                 if (s.lastAtk54 <= 0f) s.lastAtk54 = Mathf.Max(t, 0.001f);                  // first look: the value may be from before he was tracked
                 else if (t > s.lastAtk54 + 0.05f) { s.lastAtk54 = t; s.atkCount54++; Exert54(s, 0.09f); }
             }
-            bool dodging = false; Guard("exert.dodge", () => dodging = c.brain.isDodging);
+            bool dodging = false; { if (On("exert.dodge")) try { dodging = c.brain.isDodging; } catch (System.Exception __ge) { Fail42("exert.dodge", __ge); } }
             if (dodging && !s.dodgeWas54) Exert54(s, 0.1f);
             s.dodgeWas54 = dodging;
             if (s.hitsTaken > s.hitsSeen54) { Exert54(s, 0.04f * (s.hitsTaken - s.hitsSeen54)); s.hitsSeen54 = s.hitsTaken; }
@@ -269,7 +269,7 @@ namespace RageEngine
                 Exert54(d, 0.05f);
                 Vector3 v = Vector3.zero;
                 Guard("parry.v", () => { if (parriedItem != null && parriedItem.physicBody != null) v = parriedItem.physicBody.velocity; });
-                Guard("parry.guard", () => GuardHit54(d, v, now));
+                { if (On("parry.guard")) try { GuardHit54(d, v, now); } catch (System.Exception __ge) { Fail42("parry.guard", __ge); } }
                 if (parried != null && parried.factionId != parrying.factionId) MaybeCounter54(d, now);
             }
             // his attack got parried: recoil, nothing lined up survives, rethink
@@ -330,7 +330,7 @@ namespace RageEngine
             if (busy || staggered || s.lastHitTime > s.counterHit54 + 0.001f || c.ragdoll.state != Ragdoll.State.Standing || now < s.recoverUntil54
                 || s.meleeOff || s.surrendered || s.knockedOut || s.melee54 == null) return;
             Transform target = null;
-            Guard("counter.target", () => target = s.melee54.targetTransform);
+            { if (On("counter.target")) try { target = s.melee54.targetTransform; } catch (System.Exception __ge) { Fail42("counter.target", __ge); } }
             if (target == null) target = PlayerTarget();
             if (target == null || (target.position - c.transform.position).sqrMagnitude > 3f * 3f) return;
             var m = s.melee54; var tt = target;
@@ -346,7 +346,7 @@ namespace RageEngine
         void TickRecovery54(NpcState s, float now)
         {
             var c = s.creature;
-            int st = 0; Guard("recover.stagger", () => st = (int)c.brain.currentStagger);
+            int st = 0; { if (On("recover.stagger")) try { st = (int)c.brain.currentStagger; } catch (System.Exception __ge) { Fail42("recover.stagger", __ge); } }
             bool down = c.ragdoll.state != Ragdoll.State.Standing;
             if ((st != 0 && s.staggerWas54 == 0) || (down && !s.downWas54))
             {   // staggered or knocked over: whatever he had lined up is off

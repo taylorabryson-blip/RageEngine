@@ -89,7 +89,7 @@ namespace RageEngine
             var P = Carve.Lump(centre, radius, outward, 0.8f);
             Carve.Result res = null;
             float t0 = Time.realtimeSinceStartup;
-            Guard("carve", () => res = Carve.Cut(c, P, part.transform, Layers75(c, part)));
+            { if (On("carve")) try { res = Carve.Cut(c, P, part.transform, Layers75(c, part)); } catch (System.Exception __ge) { Fail42("carve", __ge); } }
             if (res == null) return false;
             if (res.capGo != null)
             {
@@ -102,7 +102,7 @@ namespace RageEngine
             {
                 var mats = new List<Material>(res.debrisMats);
                 foreach (var l in res.capLayers) mats.Add(LayerMat75(l));
-                Guard("carve.piece", () => Piece75(s, part, res.debris, mats, res.debrisMid, at, outward, throwDir, radius, hangChance));
+                { if (On("carve.piece")) try { Piece75(s, part, res.debris, mats, res.debrisMid, at, outward, throwDir, radius, hangChance); } catch (System.Exception __ge) { Fail42("carve.piece", __ge); } }
             }
             Log($"{WhoIs(s)}: carved {res.cut} tris out of his {part.type} ({(Time.realtimeSinceStartup - t0) * 1000f:0} ms)");
             return true;

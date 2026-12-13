@@ -78,7 +78,7 @@ namespace RageEngine
             if (Has(t, RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot)) chance *= 1.3f;   // thin, comes off easier
             if (Random.value > chance) return false;
             bool ok = false;
-            Guard("gun.slice", () => ok = part.TrySlice());
+            { if (On("gun.slice")) try { ok = part.TrySlice(); } catch (System.Exception __ge) { Fail42("gun.slice", __ge); } }
             if (!ok) return false;
             TissueBurst68(p, dir, shotgun ? 3f : 2f, s.creature, true);
             Log($"{WhoIs(s)}: {t} BLOWN OFF by the shot");

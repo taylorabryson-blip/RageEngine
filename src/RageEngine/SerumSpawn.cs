@@ -40,7 +40,7 @@ namespace RageEngine
 
         public static string spawnDevice = "Bio_Neurostatic";
 
-        public static void SpawnDeviceButton(string _) => Guard("spawn", () => SpawnDevice(spawnDevice));
+        public static void SpawnDeviceButton(string _) { if (On("spawn")) try { SpawnDevice(spawnDevice); } catch (System.Exception __ge) { Fail42("spawn", __ge); } }
 
         static void SpawnDevice(string key)
         {
@@ -70,7 +70,7 @@ namespace RageEngine
             {
                 if (item == null) return;
                 // a registered item is dressed by the device scan from its id; a base item is dressed right here
-                if (!registered && !devices.ContainsKey(item)) Guard("dev.dress", () => instance.DressDevice(item, k, c, t, cu, sp));
+                if (!registered && !devices.ContainsKey(item)) { if (On("dev.dress")) try { instance.DressDevice(item, k, c, t, cu, sp); } catch (System.Exception __ge) { Fail42("dev.dress", __ge); } }
                 Log($"spawned {id} ({(registered ? "from the item catalog" : "on base item '" + data.id + "' - the game did not register " + id)})");
             }, pos, rot, null, false);
         }

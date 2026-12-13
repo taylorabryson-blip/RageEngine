@@ -71,7 +71,7 @@ namespace RageEngine
             Vector3 dir = rel.sqrMagnitude > 0.25f ? rel : hit.impactVelocity;
             if (dir.sqrMagnitude < 0.01f) dir = part.transform.position - point;
             Impact(s, part, part.type, point, dir.normalized, severity, fist || item == null, fist);
-            if (fist || (item == null && srcPart == null)) Guard("bruises", () => AddBruise(s, part, point, hit.contactNormal, severity));
+            if (fist || (item == null && srcPart == null)) { if (On("bruises")) try { AddBruise(s, part, point, hit.contactNormal, severity); } catch (System.Exception __ge) { Fail42("bruises", __ge); } }
             if (Time.time >= s.nextHitSfx && severity > 0.25f)
             {
                 s.nextHitSfx = Time.time + 0.1f;
@@ -187,7 +187,7 @@ namespace RageEngine
                 Stagger(s, flat, e, head || neck ? RagdollPart.Type.Head : RagdollPart.Type.Torso);
             }
             if (head && blunt && headStuns && eff >= thr * 4f)
-                Guard("stun", () => c.brain.instance.GetModule<BrainModuleHitReaction>(false)?.TestStun(Mathf.Clamp(0.6f + eff * 0.4f, 0.8f, 2.5f)));
+                { if (On("stun")) try { c.brain.instance.GetModule<BrainModuleHitReaction>(false)?.TestStun(Mathf.Clamp(0.6f + eff * 0.4f, 0.8f, 2.5f)); } catch (System.Exception __ge) { Fail42("stun", __ge); } }
         }
 
         /// Flesh sounds for blades (the game already plays weapon impact sounds; these add the wet body part).
@@ -245,7 +245,7 @@ namespace RageEngine
             bool ok = false;
             if (effect == Effect.Destabilize) AllowFallHurt(s, 1f);
             Guard("stagger", () => { c.ForceStagger(dir, effect, part); ok = true; });
-            if (!ok && effect == Effect.Destabilize) Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+            if (!ok && effect == Effect.Destabilize) { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
             Log($"{c.name} {effect}");
         }
     }

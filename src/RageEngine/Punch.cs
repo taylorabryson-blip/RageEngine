@@ -59,7 +59,7 @@ namespace RageEngine
                 s.punchType = (PunchType)(code & 3); side = (code & 4) != 0 ? Side.Right : Side.Left; body = (code & 8) != 0;
             }
             // 0.28 smarter: read your guard - hands up by your head = go to the body, hands down = go upstairs
-            { bool b2 = body; Guard("readguard", () => b2 = ReadGuard28(s, b2, planned)); body = b2; }
+            { bool b2 = body; { if (On("readguard")) try { b2 = ReadGuard28(s, b2, planned); } catch (System.Exception __ge) { Fail42("readguard", __ge); } } body = b2; }
             if (side == Side.Left && !lOk) side = Side.Right; else if (side == Side.Right && !rOk) side = Side.Left;
             s.punchSide = side;
             if (s.punchAnchor == null) s.punchAnchor = new GameObject("RageEngine_Punch").transform;
@@ -138,11 +138,11 @@ namespace RageEngine
                     if (chest != null && chest.physicBody != null)
                     {
                         chest.physicBody.AddForce((fwd - right * mx * 0.4f + (s.punchType == PunchType.Uppercut ? Vector3.up * 0.6f : Vector3.down * 0.1f)).normalized * (power ? 1.5f : 0.7f), ForceMode.VelocityChange);
-                        Guard("twist", () => chest.physicBody.AddTorque(Vector3.up * -mx * (power ? 5.5f : 2.5f), ForceMode.VelocityChange));
+                        { if (On("twist")) try { chest.physicBody.AddTorque(Vector3.up * -mx * (power ? 5.5f : 2.5f), ForceMode.VelocityChange); } catch (System.Exception __ge) { Fail42("twist", __ge); } }
                     }
                     s.coreUntil = Mathf.Max(s.coreUntil, now + 0.4f);
                     ShoveBody(s, fwd, power ? 0.8f : 0.45f);
-                    Guard("shoulder", () => DriveShoulder28(s, true));
+                    { if (On("shoulder")) try { DriveShoulder28(s, true); } catch (System.Exception __ge) { Fail42("shoulder", __ge); } }
                     Sfx.PlayAt("NRE_Swoosh", headN.position, 0.5f);
                     if (Random.value < 0.3f) Speak(s, "attackmelee");                         // 0.25: the game's own recorded effort shout
                 }
@@ -152,8 +152,8 @@ namespace RageEngine
                 float u = Mathf.Clamp01(t / (MocapOutTime(s.punchType) * tempo));
                 float w = u * u * (3f - 2f * u);
                 p = Pose(PunchMocap.Sample(outP, u)) + fix * w + fwd * ((s.punchType == PunchType.Jab ? 0.06f : 0.16f) * w);      // punch THROUGH the target
-                Guard("shoulder", () => MoveShoulder28(s, sh.position, fwd, right * mx, w));
-                if (u >= 1f) { s.punchPhase = 3; s.punchT = now; Guard("shoulder", () => DriveShoulder28(s, false)); }
+                { if (On("shoulder")) try { MoveShoulder28(s, sh.position, fwd, right * mx, w); } catch (System.Exception __ge) { Fail42("shoulder", __ge); } }
+                if (u >= 1f) { s.punchPhase = 3; s.punchT = now; { if (On("shoulder")) try { DriveShoulder28(s, false); } catch (System.Exception __ge) { Fail42("shoulder", __ge); } } }
             }
             else
             {
@@ -253,7 +253,7 @@ namespace RageEngine
             if (ik != null && s.punchPhase != 0 && !(s.clutching && s.clutchSide == s.punchSide))
             { ik.SetHandAnchor(s.punchSide, null); ik.SetHandState(s.punchSide, false, false); }
             s.punchPhase = 0; s.comboLeft = 0; s.comboPlan = null;
-            Guard("shoulder", () => DriveShoulder28(s, false));
+            { if (On("shoulder")) try { DriveShoulder28(s, false); } catch (System.Exception __ge) { Fail42("shoulder", __ge); } }
             if (s.stanceOn) s.guardUntil = 0f;                                  // hands back up next tick
             var pt = s.personality != null ? s.personality.type : PersonalityType.Calm;
             float gap = pt == PersonalityType.Aggressive ? Random.Range(0.3f, 0.8f) : pt == PersonalityType.Cautious || pt == PersonalityType.Nervous ? Random.Range(0.9f, 1.8f) : Random.Range(0.5f, 1.2f);   // 0.25: keeps the pressure on
@@ -284,7 +284,7 @@ namespace RageEngine
             if (s.beckonUntil > 0f && now >= s.beckonUntil)
             {
                 s.beckonUntil = 0f;                                                          // 0.22: the wave is over - hand goes back to the guard
-                if (s.punchPhase == 0 && !Dead(s, Side.Right)) Guard("guard", () => RaiseGuard(s, head));
+                if (s.punchPhase == 0 && !Dead(s, Side.Right)) { if (On("guard")) try { RaiseGuard(s, head); } catch (System.Exception __ge) { Fail42("guard", __ge); } }
             }
             if (now < s.beckonUntil && !Dead(s, Side.Right) && c.ragdoll.ik != null && s.punchPhase == 0)
             {

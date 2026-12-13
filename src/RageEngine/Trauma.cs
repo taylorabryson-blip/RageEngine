@@ -59,7 +59,7 @@ namespace RageEngine
         void OnRagdollSliced(RagdollPart part, EventTime time)
         {
             if (!modEnabled || time != EventTime.OnEnd || part == null || part.ragdoll == null) return;
-            Guard("dismember", () => HandleSlice(part));
+            { if (On("dismember")) try { HandleSlice(part); } catch (System.Exception __ge) { Fail42("dismember", __ge); } }
         }
 
         void HandleSlice(RagdollPart part)
@@ -71,8 +71,8 @@ namespace RageEngine
             {
                 // no surviving that - even if a revive (dying moments / adrenaline) started a moment ago
                 s.finalKill = true; s.dying = false; s.onAdrenaline = false; s.noGasp = true;
-                if (!c.isKilled) Guard("kill", () => c.Kill());
-                if (part.parentPart != null) Guard("fibres71", () => CutFibres71(part.parentPart, part, part.transform.position, s));   // 0.71
+                if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
+                if (part.parentPart != null) { if (On("fibres71")) try { CutFibres71(part.parentPart, part, part.transform.position, s); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }   // 0.71
                 return;
             }
 
@@ -86,7 +86,7 @@ namespace RageEngine
 
             {   // 0.68: tendons, muscle and vessels hanging from the cut - on the body and on the limb
                 var cut = part.parentPart != null ? part.parentPart : null;
-                if (cut != null) Guard("fibres71", () => CutFibres71(cut, part, part.transform.position, s));   // 0.71: real strings, stretched between the two
+                if (cut != null) { if (On("fibres71")) try { CutFibres71(cut, part, part.transform.position, s); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }   // 0.71: real strings, stretched between the two
             }
             if (!surviveDismember) return;
             Scream(s, true);
@@ -94,7 +94,7 @@ namespace RageEngine
 
             // the stump: what's left of the limb on the body
             var stump = part.parentPart != null && !part.parentPart.isSliced ? part.parentPart : null;
-            if (stump != null) Guard("bonemesh", () => s.boneMeshes.Add(BoneMesh.Attach(stump, part.transform.position, part.transform.position - stump.transform.position)));
+            if (stump != null) { if (On("bonemesh")) try { s.boneMeshes.Add(BoneMesh.Attach(stump, part.transform.position, part.transform.position - stump.transform.position)); } catch (System.Exception __ge) { Fail42("bonemesh", __ge); } }
             bool flee = !s.brave && Random.value < fleeChance * (1.3f - s.personality.bravery);
             if (stump != null)
             {
@@ -102,7 +102,7 @@ namespace RageEngine
                 StartClutch(s, stump, part.transform.position, holdWith, false, flee);
                 s.clutchUntil = Time.time + (flee ? 30f : ClutchTime(s));
             }
-            if (s.lostLeg) { AllowFallAlways(s, 1.5f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); }
+            if (s.lostLeg) { AllowFallAlways(s, 1.5f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } }
             if (flee) Panic(s, 25f);
             Log($"{c.name} lost {t} -> {(flee ? "flees" : "fights on")}");
         }
@@ -149,11 +149,11 @@ namespace RageEngine
                 c.Resurrect(health, null);
                 if (c.brain.instance == null || !c.brain.instance.isActive) c.brain.Load(c.data.brainId);
             });
-            Guard("wave.rejoin", () => RejoinWave42(s));                         // 0.42: no replacement spawned on top of him
+            { if (On("wave.rejoin")) try { RejoinWave42(s); } catch (System.Exception __ge) { Fail42("wave.rejoin", __ge); } }                         // 0.42: no replacement spawned on top of him
             // 0.15: the body is wherever it fell - get up from there. Leaving it "standing" straight from a dead ragdoll is
             // what made revived NPCs float.
             AllowFallAlways(s, 3f);
-            Guard("revive-getup", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+            { if (On("revive-getup")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("revive-getup", __ge); } }
             s.balance = Mathf.Min(s.balance, 0.5f);
         }
 
@@ -170,7 +170,7 @@ namespace RageEngine
                     {
                         Speak(s, "deathlong");
 
-                        Guard("kill", () => c.Kill());
+                        { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                     }
                     return;
                 }
@@ -201,14 +201,14 @@ namespace RageEngine
                 {
                     s.shockDeathAt = now + Random.Range(3f, 7f);
                     s.stayDown = 999f;
-                    { AllowFall(s, 1.5f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); }
+                    { AllowFall(s, 1.5f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } }
                     Log($"{c.name} goes into SHOCK");
                 }
                 if (s.shockDeathAt > 0f && now >= s.shockDeathAt)
                 {
                     s.finalKill = true;
                     Speak(s, "deathlong");
-                    Guard("kill", () => c.Kill());
+                    { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                     return;
                 }
             }
@@ -218,12 +218,12 @@ namespace RageEngine
                 Scream(s, false);
                 // a lost leg: they keep trying to stand and keep going down
                 if (s.lostLeg && c.ragdoll.state == Ragdoll.State.Standing && Random.value < 0.6f * dt * 4f)
-                    { AllowFall(s, 1.5f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); }
+                    { AllowFall(s, 1.5f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } }
                 // adrenaline crash: sometimes they just drop
                 if (s.dismembered && c.ragdoll.state == Ragdoll.State.Standing && Random.value < 0.04f * dt)
                 {
                     Scream(s, true);
-                    { AllowFall(s, 1.5f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); }
+                    { AllowFall(s, 1.5f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } }
                 }
             }
         }

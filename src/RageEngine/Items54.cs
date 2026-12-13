@@ -74,10 +74,10 @@ namespace RageEngine
                 {
                     if (it == null || it.data == null || it.data.id == null || !it.data.id.StartsWith("RE_")) continue;
                     int kind = Array.IndexOf(NoiseIds54, it.data.id);
-                    if (kind >= 0 && !makers54.ContainsKey(it)) { var i2 = it; Guard("noise.dress", () => DressNoise54(i2, kind)); }
-                    else if (it.data.id == MirrorId54 && !mirrors54.ContainsKey(it)) { var i2 = it; Guard("mirror.dress", () => DressMirror54(i2)); }
+                    if (kind >= 0 && !makers54.ContainsKey(it)) { var i2 = it; { if (On("noise.dress")) try { DressNoise54(i2, kind); } catch (System.Exception __ge) { Fail42("noise.dress", __ge); } } }
+                    else if (it.data.id == MirrorId54 && !mirrors54.ContainsKey(it)) { var i2 = it; { if (On("mirror.dress")) try { DressMirror54(i2); } catch (System.Exception __ge) { Fail42("mirror.dress", __ge); } } }
                 }
-                Guard("tools57", KeepTools57);
+                { if (On("tools57")) try { KeepTools57(); } catch (System.Exception __ge) { Fail42("tools57", __ge); } }
                 List<Item> gone = null;
                 foreach (var kv in makers54) if (kv.Key == null) (gone ??= new List<Item>()).Add(kv.Key);
                 foreach (var kv in mirrors54) if (kv.Key == null) (gone ??= new List<Item>()).Add(kv.Key);
@@ -103,14 +103,14 @@ namespace RageEngine
                         }
                         if (mirrors54.TryGetValue(it, out var m))
                         {
-                            if (useDown) { var hh = h; Guard("mirror.look", () => Gaze54(m, hh)); }
+                            if (useDown) { var hh = h; { if (On("mirror.look")) try { Gaze54(m, hh); } catch (System.Exception __ge) { Fail42("mirror.look", __ge); } } }
                             if (altDown) { m.page = (m.page + 1) % 3; DrawMirror54(m); Haptics.Pulse(h.side, 0.2f, 1); }
                         }
                     }
                     itemUse54[k] = use; itemAlt54[k] = alt;
                 }
-            foreach (var kv in makers54) if (kv.Key != null) { var n = kv.Value; Guard("noise.tick", () => TickNoise54(n, now)); }
-            foreach (var kv in mirrors54) if (kv.Key != null) { var m = kv.Value; Guard("mirror.tick", () => TickMirror54(m, now)); }
+            foreach (var kv in makers54) if (kv.Key != null) { var n = kv.Value; { if (On("noise.tick")) try { TickNoise54(n, now); } catch (System.Exception __ge) { Fail42("noise.tick", __ge); } } }
+            foreach (var kv in mirrors54) if (kv.Key != null) { var m = kv.Value; { if (On("mirror.tick")) try { TickMirror54(m, now); } catch (System.Exception __ge) { Fail42("mirror.tick", __ge); } } }
         }
 
         // ================================================================== FACTION NOISEMAKERS
@@ -258,7 +258,7 @@ namespace RageEngine
             {   // a bell ringing on the floor rocks
                 n.nextDance = now + 0.12f;
                 Vector2 r = Random.insideUnitCircle * 0.003f;
-                Guard("noise.dance", () => pb.AddForce(new Vector3(r.x, 0.001f, r.y), ForceMode.Impulse));
+                { if (On("noise.dance")) try { pb.AddForce(new Vector3(r.x, 0.001f, r.y), ForceMode.Impulse); } catch (System.Exception __ge) { Fail42("noise.dance", __ge); } }
             }
         }
 
@@ -303,7 +303,7 @@ namespace RageEngine
         static void Fit57(Item it, Transform root)
         {
             Swap56 sw = null; bool ok = false;
-            Guard("tool.fit57", () => ok = SmallFit57(it, root, true, out sw));
+            { if (On("tool.fit57")) try { ok = SmallFit57(it, root, true, out sw); } catch (System.Exception __ge) { Fail42("tool.fit57", __ge); } }
             toolFit57[it] = (root, ok ? sw : null);
             if (ok) Log($"{it.data.id}: held by its own grip, own hitbox ({sw.ours.Count} boxes)");
         }

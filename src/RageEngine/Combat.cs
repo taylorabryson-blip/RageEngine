@@ -128,7 +128,7 @@ namespace RageEngine
                 if (h == null || h.grabbedHandle == null || h.grabbedHandle is HandleRagdoll) continue;
                 var item = h.grabbedHandle.item;
                 h.UnGrab(false);
-                if (item != null) Guard("despawn", () => item.Despawn());
+                if (item != null) { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } }
                 Log($"{c.name} brawler drops weapon");
             }
         }
@@ -212,7 +212,7 @@ namespace RageEngine
             HeavyBlunt(s, part, point, dir, slam, true);
             if (!dead)
             {
-                Guard("bruises", () => AddBruise(s, part, point, hit.contactNormal, slam));
+                { if (On("bruises")) try { AddBruise(s, part, point, hit.contactNormal, slam); } catch (System.Exception __ge) { Fail42("bruises", __ge); } }
                 s.pain = Mathf.Min(1f, s.pain + 0.15f * slam * painIntensity);
                 s.daze += Has(part.type, RagdollPart.Type.Head) ? 0.3f * slam : 0f;
             }

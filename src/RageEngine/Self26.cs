@@ -72,22 +72,22 @@ namespace RageEngine
                 selfCreature = pc; selfDev = null;
                 if (pc == null || pc.isKilled) return;
             }
-            if (selfInject) Guard("self.inject", () => SelfInjection(pc, now));
+            if (selfInject) { if (On("self.inject")) try { SelfInjection(pc, now); } catch (System.Exception __ge) { Fail42("self.inject", __ge); } }
             if (selfUntil <= 0f) return;
             if (now >= selfUntil) { string nm = selfName56; EndSelf(pl); Log("your serum has worn off"); Notify($"{nm ?? "The serum"} has worn off"); Haptics.Pulse(Side.Left, 0.4f, 1); Haptics.Pulse(Side.Right, 0.4f, 1); return; }
             // shrug off part of any damage taken since the last frame
             float hp = pc.currentHealth;
-            if (selfResist > 0f && hp < selfLastHp - 0.01f && hp > 0f) { float back = (selfLastHp - hp) * selfResist; Guard("self.resist", () => pc.Heal(back)); hp += back; }
+            if (selfResist > 0f && hp < selfLastHp - 0.01f && hp > 0f) { float back = (selfLastHp - hp) * selfResist; { if (On("self.resist")) try { pc.Heal(back); } catch (System.Exception __ge) { Fail42("self.resist", __ge); } } hp += back; }
             selfLastHp = hp;
             if (now >= selfNextTick)
             {
                 selfNextTick = now + 0.5f;
-                if (selfRegen > 0f && hp < pc.maxHealth) Guard("self.regen", () => pc.Heal(selfRegen * 0.5f));
-                if (selfDot > 0f && hp > pc.maxHealth * 0.1f) Guard("self.dot", () => pc.Damage(Mathf.Min(selfDot * 0.5f, hp - pc.maxHealth * 0.1f)));
+                if (selfRegen > 0f && hp < pc.maxHealth) { if (On("self.regen")) try { pc.Heal(selfRegen * 0.5f); } catch (System.Exception __ge) { Fail42("self.regen", __ge); } }
+                if (selfDot > 0f && hp > pc.maxHealth * 0.1f) { if (On("self.dot")) try { pc.Damage(Mathf.Min(selfDot * 0.5f, hp - pc.maxHealth * 0.1f)); } catch (System.Exception __ge) { Fail42("self.dot", __ge); } }
                 if (selfRebirth && hp < pc.maxHealth * 0.15f)
                 {
                     selfRebirth = false;
-                    Guard("self.rebirth", () => pc.Heal(pc.maxHealth * 0.6f));
+                    { if (On("self.rebirth")) try { pc.Heal(pc.maxHealth * 0.6f); } catch (System.Exception __ge) { Fail42("self.rebirth", __ge); } }
                     Sfx.PlayAt("NRE_SerumSurge", pc.transform.position, 1f);
                     Haptics.Pulse(Side.Left, 1f, 3); Haptics.Pulse(Side.Right, 1f, 3);
                     Log("PHOENIX - you get a second wind");
@@ -208,7 +208,7 @@ namespace RageEngine
             Sfx.PlayAt("NRE_SerumSurge", pc.transform.position, 1f);
             Haptics.Pulse(Side.Left, 0.9f, 3); Haptics.Pulse(Side.Right, 0.9f, 3);
             var chest = ChestPart(pc);
-            if (bioIndicators) Guard("self.puff", () => Puff(chest != null ? chest.transform.position + pc.transform.forward * 0.25f : pc.transform.position + Vector3.up * 1.2f, col, 20, 0.4f));
+            if (bioIndicators) { if (On("self.puff")) try { Puff(chest != null ? chest.transform.position + pc.transform.forward * 0.25f : pc.transform.position + Vector3.up * 1.2f, col, 20, 0.4f); } catch (System.Exception __ge) { Fail42("self.puff", __ge); } }
             selfName56 = name;
             {
                 // 0.56: say what it does, so you know it's working
@@ -255,7 +255,7 @@ namespace RageEngine
                 case Comp.StaticCharge:
                     Sfx.PlayAt("NRE_Fuse", hit.contactPoint, 0.6f);
                     if (standing) Stagger(s, away, severity > 1f ? ThunderRoad.BrainModuleHitReaction.PushBehaviour.Effect.StaggerFull : ThunderRoad.BrainModuleHitReaction.PushBehaviour.Effect.StaggerMedium, t);
-                    Guard("self.zap", () => c.Damage(4f));
+                    { if (On("self.zap")) try { c.Damage(4f); } catch (System.Exception __ge) { Fail42("self.zap", __ge); } }
                     break;
                 case Comp.Neurostatic:
                     if (standing) Stagger(s, away, ThunderRoad.BrainModuleHitReaction.PushBehaviour.Effect.StaggerMedium, t);
@@ -269,8 +269,8 @@ namespace RageEngine
 
         static void EndSelf(Player pl)
         {
-            if (selfFallOff57) { selfFallOff57 = false; bool was = selfFallWas57; Guard("self.fall.off", () => GameManager.SetPlayerFallDamage(was)); }
-            if (selfSpeedOn && pl != null && pl.locomotion != null) Guard("self.speed.off", () => pl.locomotion.globalMoveSpeedMultiplier.Remove(SelfHandler));
+            if (selfFallOff57) { selfFallOff57 = false; bool was = selfFallWas57; { if (On("self.fall.off")) try { GameManager.SetPlayerFallDamage(was); } catch (System.Exception __ge) { Fail42("self.fall.off", __ge); } } }
+            if (selfSpeedOn && pl != null && pl.locomotion != null) { if (On("self.speed.off")) try { pl.locomotion.globalMoveSpeedMultiplier.Remove(SelfHandler); } catch (System.Exception __ge) { Fail42("self.speed.off", __ge); } }
             selfSpeedOn = false;
             selfUntil = 0f; selfName56 = null; selfRegen = selfResist = selfDot = 0f; selfSpeed = 1f; selfPower = 1f; selfComp = -1; selfRebirth = false;
             if (selfMarkL != null) Object.Destroy(selfMarkL);

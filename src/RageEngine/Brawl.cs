@@ -87,14 +87,14 @@ namespace RageEngine
             if (knockoutKills) { s.finalKill = true; s.dying = false; s.noGasp = true; }
             s.koLimbs = s.limpParts;
             AllowFallAlways(s, 10f);
-            Guard("ko", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+            { if (On("ko")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("ko", __ge); } }
             MakeLimp(s, ArmParts | LegParts);
             Loosen(s, RagdollPart.Type.Head | RagdollPart.Type.Neck | RagdollPart.Type.Torso, 0.95f, 30f);
             s.eyesShutUntil = float.MaxValue; if (!livingEyes.Contains(s)) livingEyes.Add(s);
-            foreach (var side in new[] { Side.Left, Side.Right }) { var h = Hand(c, side); if (h != null && h.grabbedHandle != null) { var hh = h; Guard("drop", () => hh.UnGrab(false)); } }
+            foreach (var side in new[] { Side.Left, Side.Right }) { var h = Hand(c, side); if (h != null && h.grabbedHandle != null) { var hh = h; { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } } }
             SetMelee(s, false, Time.time + 99f);
             if (knockoutKills) s.koDeathAt = Time.time + Random.Range(3.5f, 8f);
-            else { s.koWakeAt = Time.time + Random.Range(6f, 12f); Guard("brain", () => c.brain.Stop()); }
+            else { s.koWakeAt = Time.time + Random.Range(6f, 12f); { if (On("brain")) try { c.brain.Stop(); } catch (System.Exception __ge) { Fail42("brain", __ge); } } }
             Sfx.Play("NRE_BodyFall", c.ragdoll.rootPart != null ? c.ragdoll.rootPart.transform : c.transform, 0.8f);
             Log(knockoutKills ? $"{WhoIs(s)} is KNOCKED OUT cold - won't wake up" : $"{WhoIs(s)} is KNOCKED OUT cold");
             if (byPlayer) RageMoment("knockout");
@@ -113,7 +113,7 @@ namespace RageEngine
                 s.eyesShutUntil = now + 1.5f;
                 s.drunk = Mathf.Max(s.drunk, 1.1f);
                 SetMelee(s, false, now + 4f);
-                Guard("brain", () => cc.brain.Load(cc.data.brainId));
+                { if (On("brain")) try { cc.brain.Load(cc.data.brainId); } catch (System.Exception __ge) { Fail42("brain", __ge); } }
                 s.rnasDirty = true;
                 Log($"{WhoIs(s)} comes round - groggy and punch-drunk");
                 return;
@@ -121,7 +121,7 @@ namespace RageEngine
             if (!s.knockedOut || s.koDeathAt <= 0f || now < s.koDeathAt) return;
             s.koDeathAt = 0f;
             var c = s.creature;
-            if (!c.isKilled) Guard("kill", () => c.Kill());
+            if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
             Log($"{WhoIs(s)} died without waking up");
         }
 
@@ -129,14 +129,14 @@ namespace RageEngine
         void DisablingCut(NpcState s, RagdollPart part, Vector3 point, Vector3 away, float k)
         {
             var c = s.creature;
-            foreach (var side in new[] { Side.Left, Side.Right }) { var h = Hand(c, side); if (h != null && h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll)) { var hh = h; Guard("drop", () => hh.UnGrab(false)); } }
+            foreach (var side in new[] { Side.Left, Side.Right }) { var h = Hand(c, side); if (h != null && h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll)) { var hh = h; { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } } }
             float dur = Mathf.Lerp(4f, 9f, k);
             AddTag(s, Tag.Agony, dur);
             s.agonyUntil = Mathf.Max(s.agonyUntil, Time.time + dur);
             SetMelee(s, false, Time.time + dur);
             QueueClutch(s, part, point, true, 0.1f);
             s.bleedRate += 0.4f * bleedingRate;
-            for (int i = 0; i < 3; i++) Guard("blood", () => RageEngineScript.Blood(part.transform));
+            for (int i = 0; i < 3; i++) { if (On("blood")) try { RageEngineScript.Blood(part.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             Scream(s, true);
             Log($"{WhoIs(s)}: deep cut across the {(point.y < part.transform.position.y ? "belly" : "chest")} - drops everything, out of the fight {dur:0}s");
         }
@@ -149,14 +149,14 @@ namespace RageEngine
             int i = (side == Side.Left ? 0 : (int)Mu.Count) + (int)Mu.HandTendons;
             if (s.muscles[i] >= 1f) return;
             s.muscles[i] = 1f; s.musclesDirty = true;
-            if (severity >= boneToughness * 1.8f) Guard("handbone", () => s.boneMeshes.Add(BoneMesh.Attach(hand, point, (point - hand.transform.position).normalized, "RE_Bone_Metacarpal")));
+            if (severity >= boneToughness * 1.8f) { if (On("handbone")) try { s.boneMeshes.Add(BoneMesh.Attach(hand, point, (point - hand.transform.position).normalized, "RE_Bone_Metacarpal")); } catch (System.Exception __ge) { Fail42("handbone", __ge); } }
             var h = Hand(c, side);
-            if (h != null && h.grabbedHandle != null) Guard("drop", () => h.UnGrab(false));
+            if (h != null && h.grabbedHandle != null) { if (On("drop")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
             Sfx.Play("NRE_BoneSnap_Arm", hand.transform, 0.9f);
-            Guard("fingers", () => FingerBones(s, hand, point, severity));
+            { if (On("fingers")) try { FingerBones(s, hand, point, severity); } catch (System.Exception __ge) { Fail42("fingers", __ge); } }
             Transform bone = hand.meshBone != null ? hand.meshBone : hand.bone != null ? hand.bone.mesh : null;
-            if (false && bone != null) Guard("handkink", () => HeadDeform.Dent(c, bone, point, Random.onUnitSphere, 0.04f, 0.01f));
-            Guard("handpaint", () => SkinPaint.Paint(c, point, 0.035f, new Color(0.32f, 0.08f, 0.24f, 0.7f), TexGen.Bruise()));
+            if (false && bone != null) { if (On("handkink")) try { HeadDeform.Dent(c, bone, point, Random.onUnitSphere, 0.04f, 0.01f); } catch (System.Exception __ge) { Fail42("handkink", __ge); } }
+            { if (On("handpaint")) try { SkinPaint.Paint(c, point, 0.035f, new Color(0.32f, 0.08f, 0.24f, 0.7f), TexGen.Bruise()); } catch (System.Exception __ge) { Fail42("handpaint", __ge); } }
             BoneBreakShock(s, hand, severity);
             Log($"{WhoIs(s)}: {side} HAND BROKEN - can't hold anything with it");
         }
@@ -180,7 +180,7 @@ namespace RageEngine
         void SpitBlood(NpcState s, int amount)
         {
             var mouth = Mouth(s.creature);
-            for (int i = 0; i < amount; i++) Guard("blood", () => RageEngineScript.Blood(mouth));
+            for (int i = 0; i < amount; i++) { if (On("blood")) try { RageEngineScript.Blood(mouth); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             s.bloodInAirway = true; s.nextCoughTime = Mathf.Min(s.nextCoughTime > 0f ? s.nextCoughTime : float.MaxValue, Time.time + Random.Range(0.8f, 2f));
             Speak(s, "choke");
         }
@@ -200,7 +200,7 @@ namespace RageEngine
                 var hand = Hand(c, side);
                 var handle = it.handles != null && it.handles.Count > 0 ? it.handles[0] : null;
                 if (hand == null || handle == null || Vector3.Distance(hand.transform.position, handle.transform.position) > 0.9f) { s.nextPullTry = now + 1f; return; }
-                if (hand.grabbedHandle != null) Guard("drop", () => hand.UnGrab(false));
+                if (hand.grabbedHandle != null) { if (On("drop")) try { hand.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
                 bool ok = false;
                 Guard("grab", () => { hand.Grab(handle, false); ok = hand.grabbedHandle == handle; });
                 if (!ok) { s.nextPullTry = now + 2f; return; }
@@ -211,10 +211,10 @@ namespace RageEngine
             }
             if (now < s.pullDoneAt) { s.pullHand.physicBody?.AddForce(Random.insideUnitSphere * 1.2f, ForceMode.Impulse); return; }   // straining
             var h2 = s.pullHand; s.pullHand = null;
-            Guard("unpen", () => it.FullyUnpenetrate());
-            Guard("drop", () => h2.UnGrab(false));
-            Guard("toss", () => it.physicBody?.AddForce((it.transform.position - c.transform.position).normalized * 3f + Vector3.up, ForceMode.VelocityChange));
-            for (int i = 0; i < 3; i++) if (s.impalePart != null) Guard("blood", () => RageEngineScript.Blood(s.impalePart.transform));
+            { if (On("unpen")) try { it.FullyUnpenetrate(); } catch (System.Exception __ge) { Fail42("unpen", __ge); } }
+            { if (On("drop")) try { h2.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
+            { if (On("toss")) try { it.physicBody?.AddForce((it.transform.position - c.transform.position).normalized * 3f + Vector3.up, ForceMode.VelocityChange); } catch (System.Exception __ge) { Fail42("toss", __ge); } }
+            for (int i = 0; i < 3; i++) if (s.impalePart != null) { if (On("blood")) try { RageEngineScript.Blood(s.impalePart.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             s.pain = Mathf.Min(1f, s.pain + 0.25f); s.bleedRate += 0.3f * bleedingRate;
             Scream(s, true);
             s.nextPullTry = now + 5f;
@@ -249,8 +249,8 @@ namespace RageEngine
                 var h = Hand(c, side);
                 if (h == null || h.grabbedHandle == null || h.grabbedHandle is HandleRagdoll) continue;
                 var it = h.grabbedHandle.item; var hh = h;
-                Guard("drop", () => hh.UnGrab(false));
-                if (it != null) { s.badWeapon = it; s.badWeaponUntil = now + 60f; Guard("toss", () => it.physicBody?.AddForce(-c.transform.forward * 2f + c.transform.right * 2f + Vector3.up * 2f, ForceMode.VelocityChange)); }
+                { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } }
+                if (it != null) { s.badWeapon = it; s.badWeaponUntil = now + 60f; { if (On("toss")) try { it.physicBody?.AddForce(-c.transform.forward * 2f + c.transform.right * 2f + Vector3.up * 2f, ForceMode.VelocityChange); } catch (System.Exception __ge) { Fail42("toss", __ge); } } }
             }
             s.announcedFists = false;
             Log($"{WhoIs(s)} sees you're barehanded - throws his weapon aside: a fair fight");
@@ -312,7 +312,7 @@ namespace RageEngine
             if (s.chargeUntil <= 0f || now < s.chargeUntil) return;
             s.chargeUntil = 0f;
             var c = s.creature;
-            Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(ChargeHandler));
+            { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(ChargeHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
         }
 
         static readonly object ChargeHandler = new object();
@@ -366,7 +366,7 @@ namespace RageEngine
         {
             if (rageEnd <= 0f || Time.realtimeSinceStartup < rageEnd) return;
             rageEnd = 0f;
-            Guard("ragemoment", () => TimeManager.StopSlowMotion());
+            { if (On("ragemoment")) try { TimeManager.StopSlowMotion(); } catch (System.Exception __ge) { Fail42("ragemoment", __ge); } }
         }
 
         // ---------------- surprise 2: old scars ----------------
@@ -381,10 +381,10 @@ namespace RageEngine
                 if (p == null || (rec.scars & (int)p.type) == 0) continue;
                 Vector3 at = p.transform.position + Random.insideUnitSphere * 0.03f;
                 Guard("scar", () => { if (SkinPaint.Paint(c, at, 0.03f, new Color(0.78f, 0.62f, 0.58f, 0.7f), TexGen.Bruise())) painted++; });                    // pale healed scar
-                Guard("scar", () => SkinPaint.Paint(c, at + Random.insideUnitSphere * 0.02f, 0.02f, new Color(0.45f, 0.3f, 0.3f, 0.5f), TexGen.Bruise()));     // its darker line
+                { if (On("scar")) try { SkinPaint.Paint(c, at + Random.insideUnitSphere * 0.02f, 0.02f, new Color(0.45f, 0.3f, 0.3f, 0.5f), TexGen.Bruise()); } catch (System.Exception __ge) { Fail42("scar", __ge); } }     // its darker line
                 if (Has(p.type, LegParts) && (rec.brokenLegs != 0)) s.legWounded = true;
             }
-            if (rec.brokenLegs != 0) Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Add(InjuryHandler, 0.8f));   // the old limp
+            if (rec.brokenLegs != 0) { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Add(InjuryHandler, 0.8f); } catch (System.Exception __ge) { Fail42("speed", __ge); } }   // the old limp
             s.pointAtUntil = Time.time + 2f;
             Log($"{rec.name} still carries the scars from last time ({painted} marks{(rec.brokenLegs != 0 ? ", walks with a limp" : "")})");
         }

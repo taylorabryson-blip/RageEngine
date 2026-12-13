@@ -25,7 +25,7 @@ namespace RageEngine
         static bool InDungeon55()
         {
             float now = Time.time;
-            if (now - dungeonAt55 > 2f || now < dungeonAt55) { dungeonAt55 = now; bool d = false; Guard("dungeon55", () => d = Level.IsDungeon); dungeonNow55 = d; }
+            if (now - dungeonAt55 > 2f || now < dungeonAt55) { dungeonAt55 = now; bool d = false; { if (On("dungeon55")) try { d = Level.IsDungeon; } catch (System.Exception __ge) { Fail42("dungeon55", __ge); } } dungeonNow55 = d; }
             return dungeonNow55;
         }
 
@@ -47,7 +47,7 @@ namespace RageEngine
             // speed and size: small, so nobody looks or moves wrong
             float sp = roll == 1 ? Random.Range(0.88f, 0.98f) : roll == 2 ? Random.Range(0.95f, 1.05f) : roll == 3 ? Random.Range(0.98f, 1.08f) : Random.Range(1.02f, 1.15f);
             s.varySpeed55 = sp;
-            Guard("vary.speed", () => c.locomotion.globalMoveSpeedMultiplier.Add(VaryHandler55, sp));
+            { if (On("vary.speed")) try { c.locomotion.globalMoveSpeedMultiplier.Add(VaryHandler55, sp); } catch (System.Exception __ge) { Fail42("vary.speed", __ge); } }
             float sz = roll == 1 ? Random.Range(0.93f, 0.98f) : roll == 2 ? Random.Range(0.97f, 1.03f) : roll == 3 ? Random.Range(1.02f, 1.06f) : Random.Range(1.04f, 1.08f);
             Guard("vary.size", () => { float h = c.GetHeight(); if (h > 0.5f) { s.varyHeight55 = h; c.SetHeight(h * sz); } });
             // skill: weak ones are clumsier, elites sharper (still his own roll underneath)
@@ -62,8 +62,8 @@ namespace RageEngine
         static void VaryRelease55(NpcState s)
         {
             var c = s.creature; if (c == null) return;
-            Guard("vary.speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(VaryHandler55));
-            if (s.varyHeight55 > 0.5f && !c.isKilled) { float h = s.varyHeight55; Guard("vary.size", () => c.SetHeight(h)); }
+            { if (On("vary.speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(VaryHandler55); } catch (System.Exception __ge) { Fail42("vary.speed", __ge); } }
+            if (s.varyHeight55 > 0.5f && !c.isKilled) { float h = s.varyHeight55; { if (On("vary.size")) try { c.SetHeight(h); } catch (System.Exception __ge) { Fail42("vary.size", __ge); } } }
             s.varyHeight55 = 0f; s.vary55 = 0;
         }
 

@@ -76,7 +76,7 @@ namespace RageEngine
                 if (e != s.lastFace)
                 {
                     s.lastFace = e;
-                    Guard("vanilla.face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(e));
+                    { if (On("vanilla.face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(e); } catch (System.Exception __ge) { Fail42("vanilla.face", __ge); } }
                 }
             }
         }
@@ -88,7 +88,7 @@ namespace RageEngine
             ReleaseGuard(s); ReleaseClutch(s);
             if (s.cradling) EndCradle(s);
             s.stumbleUntil = 0f; s.looseUntil = 0f;
-            Guard("muscles", () => RestoreMuscles(s));
+            { if (On("muscles")) try { RestoreMuscles(s); } catch (System.Exception __ge) { Fail42("muscles", __ge); } }
         }
 
         static void RestoreStealFlags()

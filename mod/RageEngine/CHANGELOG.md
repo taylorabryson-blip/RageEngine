@@ -1,5 +1,11 @@
 # Rage Engine changelog
 
+## 0.77
+- **Smoother:** the mod creates far less garbage every frame, so there are fewer hitches from the game cleaning up memory, most noticeable in big fights.
+  - About 670 safety checks no longer allocate memory each time they run.
+  - Settings that are switched off are no longer looked up every frame.
+  - The check for whether you're holding a gun no longer allocates every frame.
+
 ## 0.76
 - **Every gun counts:**
   - Shotgun pellets and bullets that other gun mods don't make as normal items are now picked up as gunshots.

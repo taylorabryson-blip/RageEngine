@@ -43,7 +43,7 @@ namespace RageEngine
         {
             if (groups57 != null) return groups57;
             var g = new List<string>[7]; for (int i = 0; i < 7; i++) g[i] = new List<string>();
-            List<ItemData> all = null; Guard("loot57.items", () => all = Catalog.GetDataList<ItemData>());
+            List<ItemData> all = null; { if (On("loot57.items")) try { all = Catalog.GetDataList<ItemData>(); } catch (System.Exception __ge) { Fail42("loot57.items", __ge); } }
             if (all != null)
                 foreach (var d in all)
                 {
@@ -142,8 +142,8 @@ namespace RageEngine
                 else pick = Secrets57[Random.Range(0, Secrets57.Length)];
                 var data = Catalog.GetData<ItemData>(pick, false); if (data == null) continue;
                 Vector3 p = it.transform.position; Quaternion q = it.transform.rotation; var bag = it;
-                Guard("reward57.spawn", () => data.SpawnAsync(n => { if (n != null) { Notify($"A rare reward: {data.displayName}"); Log($"faction reward: {pick} instead of the gold"); } }, p + Vector3.up * 0.05f, q));
-                Guard("reward57.despawn", () => bag.Despawn());
+                { if (On("reward57.spawn")) try { data.SpawnAsync(n => { if (n != null) { Notify($"A rare reward: {data.displayName}"); Log($"faction reward: {pick} instead of the gold"); } }, p + Vector3.up * 0.05f, q); } catch (System.Exception __ge) { Fail42("reward57.spawn", __ge); } }
+                { if (On("reward57.despawn")) try { bag.Despawn(); } catch (System.Exception __ge) { Fail42("reward57.despawn", __ge); } }
                 return;
             }
             if (bagsSeen57.Count > 512) bagsSeen57.Clear();

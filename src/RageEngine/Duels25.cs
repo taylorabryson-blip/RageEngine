@@ -27,7 +27,7 @@ namespace RageEngine
 
         public static string duelSize = "1";
         public static string duelSerum = "-1";
-        public static void SpawnDuelButton(string _) => Guard("duel", () => instance?.SpawnDuel());
+        public static void SpawnDuelButton(string _) { if (On("duel")) try { instance?.SpawnDuel(); } catch (System.Exception __ge) { Fail42("duel", __ge); } }
 
         sealed class PendingSoldier { public Creature c; public float at; public int comp; public int life; }   // 0.54: life = who the serum is for
         static readonly List<PendingSoldier> pendingSoldiers = new List<PendingSoldier>();
@@ -92,7 +92,7 @@ namespace RageEngine
                 if (!TryGet(p.c, out var s)) continue;                                   // the regular scan picks him up
                 pendingSoldiers.RemoveAt(i);
                 var chest = ChestPart(p.c);
-                Guard("duel.serum", () => ForceCompound(s, (Comp)p.comp, chest != null ? chest.transform.position : p.c.transform.position));
+                { if (On("duel.serum")) try { ForceCompound(s, (Comp)p.comp, chest != null ? chest.transform.position : p.c.transform.position); } catch (System.Exception __ge) { Fail42("duel.serum", __ge); } }
             }
         }
 

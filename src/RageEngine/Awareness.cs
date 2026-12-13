@@ -335,7 +335,7 @@ namespace RageEngine
             foreach (var side in new[] { Side.Left, Side.Right })
             {
                 var h = Hand(c, side);
-                if (h != null && h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll)) { var hh = h; Guard("drop", () => hh.UnGrab(false)); }
+                if (h != null && h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll)) { var hh = h; { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } }
             }
             DropPhantom(s); ReleaseGuard(s); ReleaseClutch(s);
             Scream(s, false);
@@ -347,7 +347,7 @@ namespace RageEngine
             var c = s.creature;
             var ik = c.ragdoll.ik;
             var head = c.ragdoll.headPart;
-            Guard("rnas-move", () => c.locomotion.allowMove = false);
+            { if (On("rnas-move")) try { c.locomotion.allowMove = false; } catch (System.Exception __ge) { Fail42("rnas-move", __ge); } }
             SetMelee(s, false, now + 1f);
             if (ik == null || head == null) return;
             if (s.surrenderL == null) { s.surrenderL = new GameObject("RageEngine_SurL").transform; s.surrenderR = new GameObject("RageEngine_SurR").transform; }

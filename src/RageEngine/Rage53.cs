@@ -55,7 +55,7 @@ namespace RageEngine
             if (st == null) return;
             Set53(st, "Heat", 0f);
             var data = Get53<StatusData>(st, "data", null);
-            if (data != null) Guard("status.clear", () => c.Clear(data));
+            if (data != null) { if (On("status.clear")) try { c.Clear(data); } catch (System.Exception __ge) { Fail42("status.clear", __ge); } }
         }
 
         // ================================================================== super soldier glow that shows on Quest

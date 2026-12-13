@@ -48,7 +48,7 @@ namespace RageEngine
             return n;
         }
 
-        static void SetSclera(Creature c, Color col) => Guard("eyes", () => c.SetColor(col, Creature.ColorModifier.EyesSclera, true));
+        static void SetSclera(Creature c, Color col) { if (On("eyes")) try { c.SetColor(col, Creature.ColorModifier.EyesSclera, true); } catch (System.Exception __ge) { Fail42("eyes", __ge); } }
 
         void TickChoke(NpcState s, float dt)
         {
@@ -60,7 +60,7 @@ namespace RageEngine
                 {
                     s.knockedOutUntil = 0f; s.chokeTime = 0f;
                     if (chokeRedEyes) SetSclera(c, s.scleraOrig);
-                    Guard("brain", () => c.brain.Load(c.data.brainId));    // comes round; the game handles getting up
+                    { if (On("brain")) try { c.brain.Load(c.data.brainId); } catch (System.Exception __ge) { Fail42("brain", __ge); } }    // comes round; the game handles getting up
                     Log($"{c.name} came round");
                 }
                 return;
@@ -110,8 +110,8 @@ namespace RageEngine
                 if (chokeOutKills) { s.finalKill = true; c.Kill(); }
                 else
                 {
-                    Guard("brain", () => c.brain.Stop());
-                    { AllowFallAlways(s, 1.5f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); }
+                    { if (On("brain")) try { c.brain.Stop(); } catch (System.Exception __ge) { Fail42("brain", __ge); } }
+                    { AllowFallAlways(s, 1.5f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } }
                     s.knockedOutUntil = Time.time + KnockoutSeconds;
                 }
                 Log($"{c.name} choked out");

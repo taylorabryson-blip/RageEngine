@@ -33,10 +33,10 @@ namespace RageEngine
             nextShop54 = now + 3f;
             if (shop54 == "off") return;
             Shop shop = null;
-            Guard("shop54", () => shop = Shop.local);
+            { if (On("shop54")) try { shop = Shop.local; } catch (System.Exception __ge) { Fail42("shop54", __ge); } }
             if (shop == null || ReferenceEquals(shop, shopDone54)) return;
             shopDone54 = shop;
-            Guard("shop54", () => StockShop54(shop));
+            { if (On("shop54")) try { StockShop54(shop); } catch (System.Exception __ge) { Fail42("shop54", __ge); } }
         }
 
         static void StockShop54(Shop shop)

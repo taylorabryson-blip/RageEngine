@@ -123,9 +123,9 @@ namespace RageEngine
                 if (now - s.beatAt42 > 8f) s.beatHits42 = 0;
                 s.beatHits42++; s.beatAt42 = now;
             }
-            if (uniqueGore && part != null && Has(t, RagdollPart.Type.Neck)) Guard("neckgrab", () => NeckGrab44(s, part, hit, severity));
-            if (part != null && Has(t, RagdollPart.Type.Torso)) Guard("organs", () => Organs47(s, c, part, hit, severity));
-            Guard("hit50", () => Hit50(s, part, hit, severity));
+            if (uniqueGore && part != null && Has(t, RagdollPart.Type.Neck)) { if (On("neckgrab")) try { NeckGrab44(s, part, hit, severity); } catch (System.Exception __ge) { Fail42("neckgrab", __ge); } }
+            if (part != null && Has(t, RagdollPart.Type.Torso)) { if (On("organs")) try { Organs47(s, c, part, hit, severity); } catch (System.Exception __ge) { Fail42("organs", __ge); } }
+            { if (On("hit50")) try { Hit50(s, part, hit, severity); } catch (System.Exception __ge) { Fail42("hit50", __ge); } }
             if (!uniqueGore || part == null || c.allEyes == null || !Has(t, RagdollPart.Type.Head)) return;
             Vector3 p = hit.contactPoint;
             for (int i = 0; i < c.allEyes.Count && i < 2; i++)
@@ -161,20 +161,20 @@ namespace RageEngine
             Vector3 ep = e.transform.position;
             Vector3 outv = (ep - head.transform.position).normalized;
             e.transform.localScale = Vector3.zero;
-            Guard("eye.hide", () => HideEye49(c, e, ep, head.transform));                              // 0.49: the socket is really empty
+            { if (On("eye.hide")) try { HideEye49(c, e, ep, head.transform); } catch (System.Exception __ge) { Fail42("eye.hide", __ge); } }                              // 0.49: the socket is really empty
             Stamp(c, ep, 0.03f, "stab", 0.95f);
             Stamp(c, ep - Vector3.up * 0.035f, 0.04f, "blood_drip", 0.9f);
             Sfx.Play("NRE_Squelch", head.transform, 1f, 1.25f);
             Sfx.Play("NRE_GoreTear", head.transform, 0.5f, 1.3f);
-            Guard("blood", () => RageEngineScript.Blood(head.transform));
+            { if (On("blood")) try { RageEngineScript.Blood(head.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             s.bleedRate += 0.15f * bleedingRate;
             s.pain = Mathf.Min(1f, s.pain + 0.6f);
             s.defSkill *= 0.6f;
             Scream(s, true);
             StartClutch(s, head, ep, null, false, false);
-            Guard("vision", () => UpdateVision(s));
+            { if (On("vision")) try { UpdateVision(s); } catch (System.Exception __ge) { Fail42("vision", __ge); } }
             Guard("eyes", () => { if (!livingEyes.Contains(s)) livingEyes.Add(s); });
-            if (hang) Guard("eye.hang", () => HangEye42(head.transform, ep, outv, s));
+            if (hang) { if (On("eye.hang")) try { HangEye42(head.transform, ep, outv, s); } catch (System.Exception __ge) { Fail42("eye.hang", __ge); } }
             bool blind = AllBlind(s);
             if (blind) { s.blind42 = true; SetMelee(s, false, Time.time + 4f); }
             Log($"{WhoIs(s)}: EYE {(hang ? "POPPED OUT" : "DESTROYED")} ({why}){(blind ? " - BLIND" : "")}");

@@ -42,15 +42,15 @@ namespace RageEngine
             {
                 // smash
                 Sfx.PlayAt("NRE_GlassBreak", p, 0.9f);
-                Guard("shards", () => Puff(p, new Color(0.55f, 0.85f, 0.6f), 16, 1.6f));
+                { if (On("shards")) try { Puff(p, new Color(0.55f, 0.85f, 0.6f), 16, 1.6f); } catch (System.Exception __ge) { Fail42("shards", __ge); } }
                 Stamp(c, p, 0.035f, "laceration", 0.9f); Blood(part.transform);
                 s.bleedRate += 0.12f * bleedingRate;
                 if (Has(part.type, RagdollPart.Type.Head)) { s.daze = Mathf.Max(s.daze, 1f); if (!c.isKilled && Random.value < 0.35f) Knockout(s, hit.impactVelocity, true); }
                 var holder = item.mainHandler;
                 Vector3 at = item.transform.position; Quaternion rot = item.transform.rotation;
                 tools.Remove(item);
-                if (holder != null) Guard("ungrab", () => holder.UnGrab(false));
-                Guard("despawn", () => item.Despawn());
+                if (holder != null) { if (On("ungrab")) try { holder.UnGrab(false); } catch (System.Exception __ge) { Fail42("ungrab", __ge); } }
+                { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } }
                 SpawnTool(ToolKind.BottleBroken, at, ni =>
                 {
                     if (holder == null || ni == null) return;
@@ -109,7 +109,7 @@ namespace RageEngine
             if (!passOut || !knockouts || s.passedOut || s.creature.isKilled || Tank(s) || severity < 0.6f) return;
             if (hit.damageStruct.damageType != DamageType.Blunt) return;
             if (HpFrac(s.creature) > 0.12f || Random.value > 0.15f / Tough33(s)) return;
-            Guard("passout.heal", () => s.creature.Heal(s.creature.maxHealth * 0.1f));
+            { if (On("passout.heal")) try { s.creature.Heal(s.creature.maxHealth * 0.1f); } catch (System.Exception __ge) { Fail42("passout.heal", __ge); } }
             PassOut(s, hit.impactVelocity, "beaten down");
         }
 

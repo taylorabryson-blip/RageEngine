@@ -139,7 +139,7 @@ namespace RageEngine
                 if (mood45.ta > 0f) l.color = Color.Lerp(l.color, l.color * mood45.tint, mood45.ta);
                 l.renderMode = n <= 8 ? LightRenderMode.ForcePixel : LightRenderMode.Auto;
             }
-            int fill = 0; Guard("map.fill", () => fill = FillLights42(root));
+            int fill = 0; { if (On("map.fill")) try { fill = FillLights42(root); } catch (System.Exception __ge) { Fail42("map.fill", __ge); } }
             string urp = "no URP";
             try
             {

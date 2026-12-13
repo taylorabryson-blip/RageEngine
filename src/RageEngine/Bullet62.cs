@@ -55,7 +55,7 @@ namespace RageEngine
             Stamp(c, p, 0.035f, "bullet_cloth", 1f, true);
             Stamp(c, p + Random.insideUnitSphere * 0.01f, 0.03f, "blood_splatter", 0.45f);
             Sfx.Play("NRE_BulletHit", part.transform, 1f, Random.Range(0.92f, 1.08f));
-            Guard("bullet.mist", () => BloodAt62(p, -dir, part.transform));                                 // a little back-spatter at the hole
+            { if (On("bullet.mist")) try { BloodAt62(p, -dir, part.transform); } catch (System.Exception __ge) { Fail42("bullet.mist", __ge); } }                                 // a little back-spatter at the hole
             if (s.woundSpots.Count >= 12) s.woundSpots.RemoveAt(0);
             s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(p), born = Time.time, heavy = true });
 
@@ -64,11 +64,11 @@ namespace RageEngine
             if (head && headPop65 && !ExternalGore)
             {
                 bool done = false;
-                Guard("bullet.headchunk", () => done = HeadShot73(s, part, p, dir));
+                { if (On("bullet.headchunk")) try { done = HeadShot73(s, part, p, dir); } catch (System.Exception __ge) { Fail42("bullet.headchunk", __ge); } }
                 if (done) return;
             }
 
-            if (head && !c.isKilled) Guard("bullet.headkill", () => c.Kill());                              // 0.76: shot in the head = dead
+            if (head && !c.isKilled) { if (On("bullet.headkill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("bullet.headkill", __ge); } }                              // 0.76: shot in the head = dead
             // ---- 0.68: a heavy hit can take the limb off
             if (limb && GunLimb68(s, part, p, dir)) { AddBleed62(s, part, p, 0.6f, true); return; }
 
@@ -83,7 +83,7 @@ namespace RageEngine
                 Stamp(c, exit + dir * 0.01f, 0.07f, "blood_splatter", 0.75f, true);
                 Sfx.Play("NRE_Squelch", part.transform, 0.8f, Random.Range(0.95f, 1.15f));
                 Guard("bullet.spray", () => { BloodAt62(exit, dir, part.transform); BloodAt62(exit, dir + Random.insideUnitSphere * 0.3f, part.transform); });
-                Guard("bullet.ground", () => GroundBlood(exit + dir * Random.Range(0.4f, 0.9f), "blood_ground_splat", Random.Range(0.35f, 0.55f), c));
+                { if (On("bullet.ground")) try { GroundBlood(exit + dir * Random.Range(0.4f, 0.9f), "blood_ground_splat", Random.Range(0.35f, 0.55f), c); } catch (System.Exception __ge) { Fail42("bullet.ground", __ge); } }
                 Guard("bullet.chunks", () =>
                 {
                     TissueBurst68(exit, dir, torso ? 2f : 1f, c, head || torso || Random.value < 0.4f);   // 0.68: real torn tissue
@@ -96,7 +96,7 @@ namespace RageEngine
             // ---- 0.69 (test): a real hole in the mesh
             { var g69 = PlayerGunItem65(); string gn69 = g69 != null ? (g69.data.id + " " + g69.data.displayName).ToLowerInvariant() : "";
               bool big69 = g69 != null && (GunKind61(g69.data.id, g69.data.displayName) != 0 || gn69.Contains("shotgun"));
-              Guard("hole69", () => Hole69(s, part, p, dir, exit, through, big69)); }
+              { if (On("hole69")) try { Hole69(s, part, p, dir, exit, through, big69); } catch (System.Exception __ge) { Fail42("hole69", __ge); } } }
 
             // ---- bleeding (an exit wound bleeds more)
             float bleed = head ? 0.3f : torso ? 0.4f : 0.25f;
@@ -116,7 +116,7 @@ namespace RageEngine
                 Side side = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? Side.Left : Side.Right;
                 Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.8f, 1.2f);
                 var h = Hand(c, side);
-                if (h != null && h.grabbedHandle != null && Random.value < 0.4f) { Guard("bullet.drop", () => h.UnGrab(false)); Log($"{WhoIs(s)}: shot in the arm - drops his weapon"); }
+                if (h != null && h.grabbedHandle != null && Random.value < 0.4f) { { if (On("bullet.drop")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("bullet.drop", __ge); } } Log($"{WhoIs(s)}: shot in the arm - drops his weapon"); }
             }
             else if (torso)
             {
@@ -225,8 +225,8 @@ namespace RageEngine
             s.nextSpurt62 = now + beat;
             Vector3 p = s.arteryPart62.transform.TransformPoint(s.arteryLocal62);
             Vector3 outv = (p - s.arteryPart62.transform.position); outv = outv.sqrMagnitude > 1e-6f ? outv.normalized : c.transform.forward;
-            Guard("artery.spurt", () => BloodAt62(p, outv + Vector3.up * 0.3f, s.arteryPart62.transform));
-            if (Random.value < 0.35f) Guard("artery.ground", () => GroundBlood(p + outv * 0.5f, "blood_ground_splat", Random.Range(0.2f, 0.35f), c));
+            { if (On("artery.spurt")) try { BloodAt62(p, outv + Vector3.up * 0.3f, s.arteryPart62.transform); } catch (System.Exception __ge) { Fail42("artery.spurt", __ge); } }
+            if (Random.value < 0.35f) { if (On("artery.ground")) try { GroundBlood(p + outv * 0.5f, "blood_ground_splat", Random.Range(0.2f, 0.35f), c); } catch (System.Exception __ge) { Fail42("artery.ground", __ge); } }
         }
     }
 }

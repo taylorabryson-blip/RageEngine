@@ -98,7 +98,7 @@ namespace RageEngine
                 Log($"{WhoIs(s)}: PRESSURE POINT {ZoneName[i]} -> {(st == 3 ? "CRITICAL" : st == 2 ? "DISABLED" : "impaired")} ({s.ppZone[i]:0.00})");
                 s.ppStage[i] = st;
                 s.ppDirty = true;
-                if (st >= 2) Guard("scream", () => Scream(s, st >= 3));
+                if (st >= 2) { if (On("scream")) try { Scream(s, st >= 3); } catch (System.Exception __ge) { Fail42("scream", __ge); } }
             }
         }
 
@@ -187,7 +187,7 @@ namespace RageEngine
             {
                 s.ppNextClutch = now + Random.Range(6f, 12f);
                 var chest = ChestPart(c);
-                if (chest != null) Guard("clutch", () => StartClutch(s, chest, chest.transform.position - Vector3.up * 0.25f + c.transform.forward * 0.12f, null, false, false));
+                if (chest != null) { if (On("clutch")) try { StartClutch(s, chest, chest.transform.position - Vector3.up * 0.25f + c.transform.forward * 0.12f, null, false, false); } catch (System.Exception __ge) { Fail42("clutch", __ge); } }
                 s.coreUntil = Mathf.Max(s.coreUntil, now + 1.2f);
             }
 
@@ -205,7 +205,7 @@ namespace RageEngine
                     s.ppNextFumble = now + Random.Range(3f, 6f);
                     if (Random.value < 0.12f * imp * (Pumped(s) ? 0.3f : 1f))
                     {
-                        Guard("ungrab", () => h.UnGrab(false));
+                        { if (On("ungrab")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("ungrab", __ge); } }
                         Log($"{WhoIs(s)}: {side} arm too hurt - weapon slips out of his hand");
                     }
                 }
@@ -216,7 +216,7 @@ namespace RageEngine
             {
                 s.ppCritical = true;
                 Log($"{WhoIs(s)} is in CRITICAL CONDITION - and knows it");
-                Guard("face", () => c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Fear, 0, null));
+                { if (On("face")) try { c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Fear, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                 if (!Pumped(s)) { s.fleeing = true; s.rnasDirty = true; }
             }
             if (s.ppCritical && !Pumped(s)) SetMelee(s, false, now + 0.5f);
@@ -248,7 +248,7 @@ namespace RageEngine
         {
             var c = s.creature;
             if (c.ragdoll.state != Ragdoll.State.Standing) return;
-            if (!ppSmooth) { AllowFallAlways(s, 3f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized)); return; }
+            if (!ppSmooth) { AllowFallAlways(s, 3f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } return; }
             s.ppSinkStart = now; s.ppSinkUntil = now + 0.7f;
             Speak(s, "falling");
         }
@@ -260,7 +260,7 @@ namespace RageEngine
             var c = s.creature;
             if (c.isKilled || c.ragdoll.state != Ragdoll.State.Standing) return;
             AllowFallAlways(s, 3f);
-            Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+            { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
             ShoveBodyQuiet(s, -c.transform.forward, 0.3f);
         }
 

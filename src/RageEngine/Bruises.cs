@@ -53,13 +53,13 @@ namespace RageEngine
             // deepen it (each stamp blends over the last). Only if painting isn't possible on this device do we fall
             // back to the flat decal below.
             bool staged = false;
-            Guard("bruisestage", () => staged = goreTextures && BruiseStage(s, part, point, normal, sev));   // 0.22: classified stages + swelling
+            { if (On("bruisestage")) try { staged = goreTextures && BruiseStage(s, part, point, normal, sev); } catch (System.Exception __ge) { Fail42("bruisestage", __ge); } }   // 0.22: classified stages + swelling
             if (staged) { s.bruisesPainted++; return; }
             float strength = Mathf.Clamp(0.25f + 0.25f * sev, 0.25f, 0.7f);
             Color tone = Color.Lerp(new Color(0.55f, 0.16f, 0.22f), new Color(0.28f, 0.12f, 0.32f), Mathf.Clamp01(sev - 0.6f));
             tone.a = strength;
             bool paintedOk = false;
-            Guard("skinpaint", () => paintedOk = SkinPaint.Paint(s.creature, point, Mathf.Clamp(0.022f * (0.8f + sev), 0.02f, 0.06f), tone, TexGen.Bruise()));
+            { if (On("skinpaint")) try { paintedOk = SkinPaint.Paint(s.creature, point, Mathf.Clamp(0.022f * (0.8f + sev), 0.02f, 0.06f), tone, TexGen.Bruise()); } catch (System.Exception __ge) { Fail42("skinpaint", __ge); } }
             if (paintedOk) { s.bruisesPainted++; if (debugLog && s.bruisesPainted <= 3) Log($"{s.creature.name} bruise painted into the skin on {part.type}"); return; }
             return;                                                               // 0.28.3: no geometry patches (they read as 3D welts on Quest)
 

@@ -80,7 +80,7 @@ namespace RageEngine
                 if (!Tank(s) && ((k > 0.9f && hpLow > 0.6f) || hpLow > 0.85f))
                 {
                     AllowFall(s, 3f);
-                    Guard("up", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+                    { if (On("up")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("up", __ge); } }
                 }
                 Log($"{WhoIs(s)}: UPPERCUT ({speed:0.0} m/s, power {k:0.00})");
                 if (Random.value < (k * 0.12f + hpLow * 0.08f) / Tough33(s)) Knockout(s, Vector3.up, true);
@@ -100,9 +100,9 @@ namespace RageEngine
                     if (drop)
                     {
                         AllowFall(s, 2f);
-                        Guard("kb", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+                        { if (On("kb")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("kb", __ge); } }
                     }
-                    else Guard("kb.stagger", () => Stagger(s, dir, BrainModuleHitReaction.PushBehaviour.Effect.StaggerMedium, t));
+                    else { if (On("kb.stagger")) try { Stagger(s, dir, BrainModuleHitReaction.PushBehaviour.Effect.StaggerMedium, t); } catch (System.Exception __ge) { Fail42("kb.stagger", __ge); } }
                     if (part.physicBody != null) part.physicBody.AddForce(push, ForceMode.VelocityChange);
                     if (drop && chest != null && chest != part && chest.physicBody != null) chest.physicBody.AddForce(push * 0.6f, ForceMode.VelocityChange);
                     Log($"{WhoIs(s)}: knocked back ({(kick ? "kick" : "blow")} {speed:0.0} m/s, HP {(1f - hpLow) * 100f:0}%{(drop ? ", off his feet" : "")})");
@@ -121,7 +121,7 @@ namespace RageEngine
                     var head = c.ragdoll.headPart;
                     var bone = head != null ? (head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null) : null;
                     var ce = c.centerEyes;
-                    if (false && bone != null && ce != null) Guard("swell", () => HeadDeform.Dent(c, bone, ep + ce.forward * 0.01f - ce.up * 0.008f, ce.forward, 0.022f, 0.0025f * st));
+                    if (false && bone != null && ce != null) { if (On("swell")) try { HeadDeform.Dent(c, bone, ep + ce.forward * 0.01f - ce.up * 0.008f, ce.forward, 0.022f, 0.0025f * st); } catch (System.Exception __ge) { Fail42("swell", __ge); } }
                     if (st >= 3) Log($"{WhoIs(s)}: {e.eyeTag} eye swelling shut");
                 }
         }
@@ -181,7 +181,7 @@ namespace RageEngine
                 if ((palm - mouth).sqrMagnitude < 0.075f * 0.075f)
                 {
                     covering = true; cover = h;
-                    bool tr = false; Guard("input", () => tr = h.playerHand != null && h.playerHand.controlHand != null && h.playerHand.controlHand.usePressed);
+                    bool tr = false; { if (On("input")) try { tr = h.playerHand != null && h.playerHand.controlHand != null && h.playerHand.controlHand.usePressed; } catch (System.Exception __ge) { Fail42("input", __ge); } }
                     trigger |= tr;
                 }
             }
@@ -212,7 +212,7 @@ namespace RageEngine
                 MakeLimp(s, RagdollPart.Type.Neck | RagdollPart.Type.Head);
                 Loosen(s, RagdollPart.Type.Neck | RagdollPart.Type.Head, 1f, 60f);
                 s.neckSnapped = true; s.finalKill = true;
-                Guard("kill", () => c.Kill());
+                { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                 Log($"{WhoIs(s)}: NECK SNAPPED (spell button while holding his {(onHead > 1 ? "head with both hands" : "neck")})");
                 RageMoment("neck snap");
                 return;
@@ -231,7 +231,7 @@ namespace RageEngine
                 Sfx.Play("NRE_BoneCrunch", head.transform, 0.8f, 1.1f);
                 s.bleedRate += 0.3f * bleedingRate;
                 SpawnGoreModels(mouth, ce.forward + Vector3.up * 0.2f, "RE_Tooth", Random.Range(1, 3), ToothMat(), 0.8f, c);
-                Guard("spit", () => SpitBlood(s, 2));
+                { if (On("spit")) try { SpitBlood(s, 2); } catch (System.Exception __ge) { Fail42("spit", __ge); } }
                 s.pain = Mathf.Min(1f, s.pain + 0.6f); s.daze = 1f;
                 Scream(s, true);
                 Log($"{WhoIs(s)}: JAW BROKEN (crushed with the hand over his mouth)");
@@ -277,7 +277,7 @@ namespace RageEngine
             if (s.cantStand && c.ragdoll.state == Ragdoll.State.Standing)
             {
                 AllowFall(s, 2f);
-                Guard("down", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+                { if (On("down")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("down", __ge); } }
             }
             // a broken spine: no movement at all
             if (s.spineBroken && !s.paralysed)
@@ -305,7 +305,7 @@ namespace RageEngine
             var c = s.creature;
             if (c == null || c.isKilled) return;
             if (dose < 0.5f) { Log($"{WhoIs(s)}: loyalty serum - not enough went in ({dose * 100f:0}%)"); return; }
-            Guard("faction", () => c.SetFaction(2));                        // GameData faction 2 = Player
+            { if (On("faction")) try { c.SetFaction(2); } catch (System.Exception __ge) { Fail42("faction", __ge); } }                        // GameData faction 2 = Player
             s.ally = true;
             ReleaseGuard(s); s.stanceOn = false;
             SetMelee(s, true, 0f);

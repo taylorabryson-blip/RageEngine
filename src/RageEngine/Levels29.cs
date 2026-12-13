@@ -23,7 +23,7 @@ namespace RageEngine
             string a = null, b = null, c = null;
             Guard("lvl.master", () => { if (Level.master != null && Level.master.data != null) a = Level.master.data.id; });
             Guard("lvl.current", () => { if (Level.current != null && Level.current.data != null) b = Level.current.data.id; });
-            Guard("lvl.manager", () => c = LevelManager.GetCurrentLevel());
+            { if (On("lvl.manager")) try { c = LevelManager.GetCurrentLevel(); } catch (System.Exception __ge) { Fail42("lvl.manager", __ge); } }
             yield return a; yield return b; yield return c;
         }
 
@@ -54,7 +54,7 @@ namespace RageEngine
                 MapGo();
                 return;
             }
-            if (!wavesHooked31 && map26In && now - levelAt29 > 2.5f) { wavesHooked31 = true; Guard("waves.hook", HookWaves31); }
+            if (!wavesHooked31 && map26In && now - levelAt29 > 2.5f) { wavesHooked31 = true; { if (On("waves.hook")) try { HookWaves31(); } catch (System.Exception __ge) { Fail42("waves.hook", __ge); } } }
         }
 
         /// Point the level's own wave spawner(s) at the map and bring the wave book over.

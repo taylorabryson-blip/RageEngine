@@ -126,7 +126,7 @@ namespace RageEngine
             {
                 float depth = Mathf.Clamp(0.0025f + 0.0015f * s.faceDmg, 0.003f, 0.01f) * Mathf.Clamp(severity, 0.7f, 1.6f);
                 s.faceDepth += depth;
-                Guard("cave", () => HeadDeform.Dent(c, bone, point, inward, 0.05f, depth));
+                { if (On("cave")) try { HeadDeform.Dent(c, bone, point, inward, 0.05f, depth); } catch (System.Exception __ge) { Fail42("cave", __ge); } }
             }
             if (bloodyFace(s)) Sfx.Play("NRE_WetPunch", head.transform, 0.8f);
             // 0.28: keep going and the whole head goes
@@ -150,7 +150,7 @@ namespace RageEngine
             }
             else if (stage == 2)
             {
-                Guard("cave2", () => HeadDeform.Dent(c, bone, point, inward, 0.075f, 0.014f));
+                { if (On("cave2")) try { HeadDeform.Dent(c, bone, point, inward, 0.075f, 0.014f); } catch (System.Exception __ge) { Fail42("cave2", __ge); } }
                 s.faceDepth += 0.014f;
                 Stamp(c, point, 0.07f, "crush_wound", 0.95f); Stamp(c, point, 0.09f, "face_pulp", 0.8f); Stamp(c, point - Vector3.up * 0.05f, 0.05f, "blood_drip", 0.9f);
                 Sfx.Play("NRE_FaceCrush", head.transform, 1f);
@@ -160,10 +160,10 @@ namespace RageEngine
                     int n = Random.Range(2, 5); s.teethLost += n;
                     SpawnGoreModels(mouth, fwd + Vector3.up * 0.2f, "RE_Tooth", n, ToothMat(), 1f, c);
                     Sfx.PlayAt("NRE_Teeth", mouth, 1f);
-                    { var mt = Mouth(c); var nn = n; Guard("teeth50", () => TeethFx50(s, mt != null ? mt : head.transform, nn)); }
+                    { var mt = Mouth(c); var nn = n; { if (On("teeth50")) try { TeethFx50(s, mt != null ? mt : head.transform, nn); } catch (System.Exception __ge) { Fail42("teeth50", __ge); } } }
                 }
                 for (int i = 0; i < 2; i++) Blood(head.transform);
-                var pt = point; Guard("ground", () => GroundBlood(pt, "blood_ground_splat", 0.3f, c));
+                var pt = point; { if (On("ground")) try { GroundBlood(pt, "blood_ground_splat", 0.3f, c); } catch (System.Exception __ge) { Fail42("ground", __ge); } }
                 s.bleedRate += 0.25f * bleedingRate;
                 if (!c.isKilled) { s.daze = Mathf.Max(s.daze, 1f); s.pain = 1f; }
                 Log($"{WhoIs(s)}: FACE CAVED IN");
@@ -177,7 +177,7 @@ namespace RageEngine
                 Sfx.Play("NRE_FaceCrush", head.transform, 1f, 0.85f);
                 SpawnGoreModels(point, -inward + Vector3.up * 0.3f, "RE_Skull_Frag", 2, BoneMat26(), 0.8f, c);
                 for (int i = 0; i < 3; i++) Blood(head.transform);
-                var pt = point; Guard("ground", () => GroundBlood(pt, "blood_pool", 0.35f, c));
+                var pt = point; { if (On("ground")) try { GroundBlood(pt, "blood_pool", 0.35f, c); } catch (System.Exception __ge) { Fail42("ground", __ge); } }
                 s.bleedRate += 0.4f * bleedingRate;
                 Log($"{WhoIs(s)}: face beaten to pulp");
             }
@@ -190,7 +190,7 @@ namespace RageEngine
         internal static void Blood(Transform at)
         {
             if (at == null || ExternalGore || NoBlood67) return;
-            if (ownBlood && Application.platform != RuntimePlatform.Android) Guard("ownblood", () => BloodBurst(at.position, Vector3.up, 16));
+            if (ownBlood && Application.platform != RuntimePlatform.Android) { if (On("ownblood")) try { BloodBurst(at.position, Vector3.up, 16); } catch (System.Exception __ge) { Fail42("ownblood", __ge); } }
             else Effects.Blood(at);
         }
 

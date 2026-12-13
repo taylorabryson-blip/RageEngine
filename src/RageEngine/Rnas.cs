@@ -311,12 +311,12 @@ namespace RageEngine
             switch (s.behavior)
             {
                 case Behavior.Pinned:
-                    Guard("rnas-move", () => c.locomotion.allowMove = false);           // the game's own penetration joint holds the body; the AI must not walk
+                    { if (On("rnas-move")) try { c.locomotion.allowMove = false; } catch (System.Exception __ge) { Fail42("rnas-move", __ge); } }           // the game's own penetration joint holds the body; the AI must not walk
                     if (!Pumped(s)) SetMelee(s, false, now + 1f);                       // adrenaline may still swing - it can't walk away
                     AddTag(s, Tag.Struggling);
                     break;
                 case Behavior.Incapacitated:
-                    Guard("rnas-move", () => c.locomotion.allowMove = false);
+                    { if (On("rnas-move")) try { c.locomotion.allowMove = false; } catch (System.Exception __ge) { Fail42("rnas-move", __ge); } }
                     SetMelee(s, false, now + 1f);
                     break;
                 case Behavior.Blind:
@@ -359,8 +359,8 @@ namespace RageEngine
                     break;
             }
             // 0.19: a path that keeps failing is paused briefly (owned here, so nothing else fights over allowMove)
-            if ((s.behavior == Behavior.Normal || s.behavior == Behavior.Unarmed) && now < s.navPauseUntil) Guard("rnas-move", () => c.locomotion.allowMove = false);
-            else if ((s.behavior == Behavior.Normal || s.behavior == Behavior.Unarmed) && s.navPauseUntil > 0f) { s.navPauseUntil = 0f; Guard("rnas-move", () => c.locomotion.allowMove = true); }
+            if ((s.behavior == Behavior.Normal || s.behavior == Behavior.Unarmed) && now < s.navPauseUntil) { if (On("rnas-move")) try { c.locomotion.allowMove = false; } catch (System.Exception __ge) { Fail42("rnas-move", __ge); } }
+            else if ((s.behavior == Behavior.Normal || s.behavior == Behavior.Unarmed) && s.navPauseUntil > 0f) { s.navPauseUntil = 0f; { if (On("rnas-move")) try { c.locomotion.allowMove = true; } catch (System.Exception __ge) { Fail42("rnas-move", __ge); } } }
             LimbLook(s, now);
             if (HasTag(s, Tag.AdrenalineExhausted) && s.behavior != Behavior.Pinned && s.behavior != Behavior.Incapacitated && s.behavior != Behavior.Blind)
                 Guard("rnas-move", () => { c.locomotion.globalMoveSpeedMultiplier.Remove(RnasMoveHandler); c.locomotion.globalMoveSpeedMultiplier.Add(RnasMoveHandler, 0.75f); });
@@ -388,7 +388,7 @@ namespace RageEngine
                 s.limbPainted = true;
                 foreach (var p in c.ragdoll.parts)
                     if (p != null && Has(p.type, ArmParts) && IsLowerSegment(p) && Dead(s, Has(p.type, LeftArmParts) ? Side.Left : Side.Right))
-                        Guard("limbpaint", () => SkinPaint.Paint(c, p.transform.position, 0.045f, new Color(0.3f, 0.08f, 0.22f, 0.6f), TexGen.Bruise()));
+                        { if (On("limbpaint")) try { SkinPaint.Paint(c, p.transform.position, 0.045f, new Color(0.3f, 0.08f, 0.22f, 0.6f), TexGen.Bruise()); } catch (System.Exception __ge) { Fail42("limbpaint", __ge); } }
             }
             if (s.inCombat || s.clutching || s.punchPhase != 0 || s.stanceOn || s.behavior == Behavior.Surrender || c.ragdoll.state != Ragdoll.State.Standing)
             { if (s.cradling) EndCradle(s); return; }

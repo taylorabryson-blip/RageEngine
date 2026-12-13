@@ -62,11 +62,11 @@ namespace RageEngine
 
         public static string mapName = "Skybar";
         public static string mapLook = "0";
-        public static void MapGoButton(string _) => Guard("map.go", () => instance?.MapGo());
+        public static void MapGoButton(string _) { if (On("map.go")) try { instance?.MapGo(); } catch (System.Exception __ge) { Fail42("map.go", __ge); } }
         public static string mapWaveSize = "3";
         public static string mapWaveKind = "0";
-        public static void MapWaveButton(string _) => Guard("map.wave", () => instance?.MapWave());
-        public static void MapLeaveButton(string _) => Guard("map.leave", () => instance?.MapLeave());
+        public static void MapWaveButton(string _) { if (On("map.wave")) try { instance?.MapWave(); } catch (System.Exception __ge) { Fail42("map.wave", __ge); } }
+        public static void MapLeaveButton(string _) { if (On("map.leave")) try { instance?.MapLeave(); } catch (System.Exception __ge) { Fail42("map.leave", __ge); } }
 
         static GameObject map26Root; static string map26Built;
         static Vector3 map26Origin, map26Start, map26Return; static float map26Yaw; static Quaternion map26ReturnRot;
@@ -92,9 +92,9 @@ namespace RageEngine
             map26In = true; map26Rescues = 0; map26SettleUntil = Time.time + 4f; map26SettleTry = 0;
             Physics.SyncTransforms();
             pl.Teleport(map26Origin + map26Start + Vector3.up * 0.1f, Quaternion.Euler(0f, map26Yaw, 0f), false, true);
-            Guard("map.night", ApplyEnv28);
-            Guard("lounge", StartLounge28);
-            Guard("bounds.off", () => Bounds28(false));
+            { if (On("map.night")) try { ApplyEnv28(); } catch (System.Exception __ge) { Fail42("map.night", __ge); } }
+            { if (On("lounge")) try { StartLounge28(); } catch (System.Exception __ge) { Fail42("lounge", __ge); } }
+            { if (On("bounds.off")) try { Bounds28(false); } catch (System.Exception __ge) { Fail42("bounds.off", __ge); } }
             Debug.Log($"[RageEngine] map: you're at {map26Built} ({map26Origin + map26Start})");
         }
 
@@ -103,9 +103,9 @@ namespace RageEngine
             var pl = Player.local;
             if (!map26In || pl == null) return;
             map26In = false;
-            Guard("map.night.off", RestoreEnv28);
-            Guard("lounge.off", StopLounge28);
-            Guard("bounds.on", () => Bounds28(true));
+            { if (On("map.night.off")) try { RestoreEnv28(); } catch (System.Exception __ge) { Fail42("map.night.off", __ge); } }
+            { if (On("lounge.off")) try { StopLounge28(); } catch (System.Exception __ge) { Fail42("lounge.off", __ge); } }
+            { if (On("bounds.on")) try { Bounds28(true); } catch (System.Exception __ge) { Fail42("bounds.on", __ge); } }
             pl.Teleport(map26Return, map26ReturnRot, false, true);
             Debug.Log("[RageEngine] map: back in the level");
         }
@@ -155,21 +155,21 @@ namespace RageEngine
         /// Per frame (cheap): cleans up after a level change, puts you back if you fall off the world.
         void TickMap26()
         {
-            if (map26In) Guard("clouds", DriftClouds28);
-            Guard("lounge", TickLounge28);
-            Guard("hostile", TickHostile28);
-            Guard("qol", TickQol29);
-            Guard("level", TickLevel29);
+            if (map26In) { if (On("clouds")) try { DriftClouds28(); } catch (System.Exception __ge) { Fail42("clouds", __ge); } }
+            { if (On("lounge")) try { TickLounge28(); } catch (System.Exception __ge) { Fail42("lounge", __ge); } }
+            { if (On("hostile")) try { TickHostile28(); } catch (System.Exception __ge) { Fail42("hostile", __ge); } }
+            { if (On("qol")) try { TickQol29(); } catch (System.Exception __ge) { Fail42("qol", __ge); } }
+            { if (On("level")) try { TickLevel29(); } catch (System.Exception __ge) { Fail42("level", __ge); } }
             float now = Time.time;
             if (now < map26NextCheck) return;
             map26NextCheck = now + 0.5f;
             if (map26Root == null)
             {
-                if (map26Nav.Count > 0) { foreach (var n in map26Nav) Guard("nav.remove", () => n.Remove()); map26Nav.Clear(); }
-                if (map26In || env28Saved) Guard("map.night.off", RestoreEnv28);
-                Guard("map.lights.off", LightRestore42);
-                Guard("lounge.off", ResetLounge28);
-                Guard("bounds.on", () => Bounds28(true));
+                if (map26Nav.Count > 0) { foreach (var n in map26Nav) { if (On("nav.remove")) try { n.Remove(); } catch (System.Exception __ge) { Fail42("nav.remove", __ge); } } map26Nav.Clear(); }
+                if (map26In || env28Saved) { if (On("map.night.off")) try { RestoreEnv28(); } catch (System.Exception __ge) { Fail42("map.night.off", __ge); } }
+                { if (On("map.lights.off")) try { LightRestore42(); } catch (System.Exception __ge) { Fail42("map.lights.off", __ge); } }
+                { if (On("lounge.off")) try { ResetLounge28(); } catch (System.Exception __ge) { Fail42("lounge.off", __ge); } }
+                { if (On("bounds.on")) try { Bounds28(true); } catch (System.Exception __ge) { Fail42("bounds.on", __ge); } }
                 map26In = false; map26Built = null;
                 return;
             }
@@ -183,8 +183,8 @@ namespace RageEngine
                 m.finalKill = true;
                 Scream(m, true);
                 Log($"{WhoIs(m)}: over the edge - gone");
-                Guard("map.fallkill", () => cr.Kill());
-                Guard("map.despawn", () => cr.Despawn(6f));
+                { if (On("map.fallkill")) try { cr.Kill(); } catch (System.Exception __ge) { Fail42("map.fallkill", __ge); } }
+                { if (On("map.despawn")) try { cr.Despawn(6f); } catch (System.Exception __ge) { Fail42("map.despawn", __ge); } }
             }
             if (!map26In) return;
             var pl = Player.local; var pc = pl != null ? pl.creature : null;
@@ -195,7 +195,7 @@ namespace RageEngine
                 map26SettleTry++;
                 Vector3 to = map26Origin + map26Start + Vector3.up * (0.3f + 0.3f * map26SettleTry);
                 Debug.Log($"[RageEngine] map: you sank into the floor ({pc.transform.position.y - map26Origin.y:0.00}) - placing you again, way #{map26SettleTry}");
-                if (map26SettleTry % 2 == 1) Guard("settle.tp", () => pl.Teleport(to, Quaternion.Euler(0f, map26Yaw, 0f), false, false));
+                if (map26SettleTry % 2 == 1) { if (On("settle.tp")) try { pl.Teleport(to, Quaternion.Euler(0f, map26Yaw, 0f), false, false); } catch (System.Exception __ge) { Fail42("settle.tp", __ge); } }
                 else Guard("settle.move", () => { var lt = pl.locomotion != null ? pl.locomotion.transform : pl.transform; lt.position += to - pc.transform.position; var rb = lt.GetComponent<Rigidbody>(); if (rb != null) rb.velocity = Vector3.zero; Physics.SyncTransforms(); });
                 return;
             }
@@ -268,7 +268,7 @@ namespace RageEngine
             string path = Path.Combine(modFolder ?? "", "Maps", name + ".txt");
             if (!File.Exists(path)) { Debug.Log("[RageEngine] map: file missing - " + path); return false; }
             if (map26Root != null) Object.Destroy(map26Root);
-            foreach (var n in map26Nav) Guard("nav.remove", () => n.Remove());
+            foreach (var n in map26Nav) { if (On("nav.remove")) try { n.Remove(); } catch (System.Exception __ge) { Fail42("nav.remove", __ge); } }
             map26Nav.Clear(); map26Spawns.Clear();
             int def = GroundLayer26(out string layerWhy);
             ResetEnv28(); ResetLounge28(); ResetDonor26();
@@ -323,7 +323,7 @@ namespace RageEngine
                         {
                             Vector3 mn = new Vector3(PF(p[1]), PF(p[2]), PF(p[3])), mx = new Vector3(PF(p[4]), PF(p[5]), PF(p[6]));
                             var go = Block(root.transform, "Glass", (mn + mx) * 0.5f, mx - mn, "glass", true, def);
-                            var gp = go.AddComponent<GlassPane26>(); gp.hp = PF(p[7]); gp.mat = MapMat26("glass", 0); if (mapLook != "1") { var gr = go.GetComponent<MeshRenderer>(); if (gr != null) gr.enabled = false; Guard("glass.look", () => GlassLook42(go, gp)); }   // 0.28.2: no see-through shader on Quest -> 0.42: frame + streaks you can see
+                            var gp = go.AddComponent<GlassPane26>(); gp.hp = PF(p[7]); gp.mat = MapMat26("glass", 0); if (mapLook != "1") { var gr = go.GetComponent<MeshRenderer>(); if (gr != null) gr.enabled = false; { if (On("glass.look")) try { GlassLook42(go, gp); } catch (System.Exception __ge) { Fail42("glass.look", __ge); } } }   // 0.28.2: no see-through shader on Quest -> 0.42: frame + streaks you can see
                             glass++;
                             break;
                         }
@@ -344,8 +344,8 @@ namespace RageEngine
                             doors++;
                             break;
                         }
-                        case "P": Guard("map.prop", () => MakeProp(root.transform, p[1], new Vector3(PF(p[2]), PF(p[3]), PF(p[4])), PF(p[5]), def)); props++; break;
-                        case "M": Guard("map.mesh", () => MapMesh66(root.transform, p)); props++; break;   // 0.66: modelled pieces (skyline towers, trees)
+                        case "P": { if (On("map.prop")) try { MakeProp(root.transform, p[1], new Vector3(PF(p[2]), PF(p[3]), PF(p[4])), PF(p[5]), def); } catch (System.Exception __ge) { Fail42("map.prop", __ge); } } props++; break;
+                        case "M": { if (On("map.mesh")) try { MapMesh66(root.transform, p); } catch (System.Exception __ge) { Fail42("map.mesh", __ge); } } props++; break;   // 0.66: modelled pieces (skyline towers, trees)
                         case "L":
                         {
                             var go = new GameObject("Light"); go.transform.SetParent(root.transform, false); go.transform.localPosition = new Vector3(PF(p[1]), PF(p[2]), PF(p[3]));
@@ -353,7 +353,7 @@ namespace RageEngine
                             lights++;
                             break;
                         }
-                        case "TRAIN": Guard("map.train", () => BuildTrain42(root.transform, p, def)); break;
+                        case "TRAIN": { if (On("map.train")) try { BuildTrain42(root.transform, p, def); } catch (System.Exception __ge) { Fail42("map.train", __ge); } } break;
                         case "K": map26KillY = PF(p[1]); break;
                         case "SKY": case "FOG": case "AMB": case "CLOUD": case "C": ParseEnv28(p); break;
                         case "MUSIC": case "AMBIENT": case "E": case "DRESS": ParseLounge28(p); break;
@@ -395,10 +395,10 @@ namespace RageEngine
                     });
                 }
             }
-            Guard("map.env", () => BuildEnv28(root.transform));
-            Guard("map.lounge", () => BuildLounge28(root.transform));
+            { if (On("map.env")) try { BuildEnv28(root.transform); } catch (System.Exception __ge) { Fail42("map.env", __ge); } }
+            { if (On("map.lounge")) try { BuildLounge28(root.transform); } catch (System.Exception __ge) { Fail42("map.lounge", __ge); } }
             map26Root = root; map26Built = name;
-            Guard("map.lights", () => LightPass42(root.transform));
+            { if (On("map.lights")) try { LightPass42(root.transform); } catch (System.Exception __ge) { Fail42("map.lights", __ge); } }
             Physics.SyncTransforms();
             // weapons lying around the place
             foreach (var it in items26)

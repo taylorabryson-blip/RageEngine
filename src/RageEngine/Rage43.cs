@@ -119,7 +119,7 @@ namespace RageEngine
                     {
                         s.rageMaxAt43 = 0f; s.rage43 = 0f; s.burnout43 = now + 15f; AllowFall(s, 3f); Sink(s, now);
                         Log($"{WhoIs(s)}: burns out - collapses");
-                        if (numb && Random.value < 0.5f) { s.finalKill = true; Guard("kill", () => c.Kill()); Log($"{WhoIs(s)}: his heart gives out"); }
+                        if (numb && Random.value < 0.5f) { s.finalKill = true; { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } Log($"{WhoIs(s)}: his heart gives out"); }
                     }
                     break;
                 }
@@ -164,7 +164,7 @@ namespace RageEngine
                     break;
                 case Comp.Magnet:
                     strength *= 1.2f;
-                    Guard("magnet", () => TickMagnet43(s, now));
+                    { if (On("magnet")) try { TickMagnet43(s, now); } catch (System.Exception __ge) { Fail42("magnet", __ge); } }
                     break;
                 case Comp.Lazarus:
                     regen += 0.3f * xRegen;
@@ -179,7 +179,7 @@ namespace RageEngine
                     break;
                 case Comp.GravityWell:
                     tough *= 1.3f;
-                    if (now >= s.next43) { s.next43 = now + 0.2f; Guard("gravity", () => Gravity43(s)); }
+                    if (now >= s.next43) { s.next43 = now + 0.2f; { if (On("gravity")) try { Gravity43(s); } catch (System.Exception __ge) { Fail42("gravity", __ge); } } }
                     break;
                 case Comp.Mirror:
                     dmgTaken *= 0.85f; tough *= 1.2f;
@@ -201,13 +201,13 @@ namespace RageEngine
                             var o = pool[i];
                             if (o == s || !o.active || o.creature == null) continue;
                             if ((o.creature.transform.position - c.transform.position).sqrMagnitude > 9f) continue;
-                            if (o.creature.isKilled || o.bleedRate > 0.1f) Guard("feed", () => c.Heal(4f));
+                            if (o.creature.isKilled || o.bleedRate > 0.1f) { if (On("feed")) try { c.Heal(4f); } catch (System.Exception __ge) { Fail42("feed", __ge); } }
                         }
                     }
                     break;
                 case Comp.Shockwave:
                     strength *= 1.3f; balance *= 1.5f;
-                    if (pc != null && pd < 3.5f && now >= s.next43 && c.ragdoll.state == Ragdoll.State.Standing) { s.next43 = now + Random.Range(7f, 10f); Guard("shockwave", () => Shockwave43(s, pc)); }
+                    if (pc != null && pd < 3.5f && now >= s.next43 && c.ragdoll.state == Ragdoll.State.Standing) { s.next43 = now + Random.Range(7f, 10f); { if (On("shockwave")) try { Shockwave43(s, pc); } catch (System.Exception __ge) { Fail42("shockwave", __ge); } } }
                     break;
             }
         }
@@ -245,7 +245,7 @@ namespace RageEngine
             Vector3 from = c.transform.position;
             Puff(from + Vector3.up * 1.1f, new Color(0.08f, 0.08f, 0.12f), 22, 1.4f);
             Quaternion rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(pc.transform.position - to, Vector3.up).normalized);
-            Guard("blink", () => c.Teleport(to, rot));
+            { if (On("blink")) try { c.Teleport(to, rot); } catch (System.Exception __ge) { Fail42("blink", __ge); } }
             Puff(to + Vector3.up * 1.1f, new Color(0.08f, 0.08f, 0.12f), 22, 1.4f);
             s.rushUntil = Time.time + 1.2f;
             Log($"{WhoIs(s)}: WRAITH - blinks behind you");
@@ -281,7 +281,7 @@ namespace RageEngine
                 }
                 s.magnetItem43 = it;
                 if (it == null) return;
-                if (it.IsHanded() && it.mainHandler != null) { var mh = it.mainHandler; Guard("magnet.rip", () => mh.UnGrab(false)); }
+                if (it.IsHanded() && it.mainHandler != null) { var mh = it.mainHandler; { if (On("magnet.rip")) try { mh.UnGrab(false); } catch (System.Exception __ge) { Fail42("magnet.rip", __ge); } } }
                 Log($"{WhoIs(s)}: MAGNET - pulls a {it.data.id}");
             }
             Vector3 to = hand.transform.position - it.transform.position;
@@ -289,7 +289,7 @@ namespace RageEngine
             {
                 var handle = side == Side.Right && it.mainHandleRight != null ? it.mainHandleRight : side == Side.Left && it.mainHandleLeft != null ? it.mainHandleLeft
                            : it.handles != null && it.handles.Count > 0 ? it.handles[0] : null;
-                if (handle != null) Guard("magnet.grab", () => hand.Grab(handle, true));
+                if (handle != null) { if (On("magnet.grab")) try { hand.Grab(handle, true); } catch (System.Exception __ge) { Fail42("magnet.grab", __ge); } }
                 s.magnetItem43 = null;
                 return;
             }
@@ -387,13 +387,13 @@ namespace RageEngine
             if (HasFx(s, Comp.IronSkin) && dt == DamageType.Slash && dmg > 0f && !c.isKilled)
             {
                 float back = dmg * 0.67f;
-                Guard("ironskin", () => c.Heal(back));
+                { if (On("ironskin")) try { c.Heal(back); } catch (System.Exception __ge) { Fail42("ironskin", __ge); } }
                 if (Random.value < 0.5f) Puff(hit.contactPoint, new Color(0.75f, 0.75f, 0.8f), 4, 0.8f);
             }
             if (HasFx(s, Comp.StaticCharge) && pitem != null && pc != null && Random.value < 0.45f && !Player.invincibility)
             {
                 Puff(hit.contactPoint, new Color(0.4f, 0.85f, 1f), 10, 1.6f);
-                Guard("static", () => pc.Damage(3f));
+                { if (On("static")) try { pc.Damage(3f); } catch (System.Exception __ge) { Fail42("static", __ge); } }
                 var hd = pitem.mainHandler; if (hd != null) Haptics.Pulse(hd.side, 1f, 4);
             }
             if (HasFx(s, Comp.Featherweight) && severity >= 0.4f && !c.isKilled)
@@ -407,7 +407,7 @@ namespace RageEngine
             if (HasFx(s, Comp.Mirror) && byPlayer && pc != null && dmg > 0f && !Player.invincibility)
             {
                 float back = dmg * 0.3f;
-                Guard("mirror", () => pc.Damage(back));
+                { if (On("mirror")) try { pc.Damage(back); } catch (System.Exception __ge) { Fail42("mirror", __ge); } }
                 Puff(hit.contactPoint, new Color(0.7f, 0.95f, 1f), 6, 1f);
             }
         }
@@ -452,21 +452,21 @@ namespace RageEngine
                     }
                 }
             }
-            if (!s.deepSleep43 && s.hound43 && !HasFx(s, Comp.Bloodhound)) { s.hound43 = false; Guard("hound.off", () => c.detectionFOVModifier.Remove(Hound43)); }
-            Guard("wear", () => Wear44(s, now));
+            if (!s.deepSleep43 && s.hound43 && !HasFx(s, Comp.Bloodhound)) { s.hound43 = false; { if (On("hound.off")) try { c.detectionFOVModifier.Remove(Hound43); } catch (System.Exception __ge) { Fail42("hound.off", __ge); } } }
+            { if (On("wear")) try { Wear44(s, now); } catch (System.Exception __ge) { Fail42("wear", __ge); } }
             if (aiOn70)                                                                                        // 0.70: behaviour - off with the AI switch
             {
-                Guard("loadout", () => Loadout47(s, now));
-                Guard("gunload60", () => GunLoadout60(s, now));
-                Guard("gunner60", () => Gunner60(s, now));
+                { if (On("loadout")) try { Loadout47(s, now); } catch (System.Exception __ge) { Fail42("loadout", __ge); } }
+                { if (On("gunload60")) try { GunLoadout60(s, now); } catch (System.Exception __ge) { Fail42("gunload60", __ge); } }
+                { if (On("gunner60")) try { Gunner60(s, now); } catch (System.Exception __ge) { Fail42("gunner60", __ge); } }
                 Guard("brawl63", () => { HookPlayerFists(); Brawl63(s, now); });
-                if (smart51) Guard("smart", () => Smart47(s, now));
+                if (smart51) { if (On("smart")) try { Smart47(s, now); } catch (System.Exception __ge) { Fail42("smart", __ge); } }
             }
-            Guard("tick49", () => Tick49(s, now));
-            Guard("tick50", () => Tick50(s, now));
-            if (aiOn70) Guard("tick51", () => Tick51(s, now));
-            if (aiOn70) Guard("prof", () => ProfTick43(s));
-            Guard("desp", () => Desperation43(s, now));
+            { if (On("tick49")) try { Tick49(s, now); } catch (System.Exception __ge) { Fail42("tick49", __ge); } }
+            { if (On("tick50")) try { Tick50(s, now); } catch (System.Exception __ge) { Fail42("tick50", __ge); } }
+            if (aiOn70) { if (On("tick51")) try { Tick51(s, now); } catch (System.Exception __ge) { Fail42("tick51", __ge); } }
+            if (aiOn70) { if (On("prof")) try { ProfTick43(s); } catch (System.Exception __ge) { Fail42("prof", __ge); } }
+            { if (On("desp")) try { Desperation43(s, now); } catch (System.Exception __ge) { Fail42("desp", __ge); } }
         }
 
         // ================================================================== weapon proficiency
@@ -520,7 +520,7 @@ namespace RageEngine
             s.profMelee43 = null; s.profHit43 = null; s.prof43 = 0f;
             VomitHoldOff44(s);
             var c = s.creature;
-            if (c != null && s.wearOn44) Guard("wear.off", () => c.locomotion.globalMoveSpeedMultiplier.Remove(WearHandler));
+            if (c != null && s.wearOn44) { if (On("wear.off")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(WearHandler); } catch (System.Exception __ge) { Fail42("wear.off", __ge); } }
             s.wearOn44 = false;
         }
 
@@ -576,7 +576,7 @@ namespace RageEngine
                     break;
                 case "hesitate":
                     SetMelee(s, false, now + Random.Range(1.2f, 2.8f) * Mathf.Lerp(0.8f, 1.3f, distress));
-                    if (pc != null) Guard("flinch", () => Flinch(s, pc.transform.position + Vector3.up * 1.5f, 0.4f));
+                    if (pc != null) { if (On("flinch")) try { Flinch(s, pc.transform.position + Vector3.up * 1.5f, 0.4f); } catch (System.Exception __ge) { Fail42("flinch", __ge); } }
                     break;
                 case "backoff":
                     SetMelee(s, false, now + 2f); ShoveBodyQuiet(s, away, 0.7f); Gesture43(s, 2, 1.6f);
@@ -584,7 +584,7 @@ namespace RageEngine
                 case "beg":
                     SetMelee(s, false, now + 3f); Gesture43(s, 1, Random.Range(2f, 3.5f)); FearVoice49(s, true);
                     AddTag(s, Tag.Fear, 8f, 0.5f * K);                                                         // edges him toward surrender
-                    Guard("face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Fear, 0, null));
+                    { if (On("face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Fear, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                     break;
                 case "stop":
                     SetMelee(s, false, now + 2.5f); Gesture43(s, 3, Random.Range(1.5f, 2.5f)); ShoveBodyQuiet(s, away, 0.4f); FearVoice49(s, true);

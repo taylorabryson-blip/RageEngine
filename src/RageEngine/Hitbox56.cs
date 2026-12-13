@@ -206,7 +206,7 @@ namespace RageEngine
                         }
                     }
                 }
-            Guard("hitbox.com", () => it.ResetCenterOfMass());
+            { if (On("hitbox.com")) try { it.ResetCenterOfMass(); } catch (System.Exception __ge) { Fail42("hitbox.com", __ge); } }
             Log($"{a.def.id}: own hitbox - {boxes.Count} slices, {len * 100f:0} cm long, grip at {(gripLocal.z - all.min.z) * 100f:0} cm");
             return true;
         }
@@ -289,7 +289,7 @@ namespace RageEngine
             if (ours.Count == 0) { Restore56(sw); swOut = null; return false; }
             foreach (var g0 in it.colliderGroups) if (g0 != null && g0.colliders != null) { foreach (var c in g0.colliders) if (c != null) c.enabled = false; if (g0 != cg) g0.colliders.Clear(); }
             cg.colliders.Clear(); cg.colliders.AddRange(ours);
-            Guard("hitbox.com", () => it.ResetCenterOfMass());
+            { if (On("hitbox.com")) try { it.ResetCenterOfMass(); } catch (System.Exception __ge) { Fail42("hitbox.com", __ge); } }
             return true;
         }
     }

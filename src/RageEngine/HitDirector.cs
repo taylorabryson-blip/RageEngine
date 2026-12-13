@@ -249,19 +249,19 @@ namespace RageEngine
             if (!c.isKilled && standing)
             {
                 bool air = false;
-                Guard("float", () => air = c.locomotion != null && !c.locomotion.isGrounded && GroundBelow(c) > 1.5f);
+                { if (On("float")) try { air = c.locomotion != null && !c.locomotion.isGrounded && GroundBelow(c) > 1.5f; } catch (System.Exception __ge) { Fail42("float", __ge); } }
                 s.airTime = air ? s.airTime + dt : 0f;
                 if (s.airTime > 0.8f && TryFix(s, now))
                 {
                     s.airTime = 0f;
                     AllowFall(s, 3f);
-                    Guard("fall", () => rag.SetState(Ragdoll.State.Destabilized));
+                    { if (On("fall")) try { rag.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
                     Log($"{c.name}: was floating - dropped back to the ground");
                 }
             }
             GroundClipWatch(s, dt);
             if (now < s.noseBleedUntil && now >= s.nextNoseDrip && !c.isKilled && rag.headPart != null)
-            { s.nextNoseDrip = now + Random.Range(2.5f, 5f); Guard("blood", () => RageEngineScript.Blood(rag.headPart.transform)); }
+            { s.nextNoseDrip = now + Random.Range(2.5f, 5f); { if (On("blood")) try { RageEngineScript.Blood(rag.headPart.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } } }
             if (c.isKilled && !s.onAdrenaline) { s.impaleItem = null; return; }
 
             if (s.clutchAt > 0f && now >= s.clutchAt)
@@ -278,7 +278,7 @@ namespace RageEngine
             if (s.rushUntil > 0f && now >= s.rushUntil)
             {
                 s.rushUntil = 0f;
-                Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(RushHandler));
+                { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(RushHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
                 s.pain = Mathf.Min(1f, s.pain + 0.35f);
                 Scream(s, true);
                 Log($"{c.name}: adrenaline wears off - the pain hits");
@@ -289,11 +289,11 @@ namespace RageEngine
             if (s.impaleItem != null)
             {
                 bool still = false;
-                Guard("impale", () => still = StillIn(s.impaleItem, c));
+                { if (On("impale")) try { still = StillIn(s.impaleItem, c); } catch (System.Exception __ge) { Fail42("impale", __ge); } }
                 if (!still || now - s.impaleSince > 60f)
                 {
                     s.impaleItem = null; s.pinned = false; s.impaleCols = null; s.rnasDirty = true;
-                    if (s.impalePart != null) for (int i = 0; i < 2; i++) Guard("blood", () => RageEngineScript.Blood(s.impalePart.transform));
+                    if (s.impalePart != null) for (int i = 0; i < 2; i++) { if (On("blood")) try { RageEngineScript.Blood(s.impalePart.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
                     Scream(s, true);
                     s.pain = Mathf.Min(1f, s.pain + 0.2f);
                     Log($"{c.name}: the blade comes out");
@@ -374,7 +374,7 @@ namespace RageEngine
             var h = Hand(c, other);
             if (h == null) return;
             if (h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll) && !PainDrops(s)) return;                // 0.25: keeps hold of his weapon
-            if (h.grabbedHandle != null) { var hh = h; Guard("drop", () => hh.UnGrab(false)); }
+            if (h.grabbedHandle != null) { var hh = h; { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } }
             if (s.clutchAnchor2 == null) s.clutchAnchor2 = new GameObject("RageEngine_Clutch2").transform;
             s.clutchAnchor2.SetParent(s.clutchAnchor.parent, false);
             s.clutchAnchor2.position = s.clutchAnchor.position + c.transform.right * (other == Side.Left ? -0.07f : 0.07f) + Vector3.up * 0.03f;
@@ -440,7 +440,7 @@ namespace RageEngine
             if (c.isKilled || rag == null || rag.rootPart == null) { s.clipTime = 0f; return; }
             Vector3 hips = rag.rootPart.transform.position;
             float groundY = 0f; bool found = false;
-            Guard("clip", () => found = GroundAbove(c, hips, out groundY));
+            { if (On("clip")) try { found = GroundAbove(c, hips, out groundY); } catch (System.Exception __ge) { Fail42("clip", __ge); } }
             s.clipTime = found && groundY > hips.y + 0.12f ? s.clipTime + dt : 0f;
             if (s.clipTime < 0.5f || !TryFix(s, Time.time)) return;
             s.clipTime = 0f;

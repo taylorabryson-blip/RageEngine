@@ -45,23 +45,24 @@ namespace RageEngine
             const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
             foreach (var sec in sections72)
             {
+                if (sec.applied && sec.on()) continue;                                                     // 0.77: on and untouched - nothing to do
                 if (!sec.on())
                 {
                     if (sec.applied)
                     {
                         sec.saved = new Dictionary<string, object>();
-                        foreach (var n in sec.off.Keys) { var f = t.GetField(n, F); if (f != null) sec.saved[n] = TrueValue72(n, f.GetValue(null)); }
+                        foreach (var n in sec.off.Keys) { var f = Field70(n); if (f != null) sec.saved[n] = TrueValue72(n, f.GetValue(null)); }
                         sec.applied = false;
                         Debug.Log("[RageEngine] Rage Engine " + sec.name + " off");
                         if (sec.name == "NPCs") foreach (var s in pool) if (s != null && s.active) ReleaseAi70(s);
                     }
-                    foreach (var kv in sec.off) { var f = t.GetField(kv.Key, F); if (f != null && !Equals(f.GetValue(null), kv.Value)) f.SetValue(null, kv.Value); }
+                    foreach (var kv in sec.off) { var f = Field70(kv.Key); if (f != null && !Equals(f.GetValue(null), kv.Value)) f.SetValue(null, kv.Value); }
                 }
                 else if (!sec.applied)
                 {
                     sec.applied = true;
                     // a field two switches share (organ ripping) only comes back once neither holds it
-                    if (sec.saved != null) foreach (var kv in sec.saved) { if (HeldByOther72(sec, kv.Key)) continue; var f = t.GetField(kv.Key, F); if (f != null) f.SetValue(null, kv.Value); }
+                    if (sec.saved != null) foreach (var kv in sec.saved) { if (HeldByOther72(sec, kv.Key)) continue; var f = Field70(kv.Key); if (f != null) f.SetValue(null, kv.Value); }
                     Debug.Log("[RageEngine] Rage Engine " + sec.name + " back on");
                 }
             }

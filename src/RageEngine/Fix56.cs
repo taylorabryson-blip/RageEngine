@@ -95,7 +95,7 @@ namespace RageEngine
         }
 
         /// The game has him on its own patrol route (so our rounds leave him alone).
-        static bool GamePatrol56(NpcState s) { int st = -1; Guard("patrol56", () => st = (int)s.creature.brain.state); return st == (int)Brain.State.Patrol; }
+        static bool GamePatrol56(NpcState s) { int st = -1; { if (On("patrol56")) try { st = (int)s.creature.brain.state; } catch (System.Exception __ge) { Fail42("patrol56", __ge); } } return st == (int)Brain.State.Patrol; }
 
         // ------------------------------------------------------------------ organs that matter
         /// Most of what spills out is for the look - he can live through it. A heart out kills him in a second or two;
@@ -108,14 +108,14 @@ namespace RageEngine
                 float wait = Random.Range(0.8f, 2f);
                 s.finalKill = true; s.cantStand = true;
                 Log($"{WhoIs(s)}: heart out - dead in {wait:0.0}s");
-                Guard("heart56", () => RageEngineScript.instance.StartCoroutine56(wait, () => { if (c != null && !c.isKilled) Guard("kill", () => c.Kill()); }));
+                { if (On("heart56")) try { RageEngineScript.instance.StartCoroutine56(wait, () => { if (c != null && !c.isKilled) Guard("kill", () => c.Kill()); }); } catch (System.Exception __ge) { Fail42("heart56", __ge); } }
             }
             else if (organ == "RE_Organ_Lung")
             {
                 s.bleedRate += 1.2f * bleedingRate; s.bloodInAirway = true; s.fatigue = 1f;
                 float wait = Random.Range(12f, 28f);
                 Log($"{WhoIs(s)}: lung out - drowning, dead in about {wait:0}s");
-                Guard("lung56", () => RageEngineScript.instance.StartCoroutine56(wait, () => { if (c != null && !c.isKilled) { if (s.creature == c) s.finalKill = true; Guard("kill", () => c.Kill()); } }));
+                { if (On("lung56")) try { RageEngineScript.instance.StartCoroutine56(wait, () => { if (c != null && !c.isKilled) { if (s.creature == c) s.finalKill = true; Guard("kill", () => c.Kill()); } }); } catch (System.Exception __ge) { Fail42("lung56", __ge); } }
             }
         }
 
@@ -127,7 +127,7 @@ namespace RageEngine
             if (later56.Count == 0) return;
             float now = Time.time;
             for (int i = later56.Count - 1; i >= 0; i--)
-                if (now >= later56[i].at) { var fn = later56[i].fn; later56.RemoveAt(i); Guard("later56", () => fn()); }
+                if (now >= later56[i].at) { var fn = later56[i].fn; later56.RemoveAt(i); { if (On("later56")) try { fn(); } catch (System.Exception __ge) { Fail42("later56", __ge); } } }
         }
 
         // ------------------------------------------------------------------ the game's detection, made human

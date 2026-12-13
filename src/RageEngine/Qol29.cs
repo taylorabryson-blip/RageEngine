@@ -38,7 +38,7 @@ namespace RageEngine
         public static ModOptionString[] doIt = { new ModOptionString("Do it", null, "go") };
         [ModOptionButton, ModOptionCategory("Rage", 0), ModOptionOrder(21)]
         [ModOption("Do it", "Runs the quick action above.", valueSourceName = nameof(doIt), saveValue = false)]
-        public static void QuickButton(string _) => Guard("quick", () => instance?.Quick29(quickAction));
+        public static void QuickButton(string _) { if (On("quick")) try { instance?.Quick29(quickAction); } catch (System.Exception __ge) { Fail42("quick", __ge); } }
 
         internal static float Tough33(NpcState s) => Mathf.Max(0.25f, stayOnFeet) * (s != null ? Mathf.Max(0.6f, s.hpT) : 1f);
 
@@ -64,13 +64,13 @@ namespace RageEngine
                 case "clear":
                 {
                     int n = 0;
-                    foreach (var c in new List<Creature>(Creature.allActive)) if (c != null && !c.isPlayer) { Guard("q.despawn", () => c.Despawn(0f)); n++; }
+                    foreach (var c in new List<Creature>(Creature.allActive)) if (c != null && !c.isPlayer) { { if (On("q.despawn")) try { c.Despawn(0f); } catch (System.Exception __ge) { Fail42("q.despawn", __ge); } } n++; }
                     wave29.Clear(); Notify($"Removed {n} NPC(s)"); break;
                 }
                 case "bodies":
                 {
                     int n = 0;
-                    foreach (var c in new List<Creature>(Creature.allActive)) if (c != null && !c.isPlayer && c.isKilled) { Guard("q.body", () => c.Despawn(0f)); n++; }
+                    foreach (var c in new List<Creature>(Creature.allActive)) if (c != null && !c.isPlayer && c.isKilled) { { if (On("q.body")) try { c.Despawn(0f); } catch (System.Exception __ge) { Fail42("q.body", __ge); } } n++; }
                     Notify($"Cleared {n} bod{(n == 1 ? "y" : "ies")}"); break;
                 }
                 case "gore":
@@ -118,7 +118,7 @@ namespace RageEngine
             {
                 style = "custom"; changed = true;                                                   // you moved a slider: that's Custom
                 customHp29 = npcHealth; customStay29 = stayOnFeet; customPunch29 = punchDamage;
-                Guard("style.ui", () => SetOptionUi44("Style", "custom"));
+                { if (On("style.ui")) try { SetOptionUi44("Style", "custom"); } catch (System.Exception __ge) { Fail42("style.ui", __ge); } }
             }
             if (style == "custom")
             {
@@ -137,10 +137,10 @@ namespace RageEngine
                     Guard("style.ui", () => { SetOptionUi44("NPC HP", presetHp29); SetOptionUi44("Stay on feet", presetStay29); SetOptionUi44("Your punch damage", presetPunch29); });
                 }
             }
-            if (changed && style == "realism") Guard("style.realism", Realism50);
+            if (changed && style == "realism") { if (On("style.realism")) try { Realism50(); } catch (System.Exception __ge) { Fail42("style.realism", __ge); } }
             if (changed)
             {
-                Guard("style.npcs", () => instance?.Restyle44());
+                { if (On("style.npcs")) try { instance?.Restyle44(); } catch (System.Exception __ge) { Fail42("style.npcs", __ge); } }
                 string nm = style == "realism" ? "Realism (everything on)" : style == "brute" ? "Brute NPCs" : style == "light" ? "Lightweights" : style == "custom" ? "Custom" : "Default";
                 Notify($"Style: {nm}\nNPC HP {npcHealth:0}  -  stay on feet x{stayOnFeet:0.##}  -  your punch damage {punchDamage:0.##}\nApplied to everyone already out there too.");
             }
@@ -183,7 +183,7 @@ namespace RageEngine
                 if (kv.Key == null || !kv.Key.isKilled) { (done ??= new List<Creature>()).Add(kv.Key); continue; }
                 if (now - kv.Value < fade) continue;
                 var c = kv.Key;
-                Guard("fade.despawn", () => c.Despawn(0f));
+                { if (On("fade.despawn")) try { c.Despawn(0f); } catch (System.Exception __ge) { Fail42("fade.despawn", __ge); } }
                 (done ??= new List<Creature>()).Add(c);
             }
             if (done != null) foreach (var c in done) deadSince29.Remove(c);

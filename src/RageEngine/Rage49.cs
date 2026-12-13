@@ -182,9 +182,9 @@ namespace RageEngine
                 if (h != null)
                 {
                     if (h.go == null) { held49[k] = null; continue; }
-                    if (!h.torn) { var hh0 = h; int kk = k; bool g0 = grip; Guard("pull57", () => Pull57(hh0, kk, g0)); continue; }   // 0.57: still in him - it comes out as you pull
+                    if (!h.torn) { var hh0 = h; int kk = k; bool g0 = grip; { if (On("pull57")) try { Pull57(hh0, kk, g0); } catch (System.Exception __ge) { Fail42("pull57", __ge); } } continue; }   // 0.57: still in him - it comes out as you pull
                     if (!grip) { Release49(k); continue; }
-                    if (Time.time - h.at < 0.5f && hand.grabbedHandle is HandleRagdoll) { var hh = hand; Guard("ungrab", () => hh.UnGrab(false)); }   // the game grabbed his body too
+                    if (Time.time - h.at < 0.5f && hand.grabbedHandle is HandleRagdoll) { var hh = hand; { if (On("ungrab")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("ungrab", __ge); } } }   // the game grabbed his body too
                     continue;
                 }
                 if (!pressed || !ripOrgans49 || wounds49.Count == 0) continue;
@@ -200,7 +200,7 @@ namespace RageEngine
                 var gh = hand.grabbedHandle;
                 if (gh != null && !(gh is HandleRagdoll hr && hr.ragdollPart != null && hr.ragdollPart.ragdoll != null && hr.ragdollPart.ragdoll.creature == best.c)) continue;
                 var bw = best; var bh = hand;
-                Guard("rip", () => Rip49(bw, bh, k));
+                { if (On("rip")) try { Rip49(bw, bh, k); } catch (System.Exception __ge) { Fail42("rip", __ge); } }
             }
         }
 
@@ -292,7 +292,7 @@ namespace RageEngine
             var c = w.c;
             // the body
             Stamp(c, p, 0.08f, "torn_flesh", 1f);
-            for (int i = 0; i < 4; i++) Guard("blood", () => RageEngineScript.Blood(w.part.transform));
+            for (int i = 0; i < 4; i++) { if (On("blood")) try { RageEngineScript.Blood(w.part.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
             Sfx.Play("NRE_GoreTear", w.part.transform, 1f); Sfx.Play("NRE_Squelch", w.part.transform, 1f, 0.85f);
             if (spine) Sfx.Play("NRE_SpineSnap", w.part.transform, 1f);
             if (breakHaptics) Haptics.Pulse(hand.side, 1f, 3);
@@ -301,7 +301,7 @@ namespace RageEngine
             if (spine || name == "RE_Organ_Heart")
             {
                 if (s != null) { s.finalKill = true; s.dying = false; s.noGasp = spine; if (!spine) Scream(s, true); AllowFallAlways(s, 5f); }
-                if (spine) { if (!c.isKilled) Guard("kill", () => c.Kill()); }
+                if (spine) { if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } }
                 else pendingKill49.Add((c, Time.time + Random.Range(0.8f, 2f), LifeOf54(c)));
             }
             else if (s != null)
@@ -339,7 +339,7 @@ namespace RageEngine
                 if (c == null || c.isKilled || !Same54(c, life)) { pendingKill49.RemoveAt(i); continue; }   // 0.54: never kills the next NPC in that body
                 if (Time.time < at) continue;
                 pendingKill49.RemoveAt(i);
-                var cc = c; Guard("kill", () => cc.Kill());
+                var cc = c; { if (On("kill")) try { cc.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
             }
         }
 
@@ -393,8 +393,8 @@ namespace RageEngine
             if (!ExternalGore)
             {
                 Stamp(c, point, 0.08f, "laceration_deep", 1f); Stamp(c, back, 0.1f, "laceration_deep", 1f);
-                for (int i = 0; i < 6; i++) Guard("blood", () => RageEngineScript.Blood(chest.transform));
-                Guard("ground", () => GroundBlood(back + dir * 0.4f, "blood_ground_splat", 0.5f, c));
+                for (int i = 0; i < 6; i++) { if (On("blood")) try { RageEngineScript.Blood(chest.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
+                { if (On("ground")) try { GroundBlood(back + dir * 0.4f, "blood_ground_splat", 0.5f, c); } catch (System.Exception __ge) { Fail42("ground", __ge); } }
             }
             Sfx.Play("NRE_RibCrack", chest.transform, 1f); Sfx.Play("NRE_Squelch", chest.transform, 1f, 0.8f); Sfx.Play("NRE_GoreTear", chest.transform, 1f);
             if (breakHaptics) Haptics.Pulse(hand.side, 1f, 4);
@@ -406,7 +406,7 @@ namespace RageEngine
             im.graspL = new GameObject("RageEngine_GraspL").transform; im.graspR = new GameObject("RageEngine_GraspR").transform;
             foreach (var sd in new[] { Side.Left, Side.Right })
             {
-                var nh = Hand(c, sd); if (nh != null && nh.grabbedHandle != null) { var hh = nh; Guard("drop", () => hh.UnGrab(false)); }
+                var nh = Hand(c, sd); if (nh != null && nh.grabbedHandle != null) { var hh = nh; { if (On("drop")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("drop", __ge); } } }
                 var ik = c.ragdoll.ik; var a = sd == Side.Left ? im.graspL : im.graspR;
                 if (ik != null && !Dead(s, sd)) Guard("ik", () => { ik.SetHandAnchor(sd, a); ik.SetHandState(sd, true, false); });
             }
@@ -500,7 +500,7 @@ namespace RageEngine
                 Vector3 r = Vector3.Cross(n, Vector3.up).normalized;
                 if (im.graspL != null) { im.graspL.position = up + r * 0.04f + Vector3.up * 0.02f; im.graspL.rotation = Quaternion.LookRotation(-n); }
                 if (im.graspR != null) { im.graspR.position = up - r * 0.04f - n * 0.05f; im.graspR.rotation = Quaternion.LookRotation(-n); }
-                if (!ExternalGore && Random.value < Time.deltaTime * 2f) Guard("blood", () => RageEngineScript.Blood(im.chest.transform));
+                if (!ExternalGore && Random.value < Time.deltaTime * 2f) { if (On("blood")) try { RageEngineScript.Blood(im.chest.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
                 if (Random.value < Time.deltaTime * 0.6f) Speak(im.s, "choke");
             }
         }
@@ -519,14 +519,14 @@ namespace RageEngine
                 Vector3 front = im.chest.transform.TransformPoint(im.frontLocal), n = im.chest.transform.TransformDirection(im.normalLocal);
                 if (!ExternalGore)
                 {
-                    Guard("spray", () => Spray28(front, n + Vector3.down * 0.2f, new Color(0.45f, 0.02f, 0.02f), 60, 3.5f));
-                    for (int k = 0; k < 6; k++) Guard("blood", () => RageEngineScript.Blood(im.chest.transform));
-                    Guard("ground", () => GroundBlood(front + n * 0.3f, "blood_ground_splat", 0.7f, c));
+                    { if (On("spray")) try { Spray28(front, n + Vector3.down * 0.2f, new Color(0.45f, 0.02f, 0.02f), 60, 3.5f); } catch (System.Exception __ge) { Fail42("spray", __ge); } }
+                    for (int k = 0; k < 6; k++) { if (On("blood")) try { RageEngineScript.Blood(im.chest.transform); } catch (System.Exception __ge) { Fail42("blood", __ge); } }
+                    { if (On("ground")) try { GroundBlood(front + n * 0.3f, "blood_ground_splat", 0.7f, c); } catch (System.Exception __ge) { Fail42("ground", __ge); } }
                 }
                 Sfx.Play("NRE_GoreTear", im.chest.transform, 1f); Sfx.Play("NRE_Squelch", im.chest.transform, 1f, 0.75f);
                 if (im.hand != null && breakHaptics) Haptics.Pulse(im.hand.side, 1f, 3);
                 if (s != null) { s.finalKill = true; s.dying = false; AllowFallAlways(s, 5f); }
-                if (!c.isKilled) Guard("kill", () => c.Kill());
+                if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                 Log($"{c.name}: you pull your arm out - he drops");
             }
         }
@@ -549,7 +549,7 @@ namespace RageEngine
             int pose = armed ? 7 : (Random.value < 0.5f ? 4 : 5);           // 4 = "come on" beckon, 5 = arms out "hit me", 7 = 0.59 weapon raised + beckon
             SetMelee(s, false, now + 1.8f);
             Gesture43(s, pose, Random.Range(1.6f, 2.4f));
-            Guard("face", () => c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Angry, 0, null));
+            { if (On("face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Angry, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
             AddTag(s, Tag.Anger, 6f, 0.5f);
             Log($"{WhoIs(s)}: taunts you ({(pose == 4 ? "come on" : pose == 7 ? "brandishes" : "hit me")})");
         }
@@ -590,7 +590,7 @@ namespace RageEngine
         void Tick49(NpcState s, float now)
         {
             var c = s.creature;
-            Guard("artery62", () => Artery62(s, now));                                           // 0.62: pumps on a few seconds after death
+            { if (On("artery62")) try { Artery62(s, now); } catch (System.Exception __ge) { Fail42("artery62", __ge); } }                                           // 0.62: pumps on a few seconds after death
             if (c.isKilled) return;
             Taunt49(s, now);
             DodgeCheck59(s, now);
@@ -600,16 +600,16 @@ namespace RageEngine
 
         void Frame49()
         {
-            if (impales49.Count > 0) Guard("impale", TickImpale49);
-            Guard("rip", TickRip49);
+            if (impales49.Count > 0) { if (On("impale")) try { TickImpale49(); } catch (System.Exception __ge) { Fail42("impale", __ge); } }
+            { if (On("rip")) try { TickRip49(); } catch (System.Exception __ge) { Fail42("rip", __ge); } }
             if (pendingKill49.Count > 0) TickPendingKill49();
-            Guard("music50", TickWaveMusic50);
-            Guard("ai70", Ai70);
-            Guard("sections72", Sections72Tick);
-            Guard("fibres71", TickFibres71);
-            Guard("gest59", Gestures59);
-            Guard("guncalm60", GunCalm60);
-            Guard("gunaim60", GunAim60);
+            { if (On("music50")) try { TickWaveMusic50(); } catch (System.Exception __ge) { Fail42("music50", __ge); } }
+            { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
+            { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
+            { if (On("fibres71")) try { TickFibres71(); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }
+            { if (On("gest59")) try { Gestures59(); } catch (System.Exception __ge) { Fail42("gest59", __ge); } }
+            { if (On("guncalm60")) try { GunCalm60(); } catch (System.Exception __ge) { Fail42("guncalm60", __ge); } }
+            { if (On("gunaim60")) try { GunAim60(); } catch (System.Exception __ge) { Fail42("gunaim60", __ge); } }
             Frame51();
         }
     }
@@ -656,7 +656,7 @@ namespace RageEngine
             }
             if (bd == float.MaxValue) return;
             var dest = best + Vector3.up * 0.1f; var rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(you - best, Vector3.up).normalized + Vector3.forward * 1e-4f);
-            Guard("reach.tp", () => c.Teleport(dest, rot));
+            { if (On("reach.tp")) try { c.Teleport(dest, rot); } catch (System.Exception __ge) { Fail42("reach.tp", __ge); } }
             Log($"{WhoIs(s)}: no way to reach you - moved to your floor");
         }
     }

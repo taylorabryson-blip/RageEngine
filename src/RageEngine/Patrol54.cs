@@ -60,7 +60,7 @@ namespace RageEngine
             // 0.57: no walking of our own any more - the game's patrol and investigation move them, facing forward
             if (now < nextPatrolTick54) return;
             nextPatrolTick54 = now + 0.25f;
-            if (now >= nextDungeonCheck54) { nextDungeonCheck54 = now + 5f; bool d = false; Guard("dungeon54", () => d = Level.IsDungeon); dungeon54 = d; }
+            if (now >= nextDungeonCheck54) { nextDungeonCheck54 = now + 5f; bool d = false; { if (On("dungeon54")) try { d = Level.IsDungeon; } catch (System.Exception __ge) { Fail42("dungeon54", __ge); } } dungeon54 = d; }
             var pc = Player.local != null ? Player.local.creature : null;
             int walking = 0;
             for (int i = 0; i < MaxTracked; i++) if (pool[i].active && pool[i].walking54) walking++;
@@ -70,13 +70,13 @@ namespace RageEngine
                 var s = pool[i];
                 if (!s.active || s.creature == null || s.life54 != LifeOf54(s.creature)) continue;
                 var c = s.creature;
-                Guard("unc57", () => Unconscious57(s));
+                { if (On("unc57")) try { Unconscious57(s); } catch (System.Exception __ge) { Fail42("unc57", __ge); } }
                 if (c.isKilled) { StopWalk54(s); continue; }
                 if (!Mods54(s)) continue;
                 if (s.percKey54 != key) { s.percKey54 = key; Senses54(s); }
-                Guard("room57", () => Room57(s));
+                { if (On("room57")) try { Room57(s); } catch (System.Exception __ge) { Fail42("room57", __ge); } }
                 StopWalk54(s);
-                Guard("patrol57", () => Patrol57(s, now));
+                { if (On("patrol57")) try { Patrol57(s, now); } catch (System.Exception __ge) { Fail42("patrol57", __ge); } }
             }
         }
 
@@ -210,7 +210,7 @@ namespace RageEngine
             if (!s.walking54) return;
             s.walking54 = false;
             var m = s.move54;
-            if (m != null) Guard("patrol.stop", () => m.StopMove());
+            if (m != null) { if (On("patrol.stop")) try { m.StopMove(); } catch (System.Exception __ge) { Fail42("patrol.stop", __ge); } }
         }
 
         static void LookAround54(NpcState s, Vector3 around, float now)
@@ -253,7 +253,7 @@ namespace RageEngine
         static bool ThrownByYou57(Item it)
         {
             var pc = Player.local != null ? Player.local.creature : null; if (pc == null) return false;
-            bool y = false; Guard("thrown57", () => y = it.lastHandler != null && it.lastHandler.creature == pc);
+            bool y = false; { if (On("thrown57")) try { y = it.lastHandler != null && it.lastHandler.creature == pc; } catch (System.Exception __ge) { Fail42("thrown57", __ge); } }
             return y;
         }
 
@@ -279,7 +279,7 @@ namespace RageEngine
                 if (sp < last * 0.45f)
                 {   // it hit something
                     fast54.Remove(it);
-                    float mass = 1f; Guard("loose.mass", () => mass = it.physicBody.mass);
+                    float mass = 1f; { if (On("loose.mass")) try { mass = it.physicBody.mass; } catch (System.Exception __ge) { Fail42("loose.mass", __ge); } }
                     Emit(it.transform.position, Mathf.Clamp(3f + mass * 2f + Mathf.Min(last, 12f) * 0.6f, 3f, 16f), Stim.Impact);
                     if (ThrownByYou57(it)) Noise57(it.transform.position, Mathf.Clamp(0.35f + mass * 0.15f + Mathf.Min(last, 12f) * 0.04f, 0.35f, 1f));   // 0.57: the game's AI goes to look
                 }

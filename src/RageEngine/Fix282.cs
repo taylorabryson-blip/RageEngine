@@ -72,7 +72,7 @@ namespace RageEngine
         {
             NoteEnemy29(cr);
             if (cr == null || faction < 0 || faction == 2) return;
-            Guard("hostile.now", () => cr.SetFaction(faction));
+            { if (On("hostile.now")) try { cr.SetFaction(faction); } catch (System.Exception __ge) { Fail42("hostile.now", __ge); } }
             hostile28.Add(new Hostile28 { c = cr, faction = faction, at = Time.time + 1.5f });
         }
 
@@ -86,7 +86,7 @@ namespace RageEngine
                 if (h.c == null || h.c.isKilled) { hostile28.RemoveAt(i); continue; }
                 if (now < h.at) continue;
                 hostile28.RemoveAt(i);
-                if (h.c.factionId != h.faction) Guard("hostile.again", () => h.c.SetFaction(h.faction));
+                if (h.c.factionId != h.faction) { if (On("hostile.again")) try { h.c.SetFaction(h.faction); } catch (System.Exception __ge) { Fail42("hostile.again", __ge); } }
             }
         }
     }

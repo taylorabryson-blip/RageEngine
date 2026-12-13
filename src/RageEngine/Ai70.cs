@@ -28,27 +28,36 @@ namespace RageEngine
             { nameof(smart51), false }, { nameof(knives51), false }, { nameof(vary55), "off" }, { nameof(npcGuns60), "0" }, { nameof(npcWeapons), "0" },
             { nameof(brawl63), false }, { nameof(keepStanding51), false } };
 
+        static readonly Dictionary<string, System.Reflection.FieldInfo> fields70 = new Dictionary<string, System.Reflection.FieldInfo>();
+        /// 0.77: settings fields looked up once, not every frame.
+        internal static System.Reflection.FieldInfo Field70(string n)
+        {
+            if (!fields70.TryGetValue(n, out var f)) fields70[n] = f = typeof(RageEngineScript).GetField(n, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            return f;
+        }
+
         /// Per frame: hold the AI settings at the game's own while the switch is off; put them back when it comes on.
         void Ai70()
         {
             var t = typeof(RageEngineScript);
             const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+            if (aiOn70 && aiApplied70) return;                                                            // 0.77: nothing to do (almost always)
             if (!aiOn70)
             {
                 if (aiApplied70)
                 {
                     aiSaved70 = new Dictionary<string, object>();
-                    foreach (var n in AiFields70) { var f = t.GetField(n, F); if (f != null) aiSaved70[n] = TrueValue72(n, f.GetValue(null)); }
+                    foreach (var n in AiFields70) { var f = Field70(n); if (f != null) aiSaved70[n] = TrueValue72(n, f.GetValue(null)); }
                     aiApplied70 = false;
                     Debug.Log("[RageEngine] Rage Engine AI off - NPC behaviour left to the game (and any AI mod)");
                     foreach (var s in pool) if (s != null && s.active) ReleaseAi70(s);
                 }
-                foreach (var kv in AiOff70) { var f = t.GetField(kv.Key, F); if (f != null && !Equals(f.GetValue(null), kv.Value)) f.SetValue(null, kv.Value); }
+                foreach (var kv in AiOff70) { var f = Field70(kv.Key); if (f != null && !Equals(f.GetValue(null), kv.Value)) f.SetValue(null, kv.Value); }
             }
             else if (!aiApplied70)
             {
                 aiApplied70 = true;
-                if (aiSaved70 != null) foreach (var kv in aiSaved70) { if (HeldByOther72(null, kv.Key)) continue; var f = t.GetField(kv.Key, F); if (f != null) f.SetValue(null, kv.Value); }
+                if (aiSaved70 != null) foreach (var kv in aiSaved70) { if (HeldByOther72(null, kv.Key)) continue; var f = Field70(kv.Key); if (f != null) f.SetValue(null, kv.Value); }
                 Debug.Log("[RageEngine] Rage Engine AI back on");
             }
         }

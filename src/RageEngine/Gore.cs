@@ -230,7 +230,7 @@ namespace RageEngine
             if (outward.sqrMagnitude < 1e-4f) outward = -dir;
             outward.Normalize();
             SpawnChunks(point, (outward * 0.7f + dir * 0.6f).normalized, n, Mathf.Clamp(2f + severity * 0.6f, 2f, 7f), Mathf.Clamp(0.8f + severity * 0.08f, 0.8f, 1.4f), s.creature);
-            if (s.craters < 8) Guard("gore", () => AddCrater(s, part, point, outward, severity));
+            if (s.craters < 8) { if (On("gore")) try { AddCrater(s, part, point, outward, severity); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
             RageEngineScript.Blood(part.transform);
             s.bleedRate += 0.25f * bleedingRate;
             s.pain = 1f;
@@ -334,22 +334,22 @@ namespace RageEngine
             Sfx.PlayAt("NRE_GoreTear", point, 0.9f);
             for (int i = 0; i < 3; i++) RageEngineScript.Blood(head.transform);
             SpawnChunks(point, (head.transform.position - point + dir).normalized, 6, 4f, 1.1f, c);
-            Guard("gore", () => AddCrater(s, head, point, (point - head.transform.position).normalized, severity));
+            { if (On("gore")) try { AddCrater(s, head, point, (point - head.transform.position).normalized, severity); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
             // 0.15: cave the skull in by deforming the head's real mesh around the blow (not bone scaling), and
             // throw skull fragments with the flesh
             Transform mesh = head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
             Vector3 into = (dir.normalized * 0.6f + (head.transform.position - point).normalized * 0.4f).normalized;
             float k = Mathf.Clamp(severity / Mathf.Max(1f, headCrushForce), 1f, 2f);
             int dented = 0;
-            if (mesh != null) Guard("headdent", () => dented = HeadDeform.Dent(c, mesh, point, into, 0.065f * k, 0.03f * k));
+            if (mesh != null) { if (On("headdent")) try { dented = HeadDeform.Dent(c, mesh, point, into, 0.065f * k, 0.03f * k); } catch (System.Exception __ge) { Fail42("headdent", __ge); } }
             SpawnChunks(point, (-into + Vector3.up * 0.3f).normalized, 5, 3.5f, 0.9f, c, true);
             Log($"{c.name}: skull caved in ({dented} mesh{(dented == 1 ? "" : "es")} deformed)");
-            Guard("skullgore", () => SkullSmashExtras(s, head, point, dir));
-            if (severity >= headCrushForce * 1.6f) { Guard("headpop", () => HeadPop49(s, head, point, dir)); return; }   // 0.49: big enough - goo
-            if (severity >= headCrushForce * 1.15f) { Guard("bluntchunk73", () => BluntChunk73(s, head, point, dir, severity)); if (s.headPopped49) return; }   // 0.73
+            { if (On("skullgore")) try { SkullSmashExtras(s, head, point, dir); } catch (System.Exception __ge) { Fail42("skullgore", __ge); } }
+            if (severity >= headCrushForce * 1.6f) { { if (On("headpop")) try { HeadPop49(s, head, point, dir); } catch (System.Exception __ge) { Fail42("headpop", __ge); } } return; }   // 0.49: big enough - goo
+            if (severity >= headCrushForce * 1.15f) { { if (On("bluntchunk73")) try { BluntChunk73(s, head, point, dir, severity); } catch (System.Exception __ge) { Fail42("bluntchunk73", __ge); } } if (s.headPopped49) return; }   // 0.73
             RageMoment("skull crushed");
             if (c.jaw != null) { s.jawBroken = s.jawTorn = true; s.jawRest = JawRest61(c); }
-            if (!c.isKilled) Guard("kill", () => c.Kill());
+            if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
             if (c.ragdoll.headPart != null && c.ragdoll.headPart.physicBody != null)
                 c.ragdoll.headPart.physicBody.AddForce(dir * Mathf.Min(severity, 8f), ForceMode.VelocityChange);
             Log($"{c.name} HEAD CRUSHED sev={severity:0.0}");
@@ -375,16 +375,16 @@ namespace RageEngine
             Sfx.PlayAt("NRE_BoneCrunch", point, 0.8f);
             foreach (var side in new[] { Side.Left, Side.Right }) if (breakHaptics) Haptics.Pulse(side, 1f, 2);
             MakeLimp(s, LegParts);
-            Guard("vertebra", () => s.boneMeshes.Add(BoneMesh.Attach(part, point, (point - part.transform.position).normalized, "RE_Bone_Vertebra")));
+            { if (On("vertebra")) try { s.boneMeshes.Add(BoneMesh.Attach(part, point, (point - part.transform.position).normalized, "RE_Bone_Vertebra")); } catch (System.Exception __ge) { Fail42("vertebra", __ge); } }
             s.legWounded = true;
             s.balance = MinBalance;
-            Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Add(InjuryHandler, 0.05f));
+            { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Add(InjuryHandler, 0.05f); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
             // 0.18: a snapped spine is the end - no getting up, no adrenaline, no dying moments
             s.finalKill = true; s.dying = false; s.onAdrenaline = false; s.rushUntil = 0f;
             AllowFall(s, 3f);
-            Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+            { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
             Speak(s, "deathlong");
-            if (!c.isKilled) Guard("kill", () => c.Kill());
+            if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
             Log($"{c.name} SPINE BROKEN - dies");
             RageMoment("spine snapped");
         }

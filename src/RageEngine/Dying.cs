@@ -34,7 +34,7 @@ namespace RageEngine
             Revive(s, 3f);
             // reel from the blow
             Vector3 flat = Vector3.ProjectOnPlane(s.lastHitDir, Vector3.up);
-            if (flat.sqrMagnitude > 0.01f) Guard("push", () => c.TryPush(Creature.PushType.Hit, flat.normalized, 1, t));
+            if (flat.sqrMagnitude > 0.01f) { if (On("push")) try { c.TryPush(Creature.PushType.Hit, flat.normalized, 1, t); } catch (System.Exception __ge) { Fail42("push", __ge); } }
             Log($"{c.name} DYING for {window:0.0}s");
             return true;
         }
@@ -54,7 +54,7 @@ namespace RageEngine
             {
                 s.dying = false;
                 s.finalKill = true;
-                if (!c.isKilled) Guard("kill", () => c.Kill());
+                if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                 // collapse carried by the killing blow
                 Vector3 flat = Vector3.ProjectOnPlane(s.lastHitDir, Vector3.up);
                 if (flat.sqrMagnitude < 0.01f) flat = -c.transform.forward;

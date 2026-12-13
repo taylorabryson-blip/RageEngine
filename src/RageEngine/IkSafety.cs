@@ -54,7 +54,7 @@ namespace RageEngine
             Guard("ik", () => { ik.SetHandAnchor(side, null); ik.SetHandState(side, false, false); });
             if (s != null && s.creature == c)
             {
-                if (s.punchPhase != 0 && s.punchSide == side) Guard("punch", () => EndPunch(s, true));
+                if (s.punchPhase != 0 && s.punchSide == side) { if (On("punch")) try { EndPunch(s, true); } catch (System.Exception __ge) { Fail42("punch", __ge); } }
                 if (side == Side.Right) { s.beckonUntil = 0f; s.pointAtUntil = 0f; }
             }
             if (Time.time >= nextIkLog) { nextIkLog = Time.time + 2f; Log($"IK safety: freed {c.name}'s {side} hand ({why})"); }

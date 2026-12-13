@@ -133,8 +133,8 @@ namespace RageEngine
             Research(s, comp, fx.outcome, dose);
             MarkInjected(s, CompLiquid[(int)comp], site);
             // the moment of injection: flinch at the site, a sharp breath, a glance at the arm
-            if (!serum || comp == Comp.HeroX) Guard("bio.react", () => Flinch(s, site, 0.6f));
-            if (serum) { Sfx.Play("NRE_SerumSurge", c.transform, 0.9f); if (c.ragdoll.headPart != null) Guard("bio.surge", () => Flinch(s, c.ragdoll.headPart.transform.position + c.transform.forward, 1f)); }
+            if (!serum || comp == Comp.HeroX) { if (On("bio.react")) try { Flinch(s, site, 0.6f); } catch (System.Exception __ge) { Fail42("bio.react", __ge); } }
+            if (serum) { Sfx.Play("NRE_SerumSurge", c.transform, 0.9f); if (c.ragdoll.headPart != null) { if (On("bio.surge")) try { Flinch(s, c.ragdoll.headPart.transform.position + c.transform.forward, 1f); } catch (System.Exception __ge) { Fail42("bio.surge", __ge); } } }
         }
 
         // 0.25.3: serums always work - no rejection, no partial/unstable/mutation rolls.
@@ -147,7 +147,7 @@ namespace RageEngine
         {
             var c = s.creature;
             if (s.bioFx.Count == 0 && !s.bioActive) return;
-            if (c.isKilled) { Guard("hive.panic", () => HivemindDied43(s)); ClearBio(s); return; }
+            if (c.isKilled) { { if (On("hive.panic")) try { HivemindDied43(s); } catch (System.Exception __ge) { Fail42("hive.panic", __ge); } } ClearBio(s); return; }
             float dt = s.bioLastTick > 0f ? Mathf.Min(0.5f, now - s.bioLastTick) : 0.1f;
             s.bioLastTick = now;
 
@@ -194,11 +194,11 @@ namespace RageEngine
                             s.bioNextHalluc = now + Random.Range(1.5f, 4f) / Mathf.Max(0.5f, k);
                             float r = Random.value;
                             Vector3 phantom = c.transform.position + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(1f, 3f) + Vector3.up * 1.5f;
-                            if (r < 0.35f) Guard("halluc", () => Flinch(s, phantom, 0.8f));                 // flinches at nothing
+                            if (r < 0.35f) { if (On("halluc")) try { Flinch(s, phantom, 0.8f); } catch (System.Exception __ge) { Fail42("halluc", __ge); } }                 // flinches at nothing
                             else if (r < 0.6f) { ShoveBodyQuiet(s, c.transform.position - phantom, 0.5f); }  // backs away from it
                             else if (r < 0.8f) SetMelee(s, false, now + 1.2f);                              // loses the thread
                             else Scream(s, false);
-                            Guard("face", () => c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Confusion, 0, null));
+                            { if (On("face")) try { c.brain.instance.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Confusion, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
                         }
                         break;
                     case Comp.MotorShutdown:
@@ -232,16 +232,16 @@ namespace RageEngine
                 s.bioDmg = dmgTaken;
                 Guard("durability", () => { c.damageMultipliers.Remove(BioDmgHandler); if (dmgTaken < 0.99f) c.damageMultipliers[BioDmgHandler] = dmgTaken; });
             }
-            if (regen > 0f && c.currentHealth < c.maxHealth) Guard("regen", () => c.Heal(regen * dt));
+            if (regen > 0f && c.currentHealth < c.maxHealth) { if (On("regen")) try { c.Heal(regen * dt); } catch (System.Exception __ge) { Fail42("regen", __ge); } }
             if (regen > 0f) s.bleedRate = Mathf.Max(0f, s.bleedRate - 0.05f * regen * dt);
             // size (game's own height system, so rig, colliders and grips stay consistent)
             if (xScaling && Mathf.Abs(height - s.bioHeight) > 0.005f)
             {
-                if (s.bioBaseHeight <= 0f) Guard("height", () => s.bioBaseHeight = c.GetHeight());
-                if (s.bioBaseHeight > 0f) { float h = s.bioBaseHeight * height; s.bioHeight = height; Guard("height", () => c.SetHeight(h)); }
+                if (s.bioBaseHeight <= 0f) { if (On("height")) try { s.bioBaseHeight = c.GetHeight(); } catch (System.Exception __ge) { Fail42("height", __ge); } }
+                if (s.bioBaseHeight > 0f) { float h = s.bioBaseHeight * height; s.bioHeight = height; { if (On("height")) try { c.SetHeight(h); } catch (System.Exception __ge) { Fail42("height", __ge); } } }
             }
             s.bioActive = s.bioFx.Count > 0;
-            Guard("bio.visual", () => UpdateBioVisuals(s, xs));
+            { if (On("bio.visual")) try { UpdateBioVisuals(s, xs); } catch (System.Exception __ge) { Fail42("bio.visual", __ge); } }
             if (!s.bioActive) ClearBio(s);
         }
 
@@ -297,7 +297,7 @@ namespace RageEngine
                     if (!f.used && c.maxHealth > 0f && c.currentHealth / c.maxHealth <= 0.1f)
                     {
                         f.used = true;
-                        Guard("rebirth", () => c.Heal(c.maxHealth * 0.6f));
+                        { if (On("rebirth")) try { c.Heal(c.maxHealth * 0.6f); } catch (System.Exception __ge) { Fail42("rebirth", __ge); } }
                         s.pain = 0f; s.bleedRate = 0f; s.rushUntil = now + 4f;
                         Scream(s, true); RageMoment("Phoenix rebirth");
                         Log($"{WhoIs(s)}: PHOENIX - second wind");
@@ -361,8 +361,8 @@ namespace RageEngine
             var c = s.creature;
             if (s.knockedOut) return;
             s.knockedOut = true; s.koWakeAt = Time.time + seconds; s.koLimbs = s.limpParts; s.eyesShutUntil = float.MaxValue;
-            Guard("brain", () => c.brain.Stop());
-            AllowFallAlways(s, 3f); Guard("fall", () => c.ragdoll.SetState(Ragdoll.State.Destabilized));
+            { if (On("brain")) try { c.brain.Stop(); } catch (System.Exception __ge) { Fail42("brain", __ge); } }
+            AllowFallAlways(s, 3f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }
             Log($"{WhoIs(s)} slips UNCONSCIOUS ({seconds:0} s)");
         }
 
@@ -385,9 +385,9 @@ namespace RageEngine
             s.bioReact = s.bioStrength = s.bioFlinch = 1f; s.bioNoQuit = false; s.bioActive = false;
             if (c != null)
             {
-                Guard("speed", () => c.locomotion.globalMoveSpeedMultiplier.Remove(BioHandler));
-                Guard("durability", () => c.damageMultipliers.Remove(BioDmgHandler));
-                if (s.bioBaseHeight > 0f && Mathf.Abs(s.bioHeight - 1f) > 0.005f && !c.isKilled) { float h = s.bioBaseHeight; Guard("height", () => c.SetHeight(h)); }
+                { if (On("speed")) try { c.locomotion.globalMoveSpeedMultiplier.Remove(BioHandler); } catch (System.Exception __ge) { Fail42("speed", __ge); } }
+                { if (On("durability")) try { c.damageMultipliers.Remove(BioDmgHandler); } catch (System.Exception __ge) { Fail42("durability", __ge); } }
+                if (s.bioBaseHeight > 0f && Mathf.Abs(s.bioHeight - 1f) > 0.005f && !c.isKilled) { float h = s.bioBaseHeight; { if (On("height")) try { c.SetHeight(h); } catch (System.Exception __ge) { Fail42("height", __ge); } } }
             }
             s.bioSpeed = s.bioDmg = s.bioHeight = 1f;
             RemoveBioVisuals(s);
@@ -400,7 +400,7 @@ namespace RageEngine
             var p = s.bioSite != null ? s.bioSite : parts[Random.Range(0, parts.Count)];
             if (p == null) return;
             Vector3 at = (s.bioSite != null ? p.transform.TransformPoint(s.bioSiteLocal) : p.transform.position) + Random.insideUnitSphere * r * 1.5f;
-            Guard("bio.paint", () => SkinPaint.Paint(c, at, r, col, TexGen.Bruise(), false, Random.Range(0f, 360f)));
+            { if (On("bio.paint")) try { SkinPaint.Paint(c, at, r, col, TexGen.Bruise(), false, Random.Range(0f, 360f)); } catch (System.Exception __ge) { Fail42("bio.paint", __ge); } }
         }
 
         // ---------------------------------------------------------------- visuals: eyes, aura, indicator
@@ -485,8 +485,8 @@ namespace RageEngine
                     g.GetComponent<MeshRenderer>().sharedMaterial = Application.platform == RuntimePlatform.Android ? Emissive53(eye) : SolidGlow(eye);   // 0.53: emissive shows on Quest
                     s.bioVisualObjs.Add(g);
                 }
-            Guard("bio.aura", () => AddAura(s, aura));
-            Guard("bio.auralight", () => AuraLight53(s, aura, eye));                          // 0.53: a light aura (particles are off on Quest)
+            { if (On("bio.aura")) try { AddAura(s, aura); } catch (System.Exception __ge) { Fail42("bio.aura", __ge); } }
+            { if (On("bio.auralight")) try { AuraLight53(s, aura, eye); } catch (System.Exception __ge) { Fail42("bio.auralight", __ge); } }                          // 0.53: a light aura (particles are off on Quest)
         }
 
         /// Separate method: if particles were ever unavailable, only the aura is lost.
