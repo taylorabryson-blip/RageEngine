@@ -124,6 +124,15 @@ namespace Deadeye
         {
             var knife = Catalog.GetData<ItemData>(KnifeId, false);
             if (knife == null) { DeadeyeScript.Log("hunting knife not installed: daggers stay"); return; }
+            // the knife takes the dagger's place on your hip, so it must fit the dagger's holster - otherwise that slot holds an item
+            // it can't take, and stops working
+            var dagger = Catalog.GetData<ItemData>("DaggerCommon", false);
+            var sf = typeof(ItemData).GetField("slot");
+            if (dagger != null && sf != null && sf.FieldType == typeof(string))
+            {
+                var want = sf.GetValue(dagger) as string; var had = sf.GetValue(knife) as string;
+                if (!string.IsNullOrEmpty(want) && want != had) { sf.SetValue(knife, want); DeadeyeScript.Log($"hunting knife: holster slot '{had}' -> '{want}'"); }
+            }
             int n = 0;
             foreach (var c in cons)
             {

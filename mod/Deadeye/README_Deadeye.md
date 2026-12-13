@@ -87,3 +87,4 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 
 ## Red Dead shots
 DE_Shot*: from RWS (Realistic Weapon Sounds) 1.2a for Red Dead Redemption 2, nexusmods file 3650, supplied by the mod author for this mod.
+- Fix: Arthur's knife now fits the left hip holster where the dagger was, so that slot works again.
