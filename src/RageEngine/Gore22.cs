@@ -356,8 +356,11 @@ namespace RageEngine
                 crushedHeads.Add((mesh, small));
             }
             Vector3 outv = (-dir + Vector3.up * 0.6f).normalized;
-            SpawnGoreModels(hp, outv, "RE_Skull_Frag", Random.Range(8, 12), SkullMat(), 1.6f, c);
-            SpawnGoreModels(hp, outv, "RE_Brain", Random.Range(4, 7), BrainMat(), 1.3f, c);
+            SpawnGoreModels(hp, outv, "RE_Skull_Frag", Random.Range(14, 20), SkullMat(), 1.7f, c);      // 0.82: much more of it
+            SpawnGoreModels(hp, outv, "RE_Brain", Random.Range(9, 14), BrainMat(), 1.35f, c);
+            if (Variants68("RE_ScalpFlap") > 0) SpawnGoreModels(hp, outv, "RE_ScalpFlap", Random.Range(3, 6), organMat44("RE_ScalpFlap"), 1.2f, c);
+            Mist79(hp, outv, 2.2f); Mist79(hp, -outv + Vector3.up, 1.5f);
+            { if (On("pop.neck")) try { Open78(s, hp - Vector3.up * 0.08f, 0.08f, Vector3.zero, 0f); } catch (System.Exception __ge) { Fail42("pop.neck", __ge); } }   // the neck shows meat, windpipe and spine
             if (c.jaw != null) SpawnGoreModels(hp, outv, "RE_Tooth", Random.Range(4, 8), ToothMat(), 1.4f, c);
             SpawnChunks(hp, outv, 10, 4.5f, 1.2f, c);
             TissueBurst68(hp, outv, 3f, c, true);                                                        // 0.68
@@ -378,8 +381,12 @@ namespace RageEngine
         {
             var c = s.creature;
             Vector3 outv = (point - head.transform.position + dir * 0.3f).normalized;
-            SpawnGoreModels(point, outv + Vector3.up * 0.3f, "RE_Skull_Frag", Random.Range(4, 7), SkullMat(), 1f, c);
-            SpawnGoreModels(point, outv, "RE_Brain", Random.Range(2, 4), BrainMat(), 0.8f, c);
+            SpawnGoreModels(point, outv + Vector3.up * 0.3f, "RE_Skull_Frag", Random.Range(7, 11), SkullMat(), 1.1f, c);   // 0.82: more
+            SpawnGoreModels(point, outv, "RE_Brain", Random.Range(4, 7), BrainMat(), 0.9f, c);
+            if (Variants68("RE_ScalpFlap") > 0) SpawnGoreModels(point, outv, "RE_ScalpFlap", Random.Range(1, 3), organMat44("RE_ScalpFlap"), 0.9f, c);
+            Mist79(point, outv, 1.4f);
+            BloodBurst78(point, outv, head.transform, 1.1f, c);
+            { if (On("smash.open")) try { Open78(s, point, 0.04f, -outv, 0.06f); } catch (System.Exception __ge) { Fail42("smash.open", __ge); } }
             if (c.jaw != null) SpawnGoreModels(c.jaw.position, -head.transform.up + outv, "RE_Tooth", Random.Range(2, 5), ToothMat(), 0.9f, c);
             if (Random.value < 0.4f && c.jaw != null) SpawnGoreModels(c.jaw.position, outv, "RE_Jaw_Frag", 1, SkullMat(), 0.5f, c);
             Stamp(c, point, 0.07f, "crush_wound");

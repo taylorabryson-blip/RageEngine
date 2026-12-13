@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev]
-    paths: ['tools/blender/re_anatomy78.py', '.github/workflows/anatomy.yml']
+    paths: ['tools/blender/re_anatomy78.py', 'tools/blender/re_head82.py', '.github/workflows/anatomy.yml']
 permissions:
   contents: write
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Build anatomy
         run: |
           mkdir -p out
-          /tmp/blender/blender -b --factory-startup -P tools/blender/re_anatomy78.py -- $PWD/out 2>&1 | tee out/anatomy.log | grep -E "verts|DONE|Error|Traceback|line [0-9]+" || true
+          /tmp/blender/blender -b --factory-startup -P tools/blender/re_head82.py -- $PWD/out 2>&1 | tee out/head.log | grep -E "verts|DONE|Error|Traceback|line [0-9]+" || true
           ls -la out
       - name: Publish to branch anatomy-out
         run: |

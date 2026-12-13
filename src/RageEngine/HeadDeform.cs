@@ -10,7 +10,7 @@ namespace RageEngine
 {
     internal static class HeadDeform
     {
-        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; }
+        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; public Vector3[] rest; }
         static readonly Dictionary<Creature, List<Swap>> swaps = new Dictionary<Creature, List<Swap>>();
         static bool loggedUnreadable;
 
@@ -58,6 +58,10 @@ namespace RageEngine
                     src = copy;
                 }
                 var v = src.vertices;
+                // 0.82: never cave in further than a skull really goes - piled-up dents used to push the face out through
+                // the back of the head and turn it inside out
+                if (swap.rest == null || swap.rest.Length != v.Length) swap.rest = swap.original != null && swap.original.vertexCount == v.Length ? swap.original.vertices : (Vector3[])v.Clone();
+                float capM = 0.032f * scale;
                 int moved = 0;
                 for (int i = 0; i < v.Length; i++)
                 {
@@ -70,6 +74,8 @@ namespace RageEngine
                     // jagged rim: broken skull plates don't cave smoothly
                     float jag = 0.75f + 0.5f * Mathf.PerlinNoise(v[i].x * 90f / scale, v[i].z * 90f / scale);
                     v[i] += d * (dep * f * jag * w);
+                    Vector3 off = v[i] - swap.rest[i];
+                    if (off.sqrMagnitude > capM * capM) v[i] = swap.rest[i] + off.normalized * capM;
                     moved++;
                 }
                 if (moved == 0) continue;

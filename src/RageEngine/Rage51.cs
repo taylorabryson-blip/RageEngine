@@ -257,12 +257,13 @@ namespace RageEngine
             var t = s.personality.type;
             float k = t == PersonalityType.Nervous ? 1.5f : t == PersonalityType.Cautious ? 1.2f : t == PersonalityType.Aggressive ? 0.5f : t == PersonalityType.Confident ? 0.7f : 1f;
             if (Tank(s) || s.will44) k *= 0.5f;
-            s.morale51 -= hit * k * (1.3f - HpFrac(s.creature) * 0.6f);
+            s.morale51 -= hit * k * 0.6f * (1.3f - HpFrac(s.creature) * 0.6f);         // 0.82: harder to break
             Log($"{WhoIs(s)}: morale {s.morale51:0.00} ({why})");
             if (s.morale51 > 0f || s.ally) return;
             s.morale51 = 0.6f;
             if (Random.value < 0.5f || !HasRealWeapon42(s)) { { if (On("surrender")) try { EnterSurrender(s); } catch (System.Exception __ge) { Fail42("surrender", __ge); } } Log($"{WhoIs(s)}: GIVES UP ({why})"); }
-            else { Panic(s, Random.Range(5f, 10f)); FearVoice49(s, true); Log($"{WhoIs(s)}: RUNS ({why})"); }
+            else if (Random.value < 0.3f) { Panic(s, Random.Range(3f, 6f)); FearVoice49(s, true); Log($"{WhoIs(s)}: RUNS ({why})"); }
+            else { AddTag(s, Tag.Anger, 8f, 1f); s.rushUntil = Mathf.Max(s.rushUntil, Time.time + 2.5f); Speak(s, "taunt"); Log($"{WhoIs(s)}: cornered - comes at you ({why})"); }   // 0.82
         }
 
         internal static void NoteDeath51(Creature c)

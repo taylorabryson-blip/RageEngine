@@ -101,7 +101,7 @@ namespace RageEngine
         // ======================= 5. Dismemberment & adrenaline =======================
         public static bool surviveDismember = true;
 
-        public static float fleeChance = 0.3f;
+        public static float fleeChance = 0.12f;                                   // 0.82: they fight more than they run
 
         public static float adrenalineChance = 0.25f;
 

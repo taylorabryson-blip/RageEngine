@@ -607,6 +607,8 @@ namespace RageEngine
             { if (On("music50")) try { TickWaveMusic50(); } catch (System.Exception __ge) { Fail42("music50", __ge); } }
             { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
+            { if (On("lens82")) try { TickLens82(); } catch (System.Exception __ge) { Fail42("lens82", __ge); } }
+            { if (On("holster82")) try { TickHolster82(); } catch (System.Exception __ge) { Fail42("holster82", __ge); } }
             { if (On("safety79")) try { TickSafety79(); } catch (System.Exception __ge) { Fail42("safety79", __ge); } }
             { if (On("mist79")) try { TickMist79(); } catch (System.Exception __ge) { Fail42("mist79", __ge); } }
             { if (On("tracker78")) try { TickTracker78(); } catch (System.Exception __ge) { Fail42("tracker78", __ge); } }
