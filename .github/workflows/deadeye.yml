@@ -85,7 +85,7 @@ jobs:
           else echo "MISSING sound: hawk" | tee -a build.log; fi
           # loading-screen music: slow, lonely western pieces (real recordings) - Deadeye/Music/Load_*.ogg
           M=mod/Deadeye/Music; mkdir -p $M
-          if fs https://freesound.org/s/686838/ /tmp/au/desert.mp3; then
+          if fs "https://freesound.org/people/ZHR%C3%98/sounds/686838/" /tmp/au/desert.mp3 || fs https://freesound.org/s/686838/ /tmp/au/desert.mp3; then
             ffmpeg -nostdin -loglevel error -y -i /tmp/au/desert.mp3 -af "loudnorm=I=-20:TP=-2,afade=t=in:d=3" -c:a libvorbis -q:a 4 $M/Load_Desert.ogg && vol $M/Load_Desert.ogg
             echo "Music/Load_Desert: \"Desert ambient music\" by ZHRØ of Freesound.org https://freesound.org/s/686838/ - CC0" >> /tmp/au/credits.txt
           else echo "MISSING music: desert" | tee -a build.log; fi
