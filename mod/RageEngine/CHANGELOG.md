@@ -1,5 +1,24 @@
 # Rage Engine changelog
 
+## 0.78
+- **Every gun counts, at any speed.** While you hold a gun, Rage Engine follows each round itself. Slow shotgun pellets and weak guns now wound, break, blow off and kill like the fast ones.
+- **What's inside him is real:**
+  - Every NPC has every major organ in its real place: brain, tongue, thyroid, windpipe, gullet, heart, both lungs, aorta, liver, gallbladder, stomach, spleen, pancreas, both kidneys and adrenals, small and large intestine, appendix and bladder.
+  - He also has his whole skeleton: skull, jaw, spine, ribcage, breastbone, collarbones, shoulder blades, pelvis, and the bones of every limb, hand and foot.
+  - None of it shows until a wound opens onto it.
+- **Wounds show inside:**
+  - Every wound shows raw meat, not an empty body, plus the organs and bones that are really behind it.
+  - A bullet goes through them too: a hole through the skull shows the brain.
+  - A cut limb shows its bone.
+- **Organs fall out:** open him up far enough (a big gun through the body, a body cut apart) and what's behind falls out, hanging by its vessels.
+- **Grab what comes out:** pick up loose organs with an empty hand, or pinch the strands hanging from wounds and pull. They stretch thin and snap.
+- **Blood bursts** out when a limb comes off or a head splits.
+- **Cleaner wounds:** no more shower of meat and bone chips from every shot.
+- **Lungs, stomach and large intestine** are new, more detailed models.
+- **Some men live through a head shot:** about 1 in 4 from smaller guns. He drops, bleeding.
+- **Bones break a little more easily.**
+- **NPCs no longer use guns,** so they don't clash with Deadeye. The Gunmen wave is gone.
+
 ## 0.77
 - **Smoother:** the mod creates far less garbage every frame, so there are fewer hitches from the game cleaning up memory, most noticeable in big fights.
   - About 670 safety checks no longer allocate memory each time they run.
