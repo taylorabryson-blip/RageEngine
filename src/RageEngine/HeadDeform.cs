@@ -178,10 +178,10 @@ namespace RageEngine
                         {
                             if (HeadWeight(bw[i], hi) < 0.35f) continue;
                             Vector3 o = m.MultiplyPoint3x4(bv[i]) - centre; float d = o.magnitude;
-                            if (d > radius * 1.45f) continue;
+                            if (d > radius * 1.35f) continue;
                             Vector3 n = d > 1e-5f ? o / d : Vector3.up;
                             // big lobes so it's a torn-out bite, not a circle, plus a fine ragged edge
-                            float lobe = 0.62f + 0.7f * Mathf.PerlinNoise(sx + n.x * 2.3f + n.z * 1.1f, sy + n.y * 2.3f - n.x * 0.9f);
+                            float lobe = 0.7f + 0.5f * Mathf.PerlinNoise(sx + n.x * 2.3f + n.z * 1.1f, sy + n.y * 2.3f - n.x * 0.9f);
                             float rag = 0.88f + 0.24f * Mathf.PerlinNoise(o.x * 160f + sx, o.y * 160f + o.z * 90f);
                             if (d < radius * lobe * rag) { hit[i] = true; nh++; }
                         }

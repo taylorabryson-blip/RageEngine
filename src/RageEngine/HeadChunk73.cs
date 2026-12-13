@@ -55,8 +55,8 @@ namespace RageEngine
             // so you see skull and brain, not the inside of an empty mesh
             Vector3 inPt = at - outward * radius * 0.45f;
             Quaternion face = Quaternion.LookRotation(outward) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
-            Piece71(head, Bowl71(), BrainMat(), inPt, face, Vector3.one * radius * 0.85f, s);
-            Piece71(head, Rim73(), SkullMat(), at - outward * radius * 0.2f, face, new Vector3(radius * 0.85f, radius * 0.85f, radius * 0.6f), s);
+            Piece71(head, Bowl71(), BrainMat(), inPt, face, Vector3.one * radius * 1.2f, s);           // covers the widest the bite can reach
+            Piece71(head, Rim73(), SkullMat(), at - outward * radius * 0.4f, face, new Vector3(radius * 1.15f, radius * 1.15f, radius * 0.8f), s);     // sits just under the skin
             // what comes out of it
             Vector3 fly = (throwDir * 0.7f + outward * 0.5f).normalized;
             SpawnGoreModels(at, fly, "RE_Skull_Frag", Random.Range(2, 5), SkullMat(), 1.3f, c);
