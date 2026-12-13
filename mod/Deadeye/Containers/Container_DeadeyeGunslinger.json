@@ -98,6 +98,78 @@
       "customDataList": null,
       "mergeKey": "de0b0017",
       "referenceID": "BeardsScavenger"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "e85e45b9",
+      "referenceID": "DeadeyeWestHats"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "02542551",
+      "referenceID": "DeadeyeWestShirts"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "83dcfd60",
+      "referenceID": "DeadeyeWestOuter"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "1a5360e0",
+      "referenceID": "DeadeyeWestPants"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "b03a8f59",
+      "referenceID": "DeadeyeWestBandanas"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "ecc503af",
+      "referenceID": "DeadeyeWestBandolier"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "c7489093",
+      "referenceID": "DeadeyeWestFace"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "ded4d4b1",
+      "referenceID": "ApparelCattlemanBelt"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": [],
+      "mergeKey": "7dcbfa97",
+      "referenceID": "ApparelCattlemanShoes"
     }
   ]
 }

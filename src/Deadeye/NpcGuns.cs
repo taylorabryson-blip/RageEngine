@@ -13,7 +13,16 @@ namespace Deadeye
         static ItemData colt; static readonly List<ItemData> shotguns = new List<ItemData>(); static bool looked;
         static readonly string[] ShotgunIds = { "CoachGun", "DoubleBarrelShotgun", "SawOffShotgun", "DoubleBarrelShotgun2" };
 
-        internal static float Chance => DeadeyeScript.npcGuns == "off" ? 0f : DeadeyeScript.npcGuns == "some" ? 0.3f : DeadeyeScript.npcGuns == "all" ? 1f : 0.6f;
+        internal static float Chance => DeadeyeScript.npcGuns == "off" ? 0f : InWestern ? 1f : DeadeyeScript.npcGuns == "some" ? 0.3f : DeadeyeScript.npcGuns == "all" ? 1f : 0.6f;
+        /// Western maps (Bullcreek Town): every outlaw carries iron.
+        static bool InWestern
+        {
+            get
+            {
+                var id = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
+                return id != null && (id.IndexOf("Bullcreek", System.StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("Western", System.StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+        }
 
         internal static void OnSpawn(Creature c)
         {

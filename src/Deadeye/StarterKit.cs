@@ -22,6 +22,7 @@ namespace Deadeye
             if (list == null || list.Count == 0) return;                     // catalog not ready yet; try again later
             done = true;
             try { ArmGunslingers(); } catch (Exception e) { DeadeyeScript.Log("gunslingers: " + e.Message); }
+            try { Western(); } catch (Exception e) { DeadeyeScript.Log("western clothes: " + e.Message); }
             CatalogData kit = null;
             var cons = Catalog.GetDataList(Category.Container);
             if (cons != null) foreach (var x in cons) if (x != null && x.id == ContainerId) { kit = x; break; }
@@ -88,6 +89,32 @@ namespace Deadeye
         // vyvince1997's Shotgun Pack item ids, per gunslinger loadout
         static readonly Dictionary<string, string> Shotguns = new Dictionary<string, string>
         { { "DeadeyeGunslingerCoach", "CoachGun" }, { "DeadeyeGunslingerDouble", "DoubleBarrelShotgun" }, { "DeadeyeGunslingerSawOff", "SawOffShotgun" } };
+        // The gunslingers' cowboy clothes come from the Wild West Armor Pack. With it installed, their plain clothes and beards
+        // make way for it; without it, Deadeye's western tables are taken out so nothing points at missing items.
+        static readonly string[] PlainClothes = { "ApparelCivilianChest", "ApparelRuggedTrousers", "ApparelCivilianBoots", "ApparelSentaraBandana",
+                                                  "ApparelOfficerChest", "ApparelOfficerLegs", "ApparelOfficerBoots", "BeardsScavenger", "BeardsSoldier" };
+        static void Western()
+        {
+            bool pack = Catalog.GetData<ItemData>("ApparelCattlemanHat.Black", false) != null && Catalog.GetData<ItemData>("ApparelCattlemanShirt.Brown", false) != null;
+            var cons = Catalog.GetDataList(Category.Container); if (cons == null) return;
+            int changed = 0;
+            foreach (var c in cons)
+            {
+                if (c == null || c.id == null || !c.id.StartsWith("DeadeyeGunslinger")) continue;
+                if (!(c.GetType().GetField("containerContents")?.GetValue(c) is IList contents)) continue;
+                for (int i = contents.Count - 1; i >= 0; i--)
+                {
+                    var x = contents[i]; if (x == null) continue;
+                    var id = x.GetType().GetField("referenceID")?.GetValue(x) as string ?? "";
+                    bool west = id.StartsWith("DeadeyeWest") || id.StartsWith("ApparelCattleman");
+                    bool plain = Array.IndexOf(PlainClothes, id) >= 0;
+                    if (pack ? plain : west) { contents.RemoveAt(i); changed++; }
+                }
+            }
+            DeadeyeScript.Log(pack ? $"Wild West Armor Pack found: gunslingers dress western ({changed} plain pieces swapped out)"
+                                   : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
+        }
+
         static void ArmGunslingers()
         {
             ItemData colt = null;

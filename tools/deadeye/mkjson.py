@@ -203,3 +203,51 @@ so.update({"id": "DeadeyeSnakeOil", "localizationId": None, "displayName": "Snak
 so["modules"] = [m for m in so["modules"] if "ItemModulePotion" not in m["$type"]]
 p = os.path.join(here, 'props', 'Item_DeadeyeSnakeOil.json'); json.dump(so, open(p, 'w', encoding='utf-8'), indent=2)
 print("snake oil json ok (held in tools/deadeye/props until the bundle is built)")
+
+# ------------------------------------------------------------------ western clothes for the gunslingers (Wild West Armor Pack, by Skele / Drags & foltz)
+# Deadeye's own loot tables in the current game format, pointing at the pack's items. The pack's own tables are pre-1.0 and load
+# empty. If the pack isn't installed, Deadeye removes these at runtime (StarterKit.Western) and the gunslingers keep their clothes.
+import hashlib
+def mk(s): return hashlib.md5(s.encode()).hexdigest()[:8]
+def table(tid, entries):
+    drops = []
+    for ref, rid, w in entries:
+        drops.append({"$type": "ThunderRoad.LootTable+Drop, ThunderRoad", "mergeKey": mk(tid + rid), "referenceID": rid, "reference": ref,
+                      "randMode": "ItemCount", "minMaxRand": {"x": 1.0, "y": 1.0}, "probabilityWeight": w, "customData": None})
+    save('LootTables/LootTable_%s.json' % tid, {"$type": "ThunderRoad.LootTable, ThunderRoad", "id": tid, "sensitiveContent": "None",
+         "sensitiveFilterBehaviour": "Discard", "version": 1, "groupPath": "Deadeye/Western",
+         "levelledDrops": [{"$type": "ThunderRoad.LootTable+DropLevel, ThunderRoad", "dropLevel": 0, "drops": drops}]})
+I = lambda ids, w=1.0: [("Item", i, w) for i in ids]
+hats = ['ApparelCattlemanHat.White.White', 'ApparelCattlemanHat.Buckskin.Black', 'ApparelCattlemanHat.Buckskin.Red', 'ApparelCattlemanHat.Red', 'ApparelCattlemanHat.White.Red', 'ApparelCattlemanHat.White.Black', 'ApparelCattlemanHat.Brown.Black', 'ApparelCattlemanHat.Brown.Red', 'ApparelCattlemanHat.Brown.White', 'ApparelCattlemanHat.Black', 'ApparelCattlemanHat.White']
+shirts = ['ApparelCattlemanShirt.Brown', 'ApparelCattlemanShirt.White', 'ApparelCattlemanShirt.BlueSquares', 'ApparelCattlemanShirt.Blue', 'ApparelCattlemanShirt.GreenSquares', 'ApparelCattlemanShirt.Red', 'ApparelCattlemanShirt.RedSquares', 'ApparelCattlemanShirt.YellowSquares', 'ApparelCattlemanShirt.Green', 'ApparelCattlemanShirt.Orange', 'ApparelCattlemanShirt.Black']
+coats = ['ApparelCattlemanCoat.Black', 'ApparelCattlemanCoat.LightBrown', 'ApparelCattlemanCoat.DarkBrown', 'ApparelCattlemanCoat.Grey']
+ponchos = ['ApparelCattlemanPoncho.MWNN', 'ApparelCattlemanPoncho.RedPattern', 'ApparelCattlemanPoncho.BrownStripes', 'ApparelCattlemanPoncho.RedBlackPattern']
+pants = ['ApparelCattlemanPants', 'ApparelCattlemanPants.White', 'ApparelCattlemanPants.Jeans', 'ApparelCattlemanPants.Grey']
+bandanas = ['ApparelCattlemanBandana.Red', 'ApparelCattlemanBandana.Orange', 'ApparelCattlemanBandana.Green', 'ApparelCattlemanBandana.White', 'ApparelCattlemanBandana.Blue', 'ApparelCattlemanBandana.Black']
+moustaches = ['CattlemanMoustache.%d' % i for i in range(1, 9)]
+tdir = os.path.join(out, 'LootTables')
+if os.path.isdir(tdir):
+    for f in os.listdir(tdir):
+        if f.startswith('LootTable_DeadeyeWest'): os.remove(os.path.join(tdir, f))
+table('DeadeyeWestHats', I(hats))
+table('DeadeyeWestShirts', I(shirts))
+table('DeadeyeWestOuter', I(coats, 1.0) + I(ponchos, 0.7))
+table('DeadeyeWestPants', I(pants))
+table('DeadeyeWestBandanas', I(bandanas))
+table('DeadeyeWestBandolier', I(['ApparelCattlemanBandolier.Right', 'ApparelCattlemanBandolier.Left']))
+table('DeadeyeWestFace', I(moustaches, 1.0) + [("Table", "BeardsScavenger", 4.0)])
+WEST = ['DeadeyeWestHats', 'DeadeyeWestShirts', 'DeadeyeWestOuter', 'DeadeyeWestPants', 'DeadeyeWestBandanas', 'DeadeyeWestBandolier', 'DeadeyeWestFace']
+WEST_ITEMS = ['ApparelCattlemanBelt', 'ApparelCattlemanShoes']
+for f in sorted(os.listdir(os.path.join(out, 'Containers'))):
+    if not f.startswith('Container_DeadeyeGunslinger'): continue
+    p = os.path.join(out, 'Containers', f); c = json.load(open(p, encoding='utf-8-sig'))
+    cc = [x for x in c['containerContents'] if not (x.get('referenceID') or '').startswith(('DeadeyeWest', 'ApparelCattleman'))]
+    officer = 'Officer' in f
+    for t in WEST:
+        if officer and t in ('DeadeyeWestBandanas', 'DeadeyeWestBandolier'): continue          # the sheriff: hat, shirt, coat, moustache
+        cc.append({"$type": "ThunderRoad.TableContent, ThunderRoad", "quantity": 1, "state": None, "customDataList": [], "mergeKey": mk(f + t), "referenceID": t})
+    for it in WEST_ITEMS:
+        cc.append({"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": 1, "state": None, "customDataList": [], "mergeKey": mk(f + it), "referenceID": it})
+    c['containerContents'] = cc
+    json.dump(c, open(p, 'w', encoding='utf-8'), indent=2)
+print("western clothes added to the gunslingers")

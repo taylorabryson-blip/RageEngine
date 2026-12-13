@@ -38,3 +38,7 @@ Head, eye and throat hits give you back 15% focus and some Deadeye core.
 
 ## Quick Draw
 Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar lasts about 9 seconds), on top of the Deadeye core. It ends when either runs out or when you holster.
+
+## Western (0.17.0)
+- **Wild West Armor Pack** (Skele; models by Drags & foltz), installed as its own mod: Deadeye's gunslingers wear its cowboy hats, shirts, coats or ponchos, pants, bandanas, bandoliers, belt, boots and moustaches. Without it they keep their plain clothes.
+- **Bullcreek Town** (Xoru), installed as its own mod: Deadeye's waves run there from the wave book, and every enemy human in town carries a gun.
