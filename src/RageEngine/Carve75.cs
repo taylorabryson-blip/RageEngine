@@ -10,6 +10,10 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
+        [ModOptionCategory("Gore", 1), ModOptionOrder(34)]
+        [ModOption("Carved wounds (test)", "Test: bullets and head shots carve the body's model itself. Off = the normal wounds.", defaultValueIndex = 0)]
+        public static bool carve75 = false;
+
         static readonly Dictionary<NpcState, float> headGone75 = new Dictionary<NpcState, float>();
         static readonly Dictionary<NpcState, (float t, int n)> lastCarve75 = new Dictionary<NpcState, (float, int)>();
         static float carveBudgetT75; static int carveBudget75;
@@ -74,7 +78,7 @@ namespace RageEngine
         bool Carve75(NpcState s, RagdollPart part, Vector3 at, Vector3 outward, Vector3 throwDir, float radius, float depthIn, float hangChance)
         {
             var c = s.creature;
-            if (c == null || part == null) return false;
+            if (!carve75 || c == null || part == null) return false;
             // keep it smooth: not many carves at once
             if (Time.time > carveBudgetT75) { carveBudgetT75 = Time.time + 1f; carveBudget75 = 6; }
             if (carveBudget75 <= 0) return false;

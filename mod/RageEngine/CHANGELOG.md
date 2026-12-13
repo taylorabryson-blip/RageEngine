@@ -1,5 +1,16 @@
 # Rage Engine changelog
 
+## 0.76
+- **Every gun counts:**
+  - Shotgun pellets and bullets that other gun mods don't make as normal items are now picked up as gunshots.
+  - So are pellets made as "weapons".
+  - Shotguns, pistols and slower guns now wound, blow chunks and limbs off and kill like the fast ones, instead of hitting like a club.
+- **Guns kill like guns:**
+  - A head shot kills.
+  - Every bullet does real damage, whatever the gun mod's numbers say: a few in the body put him down, and a close shotgun blast drops him.
+- **Shot dead, he drops:** no flying backwards. His knees give, he folds down where he stood, and then he's an ordinary limp body.
+- **Wounds look like before:** the carved wounds are now a test option, "Carved wounds (test)", off by default. Holes and head chunks look like they did before 0.75.
+
 ## 0.75
 - **Real carving.** Bullets and head shots now cut real chunks out of the body model itself, along torn, jagged faces. Skin, clothes, hair, eyes and teeth are all cut exactly, and the body still moves and makes faces as before.
 - **You see what's actually inside:**

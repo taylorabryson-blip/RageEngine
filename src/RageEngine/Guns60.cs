@@ -69,7 +69,13 @@ namespace RageEngine
             if (col == null && playerGun) return true;                                                  // 0.61: a gun in your hand and a hit with no source = your shot
             if (col == null) return v > 30f || hit.damageStruct.damageType == DamageType.Pierce && hit.damageStruct.damage > 0f;   // ray guns report no collider (0.71: any pierce with no source)
             var it = col.GetComponentInParent<Item>();
-            if (it == null) return v > 60f;
+            if (it == null)
+            {
+                // 0.76: pellets and bullets that aren't items (lots of shotguns): anything loose that isn't a body
+                if (col.GetComponentInParent<Creature>() != null || col.GetComponentInParent<RagdollPart>() != null) return false;
+                if (playerGun) return true;
+                return v > 25f && col.bounds.size.magnitude < 0.3f;
+            }
             if (IsGun60(it)) return it.mainHandler == null || Vector3.Distance(hit.contactPoint, it.transform.position) > 1.2f;   // a ray gun's hit, made by the gun itself (not a pistol-whip)
             var d = it.data;
             var ai = d != null ? d.moduleAI : null;
@@ -78,6 +84,9 @@ namespace RageEngine
             // 0.65: with a gun in your hand, anything flying that isn't a thrown weapon is your bullet - however slow
             // (Deadeye slows bullets right down in its slow time, so speed can't decide it)
             if (playerGun && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && it.data != null && it.data.type != ItemData.Type.Weapon && it.data.type != ItemData.Type.Shield) return true;
+            // 0.76: some gun mods make their pellets "weapons" - small, loose and not something you threw = a bullet
+            bool thrownByYou = it.lastHandler != null && it.lastHandler.creature != null && it.lastHandler.creature.isPlayer;
+            if (playerGun && !thrownByYou && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && col.bounds.size.magnitude < 0.3f) return true;
             if (d != null && (Has60(d.id, BulletWords60) || Has60(d.displayName, BulletWords60)) && !Has60(d.id, new[] { "fireball", "snowball", "ballista" })) return true;
             // 0.71: anything small flying fast and loose is a bullet - however the gun mod names it (pistols fire slower than the old cut-off)
             if (v > 12f && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && col.bounds.size.magnitude < 0.18f) return true;
@@ -111,9 +120,41 @@ namespace RageEngine
         {
             float max = Mathf.Max(1f, c.maxHealth);
             if (part == null) return max * 0.33f;
-            if (part.type == RagdollPart.Type.Head || part.type == RagdollPart.Type.Neck) return max * 0.7f;
-            if (part.type == RagdollPart.Type.Torso) return max * 0.33f;
-            return max * 0.2f;
+            if (part.type == RagdollPart.Type.Head) return max * 2f;                                   // 0.76: a bullet in the head kills
+            if (part.type == RagdollPart.Type.Neck) return max * 0.8f;
+            if (part.type == RagdollPart.Type.Torso) return max * 0.45f;                                // two or three in the body and he's done
+            return max * 0.22f;
+        }
+
+        /// 0.76: shot dead, he drops - no flying backwards. For a moment the body keeps nothing of the bullet's push: it
+        /// can only fall, the knees go first and he folds down where he stood, then it's an ordinary limp body.
+        void Crumple76(NpcState s, float now)
+        {
+            var c = s.creature;
+            if (!c.isKilled) return;
+            if (!s.crumpled76)
+            {
+                if (s.gunHitAt76 <= 0f || now - s.gunHitAt76 > 0.6f) return;
+                s.crumpled76 = true; s.crumpleUntil76 = now + Random.Range(1.1f, 1.6f);
+                // the legs give: knees pushed forward a touch, so he folds instead of toppling like a plank
+                foreach (var p in c.ragdoll.parts)
+                    if (p != null && p.physicBody != null && Has(p.type, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg))
+                        p.physicBody.velocity = Vector3.ProjectOnPlane(p.physicBody.velocity, Vector3.up) * 0.2f + c.transform.forward * Random.Range(0.3f, 0.7f) + Vector3.down * 0.4f;
+                Log($"{WhoIs(s)}: shot dead - drops");
+            }
+            if (now > s.crumpleUntil76) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.05f), k = Mathf.Exp(-9f * dt);
+            foreach (var p in c.ragdoll.parts)
+            {
+                if (p == null || p.physicBody == null) continue;
+                var v = p.physicBody.velocity;
+                Vector3 h = new Vector3(v.x, 0f, v.z) * k;                                                       // sideways momentum dies away
+                float y = v.y > 0f ? v.y * k : v.y;                                                              // he can't be lifted, only fall
+                if (Has(p.type, RagdollPart.Type.Torso | RagdollPart.Type.Head | RagdollPart.Type.Neck)) y -= 4f * dt;   // dead weight
+                if (h.sqrMagnitude > 0.9f * 0.9f) h = h.normalized * 0.9f;
+                p.physicBody.velocity = new Vector3(h.x, y, h.z);
+                p.physicBody.angularVelocity *= k;
+            }
         }
 
         /// After the hit: if the gun took off more than a bullet should (its own code, not the game's), give it back.
@@ -132,11 +173,15 @@ namespace RageEngine
             var part = hit.damageStruct.hitRagdollPart;
             if (part != null && part.ragdoll != null && TryGet(part.ragdoll.creature, out var s))
             {
-                s.gunCalm60 = Time.time + 0.45f; s.gunShot60 = Time.frameCount;
+                s.gunCalm60 = Time.time + 0.45f; s.gunShot60 = Time.frameCount; s.gunHitAt76 = Time.time;
                 var c = s.creature;
                 s.gunHpBefore61 = c.currentHealth;
                 float cap = GunCap61(c, part);
-                if (hit.damageStruct.damage > cap) hit.damageStruct.damage = cap;                          // 0.61: a bullet hurts - it doesn't one-shot a man in the arm
+                if (hit.damageStruct.damage > cap) hit.damageStruct.damage = cap;
+                // 0.76: and a bullet always really hurts, whatever the gun mod's numbers - a few in the body put him down
+                float mx = Mathf.Max(1f, c.maxHealth);
+                float floor = part.type == RagdollPart.Type.Head ? mx * 2f : part.type == RagdollPart.Type.Neck ? mx * 0.5f : part.type == RagdollPart.Type.Torso ? mx * 0.3f : mx * 0.12f;
+                if (hit.damageStruct.damage < floor) hit.damageStruct.damage = floor;                          // 0.61: a bullet hurts - it doesn't one-shot a man in the arm
             }
         }
 
@@ -152,6 +197,7 @@ namespace RageEngine
                 if (pg && s.active && s.gunCalm60 <= now && s.creature != null && s.creature.ragdoll != null && s.creature.ragdoll.parts != null && now - s.heldAt49 > 1.5f)
                     foreach (var p in s.creature.ragdoll.parts)
                         if (p != null && p.physicBody != null && (p.type == RagdollPart.Type.Torso || p.type == RagdollPart.Type.Head) && p.physicBody.velocity.sqrMagnitude > 7f * 7f) { s.gunCalm60 = now + 0.3f; break; }
+                if (s.active && s.creature != null && s.creature.ragdoll != null && s.creature.ragdoll.parts != null) Guard("crumple76", () => Crumple76(s, now));
                 if (!s.active || s.gunCalm60 <= now || s.creature == null || s.creature.ragdoll == null || s.creature.ragdoll.parts == null) continue;
                 var c = s.creature;
                 float cap = c.isKilled ? 1.8f : 2.6f;

@@ -68,6 +68,7 @@ namespace RageEngine
                 if (done) return;
             }
 
+            if (head && !c.isKilled) Guard("bullet.headkill", () => c.Kill());                              // 0.76: shot in the head = dead
             // ---- 0.68: a heavy hit can take the limb off
             if (limb && GunLimb68(s, part, p, dir)) { AddBleed62(s, part, p, 0.6f, true); return; }
 
