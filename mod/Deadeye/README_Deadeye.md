@@ -113,3 +113,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Bullets fly faster onto their marks, and thrown things are pulled harder onto them.
 - The core meter shows only in view now; the wrist meter is gone.
 - Options split into three sections: Visuals & Sounds, Extras, Debug.
+- New thumbnail.
