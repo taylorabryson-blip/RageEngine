@@ -16,7 +16,7 @@ namespace Deadeye
             public Transform on; public Vector3 local;                          // the exact point, in the space of whatever it's on (null = a fixed spot in the world)
             public Visuals.Quad x;
             public Vector3 anchor, shown;
-            public bool valid, consumed; public int order; public float paintedAt;
+            public bool valid, consumed, manual; public int order; public float paintedAt;   // manual: placed by hand on an exact spot
             public Item homing;
         }
         sealed class Target { public Creature c; public bool visible; public float nextLos; }
@@ -239,7 +239,7 @@ namespace Deadeye
                 foreach (var s in paints) { Locate(s, cam.position); if (!s.consumed && s.valid && Vector3.Distance(s.anchor, a.point) < 0.05f) { dup = true; break; } }
                 if (dup) continue;
                 if (!Core.Spend(DeadeyeScript.MarkCost)) { ch.HapticShort(1f); Sfx.Play2D("DE_Paint", 0.4f, 0.6f); continue; }   // not enough Deadeye left
-                var sp = new Spot { c = a.c, part = a.part, on = a.on, local = a.on != null ? a.on.InverseTransformPoint(a.point) : a.point, order = paints.Count, paintedAt = Time.unscaledTime };
+                var sp = new Spot { c = a.c, part = a.part, on = a.on, local = a.on != null ? a.on.InverseTransformPoint(a.point) : a.point, order = paints.Count, paintedAt = Time.unscaledTime, manual = true };
                 paints.Add(sp);
                 Sfx.Play2D("DE_Paint", 0.75f, 1f + 0.04f * sp.order);
                 ch.HapticShort(0.45f);
@@ -479,21 +479,31 @@ namespace Deadeye
         internal static void DeadHit(Creature c, RagdollPart part, Vector3 contact, bool gun)
         {
             var h = Anatomy.Classify(c, part, contact);
-            int marked = 0;
-            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) { Drop(s); marked++; } }
+            int marked = 0; bool precise = false;
+            for (int i = paints.Count - 1; i >= 0; i--)
+            {
+                var s = paints[i]; if (s.c != c || s.on == null) continue;
+                float dd = Vector3.Distance(s.on.TransformPoint(s.local), contact);
+                if (dd < 0.25f) { if (s.manual && dd < 0.08f) precise = true; Drop(s); marked++; }   // precise: right on a hand-placed mark
+            }
             if (marked == 0) return;
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
-            DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun));
+            DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, precise));
         }
 
         internal static void Crit(Creature c, RagdollPart part, Vector3 contact, float dmg, bool gun)
         {
             var h = Anatomy.Classify(c, part, contact);
             // the mark you hit is done
-            int marked = 0;
-            for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) { Drop(s); marked++; } }
+            int marked = 0; bool precise = false;
+            for (int i = paints.Count - 1; i >= 0; i--)
+            {
+                var s = paints[i]; if (s.c != c || s.on == null) continue;
+                float dd = Vector3.Distance(s.on.TransformPoint(s.local), contact);
+                if (dd < 0.25f) { if (s.manual && dd < 0.08f) precise = true; Drop(s); marked++; }   // precise: right on a hand-placed mark
+            }
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
-            if (marked > 0) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun));
+            if (marked > 0) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, precise));
             if (marked > 0) DeadeyeScript.Guard("wound", () => Dismember.Wound(c, part, contact, h.grade >= Anatomy.Grade.Critical));
             if (h.grade == Anatomy.Grade.None) return;
             if (DeadeyeScript.Level == 1 && !(h.name == "Head" || h.name == "Heart" || h.name == "Eye" || h.name == "Throat")) return;   // tier 1 only knows head and heart

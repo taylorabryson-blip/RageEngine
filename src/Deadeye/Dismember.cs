@@ -1,5 +1,6 @@
 // Deadeye - marked shots that take him apart.
-//   LIMBS   Put enough marks on one arm or leg and hit them: it comes off. A shotgun needs 1 mark, a blade 2, a pistol 3
+//   LIMBS   Hit a hand-placed mark dead on (within 8 cm) and the arm or leg comes off with any weapon. Otherwise put enough marks
+//           on one limb and hit them: a shotgun needs 1 mark, a blade 2, a pistol 3
 //           (hands and feet: one fewer). Marks count for 4 seconds, so a fan of shots at one arm does it.
 //   EYES    A marked shot to the eye shoots it out (with Rage Engine installed; without it, the shot still kills).
 //   HEAD    A shotgun with a mark on his head blows it apart (Rage Engine's head pop; without it, his head comes off).
@@ -40,7 +41,7 @@ namespace Deadeye
         }
 
         /// Called for every hit on one of your marks. Returns true if it took something off (the caller still deals its damage).
-        internal static bool OnMarkedHit(Creature c, RagdollPart part, Vector3 contact, Vector3 dir, string spot, bool gun)
+        internal static bool OnMarkedHit(Creature c, RagdollPart part, Vector3 contact, Vector3 dir, string spot, bool gun, bool precise = false)
         {
             if (!DeadeyeScript.dismember || c == null || part == null) return false;
             int w = Weapon(gun);
@@ -54,7 +55,7 @@ namespace Deadeye
             float now = Time.unscaledTime;
             if (!tally.TryGetValue(part, out var t) || now - t.last > 4f) tally[part] = t = new Tally();
             t.n++; t.last = now;
-            int need = (w == 2 ? 1 : w == 1 ? 3 : 2) - (Small(part.type) ? 1 : 0);
+            int need = precise ? 1 : (w == 2 ? 1 : w == 1 ? 3 : 2) - (Small(part.type) ? 1 : 0);   // a precise shot on a hand-placed mark: off it comes
             if (t.n < Mathf.Max(1, need)) return false;
             tally.Remove(part);
             bool ok = false;

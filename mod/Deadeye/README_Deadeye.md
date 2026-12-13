@@ -68,3 +68,6 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 - Danger sense: an enemy drawing a bow or aiming a gun at you starts Deadeye for a moment and shows his line of fire.
 - In Deadeye a hand without a gun marks with its trigger too - mark with one hand, throw with the other. Marks are bigger.
 - Marked hits bleed at once and he clutches the wound (Rage Engine's bleeding and clutch - and whatever blood mod it hands gore to).
+
+## 0.20.1
+- Precise marks dismember: a shot that lands on a hand-placed mark on an arm or leg takes it off at once, with any weapon.
