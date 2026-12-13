@@ -1,5 +1,16 @@
 # Rage Engine changelog
 
+## 0.82
+- **Left hip holster works with VY's Shotgun Pack:** that pack makes the hip holster accept only a bayonet. Rage Engine puts the game's own rule back, and a bayonet still fits.
+- **No more inside-out heads:** repeated head and face crushing could push the face out through the back of the head. A dent now never goes deeper than a skull really caves in.
+- **Bigger head smashes:**
+  - Many more skull pieces and lumps of brain.
+  - New models: curved, jagged skull plates and brain matter, plus torn scalp flaps.
+  - A burst of blood and red mist.
+  - The neck shows meat, windpipe and spine instead of a hole you can see through.
+- **NPCs fight more and run less:** they break much less easily. A beaten man usually comes at you instead of running, and fewer flee after losing a limb.
+- **Personality Lens (new item):** a brass magnifying glass in the item book. Hold it and every man near you shows his personality above his head: Calm, Confident, Nervous, Aggressive, Cautious or Unpredictable.
+
 ## 0.81
 - **Fresh faces:** when the game reuses a body for a new NPC, he no longer wears the last man's wounds. Dented or holed heads, painted wounds, popped eyes, crushed heads and anything left stuck in him are all cleared first.
 - **Better dismemberment:**
