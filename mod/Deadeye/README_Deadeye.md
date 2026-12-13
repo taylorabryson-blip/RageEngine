@@ -43,4 +43,4 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 - **Wild West Armor Pack** (Skele; models by Drags & foltz), installed as its own mod: Deadeye's gunslingers wear its cowboy hats, shirts, coats or ponchos, pants, bandanas, bandoliers, belt, boots and moustaches. Without it they keep their plain clothes.
 - **RDR2 Hunting Knife** (Jaslet), included as its own folder next to Deadeye: the gunslingers carry it on the hip and the Crystal Hunt kit starts with it.
 - **Western loading screen**: a Red Dead slideshow while levels load (Mod Options > Deadeye > Western loading screen). Add your own as Textures/DE_Load_N.jpg.
-- **Music**: for the RDR2 soundtrack, install Jenix106's MusicReplacer with the RDR2 music pack - its tracks are locked to that mod.
+- **Music**: Jenix106's MusicReplacer and the RDR2 music pack come in the same download (folders MusicReplacer and RDR2Music): Red Dead tracks in fights, and Stand Unshaken on the loading screen.

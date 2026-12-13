@@ -1,0 +1,66 @@
+=============================================
+What Music Replacer Framework does
+=============================================
+
+Music Replacer Framework replaces base-game music, including fight/ambient/loading/main-menu/Second Wind music. Simply place MP3/WAV/OGG files into the Songs folder, 
+then open the game, click on the Generate Songs button, and input the desired settings to use the songs in-game. 
+
+Note that only one song can play at a time, although any number of songs can be added to each type. The song priority is as follows:
+
+General priority:
+0. Loading (nothing else can play anyways)
+1. Custom mod-triggered outros
+2. Custom mod-triggered music
+3. Outros (Fight/Second Wind)
+4. Second Wind
+5. Level-specific Fight
+6. Global Fight
+7. Level-specific Ambient
+8. Global Ambient
+
+Fight priority:
+1: Golem
+2: Wave-specific
+3: Alerted
+4: Global
+
+Alerted songs only play if you're spotted by an enemy during a dungeon run or outside of a wave. Otherwise, it'll first search through
+wave-specific music before going to Global as a fallback.
+
+==================================================
+How to replace music with Music Replacer Framework
+==================================================
+
+If you are planning on releasing your own music replacer mod, then you'll want to create a new mod folder with a new Songs folder 
+inside of your new mod folder. If you aren't planning on releasing a new mod, then you can skip this step 
+and directly add music to the MusicReplacer's Songs folder.
+
+First, you'll want to go to MusicReplacer/Songs or the Songs folder in your new mod. Place all of your songs into the Songs folder.
+
+Once you have placed the songs into the Songs folder, open the game and navigate to the in-game options menu, go to the Mods section,
+go to MusicReplacer, find the Generate category, and click on Generate Songs. This will convert your songs to a format that the 
+framework will read and will generate a json to store all of the song's settings.
+
+When generating a song, the framework will display a prompt that will allow you to input the desired settings in-game instead of manually
+going into the song's json and editing values one by one.
+
+Alternatively, inside of the json file, you can specify the ID of the song (should be unique, will be auto-generated), the levels the song plays on,
+the type of music to replace, the start and end points for where the song will loop, the probability weight to specify how often
+the song will play, and any outro songs that should play once the fight is over.
+
+To change the music for a specific level, change the Level to the ID of the level you want.
+
+To change the music for all of the fights, change the Type to Global. 
+To change the music for when you're detected by an enemy, change the Type to Alerted.
+To change the music for a Golem fight, change the Type to Golem.
+To change the music for a specific wave, change the Type to the ID of the wave you want.
+
+To add an outro song, change the Type to Outro and add the song's ID to the RelatedSongs list for another fight song.
+
+To add ambient music, change the Type to Ambient.
+
+To change the music for the main menu, change the Level to MainMenu.
+
+To change the music for the loading screen, change the Type to Loading.
+
+To change the music for Second Wind, change the Type to SecondWind.

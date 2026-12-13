@@ -2,7 +2,7 @@ name: Build Deadeye
 on:
   push:
     branches: [deadeye, main]
-    paths: ['src/Deadeye/**', 'mod/Deadeye/**', 'mod/HuntingKnifeRDR2/**', 'build/Deadeye.csproj', 'src/ThunderRoadStub/**', '.github/workflows/deadeye.yml']
+    paths: ['src/Deadeye/**', 'mod/Deadeye/**', 'mod/HuntingKnifeRDR2/**', 'mod/MusicReplacer/**', 'mod/RDR2Music/**', 'build/Deadeye.csproj', 'src/ThunderRoadStub/**', '.github/workflows/deadeye.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -77,10 +77,10 @@ jobs:
         run: |
           VER=$(grep -oP 'Version = "\K[0-9.]+' src/Deadeye/DeadeyeScript.cs)
           echo "VER=$VER" >> $GITHUB_ENV
-          mkdir -p dist/Deadeye && cp -r mod/Deadeye/. dist/Deadeye/ && cp out/Deadeye.dll dist/Deadeye/ && cp -r mod/HuntingKnifeRDR2 dist/
+          mkdir -p dist/Deadeye && cp -r mod/Deadeye/. dist/Deadeye/ && cp out/Deadeye.dll dist/Deadeye/ && cp -r mod/HuntingKnifeRDR2 mod/MusicReplacer mod/RDR2Music dist/
           rm -f dist/Deadeye/ThunderRoad.dll
           sed -i "s/\"ModVersion\": \"[^\"]*\"/\"ModVersion\": \"$VER\"/" dist/Deadeye/manifest.json
-          cd dist && zip -qr ../Deadeye-$VER.zip Deadeye HuntingKnifeRDR2 && cd .. && ls -la Deadeye-$VER.zip | tee -a build.log
+          cd dist && zip -qr ../Deadeye-$VER.zip Deadeye HuntingKnifeRDR2 MusicReplacer RDR2Music && cd .. && ls -la Deadeye-$VER.zip | tee -a build.log
           unzip -l Deadeye-$VER.zip | tee -a build.log
       - name: Publish release
         env:
