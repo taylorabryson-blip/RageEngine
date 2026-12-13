@@ -30,12 +30,12 @@ namespace RageEngine
         {
             if (ExternalGore) return;
             int k = Mathf.Max(1, Mathf.RoundToInt(amount));
-            SpawnGoreModels(at, dir, "RE_FleshChunk", k + 1, organMat44("RE_FleshChunk"), 1f, c);
-            SpawnGoreModels(at, dir, "RE_MuscleStrip", Random.Range(0, k + 1), organMat44("RE_MuscleStrip"), 0.9f, c);
-            SpawnGoreModels(at, dir, "RE_SkinFlap", Random.Range(0, k), organMat44("RE_SkinFlap"), 0.9f, c);
-            if (Random.value < 0.6f) SpawnGoreModels(at, dir, "RE_FatGlob", Random.Range(1, k + 1), organMat44("RE_FatGlob"), 0.8f, c);
-            if (Random.value < 0.5f) SpawnGoreModels(at, dir, "RE_Gristle", 1, organMat44("RE_Gristle"), 0.9f, c);
-            if (bone) SpawnGoreModels(at, dir, "RE_BoneChip", Random.Range(1, k + 2), organMat44("RE_BoneChip"), 1.1f, c);
+            // 0.78: a few real pieces, not a shower of them
+            SpawnGoreModels(at, dir, "RE_FleshChunk", Random.Range(1, k + 1), organMat44("RE_FleshChunk"), 1f, c);
+            if (Random.value < 0.5f) SpawnGoreModels(at, dir, "RE_MuscleStrip", 1, organMat44("RE_MuscleStrip"), 0.9f, c);
+            if (Random.value < 0.35f) SpawnGoreModels(at, dir, "RE_SkinFlap", 1, organMat44("RE_SkinFlap"), 0.9f, c);
+            if (Random.value < 0.3f) SpawnGoreModels(at, dir, "RE_FatGlob", 1, organMat44("RE_FatGlob"), 0.8f, c);
+            if (bone && Random.value < 0.5f) SpawnGoreModels(at, dir, "RE_BoneChip", Random.Range(1, Mathf.Min(3, k + 1)), organMat44("RE_BoneChip"), 1.1f, c);
         }
 
         /// Pieces left hanging off a cut: tendons, muscle strips, vessels, pointing down from the cut face.

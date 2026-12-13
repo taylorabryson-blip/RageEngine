@@ -147,6 +147,7 @@ namespace RageEngine
 
         internal static void AddWound49(Creature c, RagdollPart part, Vector3 p)
         {
+            if (instance != null && c != null && instance.TryGet(c, out var ns78)) { try { instance.Open78(ns78, p, 0.03f, Vector3.zero, 0f); } catch (System.Exception e78) { Fail42("anatomy.open", e78); } }   // 0.78: the cut opens onto what's inside
             if (!ripOrgans49 || c == null || part == null) return;
             var chest = ChestPart(c) ?? part;
             int region = Region49(c, chest, p);
@@ -606,6 +607,8 @@ namespace RageEngine
             { if (On("music50")) try { TickWaveMusic50(); } catch (System.Exception __ge) { Fail42("music50", __ge); } }
             { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
+            { if (On("tracker78")) try { TickTracker78(); } catch (System.Exception __ge) { Fail42("tracker78", __ge); } }
+            { if (On("grab78")) try { TickGrab78(); } catch (System.Exception __ge) { Fail42("grab78", __ge); } }
             { if (On("fibres71")) try { TickFibres71(); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }
             { if (On("gest59")) try { Gestures59(); } catch (System.Exception __ge) { Fail42("gest59", __ge); } }
             { if (On("guncalm60")) try { GunCalm60(); } catch (System.Exception __ge) { Fail42("guncalm60", __ge); } }

@@ -340,6 +340,7 @@ namespace RageEngine
             if (s.headPopped49 || head == null) return;
             var c = s.creature;
             s.headPopped49 = true; s.headCrushed = true;
+            { if (On("burst78")) try { var nk78 = PartOf(c, RagdollPart.Type.Neck); BloodBurst78(head.transform.position, Vector3.up + dir * 0.3f, nk78 != null ? nk78.transform : head.transform, 1.8f, c); } catch (System.Exception __ge) { Fail42("burst78", __ge); } }   // 0.78
             s.finalKill = true; s.dying = false; s.noGasp = true;
             if (dir.sqrMagnitude < 0.01f) dir = Vector3.down;
             Vector3 hp = head.transform.position;

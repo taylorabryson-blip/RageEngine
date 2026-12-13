@@ -17,6 +17,7 @@ namespace RageEngine
             public Vector3[] p, q;                                       // points, previous points
             public float rest, snapAt, born, width;
             public LineRenderer lr; public NpcState s;
+            public int heldBy = -1, heldIdx; public Vector3 heldAt;                  // 0.78: in your hand
         }
         static readonly List<FibreRope71> fibres71 = new List<FibreRope71>();
         const int FibrePts71 = 8, MaxFibres71 = 90;
@@ -95,10 +96,12 @@ namespace RageEngine
                     f.q[k] = cur;
                 }
                 float seg = f.rest / (FibrePts71 - 1);
+                bool held = f.heldBy >= 0;
                 for (int it = 0; it < 4; it++)
                 {
                     f.p[0] = A;
                     if (pinnedB) f.p[FibrePts71 - 1] = B;
+                    if (held) f.p[f.heldIdx] = f.heldAt;
                     for (int k = 0; k < FibrePts71 - 1; k++)
                     {
                         Vector3 d = f.p[k + 1] - f.p[k]; float l = d.magnitude;
@@ -112,6 +115,20 @@ namespace RageEngine
                     }
                 }
                 f.p[0] = A; if (pinnedB) f.p[FibrePts71 - 1] = B;
+                if (held)
+                {
+                    // pulled: it stretches thin, then snaps at your hand
+                    f.p[f.heldIdx] = f.heldAt;
+                    float L = 0f; for (int q = 0; q < FibrePts71 - 1; q++) L += Vector3.Distance(f.p[q], f.p[q + 1]);
+                    float stretch = L / Mathf.Max(0.01f, f.rest);
+                    f.lr.widthMultiplier = Mathf.Clamp(1f / Mathf.Sqrt(Mathf.Max(1f, stretch)), 0.35f, 1f);
+                    if (stretch > 2.4f)
+                    {
+                        f.heldBy = -1; f.b = null; f.lr.widthMultiplier = 1f;
+                        f.rest = Mathf.Max(0.02f, Vector3.Distance(A, f.heldAt) * 0.6f);
+                        Sfx.Play("NRE_Squelch", f.a, 0.5f, Random.Range(1.2f, 1.5f));
+                    }
+                }
                 f.lr.SetPositions(f.p);
             }
         }

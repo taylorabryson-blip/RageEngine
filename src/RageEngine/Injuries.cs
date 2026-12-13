@@ -43,13 +43,13 @@ namespace RageEngine
             // same limb (bone stress builds up and slowly fades). Holding the limb while you hit it (Haymaker) breaks it
             // from a solid hit. A normal punch / light weapon hit never breaks anything.
             bool held = grabBreaks && PlayerHolding(s, part);
-            float tough = boneToughness;
+            float tough = boneToughness * 0.8f;                                        // 0.78: bones go a bit easier
             if (EnvironmentHit(hit) && severity < 4f * tough) return;                    // 0.22: tripping / falling over doesn't snap bones
             var c = s.creature;
 
             if (Has(t, RagdollPart.Type.Head))
             {
-                if (severity < 1.8f * tough || Random.value > breakChance) return;
+                if (severity < 1.8f * tough || Random.value > breakChance + 0.15f) return;
                 // jaw = lower half of the head
                 if (!jawBreaks || s.jawBroken || c.jaw == null || hit.contactPoint.y > part.transform.position.y) return;
                 s.jawBroken = true;
@@ -80,7 +80,7 @@ namespace RageEngine
             float stress = AddStress(s, limb, severity);
             bool snap = held ? severity >= 0.6f * tough : severity >= 2.2f * tough || stress >= 4f * tough;
             if (!snap) return;
-            if (!held && Random.value > breakChance) { AddStress(s, limb, -stress * 0.3f); return; }   // the bone held - this time
+            if (!held && Random.value > breakChance + 0.15f) { AddStress(s, limb, -stress * 0.3f); return; }   // the bone held - this time
             bool open = held || severity >= 3.3f * tough || Random.value < openFractureChance;
             BreakFeedback(hit);
             Fracture(s, part, hit.contactPoint, severity, open);
@@ -161,7 +161,7 @@ namespace RageEngine
                 if (s.clutching) s.clutchUntil = now + 1.5f;
             }
             if (!fracturesEnabled || severity < boneToughness * 0.8f) return;
-            if (Random.value > breakChance * (1f + 0.5f * (severity - boneToughness))) return;
+            if (Random.value > (breakChance + 0.15f) * (1f + 0.5f * (severity - boneToughness * 0.8f))) return;
             if (s.ribsBroken >= 4) return;                                        // 0.17: stop re-cracking forever
             s.ribsBroken++;
             NoteRib(s, part, hit.contactPoint);

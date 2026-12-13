@@ -68,7 +68,7 @@ namespace RageEngine
                 if (done) return;
             }
 
-            if (head && !c.isKilled) { if (On("bullet.headkill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("bullet.headkill", __ge); } }                              // 0.76: shot in the head = dead
+            if (head && !c.isKilled && !s.headLives78) { if (On("bullet.headkill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("bullet.headkill", __ge); } }                              // 0.76: shot in the head = dead
             // ---- 0.68: a heavy hit can take the limb off
             if (limb && GunLimb68(s, part, p, dir)) { AddBleed62(s, part, p, 0.6f, true); return; }
 
@@ -86,7 +86,7 @@ namespace RageEngine
                 { if (On("bullet.ground")) try { GroundBlood(exit + dir * Random.Range(0.4f, 0.9f), "blood_ground_splat", Random.Range(0.35f, 0.55f), c); } catch (System.Exception __ge) { Fail42("bullet.ground", __ge); } }
                 Guard("bullet.chunks", () =>
                 {
-                    TissueBurst68(exit, dir, torso ? 2f : 1f, c, head || torso || Random.value < 0.4f);   // 0.68: real torn tissue
+                    TissueBurst68(exit, dir, 1f, c, head || Random.value < 0.15f);   // 0.78: a little torn tissue (what is inside shows through the hole)
                     if (head) { SpawnGoreModels(exit, dir, "RE_Skull_Frag", Random.Range(1, 3), SkullMat(), 1.1f, c); SpawnGoreModels(exit, dir, "RE_Brain", 1, BrainMat(), 0.9f, c); }
                 });
                 if (s.woundSpots.Count >= 12) s.woundSpots.RemoveAt(0);

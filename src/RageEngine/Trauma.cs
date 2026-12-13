@@ -67,6 +67,11 @@ namespace RageEngine
             var c = part.ragdoll.creature;
             if (!TryGet(c, out var s)) return;
             var t = part.type;
+            // 0.78: blood bursts out of it
+            { if (On("burst78")) try { Vector3 bd = part.parentPart != null ? part.transform.position - part.parentPart.transform.position : Vector3.up; BloodBurst78(part.transform.position, bd, part.parentPart != null ? part.parentPart.transform : part.transform, Has(t, RagdollPart.Type.Torso | RagdollPart.Type.Neck | RagdollPart.Type.Head) ? 1.6f : 1.1f, c); } catch (System.Exception __ge) { Fail42("burst78", __ge); } }
+            // 0.78: the cut shows his bones; a body cut open lets its organs fall
+            if (Has(t, RagdollPart.Type.Torso)) { if (On("anatomy.spill")) try { SpillPart78(s, part); } catch (System.Exception __ge) { Fail42("anatomy.spill", __ge); } }
+            else { if (On("anatomy.open")) try { Open78(s, part.transform.position, 0.06f, Vector3.zero, 0f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
             if (Has(t, RagdollPart.Type.Head | RagdollPart.Type.Neck | RagdollPart.Type.Torso))
             {
                 // no surviving that - even if a revive (dying moments / adrenaline) started a moment ago

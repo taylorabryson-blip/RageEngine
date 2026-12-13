@@ -269,7 +269,7 @@ namespace RageEngine
                     Item best = null; float bd = 0.95f * 0.95f;
                     foreach (var it in Item.allActive)
                     {
-                        if (it == null || it.data == null || it.data.type != ItemData.Type.Weapon || it.IsHanded() || it.holder != null || it.isTelekinesisGrabbed || it.physicBody == null || it.data.id == null || it.data.id.StartsWith("RE_")) continue;
+                        if (it == null || it.data == null || it.data.type != ItemData.Type.Weapon || it.IsHanded() || it.holder != null || it.isTelekinesisGrabbed || it.physicBody == null || it.data.id == null || it.data.id.StartsWith("RE_") || IsGun60(it)) continue;
                         Vector3 off = it.transform.position - c.transform.position;
                         if (off.y > 1.2f || off.y < -0.5f) continue;                                     // not on a shelf, not down a drop
                         float d2 = Vector3.ProjectOnPlane(off, Vector3.up).sqrMagnitude;

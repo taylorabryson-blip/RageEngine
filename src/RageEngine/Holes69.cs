@@ -97,19 +97,20 @@ namespace RageEngine
                 carved |= carvedEx;
             }
             if (carved) { Log($"{WhoIs(s)}: bullet carved{(through ? " in and out" : "")}"); return; }
-            int n = HeadDeform.Hole(s.creature, entry, dir, radius, len);
+            // 0.78: a neat hole going in, a torn one coming out - and inside, his own meat, organs and bone
+            float rin = big ? Random.Range(0.016f, 0.022f) : Random.Range(0.009f, 0.013f);
+            float rout = big ? Random.Range(0.04f, 0.055f) : Random.Range(0.02f, 0.028f);
+            int n = HeadDeform.Hole(s.creature, entry, dir, rin, len);
+            if (through) n += HeadDeform.Hole(s.creature, exit - dir * 0.035f, dir, rout, 0.09f);
             if (n == 0) return;
-            // 0.71: it's solid meat inside - a torn crater at the entry, a lining of muscle down the wound, a crater at the exit
-            Piece71(part, Bowl71(), "RE_FleshChunk", entry + dir * radius * 0.25f, Quaternion.LookRotation(-dir) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)), new Vector3(radius, radius, radius) * 1.15f, s);
-            if (through)
+            { if (On("anatomy.open")) try { Open78(s, entry, rin, dir, through ? Vector3.Distance(entry, exit) : 0.12f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
+            if (through) { if (On("anatomy.open")) try { Open78(s, exit, rout, -dir, 0f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
+            if (through && big && Has(part.type, RagdollPart.Type.Torso))
             {
-                Piece71(part, Tunnel69(), "RE_MuscleStrip", entry, Quaternion.LookRotation(dir), new Vector3(radius * 0.9f, radius * 0.9f, len), s);
-                Piece71(part, Bowl71(), "RE_FleshChunk", exit - dir * radius * 0.25f, Quaternion.LookRotation(dir) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)), new Vector3(radius, radius, radius) * 1.3f, s);
+                Vector3 outEx = (exit - cen).sqrMagnitude > 1e-6f ? (exit - cen).normalized : dir;
+                { if (On("anatomy.spill")) try { Spill78(s, exit, rout, outEx); } catch (System.Exception __ge) { Fail42("anatomy.spill", __ge); } }
             }
-            else
-                Piece71(part, Tunnel69(), "RE_MuscleStrip", entry, Quaternion.LookRotation(dir), new Vector3(radius * 0.85f, radius * 0.85f, len * 0.7f), s);
-            // a few torn fibres across the hole
-            Guard("hole.fibres", () => { for (int i = 0; i < Random.Range(2, 5); i++) Fibre71(part, entry + Random.insideUnitSphere * radius * 0.6f, part, entry + Random.insideUnitSphere * radius * 0.6f + dir * radius * 0.5f, 0.0012f, s, 0.06f); });
+            if (through) { if (On("hole.fibres")) try { for (int i = 0; i < Random.Range(1, 3); i++) Fibre71(part, exit + Random.insideUnitSphere * rout * 0.5f, part, exit + Random.insideUnitSphere * rout * 0.5f, 0.0013f, s, 0.06f); } catch (System.Exception __ge) { Fail42("hole.fibres", __ge); } }
             Log($"{WhoIs(s)}: real hole cut ({n} mesh{(n == 1 ? "" : "es")}{(through ? ", straight through" : "")})");
         }
     }

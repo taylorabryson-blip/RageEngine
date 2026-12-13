@@ -19,9 +19,8 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         public static ModOptionString[] gunValues60 = { new ModOptionString("Off", null, "0"), new ModOptionString("Some (1 in 7)", null, "1"), new ModOptionString("Lots (1 in 3)", null, "2") };
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(11)]
-        [ModOption("NPC guns", "How many fighters carry a gun instead of their weapon - any gun in the game, mod guns included. They aim, fire in bursts and fight with it up close. Anyone can pick one up and use it. Does nothing if there are no guns in your game.", valueSourceName = nameof(gunValues60), defaultValueIndex = 1)]
-        public static string npcGuns60 = "1";
+        // 0.78: NPCs never use guns (it clashed with Deadeye) - the option is gone
+        public static string npcGuns60 = "0";
 
         static readonly string[] GunWords60 = { "gun", "rifle", "pistol", "revolver", "shotgun", "musket", "blaster", "carbine", "smg", "uzi", "glock", "deagle", "ak47", "ak-47", "m4a1", "m16", "mp5", "sniper", "firearm", "handcannon", "flintlock", "launcher", "minigun", "magnum", "colt" };
         static readonly string[] NotGunWords60 = { "ammo", "magazine", "mag_", "bullet", "round", "shell", "cartridge", "clip", "scope", "holster", "attachment", "silencer", "suppressor", "laser", "sight", "case", "box", "stock", "barrel_", "part", "gunpowder", "gunblade", "shotgunshell" };
@@ -126,6 +125,14 @@ namespace RageEngine
             return max * 0.22f;
         }
 
+        /// A gun that hits hard: shotguns, magnums, rifles.
+        static bool BigGun78()
+        {
+            var g = PlayerGunItem65(); if (g == null || g.data == null) return false;
+            string n = (g.data.id + " " + g.data.displayName).ToLowerInvariant();
+            return GunKind61(g.data.id, g.data.displayName) != 0 || n.Contains("shotgun") || n.Contains("magnum") || n.Contains("deagle") || n.Contains("desert eagle") || n.Contains(".44") || n.Contains(".50");
+        }
+
         /// 0.76: shot dead, he drops - no flying backwards. For a moment the body keeps nothing of the bullet's push: it
         /// can only fall, the knees go first and he folds down where he stood, then it's an ordinary limp body.
         void Crumple76(NpcState s, float now)
@@ -168,6 +175,8 @@ namespace RageEngine
         }
         void GunHitStart60(CollisionInstance hit)
         {
+            if (hit == synth78) return;                                                                  // 0.78: already done
+            if (AlreadyShot78(hit)) { hit.damageStruct.damage = 0f; hit.damageStruct.pushLevel = 0; return; }
             if (!IsGunHit60(hit)) return;
             hit.damageStruct.pushLevel = 0;                                                             // the game's own push
             var part = hit.damageStruct.hitRagdollPart;
@@ -176,11 +185,13 @@ namespace RageEngine
                 s.gunCalm60 = Time.time + 0.45f; s.gunShot60 = Time.frameCount; s.gunHitAt76 = Time.time;
                 var c = s.creature;
                 s.gunHpBefore61 = c.currentHealth;
-                float cap = GunCap61(c, part);
+                // 0.78: now and then a man lives through a head shot - a glancing one, a lucky angle, a small gun
+                s.headLives78 = part.type == RagdollPart.Type.Head && !BigGun78() && Random.value < 0.25f;
+                float cap = s.headLives78 ? c.maxHealth * 0.5f : GunCap61(c, part);
                 if (hit.damageStruct.damage > cap) hit.damageStruct.damage = cap;
                 // 0.76: and a bullet always really hurts, whatever the gun mod's numbers - a few in the body put him down
                 float mx = Mathf.Max(1f, c.maxHealth);
-                float floor = part.type == RagdollPart.Type.Head ? mx * 2f : part.type == RagdollPart.Type.Neck ? mx * 0.5f : part.type == RagdollPart.Type.Torso ? mx * 0.3f : mx * 0.12f;
+                float floor = s.headLives78 ? mx * 0.3f : part.type == RagdollPart.Type.Head ? mx * 2f : part.type == RagdollPart.Type.Neck ? mx * 0.5f : part.type == RagdollPart.Type.Torso ? mx * 0.3f : mx * 0.12f;
                 if (hit.damageStruct.damage < floor) hit.damageStruct.damage = floor;                          // 0.61: a bullet hurts - it doesn't one-shot a man in the arm
             }
         }
@@ -480,6 +491,7 @@ namespace RageEngine
         /// Every frame: the gun hand holds the barrel on his aim point.
         void GunAim60()
         {
+            if (npcGuns60 == "0") return;                                                                 // 0.78: no NPC gunners
             float now = Time.time;
             for (int i = 0; i < MaxTracked; i++)
             {

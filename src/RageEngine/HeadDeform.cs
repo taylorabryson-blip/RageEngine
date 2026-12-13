@@ -254,6 +254,13 @@ namespace RageEngine
             return w;
         }
 
+        /// 0.78: the mesh he had before any damage.
+        public static Mesh Original(Creature c, SkinnedMeshRenderer r)
+        {
+            if (swaps.TryGetValue(c, out var list)) { var sw = list.Find(x => x.r == r); if (sw != null) return sw.original; }
+            return r.sharedMesh;
+        }
+
         /// 0.75: his own editable copy of this renderer's mesh (made once, shared by every kind of damage).
         public static Mesh Editable(Creature c, SkinnedMeshRenderer r)
         {

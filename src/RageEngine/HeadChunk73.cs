@@ -126,10 +126,8 @@ namespace RageEngine
                 if (cut == 0) return false;
                 var torn = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
                 if (torn != null) { if (On("chunk.piece")) try { TornPiece74(s, head, torn, at, outward, throwDir); } catch (System.Exception __ge) { Fail42("chunk.piece", __ge); } }
-                Vector3 inPt = at - outward * radius * 0.45f;
-                Quaternion face = Quaternion.LookRotation(outward) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
-                Piece71(head, Bowl71(), BrainMat(), inPt, face, Vector3.one * radius * 1.2f, s);
-                Piece71(head, Rim73(), SkullMat(), at - outward * radius * 0.4f, face, new Vector3(radius * 1.15f, radius * 1.15f, radius * 0.6f), s);
+                // 0.78: behind it, his real skull - broken open where the bite went - and the brain inside
+                { if (On("anatomy.open")) try { Open78(s, at, radius, -outward, radius * 1.6f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
             }
             s.headCrushed = true;
             // what comes out of it
@@ -175,13 +173,14 @@ namespace RageEngine
                     float r = big ? Random.Range(0.05f, 0.07f) : Random.Range(0.03f, 0.045f);
                     Stamp(c, exit, r * 1.2f, "gunshot_exit", 1f);
                     popped = HeadChunk73(s, head, exit, o, dir, r);
-                    if (!popped && !Carve75(s, head, entry, (entry - hc).normalized, -dir, 0.011f, 0.6f, 0f)) { if (On("headshot.entry")) try { HeadDeform.Hole(c, entry, dir, 0.012f, 0.05f); } catch (System.Exception __ge) { Fail42("headshot.entry", __ge); } }   // a neat hole going in
+                    if (!popped && !Carve75(s, head, entry, (entry - hc).normalized, -dir, 0.011f, 0.6f, 0f)) { if (On("headshot.entry")) try { HeadDeform.Hole(c, entry, dir, 0.011f, 0.05f); Open78(s, entry, 0.011f, dir, (exit - entry).magnitude); } catch (System.Exception __ge) { Fail42("headshot.entry", __ge); } }   // a neat hole going in
                 }
                 else
                     popped = HeadChunk73(s, head, entry + dir * 0.01f, (entry - hc).normalized, -dir, big ? 0.05f : 0.032f);
             }
             AddBleed62(s, head, entry, 0.4f, true);
-            if (!c.isKilled) { if (On("headshot.kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("headshot.kill", __ge); } }
+            if (s.headLives78 && !popped) { if (On("headshot.lives")) try { Knockout(s, dir, true, true); s.bleedRate += 0.5f * bleedingRate; Log($"{WhoIs(s)}: shot in the head - and lives"); } catch (System.Exception __ge) { Fail42("headshot.lives", __ge); } }
+            else if (!c.isKilled) { if (On("headshot.kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("headshot.kill", __ge); } }
             RageMoment(popped ? "head shot off" : "head shot");
             return true;
         }
