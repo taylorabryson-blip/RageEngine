@@ -245,7 +245,7 @@ namespace RageEngine
             Vector3 from = c.transform.position;
             Puff(from + Vector3.up * 1.1f, new Color(0.08f, 0.08f, 0.12f), 22, 1.4f);
             Quaternion rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(pc.transform.position - to, Vector3.up).normalized);
-            { if (On("blink")) try { c.Teleport(to, rot); } catch (System.Exception __ge) { Fail42("blink", __ge); } }
+            { if (On("blink")) try { AllowMove79(s); c.Teleport(to, rot); } catch (System.Exception __ge) { Fail42("blink", __ge); } }
             Puff(to + Vector3.up * 1.1f, new Color(0.08f, 0.08f, 0.12f), 22, 1.4f);
             s.rushUntil = Time.time + 1.2f;
             Log($"{WhoIs(s)}: WRAITH - blinks behind you");

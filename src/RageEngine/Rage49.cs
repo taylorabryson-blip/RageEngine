@@ -607,6 +607,8 @@ namespace RageEngine
             { if (On("music50")) try { TickWaveMusic50(); } catch (System.Exception __ge) { Fail42("music50", __ge); } }
             { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
+            { if (On("safety79")) try { TickSafety79(); } catch (System.Exception __ge) { Fail42("safety79", __ge); } }
+            { if (On("mist79")) try { TickMist79(); } catch (System.Exception __ge) { Fail42("mist79", __ge); } }
             { if (On("tracker78")) try { TickTracker78(); } catch (System.Exception __ge) { Fail42("tracker78", __ge); } }
             { if (On("grab78")) try { TickGrab78(); } catch (System.Exception __ge) { Fail42("grab78", __ge); } }
             { if (On("fibres71")) try { TickFibres71(); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }
@@ -659,7 +661,7 @@ namespace RageEngine
             }
             if (bd == float.MaxValue) return;
             var dest = best + Vector3.up * 0.1f; var rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(you - best, Vector3.up).normalized + Vector3.forward * 1e-4f);
-            { if (On("reach.tp")) try { c.Teleport(dest, rot); } catch (System.Exception __ge) { Fail42("reach.tp", __ge); } }
+            { if (On("reach.tp")) try { AllowMove79(s); c.Teleport(dest, rot); } catch (System.Exception __ge) { Fail42("reach.tp", __ge); } }
             Log($"{WhoIs(s)}: no way to reach you - moved to your floor");
         }
     }

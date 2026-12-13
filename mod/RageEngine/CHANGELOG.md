@@ -1,5 +1,17 @@
 # Rage Engine changelog
 
+## 0.79
+- **Point-blank shots count:**
+  - Guns that shoot by ray report their hits as coming from the gun itself. Up close, those hits were being treated as pistol-whips: no hole, no gore, and a huge shove that launched the man.
+  - Now a hit only counts as a whip if the gun's body really touches him. Point-blank pistol and shotgun shots are real gunshots, head shots included.
+- **Nobody gets launched:** no body part can fly faster than a man can be thrown, and no single blow can shove harder than a heavy hit.
+- **Nobody vanishes off the map:** an NPC flung far away or dropped through the floor is put back where he last stood. Bodies you throw yourself still fly.
+- **Slow rounds:** gun mods that move their bullets with their own code instead of physics are followed too.
+- **Red mist:**
+  - Every gunshot leaves a puff of fine blood in the air.
+  - Something thrown that hits hard splashes blood on him and the floor.
+  - A really heavy blow leaves a little mist too.
+
 ## 0.78
 - **Every gun counts, at any speed.** While you hold a gun, Rage Engine follows each round itself. Slow shotgun pellets and weak guns now wound, break, blow off and kill like the fast ones.
 - **What's inside him is real:**

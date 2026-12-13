@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.78";
+        public const string Version = "0.79";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -480,7 +480,7 @@ namespace RageEngine
         {
             var c = s.creature;
             { if (On("fibres71")) try { ClearFibres71(s); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }
-            ForgetCarve75(s);
+            ForgetCarve75(s); Forget79(s);
             { if (On("anatomy.clear")) try { Clear78(s); } catch (System.Exception __ge) { Fail42("anatomy.clear", __ge); } }
             { if (On("identity")) try { CloseIdentity(s); } catch (System.Exception __ge) { Fail42("identity", __ge); } }
             if (c != null)
@@ -588,7 +588,8 @@ namespace RageEngine
             { float sv = severity; { if (On("toughen")) try { sv = Toughen(s, hit, sv); } catch (System.Exception __ge) { Fail42("toughen", __ge); } } severity = sv; }
             bool gunHit = s.gunShot60 == Time.frameCount; if (!gunHit) { if (On("gun60.is")) try { gunHit = IsGunHit60(hit); } catch (System.Exception __ge) { Fail42("gun60.is", __ge); } }
             if (gunHit) { s.gunCalm60 = Time.time + 0.45f; s.gunHitAt76 = Time.time; { if (On("gun61.after")) try { GunAfter61(s, part); } catch (System.Exception __ge) { Fail42("gun61.after", __ge); } } severity = Mathf.Min(severity, 1.25f); }   // 0.61: a bullet is a wound, not a bomb
-            float push = gunHit ? Mathf.Min(severity, 0.5f) : severity;                                  // 0.60: a bullet wounds, it doesn't shove
+            float push = gunHit ? Mathf.Min(severity, 0.5f) : Mathf.Min(severity, 3f);   // 0.79: nothing launches a man across the map                                  // 0.60: a bullet wounds, it doesn't shove
+            { if (On("impactblood79")) try { ImpactBlood79(s, hit, part, severity, gunHit); } catch (System.Exception __ge) { Fail42("impactblood79", __ge); } }
             if (gunHit) { HeadDeform.Block = true; { if (On("bullet62")) try { BulletWound62(s, hit, part); } catch (System.Exception __ge) { Fail42("bullet62", __ge); } } }   // 0.62: a real bullet wound, no dents
             else { if (On("bleed62")) try { Bleed62(s, hit, part, false); } catch (System.Exception __ge) { Fail42("bleed62", __ge); } }
             { if (On("reactions")) try { ApplyImpactReaction(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("reactions", __ge); } }

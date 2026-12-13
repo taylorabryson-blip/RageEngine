@@ -14,6 +14,7 @@ namespace RageEngine
         sealed class Round78 { public Rigidbody rb; public Vector3 last; public float until; }
         static readonly Dictionary<int, Round78> rounds78 = new Dictionary<int, Round78>();
         static readonly Dictionary<int, float> seen78 = new Dictionary<int, float>();
+        static readonly Dictionary<int, Vector3> pending78 = new Dictionary<int, Vector3>();
         static readonly Dictionary<int, float> handled78 = new Dictionary<int, float>();      // rounds already counted as a hit
         static readonly Collider[] near78 = new Collider[96];
         static readonly RaycastHit[] hits78 = new RaycastHit[16];
@@ -29,7 +30,8 @@ namespace RageEngine
                 drop78.Clear(); foreach (var kv in seen78) if (now - kv.Value > 20f) drop78.Add(kv.Key); foreach (var k in drop78) seen78.Remove(k);
                 drop78.Clear(); foreach (var kv in handled78) if (now - kv.Value > 5f) drop78.Add(kv.Key); foreach (var k in drop78) handled78.Remove(k);
             }
-            if (!PlayerGun61()) { if (rounds78.Count > 0) rounds78.Clear(); return; }
+            if (!PlayerGun61()) { if (rounds78.Count > 0) rounds78.Clear(); pending78.Clear(); return; }
+            if (pending78.Count > 64) pending78.Clear();
             var pc = Player.local != null ? Player.local.creature : null; if (pc == null) return;
             // new rounds leaving either gun
             for (int h = 0; h < 2; h++)
@@ -42,13 +44,19 @@ namespace RageEngine
                 for (int i = 0; i < n; i++)
                 {
                     var col = near78[i]; var rb = col != null ? col.attachedRigidbody : null;
-                    if (rb == null || rb.isKinematic) continue;
+                    if (rb == null) continue;
                     int id = rb.GetInstanceID();
                     if (rounds78.ContainsKey(id) || seen78.ContainsKey(id)) continue;
                     if (col.bounds.size.magnitude > 0.3f || rb.GetComponentInParent<Creature>() != null || rb.GetComponentInParent<RagdollPart>() != null) { seen78[id] = now; continue; }
                     var it = rb.GetComponentInParent<Item>();
                     if (it == g || (it != null && (it.mainHandler != null || it.holder != null || it.isTelekinesisGrabbed))) { seen78[id] = now; continue; }
                     var v = rb.velocity;
+                    if (rb.isKinematic)
+                    {
+                        // moved by its gun's own code, not by physics: watch it a frame to see if it's flying
+                        if (!pending78.TryGetValue(id, out var p0)) { pending78[id] = rb.position; continue; }
+                        v = (rb.position - p0) / Mathf.Max(0.005f, Time.deltaTime); pending78.Remove(id);
+                    }
                     if (v.sqrMagnitude < 9f) { seen78[id] = now; continue; }                               // lying about, not fired
                     if (Vector3.Dot(v, rb.position - gp) <= 0f) continue;                                  // coming in, not going out
                     rounds78[id] = new Round78 { rb = rb, last = rb.position, until = now + 2.5f };
@@ -96,14 +104,13 @@ namespace RageEngine
             if (Time.time - s.gunHitAt76 < 0.05f) return;                                              // the game already counted this one
             var ci = new CollisionInstance();
             var ds = ci.damageStruct; ds.damageType = DamageType.Pierce; ds.damage = 20f; ds.hitRagdollPart = part; ds.pushLevel = 0; ci.damageStruct = ds;
-            ci.contactPoint = at; ci.contactNormal = normal.sqrMagnitude > 0.1f ? normal : -dir; ci.impactVelocity = dir * 120f; ci.intensity = 1f;
+            ci.contactPoint = at; ci.contactNormal = normal.sqrMagnitude > 0.1f ? normal : -dir; ci.impactVelocity = dir * 8f; ci.intensity = 1f;
             GunHitStart60(ci);                                                                         // caps and floors - a bullet hurts
             synth78 = ci; synthSeen78 = false;
             float dmg = ci.damageStruct.damage;
-            bool applied = false;
-            try { c.Damage(ci); applied = true; } catch (System.Exception e) { Fail42("tracker78.damage", e); }
-            if (!applied) { c.currentHealth -= dmg; if (c.currentHealth <= 0f && !c.isKilled) { try { c.Kill(); } catch { } } }
-            if (!synthSeen78) HandleHit(ci);                                                           // the game didn't pass it on: do the wound ourselves
+            // 0.79: the damage is applied directly - handing it to the game's own hit code threw bodies across the map
+            if (!c.isKilled) { c.currentHealth -= dmg; if (c.currentHealth <= 0f) { try { c.Kill(); } catch (System.Exception e) { Fail42("tracker78.kill", e); } } }
+            HandleHit(ci);
             synth78 = null;
             Log($"{WhoIs(s)}: shot (round followed by Rage Engine, {part.type})");
         }

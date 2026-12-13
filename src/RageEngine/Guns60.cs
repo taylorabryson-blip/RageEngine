@@ -75,7 +75,9 @@ namespace RageEngine
                 if (playerGun) return true;
                 return v > 25f && col.bounds.size.magnitude < 0.3f;
             }
-            if (IsGun60(it)) return it.mainHandler == null || Vector3.Distance(hit.contactPoint, it.transform.position) > 1.2f;   // a ray gun's hit, made by the gun itself (not a pistol-whip)
+            // a ray gun's hit is reported as coming from the gun itself - even point blank. It's only a pistol-whip if the
+            // gun's own body is really at the spot it hit, at hand speed (0.79: point-blank shots were counted as whips)
+            if (IsGun60(it)) return it.mainHandler == null || col.bounds.SqrDistance(hit.contactPoint) > 0.08f * 0.08f || v > 15f;
             var d = it.data;
             var ai = d != null ? d.moduleAI : null;
             if (ai != null && (ai.primaryClass == ItemModuleAI.WeaponClass.Arrow || ai.primaryClass == ItemModuleAI.WeaponClass.Bolt)) return false;   // arrows push like arrows
