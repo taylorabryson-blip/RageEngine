@@ -231,7 +231,7 @@
         "b": 0.1,
         "a": 1.0
       },
-      "higherTierCrystalId": "CrystalDeadeyeT4",
+      "higherTierCrystalId": "",
       "shardId": "Crystal_Small_01_Shard",
       "mergeBeginEffectId": "CrystalMergeBegin",
       "sparkleEffectId": "CrystalSparkle",

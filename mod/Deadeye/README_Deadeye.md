@@ -41,6 +41,21 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 
 ## Western (0.17.0)
 - **Wild West Armor Pack** (Skele; models by Drags & foltz), installed as its own mod: Deadeye's gunslingers wear its cowboy hats, shirts, coats or ponchos, pants, bandanas, bandoliers, belt, boots and moustaches. Without it they keep their plain clothes.
-- **RDR2 Hunting Knife** (Jaslet), included as its own folder next to Deadeye: the gunslingers carry it on the hip and the Crystal Hunt kit starts with it.
+- **RDR2 Hunting Knife** (Jaslet) - optional, install it from mod.io: the gunslingers carry it on the hip and the Crystal Hunt kit starts with it.
 - **Western loading screen**: a Red Dead slideshow while levels load (Mod Options > Deadeye > Western loading screen). Add your own as Textures/DE_Load_N.jpg.
-- **Music**: Jenix106's MusicReplacer and the RDR2 music pack come in the same download (folders MusicReplacer and RDR2Music): Red Dead tracks in fights, and Stand Unshaken on the loading screen.
+- **Music**: put your own MP3 / OGG / WAV files in Deadeye/Music. Deadeye plays them in fights (files starting with "Load" play on the loading screen instead). Music Replacer Framework is PC-only, so it doesn't work on Nomad.
+
+## 0.19.0
+- Only the vital organs glow red - the head itself gets the normal body glow.
+- Organ highlights are renders of real 3D anatomy (heart and great vessels, lungs, liver, stomach, kidneys, intestines, brain, eyes, trachea).
+- Eagle Eyes: breakables outlined blue; outlines are steady and as thick on a blade as on a bottle.
+- Knocked-out enemies glow a slow-breathing pale blue in Deadeye.
+- Deadeye turns on and off faster the higher your tier - near-instant at the top.
+- Skill tree is back to 3 tiers so every skill shows on the crystal tree.
+- Hit sparks removed - the game's blood does the talking.
+- Loading screen: the Red Dead pictures go into the game's own loading picture, tips kept.
+- Crystal Hunt kit: a cowboy hat (Wild West Armor Pack hat until Deadeye's own is built).
+- Music: MP3/OGG/WAV files in Deadeye/Music play in fights.
+
+## Credits
+- Organ art rendered from BodyParts3D, (c) The Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan, via the "human-body" atlas by Alexis Parrón (CC BY-SA 4.0). The organ textures (Textures/DE_Organ_*.png) are shared under CC BY-SA 4.0.

@@ -13,8 +13,8 @@ RED, EMIT = col(0.72, 0.06, 0.04), col(4.2, 0.55, 0.18)
 tree = load('base_tree.json')
 tree.update({"id": "Deadeye", "localizationGroupID": None, "displayName": "Deadeye",
              "description": "Slow the world and see it like a gunslinger. The further you go, the slower the world gets and the faster your gun fires. Your Deadeye core starts at 3 segments; every tier you master adds 4.",
-             "maxTier": 4, "showInInfuser": True, "costMultiplier": 0.5, "color": RED, "emissionColor": EMIT, "crystalItemId": "CrystalDeadeyeT1",
-             "tierBlockers": ["DeadeyeCore", "DeadeyeMastery", "DeadeyeGunslingerSkill", "DeadeyeOneManStandDown", None]})
+             "maxTier": 3, "showInInfuser": True, "costMultiplier": 0.5, "color": RED, "emissionColor": EMIT, "crystalItemId": "CrystalDeadeyeT1",
+             "tierBlockers": ["DeadeyeCore", "DeadeyeMastery", "DeadeyeGunslingerSkill", None]})
 save('SkillTrees/SkillTree_Deadeye.json', tree)
 
 skills = [
@@ -24,12 +24,12 @@ skills = [
     ("DeadeyeMastery", 1, True, ["DeadeyeCore"], "Deadeye", "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every fatal and critical spot shows - red always kills, orange might, yellow only injures.", "HomingRedirection"),
     # tier 3
     ("DeadeyeGunslingerSkill", 2, True, ["DeadeyeMastery"], "Gunslinger", "Drawing from the holster is faster, and anything - even a heavy weapon - can be held and swung in one hand, so you can dual wield with anything.", "DiveStrike"),
-    ("DeadeyeEagleEyes", 2, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, items around you are outlined, even through walls: red for anything you can throw or fight with, rose gold for healing, food, valuables and treasure chests.", "FocusedReflexes"),
+    ("DeadeyeEagleEyes", 1, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, items around you are outlined, even through walls: red for anything you can throw or fight with, rose gold for healing, food, valuables and treasure chests.", "FocusedReflexes"),
     # tier 4
-    ("DeadeyeOneManStandDown", 3, True, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Deadeye kicks in instantly and everything in it is faster - marking, firing and the fan of shots.", "RipAndTear"),
-    ("DeadeyeHuntersSight", 3, False, ["DeadeyeGunslingerSkill"], "Hunter's Sight", "In Deadeye, enemies can be seen through walls.", "RangedExpertise"),
-    ("DeadeyeFasterReactions", 3, False, ["DeadeyeGunslingerSkill"], "Faster Reactions", "Deadeye kicks in on its own when anything is thrown or shot at you.", "FocusCharge"),
-    ("DeadeyeDirtAndGrit", 3, False, ["DeadeyeGunslingerSkill"], "Dirt and Grit", "40% more health, and your second wind is replaced by Deadeye: when you're nearly dead, Deadeye kicks in with a fresh core.", "Juggernaut"),
+    ("DeadeyeOneManStandDown", 2, False, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Deadeye kicks in instantly and everything in it is faster - marking, firing and the fan of shots.", "RipAndTear"),
+    ("DeadeyeHuntersSight", 1, False, ["DeadeyeMastery"], "Hunter's Sight", "In Deadeye, enemies can be seen through walls.", "RangedExpertise"),
+    ("DeadeyeFasterReactions", 2, False, ["DeadeyeGunslingerSkill"], "Faster Reactions", "Deadeye kicks in on its own when anything is thrown or shot at you.", "FocusCharge"),
+    ("DeadeyeDirtAndGrit", 2, False, ["DeadeyeGunslingerSkill"], "Dirt and Grit", "40% more health, and your second wind is replaced by Deadeye: when you're nearly dead, Deadeye kicks in with a fresh core.", "Juggernaut"),
 ]
 skdir = os.path.join(out, 'Skills')
 if os.path.isdir(skdir):
@@ -48,7 +48,7 @@ names = {1: ("Small Deadeye Crystal Core", "A small crystal core holding a hunte
          2: ("Deadeye Crystal Core", "A crystal core holding a hunter's Deadeye."),
          3: ("Great Deadeye Crystal Core", "A great crystal core holding a hunter's Deadeye."),
          4: ("Legendary Deadeye Crystal Core", "A legendary crystal core holding a gunslinger's Deadeye.")}
-for t in (1, 2, 3, 4):
+for t in (1, 2, 3):
     c = load('base_crystal_t%d.json' % min(t, 3))
     c.update({"id": "CrystalDeadeyeT%d" % t, "groupPath": "Deadeye", "localizationId": None,
               "displayName": names[t][0], "description": names[t][1], "author": "Rage Engine"})
@@ -58,7 +58,7 @@ for t in (1, 2, 3, 4):
             m.update({"treeName": "Deadeye", "overrideCrystalColors": True,
                       "baseColor": col(0.32, 0.03, 0.02), "internalColor": col(0.9, 0.18, 0.05), "animatedColor": col(1.0, 0.45, 0.1),
                       "emissionColor": EMIT, "linkVfxColor": col(1.0, 0.25, 0.08), "mergeVfxColor": col(1.0, 0.3, 0.1),
-                      "higherTierCrystalId": "CrystalDeadeyeT%d" % (t + 1) if t < 4 else ""})
+                      "higherTierCrystalId": "CrystalDeadeyeT%d" % (t + 1) if t < 3 else ""})
     save('Items/Item_Crystal_CrystalDeadeyeT%d.json' % t, c)
 print("ok")
 

@@ -29,6 +29,7 @@ namespace Deadeye
             if (kit == null) { DeadeyeScript.Log("starter kit container not loaded"); return; }
             bool colt = false;
             try { colt = AddColt(kit); } catch (Exception e) { DeadeyeScript.Log("starter kit revolver: " + e.Message); }
+            try { AddHat(kit); } catch (Exception e) { DeadeyeScript.Log("starter kit hat: " + e.Message); }
             foreach (var d in list)
             {
                 if (d == null || d.id != "CrystalHunt") continue;
@@ -175,6 +176,26 @@ namespace Deadeye
                 }
             }
             DeadeyeScript.Log($"gunslingers: {n} guns handed out" + (byId.ContainsKey("CoachGun") ? "" : " (Shotgun Pack not installed: shotgunners carry short swords)"));
+        }
+
+        // A cowboy hat for the Crystal Hunt kit: Deadeye's own hat once it's built, otherwise one from the Wild West Armor Pack.
+        static readonly string[] HatIds = { "DeadeyeCowboyHat", "ApparelCattlemanHat.Brown.Black", "ApparelCattlemanHat.Black", "ApparelCattlemanHat.Buckskin.Black" };
+        static void AddHat(CatalogData kit)
+        {
+            ItemData hat = null;
+            foreach (var id in HatIds) { hat = Catalog.GetData<ItemData>(id, false); if (hat != null) break; }
+            if (hat == null) { DeadeyeScript.Log("starter kit: no cowboy hat installed"); return; }
+            if (!(kit.GetType().GetField("containerContents")?.GetValue(kit) is IList contents)) return;
+            object template = null;
+            foreach (var x in contents)
+            {
+                if (x == null) continue;
+                if ((x.GetType().GetField("mergeKey")?.GetValue(x) as string) == "de0b00h1") return;          // already there
+                if (template == null && x.GetType().Name == "ItemContent") template = x;
+            }
+            if (template == null) return;
+            Add(contents, template, hat, "de0b00h1");
+            DeadeyeScript.Log("starter kit: cowboy hat " + hat.id);
         }
 
         static string Prefab(ItemData it)

@@ -263,11 +263,14 @@ namespace Deadeye
                 bool show = w > 0.01f;
                 bool solid = DeadeyeScript.ZoneSolid;
                 if (solid && show && !L.solidBuilt) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
+                // knocked out: a slow-breathing pale blue, always shown (even with Body glow off) so you can tell at a glance
+                bool out_ = false; DeadeyeScript.Guard("highlight.ko", () => out_ = c.brain != null && c.brain.isUnconscious);
+                Color ko = new Color(0.45f, 0.62f, 1f, 0.55f + 0.25f * Mathf.Sin(now * 1.6f));
                 // glow look
                 foreach (var gp in L.glows)
                 {
                     bool on = show && !solid && gp.part != null && gp.part.transform != null && !gp.part.isSliced;
-                    Color col = level >= 1 && gp.zone == Zone.Lethal ? le : limbs && gp.zone == Zone.Injury ? inj : g;
+                    Color col = out_ ? ko : limbs && gp.zone == Zone.Injury ? inj : g;          // the head is not painted red - only the organs are
                     if (on && col.a <= 0f) on = false;
                     if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
                     if (gp.q == null) gp.q = Visuals.Get(2);
@@ -280,7 +283,7 @@ namespace Deadeye
                     float len = Vector3.Distance(a, b);
                     Vector3 mid = (a + b) * 0.5f, up = len > 0.02f ? (b - a) / len : Vector3.up;
                     float h = Mathf.Max(gp.width, len * 1.35f);
-                    float k = gp.zone == Zone.Lethal && level >= 1 ? 1f : gp.zone == Zone.Injury && limbs ? 0.95f : 0.75f;
+                    float k = gp.zone == Zone.Injury && limbs ? 0.95f : 0.75f;
                     Vector3 toCam = (cam.position - mid).normalized;
                     Visuals.PlacePatch(gp.q, mid + toCam * (gp.width * 0.55f), gp.width * 1.15f, h * 1.1f, up, new Color(col.r, col.g, col.b, k * w), cam);
                 }
@@ -291,9 +294,9 @@ namespace Deadeye
                     bool srcOn = cp.src.enabled && cp.src.gameObject.activeInHierarchy;
                     Set(cp.glow, show && solid && srcOn && glowOn, new Color(g.r, g.g, g.b, 0.6f * w), cp.src);
                     float flick = 0.9f + 0.1f * Mathf.Sin(now * 9f + c.GetInstanceID());       // heat shimmer
-                    Set(cp.lethal, show && solid && srcOn && level >= 1, Hot(le, 1.0f * w * flick), cp.src);
+                    Set(cp.lethal, false, Hot(le, 1.0f * w * flick), cp.src);
                     Set(cp.injury, show && solid && srcOn && limbs, Hot(inj, 0.8f * w * flick), cp.src);
-                    Set(cp.lethalHalo, show && solid && srcOn && level >= 1, new Color(le.r, le.g * 0.6f, le.b * 0.5f, 0.35f * w * flick), cp.src);
+                    Set(cp.lethalHalo, false, new Color(le.r, le.g * 0.6f, le.b * 0.5f, 0.35f * w * flick), cp.src);
                     Set(cp.injuryHalo, show && solid && srcOn && limbs, new Color(inj.r, inj.g * 0.8f, inj.b * 0.5f, 0.25f * w * flick), cp.src);
                 }
             }
@@ -337,16 +340,17 @@ namespace Deadeye
             side = 0f;
             switch (n)
             {
-                case "Heart": w = 0.15f; h = 0.16f; side = 1f; break;
-                case "Lung": w = 0.15f; h = 0.26f; side = 1f; break;
-                case "Liver": w = 0.25f; h = 0.18f; side = -1f; break;
-                case "Stomach": w = 0.15f; h = 0.14f; side = 1f; break;
+                // measured from the BodyParts3D models the art was rendered from (plus the glow around them)
+                case "Heart": w = 0.164f; h = 0.22f; side = 1f; break;
+                case "Lung": w = 0.17f; h = 0.367f; side = 1f; break;
+                case "Liver": w = 0.282f; h = 0.246f; side = -1f; break;
+                case "Stomach": w = 0.201f; h = 0.17f; side = 1f; break;
                 case "Spleen": w = 0.08f; h = 0.11f; side = 1f; break;
-                case "Kidney": w = 0.08f; h = 0.13f; side = 1f; break;
-                case "Guts": w = 0.28f; h = 0.26f; break;
-                case "Brain": w = 0.16f; h = 0.14f; break;
-                case "Throat": w = 0.05f; h = 0.12f; break;
-                case "Eye": w = 0.032f; h = 0.032f; break;
+                case "Kidney": w = 0.086f; h = 0.146f; side = 1f; break;
+                case "Guts": w = 0.309f; h = 0.39f; break;
+                case "Brain": w = 0.189f; h = 0.23f; break;
+                case "Throat": w = 0.037f; h = 0.167f; break;
+                case "Eye": w = 0.038f; h = 0.0275f; break;
                 default: w = h = 0.1f; break;
             }
         }

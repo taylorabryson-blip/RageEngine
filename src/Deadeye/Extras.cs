@@ -37,30 +37,33 @@ namespace Deadeye
         }
 
         static readonly List<Renderer> rs = new List<Renderer>();
+        /// Outline everything under root. thickness: metres of rim on every side (each mesh grows by that much along each of its
+        /// own axes, so a long thin blade gets as fat a rim as a round bottle).
         static void Outline(Component root, Color c, float thickness)
         {
             rs.Clear(); root.GetComponentsInChildren(false, rs);
             if (rs.Count == 0) return;
-            Bounds b = default; bool any = false;
-            foreach (var r in rs) { if (!(r is MeshRenderer) || !r.enabled) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
-            if (!any) return;
-            float rad = Mathf.Max(0.03f, b.extents.magnitude);
-            float k = 1f + thickness / rad;
-            Matrix4x4 grow = Matrix4x4.Translate(b.center) * Matrix4x4.Scale(Vector3.one * k) * Matrix4x4.Translate(-b.center);
             mpb.SetColor("_Color", c); mpb.SetColor("_BaseColor", c);
             foreach (var r in rs)
             {
                 if (!(r is MeshRenderer) || !r.enabled) continue;
                 var mf = r.GetComponent<MeshFilter>(); var mesh = mf != null ? mf.sharedMesh : null;
                 if (mesh == null) continue;
-                var m = r.localToWorldMatrix;
+                var m = r.localToWorldMatrix; var lb = mesh.bounds; var ls = r.transform.lossyScale;
+                Vector3 grow = new Vector3(
+                    1f + Mathf.Min(2.5f, thickness / Mathf.Max(0.004f, lb.extents.x * Mathf.Abs(ls.x))),
+                    1f + Mathf.Min(2.5f, thickness / Mathf.Max(0.004f, lb.extents.y * Mathf.Abs(ls.y))),
+                    1f + Mathf.Min(2.5f, thickness / Mathf.Max(0.004f, lb.extents.z * Mathf.Abs(ls.z))));
+                var big = m * Matrix4x4.Translate(lb.center) * Matrix4x4.Scale(grow) * Matrix4x4.Translate(-lb.center);
                 for (int sub = 0; sub < mesh.subMeshCount; sub++)
                 {
                     Graphics.DrawMesh(mesh, m, maskMat, 0, null, sub);
-                    Graphics.DrawMesh(mesh, grow * m, rimMat, 0, null, sub, mpb);
+                    Graphics.DrawMesh(mesh, big, rimMat, 0, null, sub, mpb);
                 }
             }
         }
+        /// A rim that looks the same width near or far.
+        static float Rim(Vector3 at, Vector3 cam, float baseRim) => baseRim + 0.0045f * Vector3.Distance(at, cam);
 
         // ------------------------------------------------------------------ what gets outlined
         static readonly List<Item> items = new List<Item>();
@@ -70,7 +73,8 @@ namespace Deadeye
         internal static List<Transform> GolemSpots => golemSpots;
         static float nextScan, nextHeavy;
         static Type golemType, crystalType; static bool typesLooked;
-        static readonly Color Red = new Color(1f, 0.16f, 0.1f), RoseGold = new Color(1f, 0.7f, 0.56f);
+        static readonly Color Red = new Color(1f, 0.16f, 0.1f), RoseGold = new Color(1f, 0.7f, 0.56f), Blue = new Color(0.25f, 0.6f, 1f);
+        static Type breakableType; static readonly List<Component> breakables = new List<Component>();
 
         internal static void Late(bool active, float fade)
         {
@@ -78,11 +82,11 @@ namespace Deadeye
             if (!active || fade < 0.05f || pl == null || pl.head == null || pl.head.cam == null || DeadeyeScript.Level < 1 || !MakeMats()) return;
             var cam = pl.head.cam.transform; float now = Time.unscaledTime;
             if (now >= nextScan) { nextScan = now + 0.4f; Scan(pl, cam, now); }
-            float a = fade * (0.85f + 0.15f * Mathf.Sin(now * 4f));
+            float a = Mathf.Clamp01(fade * 1.5f);                                     // steady: no pulsing, no dimming
             DeadeyeScript.Guard("outline.golem", () =>
             {
                 var c = DeadeyeScript.LethalColor(); c.a = a;
-                foreach (var g in golemParts) if (g != null) Outline(g, c, 0.02f);
+                foreach (var g in golemParts) if (g != null) Outline(g, c, Rim(g.transform.position, cam.position, 0.012f));
             });
             if (!DeadeyeScript.EagleEyes) return;
             DeadeyeScript.Guard("outline.items", () =>
@@ -90,10 +94,12 @@ namespace Deadeye
                 for (int i = 0; i < items.Count; i++)
                 {
                     var it = items[i]; if (it == null || it.mainHandler != null || it.holder != null) continue;
-                    var c = itemCol[i]; c.a = a; Outline(it, c, 0.012f);
+                    var c = itemCol[i]; c.a = a; Outline(it, c, Rim(it.transform.position, cam.position, 0.007f));
                 }
                 var cc = RoseGold; cc.a = a;
-                foreach (var ch in chests) if (ch != null) Outline(ch, cc, 0.03f);
+                foreach (var ch in chests) if (ch != null) Outline(ch, cc, Rim(ch.transform.position, cam.position, 0.012f));
+                var bc = Blue; bc.a = a;
+                foreach (var br in breakables) if (br != null) Outline(br, bc, Rim(br.transform.position, cam.position, 0.01f));
             });
         }
 
@@ -102,6 +108,7 @@ namespace Deadeye
         {
             var d = it.data; if (d == null) return Red;
             string id = d.id ?? "";
+            if (breakableType != null && it.GetComponentInChildren(breakableType) != null) return Blue;     // you can smash it
             if (d.type == ItemData.Type.Potion || d.type == ItemData.Type.Food || d.type == ItemData.Type.Valuable || d.type == ItemData.Type.Crystal
                 || id == DeadeyeScript.SnakeOilId || id == DeadeyeScript.CigarId) return RoseGold;
             return Red;
@@ -115,12 +122,23 @@ namespace Deadeye
 
         static void Scan(Player pl, Transform cam, float now)
         {
-            if (!typesLooked) { typesLooked = true; golemType = Find("ThunderRoad.Golem"); crystalType = Find("ThunderRoad.GolemCrystal"); }
+            if (!typesLooked) { typesLooked = true; golemType = Find("ThunderRoad.Golem"); crystalType = Find("ThunderRoad.GolemCrystal"); breakableType = Find("ThunderRoad.Breakable"); }
             Vector3 cp = cam.position, fwd = cam.forward;
             if (now >= nextHeavy)
             {
                 nextHeavy = now + 2f;
-                golemSpots.Clear(); golemParts.Clear(); chests.Clear();
+                golemSpots.Clear(); golemParts.Clear(); chests.Clear(); breakables.Clear();
+                if (DeadeyeScript.EagleEyes && breakableType != null)
+                    DeadeyeScript.Guard("breakables.find", () =>
+                    {
+                        // smashable things out in the level (crates, barrels, pots...) - items are handled below
+                        foreach (var o in UnityEngine.Object.FindObjectsOfType(breakableType))
+                        {
+                            if (!(o is Component b) || !b.gameObject.activeInHierarchy || b.GetComponentInParent<Item>() != null) continue;
+                            if ((b.transform.position - cp).sqrMagnitude > 15f * 15f) continue;
+                            breakables.Add(b); if (breakables.Count >= 24) break;
+                        }
+                    });
                 DeadeyeScript.Guard("golem.find", () =>
                 {
                     if (crystalType != null)

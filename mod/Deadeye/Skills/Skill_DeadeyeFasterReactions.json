@@ -9,7 +9,7 @@
   "prefabAddress": "Bas.Item.Misc.SkillOrb",
   "meshAddress": null,
   "meshSize": 1.0,
-  "tier": 3,
+  "tier": 2,
   "allowSkill": true,
   "forceAllowRefund": false,
   "showInTree": true,

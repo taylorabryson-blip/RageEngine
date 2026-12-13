@@ -9,7 +9,7 @@
   "prefabAddress": "Bas.Item.Misc.SkillOrb",
   "meshAddress": null,
   "meshSize": 1.0,
-  "tier": 3,
+  "tier": 1,
   "allowSkill": true,
   "forceAllowRefund": false,
   "showInTree": true,
@@ -32,7 +32,7 @@
   "combatSkill": false,
   "allowOnFirstWave": true,
   "requiredSkills": [
-    "DeadeyeGunslingerSkill"
+    "DeadeyeMastery"
   ],
   "IsCombinedSkill": false
 }

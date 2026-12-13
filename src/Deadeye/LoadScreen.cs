@@ -16,6 +16,56 @@ namespace Deadeye
 
     internal static class LoadScreen
     {
+        // ------------------------------------------------------------------ first choice: put our pictures into the game's own
+        // loading screen (its big picture), leaving its tips and text alone. Found by name: any UI image under something called "load".
+        static System.Type imgT, rawT; static bool typesLooked;
+        static Component gameImg; static object origSprite; static Texture origTex; static float searchUntil;
+        static readonly Dictionary<Texture2D, Sprite> sprites = new Dictionary<Texture2D, Sprite>();
+        static bool logged;
+        static System.Type FindType(string n) { foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { try { var t = a.GetType(n, false); if (t != null) return t; } catch { } } return null; }
+        static string PathOf(Transform t) { var p = t.name; for (var x = t.parent; x != null; x = x.parent) p = x.name + "/" + p; return p; }
+        static Component FindGameImage()
+        {
+            if (!typesLooked) { typesLooked = true; imgT = FindType("UnityEngine.UI.Image"); rawT = FindType("UnityEngine.UI.RawImage"); }
+            Component best = null; float bestArea = 0f; var seen = logged ? null : new System.Text.StringBuilder();
+            foreach (var ty in new[] { imgT, rawT })
+            {
+                if (ty == null) continue;
+                foreach (var o in Object.FindObjectsOfType(ty))
+                {
+                    var c = o as Component; if (c == null || !c.gameObject.activeInHierarchy) continue;
+                    var path = PathOf(c.transform);
+                    if (path.IndexOf("load", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    var rt = c.transform as RectTransform; float area = rt != null ? Mathf.Abs(rt.rect.width * rt.rect.height * rt.lossyScale.x * rt.lossyScale.y) : 0f;
+                    seen?.Append(path).Append(" (").Append(area.ToString("0.###")).Append(")  ");
+                    if (area > bestArea) { bestArea = area; best = c; }
+                }
+            }
+            if (seen != null && seen.Length > 0) { logged = true; DeadeyeScript.Log("loading screen images: " + seen); }
+            return best;
+        }
+        static void SetGameImage(Texture2D t)
+        {
+            if (gameImg == null) return;
+            var ty = gameImg.GetType();
+            if (rawT != null && rawT.IsAssignableFrom(ty)) ty.GetProperty("texture")?.SetValue(gameImg, t);
+            else
+            {
+                if (!sprites.TryGetValue(t, out var sp)) sprites[t] = sp = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100f);
+                ty.GetProperty("sprite")?.SetValue(gameImg, sp);
+                ty.GetProperty("preserveAspect")?.SetValue(gameImg, true);
+            }
+            ty.GetProperty("color")?.SetValue(gameImg, Color.white);
+        }
+        static void RestoreGameImage()
+        {
+            if (gameImg == null) return;
+            var ty = gameImg.GetType();
+            if (rawT != null && rawT.IsAssignableFrom(ty)) ty.GetProperty("texture")?.SetValue(gameImg, origTex);
+            else ty.GetProperty("sprite")?.SetValue(gameImg, origSprite);
+            gameImg = null;
+        }
+
         const float Slide = 7f, Fade = 1.2f, Height = 3.0f, Distance = 3.6f;
         static GameObject root; static Transform qa, qb, dome; static Material ma, mb, domeMat;
         static readonly List<Texture2D> pics = new List<Texture2D>();
@@ -66,9 +116,12 @@ namespace Deadeye
             if (root.activeSelf && hideAt < 0f) return;                              // already showing (unload, then load start)
             root.SetActive(true); shownAt = Time.unscaledTime; hideAt = -1f; placedFor = null;
             first = Random.Range(0, pics.Count);                                      // a different picture first each time
+            gameImg = null; searchUntil = Time.unscaledTime + 3f;
+            if (dome != null) dome.gameObject.SetActive(false);
         }
 
         internal static void Hide() { if (root != null && hideAt < 0f) hideAt = Time.unscaledTime + 0.6f; }
+        static float nextSearch;
 
         static void Fit(Transform q, Material m, Texture2D t, float zoom)
         {
@@ -84,7 +137,31 @@ namespace Deadeye
             if (now - shownAt > 90f) Hide();                                         // never stuck on
             float target = hideAt > 0f && now > hideAt ? 0f : 1f;
             alpha = Mathf.MoveTowards(alpha, target, Time.unscaledDeltaTime * 1.5f);
-            if (alpha <= 0f && target == 0f) { root.SetActive(false); return; }
+            if (alpha <= 0f && target == 0f) { DeadeyeScript.Guard("loadscreen.restore", RestoreGameImage); root.SetActive(false); return; }
+            float tt = now - shownAt; int kk = (int)(tt / Slide);
+            // look for the game's own loading picture; while we have it, our panel stays hidden and the tips stay visible
+            if (gameImg == null && now < searchUntil && now >= nextSearch)
+            {
+                nextSearch = now + 0.25f;
+                DeadeyeScript.Guard("loadscreen.find", () =>
+                {
+                    var g = FindGameImage();
+                    if (g != null)
+                    {
+                        var ty = g.GetType();
+                        origSprite = ty.GetProperty("sprite")?.GetValue(g); origTex = ty.GetProperty("texture")?.GetValue(g) as Texture;
+                        gameImg = g; DeadeyeScript.Log("loading screen: using the game's picture " + PathOf(g.transform));
+                    }
+                });
+            }
+            if (gameImg != null)
+            {
+                DeadeyeScript.Guard("loadscreen.swap", () => SetGameImage(pics[(first + kk) % pics.Count]));
+                qa.gameObject.SetActive(false); qb.gameObject.SetActive(false); if (dome != null) dome.gameObject.SetActive(false);
+                return;
+            }
+            bool fallback = now >= searchUntil;                                      // no game picture found: our own panel
+            qa.gameObject.SetActive(fallback); if (!fallback) { qb.gameObject.SetActive(false); return; }
             // stand it a few metres in front of whatever camera is drawing
             var cam = Camera.main; if (cam == null) { foreach (var c in Camera.allCameras) if (c.enabled) { cam = c; break; } }
             if (cam == null) return;
@@ -102,8 +179,7 @@ namespace Deadeye
             Fit(qa, ma, cur, 1f + 0.06f * u);
             float fadeIn = pics.Count > 1 ? Mathf.Clamp01((t - k * Slide - (Slide - Fade)) / Fade) : 0f;
             Fit(qb, mb, next, 1f);
-            dome.position = ct.position;
-            domeMat.color = new Color(0f, 0f, 0f, alpha);
+            dome.position = ct.position; dome.gameObject.SetActive(false);
             ma.color = new Color(1f, 1f, 1f, alpha);
             mb.color = new Color(1f, 1f, 1f, alpha * Mathf.SmoothStep(0f, 1f, fadeIn));
             qb.gameObject.SetActive(fadeIn > 0f);

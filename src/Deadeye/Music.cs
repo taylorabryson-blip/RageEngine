@@ -1,0 +1,129 @@
+// Deadeye - its own music player (Music Replacer Framework is PC-only, so it can't run on Nomad).
+// Put MP3 / OGG / WAV files in Deadeye/Music:  files whose name starts with "Load" play on the loading screen; every other file
+// plays in fights - when enemies are close - shuffled, one after another, fading in and out. The game's own music is muted while
+// Deadeye's plays. In Deadeye itself the music dips and slows a touch, like the world around it.
+using System.Collections.Generic;
+using System.IO;
+using ThunderRoad;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace Deadeye
+{
+    public sealed partial class DeadeyeScript
+    {
+        public static ModOptionString[] musicVolumeValues = { new ModOptionString("Off", null, "0"), new ModOptionString("25%", null, "0.25"), new ModOptionString("50%", null, "0.5"), new ModOptionString("75%", null, "0.75"), new ModOptionString("100%", null, "1") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(14)]
+        [ModOption("Music volume", "Your own songs from the Deadeye/Music folder, in fights and on the loading screen.", valueSourceName = nameof(musicVolumeValues), defaultValueIndex = 3)]
+        public static string musicVolumeSetting = "0.75";
+        internal static float musicVolume => F(musicVolumeSetting, 0.75f);
+    }
+
+    internal static class Music
+    {
+        static readonly List<string> fight = new List<string>(), load = new List<string>();
+        static bool scanned; static AudioSource src; static GameObject host;
+        static UnityWebRequest req; static string reqFor; static bool reqLoading;
+        static float vol, lastEnemy = -99f; static bool wantLoad;
+        static int fightIdx; static readonly List<AudioSource> muted = new List<AudioSource>(); static float nextMute;
+
+        static void Scan()
+        {
+            if (scanned) return; scanned = true;
+            if (string.IsNullOrEmpty(DeadeyeScript.modFolder)) return;
+            var dir = Path.Combine(DeadeyeScript.modFolder, "Music"); if (!Directory.Exists(dir)) return;
+            foreach (var f in Directory.GetFiles(dir))
+            {
+                var ext = Path.GetExtension(f).ToLowerInvariant();
+                if (ext != ".mp3" && ext != ".ogg" && ext != ".wav") continue;
+                (Path.GetFileName(f).StartsWith("Load", System.StringComparison.OrdinalIgnoreCase) ? load : fight).Add(f);
+            }
+            for (int i = fight.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); var t = fight[i]; fight[i] = fight[j]; fight[j] = t; }
+            DeadeyeScript.Log($"music: {fight.Count} fight songs, {load.Count} loading songs");
+        }
+
+        internal static void LoadingStarted() { wantLoad = true; }
+        internal static void LoadingEnded() { wantLoad = false; }
+
+        static bool InFight()
+        {
+            var pl = Player.local != null ? Player.local.creature : null; if (pl == null) return false;
+            float now = Time.unscaledTime;
+            foreach (var c in Creature.allActive)
+            {
+                if (c == null || c.isPlayer || c.isKilled || c.factionId == pl.factionId) continue;
+                if ((c.transform.position - pl.transform.position).sqrMagnitude < 22f * 22f) { lastEnemy = now; break; }
+            }
+            return now - lastEnemy < 8f;                                    // the music lingers a little after the last enemy
+        }
+
+        static void Play(string file)
+        {
+            if (req != null) { req.Dispose(); req = null; }
+            var ext = Path.GetExtension(file).ToLowerInvariant();
+            var type = ext == ".mp3" ? AudioType.MPEG : ext == ".ogg" ? AudioType.OGGVORBIS : AudioType.WAV;
+            req = UnityWebRequestMultimedia.GetAudioClip("file://" + file, type);
+            if (req.downloadHandler is DownloadHandlerAudioClip dh) dh.streamAudio = true;
+            req.SendWebRequest(); reqFor = file; reqLoading = load.Contains(file);
+        }
+
+        internal static void Tick()
+        {
+            Scan();
+            if (fight.Count == 0 && load.Count == 0) return;
+            if (host == null)
+            {
+                host = new GameObject("Deadeye_Music"); Object.DontDestroyOnLoad(host);
+                src = host.AddComponent<AudioSource>(); src.spatialBlend = 0f; src.playOnAwake = false; src.loop = false; src.ignoreListenerPause = true;
+            }
+            float dt = Time.unscaledDeltaTime;
+            bool loading = wantLoad && load.Count > 0, fighting = !wantLoad && fight.Count > 0 && DeadeyeScript.musicVolume > 0f && InFight();
+            bool want = (loading || fighting) && DeadeyeScript.musicVolume > 0f;
+            // finish a load
+            if (req != null && req.isDone)
+            {
+                if (req.result == UnityWebRequest.Result.Success)
+                {
+                    var clip = DownloadHandlerAudioClip.GetContent(req);
+                    if (clip != null) { src.clip = clip; src.time = 0f; src.Play(); }
+                }
+                else DeadeyeScript.Log("music: couldn't load " + Path.GetFileName(reqFor) + " - " + req.error);
+                req.Dispose(); req = null;
+            }
+            // pick a song when one is wanted and none is playing (or the wrong kind is)
+            bool playingLoad = src.clip != null && reqLoading;
+            if (want && req == null && (!src.isPlaying || playingLoad != loading))
+            {
+                if (src.isPlaying && vol > 0.02f) { vol = Mathf.MoveTowards(vol, 0f, dt / 1.2f); }      // fade the wrong one out first
+                else if (loading) Play(load[Random.Range(0, load.Count)]);
+                else { Play(fight[fightIdx % fight.Count]); fightIdx++; }
+            }
+            // volume: fade in when wanted, out when not; in Deadeye it dips and slows
+            float target = want ? DeadeyeScript.musicVolume : 0f;
+            vol = Mathf.MoveTowards(vol, target, dt / (want ? 2f : 3f));
+            bool de = DeadeyeScript.MusicDip;
+            src.volume = vol * (de ? 0.55f : 1f);
+            src.pitch = Mathf.MoveTowards(src.pitch, de ? 0.9f : 1f, dt);
+            if (!want && vol <= 0.001f && src.isPlaying) src.Stop();
+            MuteGame(src.isPlaying && vol > 0.05f);
+        }
+
+        // the game's own music steps aside while Deadeye's plays
+        static void MuteGame(bool on)
+        {
+            float now = Time.unscaledTime;
+            if (on && now >= nextMute)
+            {
+                nextMute = now + 2f;
+                foreach (var a in Object.FindObjectsOfType<AudioSource>())
+                {
+                    if (a == null || a == src || a.mute || !a.isPlaying) continue;
+                    var g = a.outputAudioMixerGroup;
+                    if ((g != null && g.name.IndexOf("Music", System.StringComparison.OrdinalIgnoreCase) >= 0) || a.gameObject.name.IndexOf("Music", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    { a.mute = true; muted.Add(a); }
+                }
+            }
+            if (!on && muted.Count > 0) { foreach (var a in muted) if (a != null) a.mute = false; muted.Clear(); }
+        }
+    }
+}

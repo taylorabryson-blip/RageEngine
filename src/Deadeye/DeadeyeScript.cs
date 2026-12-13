@@ -14,9 +14,10 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.18.4";
+        public const string Version = "0.19.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
+        internal static bool MusicDip => state == State.Active;
         internal static ModManager.ModData myModData;
 
         static readonly HashSet<string> disabled = new HashSet<string>();
@@ -66,7 +67,8 @@ namespace Deadeye
             if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = true; return; }
             Gunslinger = Learned(c, SkGunslinger); EagleEyes = Learned(c, SkEagle);
             OneMan = Learned(c, SkOneMan); HuntersSight = Learned(c, SkSight); FasterReactions = Learned(c, SkReactions); DirtAndGrit = Learned(c, SkGrit);
-            Level = (OneMan || HuntersSight || FasterReactions || DirtAndGrit) ? 4 : (Gunslinger || EagleEyes) ? 3 : Learned(c, SkManual) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
+            // the tree has 3 tiers; power grows in 4 steps: tier 1, tier 2, the Gunslinger, then any tier-3 capstone
+            Level = (OneMan || FasterReactions || DirtAndGrit) ? 4 : Gunslinger ? 3 : (Learned(c, SkManual) || EagleEyes || HuntersSight) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
             if (Level >= 1) Guard("slowtime", () => SlowTimeGrant.Ensure(c));
         }
 
@@ -148,11 +150,11 @@ namespace Deadeye
         static readonly HashSet<Creature> hooked = new HashSet<Creature>();
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
-        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) Guard("loadscreen.show", LoadScreen.Show); }
+        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) { Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); } }
         void OnLevelLoadLS(LevelData d, LevelData.Mode m, EventTime t)
         {
-            if (t == EventTime.OnStart) Guard("loadscreen.show", LoadScreen.Show);       // every load, from the menu too
-            else Guard("loadscreen.hide", LoadScreen.Hide);
+            if (t == EventTime.OnStart) { Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); }       // every load, from the menu too
+            else { Guard("loadscreen.hide", LoadScreen.Hide); Music.LoadingEnded(); }
         }
         void OnSpawn(Creature c) { Guard("hook", () => Hook(c)); Guard("npcguns.spawn", () => NpcGuns.OnSpawn(c)); }
         void OnDespawn(Creature c, EventTime t) { if (t == EventTime.OnStart) Guard("hook", () => Unhook(c)); }
@@ -200,6 +202,7 @@ namespace Deadeye
             Guard("abilities", TickAbilities);
             Guard("npcguns", NpcGuns.Tick);
             Guard("loadscreen", LoadScreen.Tick);
+            Guard("music", Music.Tick);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
         }
@@ -235,7 +238,7 @@ namespace Deadeye
             float now = Time.unscaledTime, dt = Time.unscaledDeltaTime;
             var slow = TimeManager.slowMotionState;
             float target = state == State.Active ? 1f : 0f;
-            fade = Mathf.MoveTowards(fade, target, dt * (target > fade ? 4.5f : 2.8f));
+            fade = Mathf.MoveTowards(fade, target, dt * (target > fade ? FadeIn : FadeOut));
             Sfx.Heartbeat(heartbeat ? fade : 0f);
 
             if (slow == TimeManager.SlowMotionState.Disabled) thisSlowmoSeen = false;
@@ -245,7 +248,7 @@ namespace Deadeye
                 if (Level >= 1 && slow != TimeManager.SlowMotionState.Disabled && slow != TimeManager.SlowMotionState.Stopping && !thisSlowmoSeen)
                 {
                     if (lastSlow == TimeManager.SlowMotionState.Disabled || foreignSince < 0f) { foreignSince = now; var m = PlayerMana; foreignFocus = m != null ? m.currentFocus : 0f; }
-                    if (now - foreignSince > 0.08f)
+                    if (now - foreignSince > NoticeDelay)
                     {
                         var m = PlayerMana;
                         bool drains = m != null && m.currentFocus < foreignFocus - 0.0001f;
@@ -298,6 +301,9 @@ namespace Deadeye
             state = State.Idle;
             if (burstUntil > 0f || ownUntil > 0f) { burstUntil = -1f; ownUntil = -1f; quickItem = null; if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) Guard("slowmo.stop", TimeManager.StopSlowMotion); }
             if (!hard) Visuals.Flash(0.2f);
+            // tier 3+: the world snaps back to speed instead of the game's slow wind-down
+            if (!hard && Level >= 3 && TimeManager.slowMotionState == TimeManager.SlowMotionState.Stopping)
+                Guard("slowmo.snap", () => TimeManager.SetSlowMotion(false, 1f, InstantCurve, null, true, false));
             Marks.OnEnd(hard);
             if (!hard) Sfx.Play2D("DE_Exit", 0.8f);
             Core.showUntil = Time.unscaledTime + 2.5f;

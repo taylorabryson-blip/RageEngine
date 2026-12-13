@@ -415,10 +415,12 @@ namespace Deadeye
         // ------------------------------------------------------------------ impacts: what you see when a Deadeye shot lands
         // A white-hot flash, a shock ring, sparks that streak along their path and fall, a puff of smoke, a few embers.
         // Everything runs on game time (with a floor), so in Deadeye it plays out in slow motion.
+        const bool Off = true;
         sealed class Bit { public Quad q; public int kind; public Vector3 pos, vel; public float age, life, a, b, grav, spin; public Color c, cool; }
         static readonly List<Bit> bits = new List<Bit>();
         internal static void Impact(Vector3 pos, Color col, float size, float power, Vector3 toward)
         {
+            if (Off) return;                          // no hit effects: the game's own blood and gore say it all
             if (bits.Count > 180) return;
             size = Mathf.Max(0.04f, size); power = Mathf.Clamp01(power);
             if (toward.sqrMagnitude < 1e-4f) toward = Vector3.up;

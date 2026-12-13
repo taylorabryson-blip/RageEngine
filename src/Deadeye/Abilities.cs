@@ -12,7 +12,16 @@ namespace Deadeye
     {
         static AnimationCurve instantCurve, easeCurve;
         internal static AnimationCurve InstantCurve => instantCurve ??= new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 1f));
-        internal static AnimationCurve EnterCurve => OneMan ? InstantCurve : (easeCurve ??= AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
+        // the higher your tier, the faster Deadeye takes hold: a slow ease at tier 1, a snap at tier 4
+        static AnimationCurve c2, c3;
+        internal static AnimationCurve EnterCurve => OneMan || Level >= 4 ? InstantCurve
+            : Level == 3 ? (c3 ??= new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.25f, 1f), new Keyframe(1f, 1f)))
+            : Level == 2 ? (c2 ??= AnimationCurve.EaseInOut(0f, 0f, 0.55f, 1f))
+            : (easeCurve ??= AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
+        /// How fast the Deadeye look comes and goes (per second), and how quickly your slow-mo is noticed.
+        internal static float FadeIn => OneMan || Level >= 4 ? 30f : Level == 3 ? 8f : Level == 2 ? 5f : 3.5f;
+        internal static float FadeOut => Level >= 4 ? 30f : Level == 3 ? 7f : Level == 2 ? 4f : 2.8f;
+        internal static float NoticeDelay => OneMan || Level >= 4 ? 0.02f : Level == 3 ? 0.05f : 0.08f;
 
         // ------------------------------------------------------------------ Deadeye that starts itself (Faster Reactions, Dirt and Grit)
         static float ownUntil = -1f;
