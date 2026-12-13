@@ -11,7 +11,7 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         static readonly Dictionary<NpcState, float> headGone75 = new Dictionary<NpcState, float>();
-        static readonly Dictionary<NpcState, float> lastCarve75 = new Dictionary<NpcState, float>();
+        static readonly Dictionary<NpcState, (float t, int n)> lastCarve75 = new Dictionary<NpcState, (float, int)>();
         static float carveBudgetT75; static int carveBudget75;
 
         static Material LayerMat75(Carve.Layer l)
@@ -78,8 +78,9 @@ namespace RageEngine
             // keep it smooth: not many carves at once
             if (Time.time > carveBudgetT75) { carveBudgetT75 = Time.time + 1f; carveBudget75 = 6; }
             if (carveBudget75 <= 0) return false;
-            if (lastCarve75.TryGetValue(s, out var lt) && Time.time - lt < 0.08f) return false;
-            carveBudget75--; lastCarve75[s] = Time.time;
+            if (lastCarve75.TryGetValue(s, out var lt) && Time.time - lt.t < 0.1f) { if (lt.n >= 3) return false; lastCarve75[s] = (lt.t, lt.n + 1); }   // in and out of one shot is fine; full-auto spam isn't
+            else lastCarve75[s] = (Time.time, 1);
+            carveBudget75--;
             Vector3 centre = at - outward * radius * Mathf.Lerp(-0.1f, 0.9f, depthIn);
             var P = Carve.Lump(centre, radius, outward, 0.8f);
             Carve.Result res = null;

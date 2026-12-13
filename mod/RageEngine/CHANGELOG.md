@@ -1,5 +1,15 @@
 # Rage Engine changelog
 
+## 0.75
+- **Real carving.** Bullets and head shots now cut real chunks out of the body model itself, along torn, jagged faces. Skin, clothes, hair, eyes and teeth are all cut exactly, and the body still moves and makes faces as before.
+- **You see what's actually inside:**
+  - On the body: skin and fat at the edge, muscle under it, and bone where the bone runs.
+  - In the head: scalp, then skull, then brain where the brain actually sits.
+  - The inside is lumpy torn meat, not a flat wall.
+- **Bullet wounds:** a small crater where the bullet goes in. If it comes out the other side, a bigger torn crater there; big guns take much bigger ones.
+- **Head shots:** chunks are carved down to the skull and brain, and enough of them take the head off.
+- **The pieces are real:** a piece that comes out has his own skin on the outside and meat underneath. Bigger pieces often hang off by tendons and swing until they tear; the rest fly off.
+
 ## 0.74
 - **Torn-off pieces of head:** what a shot takes out of the head is a real piece of him, cut from his own skin, scalp and hair, with raw meat on the underside.
   - Most of the time it stays hanging off the wound by a few tendons, swinging, until they stretch and tear.

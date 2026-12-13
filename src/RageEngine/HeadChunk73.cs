@@ -118,17 +118,20 @@ namespace RageEngine
             if (s.headPopped49 || head == null) return s.headPopped49;
             var bone = HeadMeshBone73(head);
             if (bone == null) return false;
-            int cut = 0;
-            float gone = HeadDeform.Chunk(c, bone, at, radius, Random.Range(0, 1000), out cut);
-            if (cut == 0) return false;
+            int cut = 0; float gone;
+            if (Carve75(s, head, at, outward, throwDir, radius, 0.45f, 0.6f)) { cut = 1; gone = AddHeadLoss75(s, radius); }   // 0.75: carved for real
+            else
+            {
+                gone = HeadDeform.Chunk(c, bone, at, radius, Random.Range(0, 1000), out cut);
+                if (cut == 0) return false;
+                var torn = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
+                if (torn != null) Guard("chunk.piece", () => TornPiece74(s, head, torn, at, outward, throwDir));
+                Vector3 inPt = at - outward * radius * 0.45f;
+                Quaternion face = Quaternion.LookRotation(outward) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+                Piece71(head, Bowl71(), BrainMat(), inPt, face, Vector3.one * radius * 1.2f, s);
+                Piece71(head, Rim73(), SkullMat(), at - outward * radius * 0.4f, face, new Vector3(radius * 1.15f, radius * 1.15f, radius * 0.6f), s);
+            }
             s.headCrushed = true;
-            var torn = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
-            if (torn != null) Guard("chunk.piece", () => TornPiece74(s, head, torn, at, outward, throwDir));
-            // so you see skull and brain, not the inside of an empty mesh
-            Vector3 inPt = at - outward * radius * 0.45f;
-            Quaternion face = Quaternion.LookRotation(outward) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
-            Piece71(head, Bowl71(), BrainMat(), inPt, face, Vector3.one * radius * 1.2f, s);           // covers the widest the bite can reach
-            Piece71(head, Rim73(), SkullMat(), at - outward * radius * 0.4f, face, new Vector3(radius * 1.15f, radius * 1.15f, radius * 0.8f), s);     // sits just under the skin
             // what comes out of it
             Vector3 fly = (throwDir * 0.7f + outward * 0.5f).normalized;
             SpawnGoreModels(at, fly, "RE_Skull_Frag", Random.Range(2, 5), SkullMat(), 1.3f, c);
@@ -140,8 +143,8 @@ namespace RageEngine
             GroundBlood(at + fly * Random.Range(0.5f, 1.1f), "blood_ground_splat", Random.Range(0.45f, 0.7f), c);
             Sfx.Play("NRE_Squelch", head.transform, 1f, Random.Range(0.9f, 1.1f));
             s.bleedRate += 0.6f * bleedingRate;
-            Log($"{WhoIs(s)}: chunk blown out of his head ({cut} tris, {gone:P0} of the head gone)");
-            if (gone > 0.45f) { HeadPop49(s, head, at, -outward); return true; }
+            Log($"{WhoIs(s)}: chunk blown out of his head ({gone:P0} of the head gone)");
+            if (gone > 0.55f) { HeadPop49(s, head, at, -outward); return true; }
             return false;
         }
 
@@ -172,7 +175,7 @@ namespace RageEngine
                     float r = big ? Random.Range(0.05f, 0.07f) : Random.Range(0.03f, 0.045f);
                     Stamp(c, exit, r * 1.2f, "gunshot_exit", 1f);
                     popped = HeadChunk73(s, head, exit, o, dir, r);
-                    if (!popped) Guard("headshot.entry", () => HeadDeform.Hole(c, entry, dir, 0.012f, 0.05f));   // a neat hole going in
+                    if (!popped && !Carve75(s, head, entry, (entry - hc).normalized, -dir, 0.011f, 0.6f, 0f)) Guard("headshot.entry", () => HeadDeform.Hole(c, entry, dir, 0.012f, 0.05f));   // a neat hole going in
                 }
                 else
                     popped = HeadChunk73(s, head, entry + dir * 0.01f, (entry - hc).normalized, -dir, big ? 0.05f : 0.032f);

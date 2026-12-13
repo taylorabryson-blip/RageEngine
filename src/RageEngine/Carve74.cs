@@ -470,13 +470,29 @@ namespace RageEngine
                     var L = layer(To3(ctr), Depth(ctr));
                     if (!T.TryGetValue(L, out var tl)) { tl = new List<int>(); T[L] = tl; }
                     int b0 = V.Count;
-                    foreach (var q in cell) { V.Add(To3(q)); UV.Add(q / 0.045f); }
+                    foreach (var q in cell)
+                    {
+                        // torn, lumpy meat instead of a flat face: pushed in by noise, but not at the skin or where faces meet
+                        float amp = Mathf.Min(Mathf.Min(EdgeDist(f2, q), Depth(q)) * 0.9f, 0.007f);
+                        float nz = Mathf.PerlinNoise(q.x * 140f + n.x * 37f, q.y * 140f + n.z * 37f) * 0.7f + Mathf.PerlinNoise(q.x * 420f + 5f, q.y * 420f + n.y * 50f) * 0.3f;
+                        V.Add(To3(q) + n * amp * nz); UV.Add(q / 0.045f);
+                    }
                     for (int f = 1; f + 1 < cell.Count; f++)
                     {
                         tl.Add(b0); tl.Add(b0 + f); tl.Add(b0 + f + 1);           // both sides: the wound and the chunk
                         tl.Add(b0); tl.Add(b0 + f + 1); tl.Add(b0 + f);
                     }
                 }
+        }
+        static float EdgeDist(List<Vector2> f, Vector2 p)
+        {
+            float best = float.MaxValue;
+            for (int e = 0; e < f.Count; e++)
+            {
+                Vector2 a = f[e], ab = f[(e + 1) % f.Count] - a; float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-12f, ab.sqrMagnitude));
+                best = Mathf.Min(best, (a + ab * t - p).magnitude);
+            }
+            return best;
         }
         static void ClipConvex(List<Vector2> poly, List<Vector2> clip)
         {

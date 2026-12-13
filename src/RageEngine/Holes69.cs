@@ -86,6 +86,17 @@ namespace RageEngine
             if (!holes69 || ExternalGore || part == null) return;
             float radius = big ? Random.Range(0.045f, 0.06f) : Random.Range(0.02f, 0.028f);
             float len = through ? Vector3.Distance(entry, exit) + 0.06f : 0.1f;
+            // 0.75: carved for real - a small crater going in, and a torn-out crater coming out
+            Vector3 cen = part.transform.position;
+            Vector3 outIn = (entry - cen).sqrMagnitude > 1e-6f ? (entry - cen).normalized : -dir;
+            bool carved = Carve75(s, part, entry, outIn, -dir, big ? Random.Range(0.022f, 0.03f) : Random.Range(0.012f, 0.016f), 0.55f, 0f);
+            if (through)
+            {
+                Vector3 outEx = (exit - cen).sqrMagnitude > 1e-6f ? (exit - cen).normalized : dir;
+                bool carvedEx = Carve75(s, part, exit, outEx, dir, big ? Random.Range(0.04f, 0.055f) : Random.Range(0.022f, 0.032f), 0.4f, big ? 0.5f : 0.25f);
+                carved |= carvedEx;
+            }
+            if (carved) { Log($"{WhoIs(s)}: bullet carved{(through ? " in and out" : "")}"); return; }
             int n = HeadDeform.Hole(s.creature, entry, dir, radius, len);
             if (n == 0) return;
             // 0.71: it's solid meat inside - a torn crater at the entry, a lining of muscle down the wound, a crater at the exit
