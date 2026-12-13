@@ -23,9 +23,9 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         // ================================================================== settings
-        public static ModOptionString[] goreSrcValues = { new ModOptionString("Rage Engine gore, game's blood", null, "rage"), new ModOptionString("My other gore / blood mod", null, "other"), new ModOptionString("Rage Engine gore and blood", null, "rageblood"), new ModOptionString("Rage Engine gore, no blood", null, "rage_noblood") };
+        public static ModOptionString[] goreSrcValues = { new ModOptionString("Full gore + organs, game's blood", null, "rage"), new ModOptionString("Off - no gore (AI only / other gore mod)", null, "other"), new ModOptionString("Full gore + organs + blood pools", null, "rageblood"), new ModOptionString("Just gore, no blood", null, "rage_noblood") };
         [ModOptionCategory("Gore", 1), ModOptionOrder(0)]
-        [ModOption("Gore & blood from", "Rage Engine gore, game's blood: Rage Engine's wounds, chunks and organs, with the game's own blood (or your blood mod's). My other gore / blood mod: Rage Engine's gore is off too. Rage Engine gore and blood: also Rage Engine's blood pools on the floor. Rage Engine gore, no blood: wounds, chunks, organs and bones, but no blood sprays, drips, splatter or pools from Rage Engine.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
+        [ModOption("Gore & blood from", "The switch for this whole tab. Full gore: Rage Engine's wounds, holes, chunks, fibres and organs with the game's own blood (or your blood mod's). Blood pools: the same plus Rage Engine's pools on the floor. Just gore: everything but blood sprays, drips, splatter and pools. Off: no Rage Engine gore at all - keep the AI and the rest, or use another gore mod.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
         public static string goreSource = "rage";
         internal static bool ExternalGore => goreSource == "other";
         internal static bool NoBlood67 => goreSource == "rage_noblood";                               // 0.67: gore without the blood
@@ -605,6 +605,7 @@ namespace RageEngine
             if (pendingKill49.Count > 0) TickPendingKill49();
             Guard("music50", TickWaveMusic50);
             Guard("ai70", Ai70);
+            Guard("sections72", Sections72Tick);
             Guard("fibres71", TickFibres71);
             Guard("gest59", Gestures59);
             Guard("guncalm60", GunCalm60);

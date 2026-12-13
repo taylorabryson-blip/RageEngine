@@ -1,5 +1,14 @@
 # Rage Engine changelog
 
+## 0.72
+- **A switch at the top of every settings tab.** Each part of the mod can now be turned off on its own:
+  - **Rage:** "Rage Engine enabled" turns off everything.
+  - **Gore:** "Gore & blood from" lets you pick full gore with organs, full gore plus blood pools, just gore with no blood, or no gore at all (keep the AI, or use another gore mod).
+  - **NPCs:** "Rage Engine NPCs" turns off the extra HP, voices, weapons, guns, fist fighting, knockouts, balance, fire and concussions.
+  - **NPC AI:** "Rage Engine AI" turns off all NPC behaviour.
+  - **You:** "Rage Engine player moves" turns off organ ripping, chokes, throat punches and gravity slams.
+- While a tab is off, its settings go back to the game's own. Turning it back on restores what you had picked.
+
 ## 0.71
 - **Every gun makes real holes:** pistols and other slower guns now count as bullets too, so they punch holes, bleed and tear instead of leaving little dents. This works however the gun mod names its bullets, or if it fires by ray.
 - **Solid flesh inside:** a hole shows meat, not an empty body. There's a torn crater of flesh at the entry, a muscle lining down the wound, a crater at the exit, and torn fibres across the hole. "Real bullet holes" is now on by default.

@@ -38,7 +38,7 @@ namespace RageEngine
                 if (aiApplied70)
                 {
                     aiSaved70 = new Dictionary<string, object>();
-                    foreach (var n in AiFields70) { var f = t.GetField(n, F); if (f != null) aiSaved70[n] = f.GetValue(null); }
+                    foreach (var n in AiFields70) { var f = t.GetField(n, F); if (f != null) aiSaved70[n] = TrueValue72(n, f.GetValue(null)); }
                     aiApplied70 = false;
                     Debug.Log("[RageEngine] Rage Engine AI off - NPC behaviour left to the game (and any AI mod)");
                     foreach (var s in pool) if (s != null && s.active) ReleaseAi70(s);
@@ -48,7 +48,7 @@ namespace RageEngine
             else if (!aiApplied70)
             {
                 aiApplied70 = true;
-                if (aiSaved70 != null) foreach (var kv in aiSaved70) { var f = t.GetField(kv.Key, F); if (f != null) f.SetValue(null, kv.Value); }
+                if (aiSaved70 != null) foreach (var kv in aiSaved70) { if (HeldByOther72(null, kv.Key)) continue; var f = t.GetField(kv.Key, F); if (f != null) f.SetValue(null, kv.Value); }
                 Debug.Log("[RageEngine] Rage Engine AI back on");
             }
         }
