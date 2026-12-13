@@ -86,10 +86,26 @@ namespace RageEngine
             return true;
         }
 
-        Bit78 Put78(Creature c, Body78 b, string name, Vector3 at, Quaternion rot, Vector3 scale, RagdollPart parent)
+        /// Life size, longest side, for an average man (metres) - every model is fitted to this, then to him.
+        static readonly Dictionary<string, float> fit78 = new Dictionary<string, float>
+        {
+            { "RE_Organ_Brain", 0.165f }, { "RE_Bone_Skull", 0.2f }, { "RE_Bone_Jaw", 0.11f }, { "RE_Organ_Tongue", 0.085f }, { "RE_Organ_Trachea", 0.13f },
+            { "RE_Organ_Esophagus", 0.25f }, { "RE_Organ_Thyroid", 0.05f }, { "RE_Organ_Aorta", 0.34f }, { "RE_Organ_Gallbladder", 0.085f }, { "RE_Organ_Pancreas", 0.16f },
+            { "RE_Organ_Colon", 0.26f }, { "RE_Organ_Appendix", 0.08f }, { "RE_Organ_Adrenal", 0.04f }, { "RE_Organ_Heart", 0.125f }, { "RE_Organ_Lung", 0.235f },
+            { "RE_Organ_Liver", 0.24f }, { "RE_Organ_Stomach", 0.22f }, { "RE_Organ_Spleen", 0.12f }, { "RE_Organ_Kidney", 0.11f }, { "RE_Organ_Intestine", 0.19f },
+            { "RE_Organ_Bladder", 0.085f }, { "RE_Bone_Ribcage", 0.3f }, { "RE_Bone_Pelvis", 0.27f }, { "RE_Bone_Scapula", 0.15f }, { "RE_Bone_Patella", 0.045f },
+            { "RE_Bone_Hand", 0.1f }, { "RE_Bone_Foot", 0.2f },
+        };
+
+        Bit78 Put78(Creature c, Body78 b, string name, Vector3 at, Quaternion rot, Vector3 scale, RagdollPart parent, bool fit = true)
         {
             var mesh = BoneModels.Get(name);
             if (mesh == null || parent == null) return null;
+            if (fit && fit78.TryGetValue(name, out var want))
+            {
+                var e = mesh.bounds.size; float have = Mathf.Max(e.x, Mathf.Max(e.y, e.z));
+                if (have > 1e-4f) scale *= want / have;
+            }
             var go = new GameObject("RageEngine_" + name);
             go.transform.SetPositionAndRotation(at, rot);
             go.transform.localScale = scale;
@@ -113,7 +129,7 @@ namespace RageEngine
             Quaternion rot = Quaternion.FromToRotation(ax, d.normalized);
             float along = want / L;
             Vector3 sc = Vector3.one * k; sc = Vector3.Scale(sc, Vector3.one - ax) + ax * along;
-            Put78(c, b, name, (a + z) * 0.5f + sideDir * side, rot, sc, parent);
+            Put78(c, b, name, (a + z) * 0.5f + sideDir * side, rot, sc, parent, false);
         }
 
         static RagdollPart Nearest78(Creature c, Vector3 p, RagdollPart.Type mask)
@@ -174,7 +190,7 @@ namespace RageEngine
                 {
                     float want = len * 1.18f, have = Mathf.Max(0.01f, mesh.bounds.size.y);
                     Vector3 at = P(0.56f, 0f, -0.085f);
-                    Put78(c, b, "RE_Bone_Spine", at, rot, new Vector3(k, want / have, k), Nearest78(c, at, Core));
+                    Put78(c, b, "RE_Bone_Spine", at, rot, new Vector3(k, want / have, k), Nearest78(c, at, Core), false);
                 }
             }
             // ---- head
