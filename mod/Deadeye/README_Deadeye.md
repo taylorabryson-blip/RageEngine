@@ -114,3 +114,7 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - The core meter shows only in view now; the wrist meter is gone.
 - Options split into three sections: Visuals & Sounds, Extras, Debug.
 - New thumbnail.
+
+## 0.26.0
+- Like Red Dead, you earn the detail: tiers 1 and 2 show glowing spots where the vitals are (tier 1: head and heart only); the third tier shows the organs themselves.
+- New Red Dead style thumbnail.

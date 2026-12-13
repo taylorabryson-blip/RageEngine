@@ -22,6 +22,7 @@ namespace Deadeye
             public bool solidBuilt;
             public readonly List<GlowPart> glows = new List<GlowPart>();
             public readonly List<Visuals.Quad> organQ = new List<Visuals.Quad>();
+            public readonly List<Visuals.Quad> spotQ = new List<Visuals.Quad>();       // tiers 1-2: glowing spots, not organs
         }
         sealed class GlowPart { public RagdollPart part; public RagdollPart child; public Zone zone; public float width; public Visuals.Quad q; }
 
@@ -222,6 +223,7 @@ namespace Deadeye
             foreach (var s in L.stubs) if (s != null) Object.Destroy(s.gameObject);
             foreach (var gp in L.glows) if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; }
             foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear();
+            foreach (var q in L.spotQ) Visuals.Put(q); L.spotQ.Clear();
         }
 
         internal static void Forget(Creature c)
@@ -307,9 +309,29 @@ namespace Deadeye
         /// The vital points: heart, lungs, liver, stomach, spleen, kidneys, guts, brain, eyes, throat - each a hot glowing spot.
         static void DrawOrgans(Lit L, bool on, Color le, Color cr, int level, float w, Transform cam, float now)
         {
-            if (!on) { foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear(); return; }
+            if (!on) { foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear(); foreach (var q in L.spotQ) Visuals.Put(q); L.spotQ.Clear(); return; }
             Anatomy.Organs(L.c, organs);
             if (level < 2) organs.RemoveAll(o => o.name != "Brain" && o.name != "Heart");   // tier 1: head and heart only
+            if (level < 3)
+            {
+                // like Red Dead: before the third tier you see where to shoot - a glowing spot - not the organ itself
+                foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear();
+                organs.RemoveAll(o => o.name == "Guts" || o.name == "Stomach" || o.name == "Spleen");
+                while (L.spotQ.Count < organs.Count) L.spotQ.Add(Visuals.Get(2));
+                while (L.spotQ.Count > organs.Count) { Visuals.Put(L.spotQ[L.spotQ.Count - 1]); L.spotQ.RemoveAt(L.spotQ.Count - 1); }
+                for (int i = 0; i < organs.Count; i++)
+                {
+                    var o = organs[i];
+                    Vector3 toCam = (cam.position - o.pos).normalized;
+                    float pull = o.torso ? 0.15f : o.name == "Brain" ? 0.1f : 0.02f;
+                    float size = o.name == "Eye" ? 0.05f : o.name == "Throat" ? 0.07f : o.name == "Brain" || o.name == "Heart" ? 0.13f : 0.1f;
+                    float pulse = 1f + 0.15f * Mathf.Sin(now * 4f + i);
+                    var col = Color.Lerp(Anatomy.Sure(o.name) ? le : cr, new Color(1f, 0.95f, 0.8f), 0.2f); col.a = w;
+                    Visuals.PlacePatch(L.spotQ[i], o.pos + toCam * pull, size * pulse, size * pulse, cam.up, col, cam);
+                }
+                return;
+            }
+            foreach (var q in L.spotQ) Visuals.Put(q); L.spotQ.Clear();
             while (L.organQ.Count < organs.Count) L.organQ.Add(Visuals.Get(6));
             while (L.organQ.Count > organs.Count) { Visuals.Put(L.organQ[L.organQ.Count - 1]); L.organQ.RemoveAt(L.organQ.Count - 1); }
             for (int i = 0; i < organs.Count; i++)
