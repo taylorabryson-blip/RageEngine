@@ -148,7 +148,7 @@ namespace Deadeye
                 Core.Add(0.15f);
                 float hurt = me.maxHealth * 0.1f;                                   // ...and it costs you
                 me.currentHealth = Mathf.Max(1f, me.currentHealth - hurt);
-                Sfx.Play2D("DE_Exit", 0.35f, 0.6f);
+                Sfx.Play2D(DeadeyeScript.RdrSounds ? "DE_RdrExit" : "DE_Exit", 0.35f, 0.6f);
                 Log("Cigar puff");
             }
         }

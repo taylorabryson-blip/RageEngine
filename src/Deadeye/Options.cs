@@ -99,8 +99,14 @@ namespace Deadeye
         [ModOption("NPC guns", "How many enemy humans spawn with a revolver or shotgun (and shoot it). Needs VY's guns.", valueSourceName = nameof(npcGunValues), defaultValueIndex = 2)]
         public static string npcGuns = "most";
 
+        public static ModOptionString[] soundValues = { new ModOptionString("Red Dead", null, "rdr"), new ModOptionString("Hawk", null, "hawk") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(17)]
+        [ModOption("Deadeye sounds", "Red Dead: Arthur's own Deadeye sounds. Hawk: a hawk's cry going in and out, a heartbeat while it's on.", valueSourceName = nameof(soundValues), defaultValueIndex = 0)]
+        public static string deadeyeSounds = "rdr";
+        internal static bool RdrSounds => deadeyeSounds != "hawk" && Sfx.Has("DE_RdrEnter");
+
         [ModOptionCategory(Cat, 0), ModOptionOrder(9)]
-        [ModOption("Heartbeat", "The heartbeat you hear in Deadeye.", defaultValueIndex = 1)]
+        [ModOption("Heartbeat", "The heartbeat (Hawk sounds) or Arthur's ticking drone (Red Dead sounds) you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;
 
         // ------------------------------------------------------------------ fixed tuning (not in the menu)

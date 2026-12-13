@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.22.1";
+        public const string Version = "0.23.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -283,7 +283,7 @@ namespace Deadeye
             state = State.Active;
             Visuals.Flash(OneMan ? 0.25f : 0.45f);
             Marks.OnBegin();
-            Sfx.Play2D("DE_Enter", 0.9f, OneMan ? 1.15f : 1f);
+            Sfx.Play2D(RdrSounds ? "DE_RdrEnter" : "DE_Enter", 0.9f, OneMan ? 1.15f : 1f);
             Guard("worldscale", () => TimeManager.SetSlowMotion(true, WorldScale, EnterCurve, null, true, false));
             Haptic(0.5f);
             Guard("speed", () =>
@@ -309,7 +309,7 @@ namespace Deadeye
             if (!hard && Level >= 3 && TimeManager.slowMotionState == TimeManager.SlowMotionState.Stopping)
                 Guard("slowmo.snap", () => TimeManager.SetSlowMotion(false, 1f, InstantCurve, null, true, false));
             Marks.OnEnd(hard);
-            if (!hard) Sfx.Play2D("DE_Exit", 0.8f);
+            if (!hard) Sfx.Play2D(RdrSounds ? "DE_RdrExit" : "DE_Exit", 0.8f);
             Core.showUntil = Time.unscaledTime + 2.5f;
             if (hard) { fade = 0f; Sfx.Heartbeat(0f); }
         }

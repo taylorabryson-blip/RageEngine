@@ -67,7 +67,7 @@ namespace Deadeye
         internal static void Ambient(bool on)
         {
             float now = Time.unscaledTime;
-            if (!on) { nextHawk = now + UnityEngine.Random.Range(1.2f, 2.5f); return; }
+            if (!on || DeadeyeScript.RdrSounds) { nextHawk = now + UnityEngine.Random.Range(1.2f, 2.5f); return; }
             if (now < nextHawk) return;
             nextHawk = now + UnityEngine.Random.Range(5f, 10f);
             Play2D("DE_Hawk", 0.5f, UnityEngine.Random.Range(0.88f, 1.02f));
@@ -106,11 +106,14 @@ namespace Deadeye
         /// The heartbeat loop: k = 0 silent .. 1 full.
         internal static void Heartbeat(float k)
         {
-            float vol = k * DeadeyeScript.HeartVolume;
+            bool rdr = DeadeyeScript.RdrSounds;
+            float vol = k * DeadeyeScript.HeartVolume * (rdr ? 0.8f : 1f);
             if (vol <= 0.001f) { if (heart != null && heart.isPlaying) heart.Stop(); return; }
+            string want = rdr ? "DE_RdrLoop" : "DE_Heartbeat";                  // Red Dead: Arthur's ticking Deadeye drone
+            if (heart != null && heart.clip != null && !heart.clip.name.StartsWith(want)) { UnityEngine.Object.Destroy(heart); heart = null; }
             if (heart == null)
             {
-                var clip = Pick("DE_Heartbeat"); if (clip == null) return;
+                var clip = Pick(want); if (clip == null) return;
                 heart = Host().AddComponent<AudioSource>();
                 heart.clip = clip; heart.loop = true; heart.spatialBlend = 0f; heart.dopplerLevel = 0f; heart.ignoreListenerPause = true;
             }

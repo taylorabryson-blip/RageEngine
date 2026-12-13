@@ -87,4 +87,8 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 
 ## Red Dead shots
 DE_Shot*: from RWS (Realistic Weapon Sounds) 1.2a for Red Dead Redemption 2, nexusmods file 3650, supplied by the mod author for this mod.
+DE_Rdr*: Arthur Morgan's Deadeye sound from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
 - Fix: Arthur's knife now fits the left hip holster where the dagger was, so that slot works again.
+
+## 0.23.0
+- Deadeye sounds: Arthur's own Deadeye from Red Dead 2. The hit going in, the same rush pulled back coming out, and the ticking drone while it's on. "Deadeye sounds" in the options switches back to the hawk and heartbeat.
