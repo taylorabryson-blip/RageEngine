@@ -72,7 +72,7 @@ namespace RageEngine
                 // no surviving that - even if a revive (dying moments / adrenaline) started a moment ago
                 s.finalKill = true; s.dying = false; s.onAdrenaline = false; s.noGasp = true;
                 if (!c.isKilled) Guard("kill", () => c.Kill());
-                if (part.parentPart != null) Guard("dangle68", () => Dangle68(part.parentPart, part.transform.position, Random.Range(4, 7), s));   // 0.68
+                if (part.parentPart != null) Guard("fibres71", () => CutFibres71(part.parentPart, part, part.transform.position, s));   // 0.71
                 return;
             }
 
@@ -86,7 +86,7 @@ namespace RageEngine
 
             {   // 0.68: tendons, muscle and vessels hanging from the cut - on the body and on the limb
                 var cut = part.parentPart != null ? part.parentPart : null;
-                if (cut != null) Guard("dangle68", () => { Dangle68(cut, part.transform.position, Random.Range(3, 6), s); Dangle68(part, part.transform.position, Random.Range(2, 4), null); });
+                if (cut != null) Guard("fibres71", () => CutFibres71(cut, part, part.transform.position, s));   // 0.71: real strings, stretched between the two
             }
             if (!surviveDismember) return;
             Scream(s, true);

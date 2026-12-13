@@ -11,8 +11,8 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         [ModOptionCategory("Gore", 1), ModOptionOrder(33)]
-        [ModOption("Real bullet holes (test)", "TEST: bullets cut real holes in the body's skin and clothes, with torn flesh inside - a through-and-through shot leaves a hole you can see through. May cost frame rate on big fights.", defaultValueIndex = 0)]
-        public static bool holes69 = false;
+        [ModOption("Real bullet holes", "Bullets cut real holes in the body's skin and clothes, with torn flesh inside - a through-and-through shot leaves a hole you can see through. May cost frame rate on big fights.", defaultValueIndex = 1)]
+        public static bool holes69 = true;
 
         static Mesh tunnel69;
         static Mesh Tunnel69()
@@ -38,23 +38,66 @@ namespace RageEngine
             return tunnel69;
         }
 
+        static Mesh bowl71;
+        /// A torn-meat crater: a ragged, lumpy bowl (open side out) that fills a hole so you see flesh, not a void.
+        static Mesh Bowl71()
+        {
+            if (bowl71 != null) return bowl71;
+            const int seg = 14, rings = 6;
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int j = 0; j <= rings; j++)
+                for (int k = 0; k <= seg; k++)
+                {
+                    float th = Mathf.PI * 2f * k / seg, ph = Mathf.PI * 0.5f * j / rings;          // 0 = centre (deepest), rings = rim
+                    float lump = 1f + 0.22f * Mathf.Sin(th * 5f + j * 2.3f) * Mathf.Sin(j * 1.7f + th * 2f);
+                    float rr = Mathf.Sin(ph) * lump, z = -Mathf.Cos(ph) * 0.8f * lump;
+                    if (j == rings) rr *= 1f + 0.18f * Mathf.Sin(th * 7f);                            // ragged rim
+                    v.Add(new Vector3(Mathf.Cos(th) * rr, Mathf.Sin(th) * rr, z));
+                    uv.Add(new Vector2(0.5f + Mathf.Cos(th) * rr * 0.45f, 0.4f + Mathf.Sin(th) * rr * 0.35f));
+                }
+            for (int j = 0; j < rings; j++)
+                for (int k = 0; k < seg; k++)
+                {
+                    int a0 = j * (seg + 1) + k, b0 = a0 + seg + 1;
+                    t.AddRange(new[] { a0, b0, a0 + 1, a0 + 1, b0, b0 + 1, a0, a0 + 1, b0, a0 + 1, b0 + 1, b0 });
+                }
+            bowl71 = new Mesh { name = "RageEngine_WoundBowl" };
+            bowl71.SetVertices(v); bowl71.SetUVs(0, uv); bowl71.SetTriangles(t, 0); bowl71.RecalculateNormals(); bowl71.RecalculateBounds();
+            return bowl71;
+        }
+
+        GameObject Piece71(RagdollPart part, Mesh mesh, string mat, Vector3 at, Quaternion rot, Vector3 scale, NpcState s)
+        {
+            var go = new GameObject("RageEngine_WoundFlesh");
+            go.transform.SetParent(part.transform, false);
+            go.transform.SetPositionAndRotation(at, rot);
+            Vector3 ls = part.transform.lossyScale; float inv = 1f / Mathf.Max(0.0001f, (ls.x + ls.y + ls.z) / 3f);
+            go.transform.localScale = scale * inv;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = organMat44(mat); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            s.boneMeshes.Add(go);
+            return go;
+        }
+
         /// From BulletWound62.
         void Hole69(NpcState s, RagdollPart part, Vector3 entry, Vector3 dir, Vector3 exit, bool through, bool big)
         {
             if (!holes69 || ExternalGore || part == null) return;
-            float radius = big ? Random.Range(0.045f, 0.06f) : Random.Range(0.022f, 0.03f);
+            float radius = big ? Random.Range(0.045f, 0.06f) : Random.Range(0.02f, 0.028f);
             float len = through ? Vector3.Distance(entry, exit) + 0.06f : 0.1f;
             int n = HeadDeform.Hole(s.creature, entry, dir, radius, len);
             if (n == 0) return;
-            // the torn flesh lining the hole
-            var go = new GameObject("RageEngine_WoundTunnel");
-            go.transform.SetParent(part.transform, false);
-            go.transform.position = entry - dir * 0.01f;
-            go.transform.rotation = Quaternion.LookRotation(dir);
-            go.transform.localScale = new Vector3(radius * 0.95f, radius * 0.95f, len) * (1f / Mathf.Max(0.0001f, part.transform.lossyScale.x));
-            go.AddComponent<MeshFilter>().sharedMesh = Tunnel69();
-            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = organMat44("RE_MuscleStrip"); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            s.boneMeshes.Add(go);
+            // 0.71: it's solid meat inside - a torn crater at the entry, a lining of muscle down the wound, a crater at the exit
+            Piece71(part, Bowl71(), "RE_FleshChunk", entry + dir * radius * 0.25f, Quaternion.LookRotation(-dir) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)), new Vector3(radius, radius, radius) * 1.15f, s);
+            if (through)
+            {
+                Piece71(part, Tunnel69(), "RE_MuscleStrip", entry, Quaternion.LookRotation(dir), new Vector3(radius * 0.9f, radius * 0.9f, len), s);
+                Piece71(part, Bowl71(), "RE_FleshChunk", exit - dir * radius * 0.25f, Quaternion.LookRotation(dir) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)), new Vector3(radius, radius, radius) * 1.3f, s);
+            }
+            else
+                Piece71(part, Tunnel69(), "RE_MuscleStrip", entry, Quaternion.LookRotation(dir), new Vector3(radius * 0.85f, radius * 0.85f, len * 0.7f), s);
+            // a few torn fibres across the hole
+            Guard("hole.fibres", () => { for (int i = 0; i < Random.Range(2, 5); i++) Fibre71(part, entry + Random.insideUnitSphere * radius * 0.6f, part, entry + Random.insideUnitSphere * radius * 0.6f + dir * radius * 0.5f, 0.0012f, s, 0.06f); });
             Log($"{WhoIs(s)}: real hole cut ({n} mesh{(n == 1 ? "" : "es")}{(through ? ", straight through" : "")})");
         }
     }

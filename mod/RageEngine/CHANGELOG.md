@@ -1,5 +1,10 @@
 # Rage Engine changelog
 
+## 0.71
+- **Every gun makes real holes:** pistols and other slower guns now count as bullets too, so they punch holes, bleed and tear instead of leaving little dents. This works however the gun mod names its bullets, or if it fires by ray.
+- **Solid flesh inside:** a hole shows meat, not an empty body. There's a torn crater of flesh at the entry, a muscle lining down the wound, a crater at the exit, and torn fibres across the hole. "Real bullet holes" is now on by default.
+- **Fibres like real string:** cutting off a limb leaves thin strands of sinew and muscle fibre stretched between the stump and the limb. They sag, swing and stretch as the two pull apart, then snap one by one, and the broken ends hang and sway from both sides. Blown-off heads leave them hanging from the neck.
+
 ## 0.70
 - **Head crushing can be turned off:** Gore → "Head crushing". Turn it off and blunt blows, stomps and slams never crack, cave in or pop a skull. Gun head shots have their own switch.
 - **Use another AI mod with Rage Engine:** NPC AI → "Rage Engine AI". Turn it off and Rage Engine leaves NPC behaviour alone: no smarter fighting, dodging, senses, patrols, fist fighting, gunmen, taunts, fear or NPC life. Gore, wounds, bleeding, injuries, serums, toxins, items, maps and waves all keep working. Your AI settings come back exactly as they were when you turn it back on.

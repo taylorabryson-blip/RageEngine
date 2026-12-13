@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.70";
+        public const string Version = "0.71";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -478,6 +478,7 @@ namespace RageEngine
         void Release(NpcState s)
         {
             var c = s.creature;
+            Guard("fibres71", () => ClearFibres71(s));
             Guard("identity", () => CloseIdentity(s));
             if (c != null)
             {

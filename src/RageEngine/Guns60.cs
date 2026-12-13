@@ -67,7 +67,7 @@ namespace RageEngine
             var col = hit.sourceCollider;
             bool playerGun = PlayerGun61();
             if (col == null && playerGun) return true;                                                  // 0.61: a gun in your hand and a hit with no source = your shot
-            if (col == null) return v > 45f || hit.damageStruct.damageType == DamageType.Pierce && hit.damageStruct.damage > 0f && v < 0.01f;   // ray guns report no collider
+            if (col == null) return v > 30f || hit.damageStruct.damageType == DamageType.Pierce && hit.damageStruct.damage > 0f;   // ray guns report no collider (0.71: any pierce with no source)
             var it = col.GetComponentInParent<Item>();
             if (it == null) return v > 60f;
             if (IsGun60(it)) return it.mainHandler == null || Vector3.Distance(hit.contactPoint, it.transform.position) > 1.2f;   // a ray gun's hit, made by the gun itself (not a pistol-whip)
@@ -79,7 +79,9 @@ namespace RageEngine
             // (Deadeye slows bullets right down in its slow time, so speed can't decide it)
             if (playerGun && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && it.data != null && it.data.type != ItemData.Type.Weapon && it.data.type != ItemData.Type.Shield) return true;
             if (d != null && (Has60(d.id, BulletWords60) || Has60(d.displayName, BulletWords60)) && !Has60(d.id, new[] { "fireball", "snowball", "ballista" })) return true;
-            return v > 55f;
+            // 0.71: anything small flying fast and loose is a bullet - however the gun mod names it (pistols fire slower than the old cut-off)
+            if (v > 12f && (ai == null || ai.primaryClass != ItemModuleAI.WeaponClass.Throwable) && col.bounds.size.magnitude < 0.18f) return true;
+            return v > 40f;
         }
 
         // ================================================================== no knockback

@@ -360,7 +360,7 @@ namespace RageEngine
             if (c.jaw != null) SpawnGoreModels(hp, outv, "RE_Tooth", Random.Range(4, 8), ToothMat(), 1.4f, c);
             SpawnChunks(hp, outv, 10, 4.5f, 1.2f, c);
             TissueBurst68(hp, outv, 3f, c, true);                                                        // 0.68
-            var nk = PartOf(c, RagdollPart.Type.Neck); if (nk != null) Dangle68(nk, hp - Vector3.up * 0.05f, 5, s);
+            var nk = PartOf(c, RagdollPart.Type.Neck); if (nk != null) for (int f71 = 0; f71 < 6; f71++) Fibre71(nk, hp - Vector3.up * 0.04f + Random.insideUnitSphere * 0.03f, null, Vector3.zero, Random.Range(0.0013f, 0.0025f), s, -1f, Random.value < 0.4f);
             SpawnChunks(hp, Vector3.ProjectOnPlane(Random.onUnitSphere, Vector3.up).normalized, 6, 3.5f, 1f, c, true);
             for (int i = 0; i < 6; i++) RageEngineScript.Blood(head.transform);
             var neck = PartOf(c, RagdollPart.Type.Neck);
