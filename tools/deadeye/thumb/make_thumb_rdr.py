@@ -47,15 +47,13 @@ def scene(W, H, fig_x):
 
 W, H = 1280, 720
 im = scene(W, H, 980)
-im.alpha_composite(meter(118, 0.7), (76, 70))
 lettering(im, (66, 170), 'DEADEYE', ImageFont.truetype(SERIF, 168), (250, 247, 240), track=4)
 ImageDraw.Draw(im).rectangle([74, 392, 690, 398], fill=(12, 2, 2))
-lettering(im, (74, 410), 'A RED DEAD RECREATION MOD', ImageFont.truetype(COND, 58), (16, 3, 2), track=5, worn_amt=0.15, shadow=(0, 0, 0, 0))
+lettering(im, (74, 410), 'A RED DEAD RECREATION MOD', ImageFont.truetype(COND, 50), (16, 3, 2), track=2, worn_amt=0.15, shadow=(0, 0, 0, 0))
 lettering(im, (76, 610), 'CUSTOM CRYSTAL HUNT  -  REAL DEADEYE PROGRESSION', ImageFont.truetype(COND, 36), (236, 226, 210), track=3, worn_amt=0.12)
 im.convert('RGB').save(OUT + '/Deadeye_thumbnail.png')
 
 sq = scene(512, 512, 405)
-sq.alpha_composite(meter(96, 0.7), (30, 34))
 lettering(sq, (22, 150), 'DEADEYE', ImageFont.truetype(SERIF, 64), (250, 247, 240), track=2)
 lettering(sq, (30, 246), 'RED DEAD RECREATION', ImageFont.truetype(COND, 34), (16, 3, 2), track=3, worn_amt=0.15, shadow=(0, 0, 0, 0))
 sq.convert('RGB').save(OUT + '/thumbnail.png')
