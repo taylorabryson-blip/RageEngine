@@ -146,9 +146,14 @@ namespace RageEngine
         /// 0.73: blows a chunk out of the head - every triangle of skin, scalp, hair and anything else skinned to the
         /// head inside a lumpy, ragged blob around centre is taken out of his own copy of the mesh. Repeated hits keep
         /// eating away at it. Returns how much of the head is gone in total (0..1).
+        /// The bit that was torn out, in world space: skin/scalp/hair triangles with their own materials.
+        public sealed class Piece { public List<Vector3> v = new List<Vector3>(); public List<Vector2> uv = new List<Vector2>(); public List<List<int>> tris = new List<List<int>>(); public List<Material> mats = new List<Material>(); }
+        public static Piece LastPiece;
+
         public static float Chunk(Creature c, Transform headBone, Vector3 centre, float radius, int seed, out int cut)
         {
             cut = 0;
+            var piece = new Piece(); LastPiece = null;
             if (c == null || headBone == null) return 0f;
             if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
             int total = 0, gone = 0;
@@ -165,7 +170,7 @@ namespace RageEngine
                 if (!src.isReadable) { if (!loggedUnreadable) { loggedUnreadable = true; RageEngineScript.Log($"head mesh {src.name} is not readable - no head chunks"); } continue; }
                 var bw = src.boneWeights;
                 if (bw == null || bw.Length != src.vertexCount) continue;
-                bool[] hit = null; int nh = 0;
+                bool[] hit = null; int nh = 0; Vector3[] worldV = null;
                 if (r.enabled && r.bounds.Intersects(new Bounds(centre, Vector3.one * radius * 3f)))
                 {
                     r.BakeMesh(baked, true);
@@ -173,6 +178,7 @@ namespace RageEngine
                     if (bv.Length == src.vertexCount)
                     {
                         var m = r.transform.localToWorldMatrix;
+                        worldV = new Vector3[bv.Length]; for (int i = 0; i < bv.Length; i++) worldV[i] = m.MultiplyPoint3x4(bv[i]);
                         hit = new bool[bv.Length];
                         for (int i = 0; i < bv.Length; i++)
                         {
@@ -199,13 +205,26 @@ namespace RageEngine
                 if (nh > 0)
                 {
                     int cr = 0;
+                    var srcUv = src.uv; var mats = r.sharedMaterials; var remap = new Dictionary<int, int>();
                     for (int sm = 0; sm < src.subMeshCount; sm++)
                     {
                         var tris = src.GetTriangles(sm);
                         var keep = new List<int>(tris.Length);
+                        List<int> pt = null;
                         for (int k = 0; k + 2 < tris.Length; k += 3)
                         {
-                            if (hit[tris[k]] || hit[tris[k + 1]] || hit[tris[k + 2]]) { cr++; continue; }
+                            if (hit[tris[k]] || hit[tris[k + 1]] || hit[tris[k + 2]])
+                            {
+                                cr++;
+                                if (pt == null) { pt = new List<int>(); piece.tris.Add(pt); piece.mats.Add(sm < mats.Length ? mats[sm] : mats.Length > 0 ? mats[0] : null); }
+                                for (int q = 0; q < 3; q++)
+                                {
+                                    int vi = tris[k + q];
+                                    if (!remap.TryGetValue(vi, out int ni)) { ni = piece.v.Count; remap[vi] = ni; piece.v.Add(worldV[vi]); piece.uv.Add(srcUv != null && vi < srcUv.Length ? srcUv[vi] : Vector2.zero); }
+                                    pt.Add(ni);
+                                }
+                                continue;
+                            }
                             keep.Add(tris[k]); keep.Add(tris[k + 1]); keep.Add(tris[k + 2]);
                         }
                         if (keep.Count != tris.Length) src.SetTriangles(keep, sm, false);
@@ -221,6 +240,7 @@ namespace RageEngine
                 }
             }
             Object.Destroy(baked);
+            if (piece.v.Count >= 3) LastPiece = piece;
             return total > 0 ? (float)gone / total : 0f;
         }
 

@@ -30,11 +30,14 @@ namespace RageEngine
 
         /// A strand between two points on two parts (or a hanging one if b is null).
         void Fibre71(RagdollPart pa, Vector3 wa, RagdollPart pb, Vector3 wb, float width, NpcState s, float snapLen = -1f, bool red = false)
+            => FibreT71(pa != null ? pa.transform : null, wa, pb != null ? pb.transform : null, wb, width, s, snapLen, red);
+
+        void FibreT71(Transform pa, Vector3 wa, Transform pb, Vector3 wb, float width, NpcState s, float snapLen = -1f, bool red = false)
         {
             if (ExternalGore || pa == null) return;
             while (fibres71.Count >= MaxFibres71) KillFibre71(0);
-            var f = new FibreRope71 { a = pa.transform, la = pa.transform.InverseTransformPoint(wa), s = s, born = Time.time, width = width };
-            if (pb != null) { f.b = pb.transform; f.lb = pb.transform.InverseTransformPoint(wb); }
+            var f = new FibreRope71 { a = pa, la = pa.InverseTransformPoint(wa), s = s, born = Time.time, width = width };
+            if (pb != null) { f.b = pb; f.lb = pb.InverseTransformPoint(wb); }
             Vector3 end = pb != null ? wb : wa + Vector3.down * Random.Range(0.04f, 0.1f);
             f.rest = Mathf.Max(0.01f, Vector3.Distance(wa, end)) * (pb != null ? 1.05f : 1f);
             f.snapAt = snapLen > 0f ? snapLen : Random.Range(0.12f, 0.45f);
@@ -81,8 +84,7 @@ namespace RageEngine
                     pinnedB = false;
                     if (Random.value < 0.7f && tb != null)                                                       // the other half hangs off the limb
                     {
-                        var rp = tb.GetComponent<RagdollPart>();
-                        if (rp != null) { Vector3 wb = tb.TransformPoint(lb); Fibre71(rp, wb, null, Vector3.zero, w, s); }
+                        Vector3 wb = tb.TransformPoint(lb); FibreT71(tb, wb, null, Vector3.zero, w, s);
                     }
                 }
                 // verlet

@@ -1,5 +1,11 @@
 # Rage Engine changelog
 
+## 0.74
+- **Torn-off pieces of head:** what a shot takes out of the head is a real piece of him, cut from his own skin, scalp and hair, with raw meat on the underside.
+  - Most of the time it stays hanging off the wound by a few tendons, swinging, until they stretch and tear.
+  - Otherwise it's blown clean off and lands on the floor.
+  - Through the hole you see the broken skull and the brain inside.
+
 ## 0.73
 - **Heads come apart piece by piece.**
   - A head shot blows a real chunk out of the head where the bullet comes out. You see broken skull around the edge and brain inside, and scalp, bone and brain fly out.

@@ -39,6 +39,76 @@ namespace RageEngine
             return rim73;
         }
 
+        /// 0.74: the skin, scalp and hair that came out is a real piece of him - his own skin on the outside, meat on
+        /// the underside. Often it stays hanging off the wound by a few tendons, swinging, until they tear;
+        /// otherwise it's blown clean off.
+        void TornPiece74(NpcState s, RagdollPart head, HeadDeform.Piece p, Vector3 at, Vector3 outward, Vector3 throwDir)
+        {
+            var c = s.creature;
+            Vector3 mid = Vector3.zero; foreach (var v in p.v) mid += v; mid /= p.v.Count;
+            var verts = new List<Vector3>(p.v.Count * 2); var uvs = new List<Vector2>(p.uv.Count * 2);
+            foreach (var v in p.v) verts.Add(v - mid);
+            uvs.AddRange(p.uv);
+            // the underside: the same skin pushed in a few millimetres, facing inward, in raw meat
+            int n = p.v.Count; Vector3 inward = -outward * 0.004f;
+            foreach (var v in p.v) verts.Add(v - mid + inward);
+            foreach (var u in p.uv) uvs.Add(u * 2.3f);
+            var mesh = new Mesh { name = "RageEngine_TornScalp" };
+            if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(verts); mesh.SetUVs(0, uvs);
+            mesh.subMeshCount = p.tris.Count + 1;
+            var under = new List<int>();
+            for (int i = 0; i < p.tris.Count; i++)
+            {
+                mesh.SetTriangles(p.tris[i], i, false);
+                var t = p.tris[i];
+                for (int k = 0; k + 2 < t.Count; k += 3) { under.Add(t[k] + n); under.Add(t[k + 2] + n); under.Add(t[k + 1] + n); }
+            }
+            mesh.SetTriangles(under, p.tris.Count, false);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var mats = new List<Material>(p.mats); mats.Add(organMat44("RE_FleshChunk"));
+
+            var go = new GameObject("RageEngine_TornPiece");
+            go.transform.position = mid; go.transform.rotation = Quaternion.identity;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = mats.ToArray(); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var bc = go.AddComponent<BoxCollider>(); bc.size = Vector3.Max(mesh.bounds.size, Vector3.one * 0.012f); bc.center = mesh.bounds.center;
+            if (c.ragdoll != null) foreach (var b in c.ragdoll.GetComponentsInChildren<Collider>()) if (b != null) Physics.IgnoreCollision(bc, b, true);
+            var rb = go.AddComponent<Rigidbody>(); rb.mass = 0.04f; rb.drag = 0.4f; rb.angularDrag = 0.6f; rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            goreModels.Add(go);
+            Object.Destroy(go, 90f);
+
+            var headRb = head.physicBody != null ? head.physicBody.rigidBody : null;
+            bool hang = headRb != null && Random.value < 0.65f;
+            if (hang)
+            {
+                // a few tendons keep it on: it flops out of the wound and swings, and tears off if yanked hard
+                var j = go.AddComponent<ConfigurableJoint>();
+                j.connectedBody = headRb; j.autoConfigureConnectedAnchor = false;
+                Vector3 edge = at + Vector3.ProjectOnPlane(Random.onUnitSphere, outward).normalized * 0.02f;
+                j.anchor = go.transform.InverseTransformPoint(edge);
+                j.connectedAnchor = headRb.transform.InverseTransformPoint(edge);
+                j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Limited;
+                j.angularXMotion = j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Free;
+                j.linearLimit = new SoftJointLimit { limit = Random.Range(0.04f, 0.09f) };
+                j.linearLimitSpring = new SoftJointLimitSpring { spring = 60f, damper = 2f };
+                j.breakForce = Random.Range(6f, 14f);
+                rb.AddForce((throwDir + outward).normalized * Random.Range(0.6f, 1.4f), ForceMode.VelocityChange);
+                for (int i = 0; i < Random.Range(3, 6); i++)
+                {
+                    Vector3 o = Random.insideUnitSphere * 0.008f;
+                    FibreT71(head.transform, edge + o, go.transform, edge + o * 0.8f, Random.Range(0.0012f, 0.0024f), s, Random.Range(0.08f, 0.16f), Random.value < 0.4f);
+                }
+                Log($"{WhoIs(s)}: piece of his head hangs off by tendons");
+            }
+            else
+            {
+                rb.AddForce((throwDir + Random.insideUnitSphere * 0.3f).normalized * Random.Range(2.5f, 5f) + Vector3.up, ForceMode.VelocityChange);
+                rb.AddTorque(Random.insideUnitSphere * 12f, ForceMode.VelocityChange);
+                for (int i = 0; i < Random.Range(1, 3); i++) FibreT71(go.transform, mid + Random.insideUnitSphere * 0.01f, null, Vector3.zero, 0.0015f, null, -1f, true);
+            }
+        }
+
         static Transform HeadMeshBone73(RagdollPart head) => head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
 
         /// Blows a chunk out of the head at `at`, facing out along `outward`. Returns true if the whole head went.
@@ -52,6 +122,8 @@ namespace RageEngine
             float gone = HeadDeform.Chunk(c, bone, at, radius, Random.Range(0, 1000), out cut);
             if (cut == 0) return false;
             s.headCrushed = true;
+            var torn = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
+            if (torn != null) Guard("chunk.piece", () => TornPiece74(s, head, torn, at, outward, throwDir));
             // so you see skull and brain, not the inside of an empty mesh
             Vector3 inPt = at - outward * radius * 0.45f;
             Quaternion face = Quaternion.LookRotation(outward) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
