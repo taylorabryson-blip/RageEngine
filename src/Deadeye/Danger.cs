@@ -11,8 +11,8 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript
     {
-        [ModOptionCategory(Cat, 0), ModOptionOrder(16)]
-        [ModOption("Danger sense", "When an enemy draws a bow or aims a gun at you, Deadeye kicks in for a moment and shows his line of fire.", defaultValueIndex = 1)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(16)]
+        [ModOption("Danger sense", "When an enemy draws a bow or aims a gun at you, Deadeye kicks in for a moment and shows his line of fire. Needs Starts on its own.", defaultValueIndex = 1)]
         public static bool dangerSense = true;
 
         static float nextDanger, dangerReady;

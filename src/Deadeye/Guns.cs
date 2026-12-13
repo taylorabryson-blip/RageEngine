@@ -221,6 +221,57 @@ namespace Deadeye
         // ------------------------------------------------------------------ trigger pulls on a gun you hold (so we know a ray gun's hit is yours)
         static readonly bool[] was = new bool[2];
         internal static float LastShot => lastPlayerShot;
+        /// The rounds in a gun, read from its own script: Deadeye only fires the extra shots (fanning, rapid fire) the gun really has,
+        /// and takes each one out of it. A gun whose count can't be found gets no extra shots: only its own bullets, which it pays for itself.
+        internal static class Ammo
+        {
+            sealed class Counter { public object owner; public System.Reflection.FieldInfo f; public System.Reflection.PropertyInfo p; }
+            static readonly Dictionary<Item, Counter> found = new Dictionary<Item, Counter>();
+            static readonly string[] want = { "currentammo", "ammocount", "currentrounds", "roundsleft", "roundsloaded", "loadedrounds", "bulletsleft", "bulletcount", "shotsleft", "ammo", "rounds", "bullets", "loaded", "cartridges", "chambered" };
+            static readonly string[] skip = { "max", "capacity", "id", "type", "size", "total", "per", "spare", "reserve", "index" };
+            static Counter Find(Item gun)
+            {
+                if (found.TryGetValue(gun, out var c)) return c;
+                c = null; int bestRank = int.MaxValue;
+                const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                foreach (var mb in gun.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (mb == null || mb is Item) continue;
+                    var ty = mb.GetType(); if (ty.Namespace != null && ty.Namespace.StartsWith("UnityEngine")) continue;
+                    foreach (var f in ty.GetFields(F))
+                        if (f.FieldType == typeof(int)) Consider(mb, f, null, f.Name, ref c, ref bestRank);
+                    foreach (var p in ty.GetProperties(F))
+                        if (p.PropertyType == typeof(int) && p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0) Consider(mb, null, p, p.Name, ref c, ref bestRank);
+                }
+                found[gun] = c;
+                DeadeyeScript.Log(c != null ? $"ammo: {Name(gun)} counts rounds in {c.owner.GetType().Name}.{(c.f != null ? c.f.Name : c.p.Name)} = {Get(c)}"
+                                            : $"ammo: {Name(gun)} has no round count Deadeye can read - only its own shots are guided");
+                return c;
+            }
+            static void Consider(object owner, System.Reflection.FieldInfo f, System.Reflection.PropertyInfo p, string name, ref Counter c, ref int bestRank)
+            {
+                var n = name.ToLowerInvariant().Trim('_', 'm');
+                foreach (var s in skip) if (n.Contains(s)) return;
+                for (int r = 0; r < want.Length; r++)
+                    if (n == want[r] || n.EndsWith(want[r]))
+                    {
+                        if (r < bestRank) { bestRank = r; c = new Counter { owner = owner, f = f, p = p }; }
+                        return;
+                    }
+            }
+            static int Get(Counter c) { try { return c.f != null ? (int)c.f.GetValue(c.owner) : (int)c.p.GetValue(c.owner); } catch { return 0; } }
+            static void Set(Counter c, int v) { try { if (c.f != null) c.f.SetValue(c.owner, v); else c.p.SetValue(c.owner, v); } catch { } }
+            /// Rounds left in the gun, or -1 if it can't be read.
+            internal static int Left(Item gun) { if (gun == null) return -1; var c = Find(gun); return c == null || c.owner == null ? -1 : Get(c); }
+            /// Takes one round for a Deadeye shot. False: the gun is empty, or its rounds can't be counted.
+            internal static bool Take(Item gun)
+            {
+                var c = gun != null ? Find(gun) : null; if (c == null || c.owner == null) return false;
+                int n = Get(c); if (n <= 0) return false;
+                Set(c, n - 1); return true;
+            }
+        }
+
         internal static void Tick()
         {
             var pl = Player.local; if (pl == null || pl.creature == null) return;

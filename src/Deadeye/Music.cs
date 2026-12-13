@@ -13,7 +13,7 @@ namespace Deadeye
     public sealed partial class DeadeyeScript
     {
         public static ModOptionString[] musicVolumeValues = { new ModOptionString("Off", null, "0"), new ModOptionString("25%", null, "0.25"), new ModOptionString("50%", null, "0.5"), new ModOptionString("75%", null, "0.75"), new ModOptionString("100%", null, "1") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(14)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(14)]
         [ModOption("Music volume", "Your own songs from the Deadeye/Music folder, in fights and on the loading screen.", valueSourceName = nameof(musicVolumeValues), defaultValueIndex = 3)]
         public static string musicVolumeSetting = "0.75";
         internal static float musicVolume => F(musicVolumeSetting, 0.75f);

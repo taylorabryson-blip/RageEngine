@@ -330,6 +330,7 @@ namespace Deadeye
                 if (Guns.CaughtSince(gun, kv.Value)) continue;                         // it fired by itself
                 if (lastRapid.TryGetValue(gun, out var lr) && now - lr < DeadeyeScript.ShotInterval) continue;
                 if (gun.mainHandler == null) continue;
+                if (!Guns.Ammo.Take(gun)) continue;                                  // no extra round: an empty gun stays empty
                 lastRapid[gun] = now;
                 FireReal(gun, NextMarkFor(gun));
             }
@@ -417,6 +418,7 @@ namespace Deadeye
             nextFan = Time.unscaledTime + (DeadeyeScript.OneMan ? 0.05f : 0.09f);
             var s = fan.Dequeue();
             if (s.consumed || s.homing != null || fanGun == null) return;
+            if (Guns.BulletId(fanGun) != null && !Guns.Ammo.Take(fanGun)) { fan.Clear(); Sfx.PlayAt("DE_Paint", s.anchor, 0.4f); return; }   // out of rounds: the rest of the marks wait
             Locate(s, cam.position); if (!s.valid) return;
             Guns.Barrel(fanGun, out var muzzle, out _);
             Vector3 dir = (s.anchor - muzzle).normalized;
@@ -664,9 +666,9 @@ namespace Deadeye
                 if (dist < 0.03f) continue;
                 Vector3 dir = to / dist;
                 float cur = rb.velocity.magnitude;
-                if (isBullet) rb.velocity = dir * bs;                             // a bullet curves onto its mark every physics step, at its own speed
+                if (isBullet) rb.velocity = dir * Mathf.Max(bs * 1.35f, 120f);    // a bullet locks onto its mark every physics step, faster than it left the barrel
                 else if (cur > 40f) rb.velocity = dir * cur;
-                else { float speed = Mathf.Clamp(dist * 5f, 14f, 30f); rb.velocity = Vector3.Lerp(rb.velocity, dir * speed, 0.6f) - Physics.gravity * dt; }
+                else { float speed = Mathf.Clamp(dist * 7f, 18f, 40f); rb.velocity = Vector3.Lerp(rb.velocity, dir * speed, 0.85f) - Physics.gravity * dt; }   // thrown: pulled hard onto the mark
                 if (it.flyDirRef != null) rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.FromToRotation(it.flyDirRef.forward, dir) * rb.rotation, 0.5f));
             }
             foreach (var it in done) { homing.Remove(it); if (it != null) { homingSince.Remove(it); bulletSpeed.Remove(it); } }

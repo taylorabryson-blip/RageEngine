@@ -9,7 +9,7 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript
     {
-        [ModOptionCategory(Cat, 0), ModOptionOrder(13)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(13)]
         [ModOption("Western loading screen", "A Red Dead slideshow while levels load.", defaultValueIndex = 1)]
         public static bool westernLoading = true;
     }

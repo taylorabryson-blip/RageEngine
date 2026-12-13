@@ -107,3 +107,9 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - "Instant on and off" (on): Deadeye snaps on and off at every tier, like Red Dead.
 - "Starts on its own" (off): Deadeye no longer starts by itself (drawing a weapon, an enemy aiming at you, something thrown at you, low health) unless you turn this on.
 - Infinite Deadeye works: your focus stays full too, so slow-mo no longer runs out underneath it.
+
+## 0.25.0
+- Deadeye only fires the rounds your gun really has: fanning and quick shots take them from the gun, and an empty gun gets no free shots. A gun whose rounds Deadeye can't read still guides the shots it fires itself.
+- Bullets fly faster onto their marks, and thrown things are pulled harder onto them.
+- The core meter shows only in view now; the wrist meter is gone.
+- Options split into three sections: Visuals & Sounds, Extras, Debug.

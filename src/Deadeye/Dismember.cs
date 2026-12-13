@@ -16,7 +16,7 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript
     {
-        [ModOptionCategory(Cat, 0), ModOptionOrder(12)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(12)]
         [ModOption("Dismemberment", "Marked shots take limbs off, shoot eyes out, and a shotgun blows the head apart. Works with Rage Engine's gore.", defaultValueIndex = 1)]
         public static bool dismember = true;
     }

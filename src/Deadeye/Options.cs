@@ -9,7 +9,7 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript
     {
-        const string Cat = "Deadeye";
+        const string Cat = "Deadeye", CatLook = "Deadeye - Visuals & Sounds", CatExtras = "Deadeye - Extras", CatDebug = "Deadeye - Debug";
 
         // (order kept from older versions so saved choices still match: new looks are added at the end)
         public static ModOptionString[] worldValues = {
@@ -20,30 +20,30 @@ namespace Deadeye
             new ModOptionString("Gunsmoke", null, "gunsmoke"), new ModOptionString("Golden Hour", null, "golden"), new ModOptionString("Ghost Town", null, "ghost"),
             new ModOptionString("Purple Haze", null, "purple"), new ModOptionString("Emerald", null, "emerald"), new ModOptionString("Pitch Black", null, "ink"),
             new ModOptionString("None", null, "off") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(0)]
         [ModOption("World", "The film look the world takes in Deadeye. Blackout: everything goes black so only the enemies show.", valueSourceName = nameof(worldValues), defaultValueIndex = 0)]
         public static string worldColor = "dark";
 
         public static ModOptionString[] worldStrengthValues = { new ModOptionString("Light", null, "0.7"), new ModOptionString("Normal", null, "1"), new ModOptionString("Strong", null, "1.2") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(11)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(11)]
         [ModOption("World strength", "How strongly the World look covers the world in Deadeye.", valueSourceName = nameof(worldStrengthValues), defaultValueIndex = 1)]
         public static string worldStrength = "1";
 
         public static ModOptionString[] glowValues = {
             new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue"),
             new ModOptionString("Green", null, "green"), new ModOptionString("Off", null, "off"), new ModOptionString("Red", null, "red"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(1)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(1)]
         [ModOption("Enemy glow", "How enemies are lit up in Deadeye.", valueSourceName = nameof(glowValues), defaultValueIndex = 0)]
         public static string enemyGlow = "white";
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(2)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(2)]
         [ModOption("Body glow", "On: the whole enemy glows. Off: enemies don't glow at all - only their fatal spots show.", defaultValueIndex = 1)]
         public static bool bodyGlow = true;
 
         public static ModOptionString[] lethalValues = {
             new ModOptionString("Red", null, "red"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Pink", null, "pink"),
             new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Green", null, "green"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Blue", null, "blue"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(3)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(3)]
         [ModOption("Lethal spots", "Red: brain, eyes, throat and heart - a hit here always kills.", valueSourceName = nameof(lethalValues), defaultValueIndex = 0)]
         public static string lethalColor = "red";
 
@@ -53,28 +53,28 @@ namespace Deadeye
         public static ModOptionString[] criticalValues = {
             new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Pink", null, "pink"),
             new ModOptionString("Purple", null, "purple"), new ModOptionString("White", null, "white"), new ModOptionString("Red", null, "red"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Green", null, "green"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Blue", null, "blue"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(4)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(4)]
         [ModOption("Critical spots", "Orange: lungs, liver, kidneys, stomach, spleen, guts - a hit here might kill.", valueSourceName = nameof(criticalValues), defaultValueIndex = 0)]
         public static string criticalColor = "orange";
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(5)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(5)]
         [ModOption("Injury spots", "Yellow: arms, legs and feet - hits here cripple and disarm.", valueSourceName = nameof(injuryValues), defaultValueIndex = 0)]
         public static string injuryColor = "yellow";
 
         public static ModOptionString[] zoneStyleValues = { new ModOptionString("Glow", null, "glow"), new ModOptionString("Solid", null, "solid") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(6)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(6)]
         [ModOption("Zone look", "Glow: a soft glow over each body part. Solid: the zones are painted right onto the body.", valueSourceName = nameof(zoneStyleValues), defaultValueIndex = 0)]
         public static string zoneStyle = "glow";
         internal static bool ZoneSolid => zoneStyle == "solid";
 
         public static ModOptionString[] markValues = {
             new ModOptionString("Red", null, "red"), new ModOptionString("White", null, "white"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Blue", null, "blue"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Amber", null, "amber"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Lime", null, "lime"), new ModOptionString("Green", null, "green"), new ModOptionString("Teal", null, "teal"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Violet", null, "violet"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Magenta", null, "magenta"), new ModOptionString("Silver", null, "silver"), new ModOptionString("Bone", null, "bone") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(7)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(7)]
         [ModOption("Marks", "The X on a marked target.", valueSourceName = nameof(markValues), defaultValueIndex = 0)]
         public static string markColor = "red";
 
         public static ModOptionString[] edgeValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Light", null, "0.4"), new ModOptionString("Normal", null, "0.65"), new ModOptionString("Heavy", null, "0.85") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(8)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(8)]
         [ModOption("Dark edges", "Darkens the edges of your view in Deadeye.", valueSourceName = nameof(edgeValues), defaultValueIndex = 2)]
         public static string vignette = "0.65";
 
@@ -82,43 +82,41 @@ namespace Deadeye
             new ModOptionString("Off", null, "off"), new ModOptionString("Some (30%)", null, "some"),
             new ModOptionString("Most (60%)", null, "most"), new ModOptionString("All", null, "all") };
         public static ModOptionString[] styleValues = { new ModOptionString("My colors", null, "custom"), new ModOptionString("John Marston", null, "marston") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(0)]
         [ModOption("Color style", "My colors: the settings below. John Marston: Red Dead's own Deadeye - an amber world, cream-white bodies, every vital spot red-orange, no injury colors.", valueSourceName = nameof(styleValues), defaultValueIndex = 0)]
         public static string colorStyle = "custom";
         internal static bool Marston => colorStyle == "marston";
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(15)]
-        [ModOption("Meter in view", "Show your Deadeye core low in your sight while Deadeye is on, so you can watch it drain. The wrist meter still works.", defaultValueIndex = 1)]
-        public static bool meterInView = true;
+        internal const bool meterInView = true;   // the core meter always shows in view (the wrist meter is gone)
 
         public static ModOptionString[] versionValues = { new ModOptionString(Version, null, Version) };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(-3)]
+        [ModOptionCategory(CatDebug, 2), ModOptionOrder(0)]
         [ModOption("Installed version", "The Deadeye version the game has loaded. If this isn't the newest, an old copy is installed.", valueSourceName = nameof(versionValues), defaultValueIndex = 0)]
         public static string installedVersion = Version;
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(-2)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(-2)]
         [ModOption("Instant on and off", "Deadeye snaps on the moment you hit slow-mo and snaps off the moment you let go, like Red Dead. Off: it eases in and out, faster at higher tiers.", defaultValueIndex = 1)]
         public static bool instantOnOff = true;
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(-1)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(-1)]
         [ModOption("Starts on its own", "Deadeye may start by itself: drawing a weapon with an enemy in sight, an enemy aiming at you, something flying at your head, or low health. Off: it only starts when you use slow-mo.", defaultValueIndex = 0)]
         public static bool autoStart = false;
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(99)]
+        [ModOptionCategory(CatDebug, 2), ModOptionOrder(1)]
         [ModOption("Infinite Deadeye", "Your Deadeye core and your focus never run out, so Deadeye lasts as long as you hold it.", defaultValueIndex = 0)]
         public static bool infiniteDeadeye = false;
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(10)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(10)]
         [ModOption("NPC guns", "How many enemy humans spawn with a revolver or shotgun (and shoot it). Needs VY's guns.", valueSourceName = nameof(npcGunValues), defaultValueIndex = 2)]
         public static string npcGuns = "most";
 
         public static ModOptionString[] soundValues = { new ModOptionString("Red Dead", null, "rdr"), new ModOptionString("Hawk", null, "hawk") };
-        [ModOptionCategory(Cat, 0), ModOptionOrder(17)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(17)]
         [ModOption("Deadeye sounds", "Red Dead: Arthur's own Deadeye sounds. Hawk: a hawk's cry going in and out, a heartbeat while it's on.", valueSourceName = nameof(soundValues), defaultValueIndex = 0)]
         public static string deadeyeSounds = "rdr";
         internal static bool RdrSounds => deadeyeSounds != "hawk" && Sfx.Has("DE_RdrEnter");
 
-        [ModOptionCategory(Cat, 0), ModOptionOrder(9)]
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(9)]
         [ModOption("Heartbeat", "The heartbeat (Hawk sounds) or Arthur's ticking drone (Red Dead sounds) you hear in Deadeye.", defaultValueIndex = 1)]
         public static bool heartbeat = true;
 
