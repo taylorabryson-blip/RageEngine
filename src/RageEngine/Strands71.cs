@@ -137,15 +137,19 @@ namespace RageEngine
         void CutFibres71(RagdollPart stump, RagdollPart limb, Vector3 at, NpcState s)
         {
             if (ExternalGore || stump == null || limb == null) return;
-            int n = Random.Range(7, 13);
+            // 0.80: more of them, and some thick red meat-strings that stretch a long way before they go
+            int n = Random.Range(10, 17);
             for (int i = 0; i < n; i++)
             {
-                Vector3 o = Random.insideUnitSphere * 0.035f;
-                bool red = Random.value < 0.35f;
-                Fibre71(stump, at + o, limb, at + o * 0.9f + Random.insideUnitSphere * 0.01f, red ? Random.Range(0.0025f, 0.004f) : Random.Range(0.0012f, 0.0022f), s, -1f, red);
+                Vector3 o = Random.insideUnitSphere * 0.04f;
+                float r = Random.value;
+                bool meat = r < 0.3f, vessel = !meat && r < 0.45f;
+                float w = meat ? Random.Range(0.004f, 0.0075f) : vessel ? Random.Range(0.0025f, 0.0035f) : Random.Range(0.0012f, 0.0024f);
+                float snap = meat ? Random.Range(0.25f, 0.6f) : Random.Range(0.12f, 0.45f);
+                Fibre71(stump, at + o, limb, at + o * 0.9f + Random.insideUnitSphere * 0.012f, w, s, snap, meat || vessel);
             }
-            for (int i = 0; i < Random.Range(3, 6); i++) Fibre71(stump, at + Random.insideUnitSphere * 0.03f, null, Vector3.zero, Random.Range(0.0012f, 0.002f), s, -1f, Random.value < 0.3f);
-            for (int i = 0; i < Random.Range(2, 4); i++) Fibre71(limb, at + Random.insideUnitSphere * 0.03f, null, Vector3.zero, Random.Range(0.0012f, 0.002f), null, -1f, Random.value < 0.3f);
+            for (int i = 0; i < Random.Range(4, 7); i++) Fibre71(stump, at + Random.insideUnitSphere * 0.035f, null, Vector3.zero, Random.Range(0.0014f, 0.004f), s, -1f, Random.value < 0.45f);
+            for (int i = 0; i < Random.Range(3, 5); i++) Fibre71(limb, at + Random.insideUnitSphere * 0.035f, null, Vector3.zero, Random.Range(0.0014f, 0.004f), null, -1f, Random.value < 0.45f);
         }
 
         void ClearFibres71(NpcState s)

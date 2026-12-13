@@ -1,5 +1,14 @@
 # Rage Engine changelog
 
+## 0.81
+- **Fresh faces:** when the game reuses a body for a new NPC, he no longer wears the last man's wounds. Dented or holed heads, painted wounds, popped eyes, crushed heads and anything left stuck in him are all cleared first.
+- **Better dismemberment:**
+  - A shot-off or hacked-off limb often isn't clean. It hangs from him by skin and sinew, swinging and dragging, until it tears free.
+  - More strings at the cut, including thick red meat-strings that stretch a long way before they snap.
+  - Blood pumps from the stump, drips from the limb and splashes over him.
+  - He screams every time, even when it kills him.
+  - The bone you see in the stump is his own skeleton, not an extra bone stuck on.
+
 ## 0.80
 - **Shotgun pellets count:** shotgun mods like VY's Shotgun Pack make their pellets "arrows", so Rage Engine was treating every pellet like an arrow, which made no gunshot wound. Anything arrow-like that's pellet-sized, or named like shot, is now a bullet. Real arrows and bolts still act like arrows.
 - **No more ham:** on some bodies the flesh layer under the skin sat on top of it and covered the man in meat. It now always sits on the inside, slightly thinner.

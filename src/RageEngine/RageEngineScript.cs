@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.80";
+        public const string Version = "0.81";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -341,6 +341,7 @@ namespace RageEngine
             for (int i = 0; i < MaxTracked; i++) if (!pool[i].active) { s = pool[i]; break; }
             if (s == null) return;
             Reset(s);
+            { if (On("fresh80")) try { Fresh80(c); } catch (System.Exception __ge) { Fail42("fresh80", __ge); } }   // 0.80: a new man never wears the last one's wounds
             { if (On("ik")) try { ClearOurIk(c, null); } catch (System.Exception __ge) { Fail42("ik", __ge); } }                                       // 0.22: a recycled body may carry an old anchor
             s.active = true; s.creature = c;
             s.gen54 = ++genSeq54; s.life54 = LifeOf54(c); s.deadSeen54 = false;          // 0.54: this state now belongs to this life of this body

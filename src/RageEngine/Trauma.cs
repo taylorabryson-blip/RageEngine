@@ -92,14 +92,15 @@ namespace RageEngine
             {   // 0.68: tendons, muscle and vessels hanging from the cut - on the body and on the limb
                 var cut = part.parentPart != null ? part.parentPart : null;
                 if (cut != null) { if (On("fibres71")) try { CutFibres71(cut, part, part.transform.position, s); } catch (System.Exception __ge) { Fail42("fibres71", __ge); } }   // 0.71: real strings, stretched between the two
+                if (cut != null) { if (On("torn80")) try { Torn80(s, cut, part); } catch (System.Exception __ge) { Fail42("torn80", __ge); } }                  // 0.80: often it's not clean - it hangs on
             }
+            if (!c.isKilled) { if (On("scream")) try { Scream(s, true); } catch (System.Exception __ge) { Fail42("scream", __ge); } }   // 0.80: he screams whether he lives through it or not
             if (!surviveDismember) return;
-            Scream(s, true);
             Sfx.PlayAt("NRE_Dismember", part.transform.position, 1f);
 
             // the stump: what's left of the limb on the body
             var stump = part.parentPart != null && !part.parentPart.isSliced ? part.parentPart : null;
-            if (stump != null) { if (On("bonemesh")) try { s.boneMeshes.Add(BoneMesh.Attach(stump, part.transform.position, part.transform.position - stump.transform.position)); } catch (System.Exception __ge) { Fail42("bonemesh", __ge); } }
+            if (stump != null && !anatomy78) { if (On("bonemesh")) try { s.boneMeshes.Add(BoneMesh.Attach(stump, part.transform.position, part.transform.position - stump.transform.position)); } catch (System.Exception __ge) { Fail42("bonemesh", __ge); } }
             bool flee = !s.brave && Random.value < fleeChance * (1.3f - s.personality.bravery);
             if (stump != null)
             {
