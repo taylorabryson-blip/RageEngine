@@ -38,8 +38,10 @@ def keep_main(me, keep=1):
                 if o.index not in seen: seen.add(o.index); stack.append(o)
         comps.append(comp)
     comps.sort(key=len, reverse=True)
-    for comp in comps[keep:]:
-        if len(comp) < 200 or keep == 1: bmesh.ops.delete(bm, geom=comp, context='VERTS')
+    big = len(comps[0])
+    for i, comp in enumerate(comps):
+        if i >= max(keep, 1) and (len(comp) < 0.15 * big or len(comp) < 60): bmesh.ops.delete(bm, geom=comp, context='VERTS')
+        elif i >= 1 and len(comp) < 0.04 * big: bmesh.ops.delete(bm, geom=comp, context='VERTS')
     bm.to_mesh(me); bm.free()
 
 def write_obj(o, name):
@@ -61,7 +63,7 @@ def write_obj(o, name):
     open(os.path.join(OUT, name + '.obj'), 'w').write('\n'.join(lines) + '\n')
     print(name, len(vs), 'verts', len(me.loop_triangles), 'tris')
 
-def model(name, balls, res=0.035, bump=0.02, freq=3.0, col=(0.5, 0.05, 0.05), faces=1400, keep=1, thr=0.6):
+def model(name, balls, res=0.035, bump=0.02, freq=3.0, col=(0.5, 0.05, 0.05), faces=1400, keep=12, thr=0.6):
     mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = thr
     ob = bpy.data.objects.new(name + '_mb', mb); bpy.context.collection.objects.link(ob)
     for p, r, size, neg in balls:
@@ -95,6 +97,7 @@ def M(*a, **k): made.append(model(*a, **k))
 
 # ------------------------------------------------------------------ organs
 # brain: two hemispheres with deep folds, the cerebellum under the back, the stem
+SC_BRAIN = 1.0
 M('RE_Organ_Brain',
   [ball((0.32, 0.1, 0.05), 0.62, (0.55, 0.55, 0.9)), ball((-0.32, 0.1, 0.05), 0.62, (0.55, 0.55, 0.9)),
    ball((0.3, -0.2, 0.45), 0.4, (0.6, 0.5, 0.7)), ball((-0.3, -0.2, 0.45), 0.4, (0.6, 0.5, 0.7)),
