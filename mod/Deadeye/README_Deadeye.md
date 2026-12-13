@@ -88,6 +88,7 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 ## Red Dead shots
 DE_Shot*: from RWS (Realistic Weapon Sounds) 1.2a for Red Dead Redemption 2, nexusmods file 3650, supplied by the mod author for this mod.
 DE_Rdr*: Arthur Morgan's Deadeye sound from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
+Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
 - Fix: Arthur's knife now fits the left hip holster where the dagger was, so that slot works again.
 
 ## 0.23.0
@@ -95,3 +96,7 @@ DE_Rdr*: Arthur Morgan's Deadeye sound from Red Dead Redemption 2 (Rockstar Game
 
 ## 0.23.1
 - Main menu music: songs named Menu_*.mp3/.ogg in Deadeye/Music play on the main menu, with the game's own menu music muted. With no Menu songs, the loading songs play there instead.
+
+## 0.24.0
+- The Housebuilding Song from Red Dead 2 plays on the main menu.
+- Loading screen: a revolver cylinder in the lower right turns one chamber at a time while the level loads.

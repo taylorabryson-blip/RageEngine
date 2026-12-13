@@ -84,7 +84,7 @@ namespace Deadeye
             curved.RecalculateBounds(); curved.bounds = new Bounds(Vector3.zero, Vector3.one * 1000f);
             return curved;
         }
-        static GameObject root; static Transform qa, qb, dome; static Material ma, mb, domeMat;
+        static GameObject root; static Transform qa, qb, dome, cyl; static Material ma, mb, domeMat, cylMat;
         static readonly List<Texture2D> pics = new List<Texture2D>();
         static float shownAt, hideAt = -1f, alpha; static int first;
         static Camera placedFor; static bool loaded;
@@ -124,6 +124,18 @@ namespace Deadeye
                 ma = Mat(4900); mb = Mat(4901); if (ma == null || mb == null) return;
                 root = new GameObject("Deadeye_Loading"); Object.DontDestroyOnLoad(root);
                 qa = Quad("SlideA", ma); qb = Quad("SlideB", mb); qb.localScale = Vector3.one * 0.995f;
+                // a revolver cylinder in the lower right corner, turning one chamber at a time while it loads
+                var ct = Visuals.LoadTexture("DE_Cylinder.png");
+                if (ct != null)
+                {
+                    cylMat = Mat(4902); cylMat.mainTexture = ct;
+                    var cg = GameObject.CreatePrimitive(PrimitiveType.Quad); cg.name = "Deadeye_LoadingCylinder";
+                    Object.Destroy(cg.GetComponent<Collider>());
+                    var cr = cg.GetComponent<Renderer>(); cr.sharedMaterial = cylMat; cr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    cg.transform.SetParent(root.transform, false); cyl = cg.transform;
+                    float a = 30f * Mathf.Deg2Rad; var pos = new Vector3(Mathf.Sin(a) * (Radius - 0.1f), -2.1f, Mathf.Cos(a) * (Radius - 0.1f));
+                    cyl.localPosition = pos; cyl.localScale = Vector3.one * 0.7f;
+                }
                 // a black dome all around you, drawn over everything except the slides: the game's own loading screen is hidden
                 domeMat = Mat(4899);
                 var d = GameObject.CreatePrimitive(PrimitiveType.Sphere); d.name = "Deadeye_LoadingDome";
@@ -203,6 +215,15 @@ namespace Deadeye
             ma.color = new Color(1f, 1f, 1f, alpha);
             mb.color = new Color(1f, 1f, 1f, alpha * Mathf.SmoothStep(0f, 1f, fadeIn));
             qb.gameObject.SetActive(fadeIn > 0f);
+            if (cyl != null)
+            {
+                // a chamber every 0.6 s: a quick, eased 60 degree turn, then a rest - like thumbing the hammer back
+                float ph = (now - shownAt) / 0.6f; int step = (int)ph; float f = Mathf.Clamp01((ph - step) / 0.35f);
+                float ang = (step + f * f * (3f - 2f * f)) * 60f;
+                var face = Quaternion.LookRotation(new Vector3(cyl.localPosition.x, 0f, cyl.localPosition.z).normalized, Vector3.up);
+                cyl.localRotation = face * Quaternion.Euler(0f, 0f, -ang);
+                cylMat.color = new Color(1f, 1f, 1f, alpha);
+            }
         }
     }
 }

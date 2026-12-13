@@ -140,16 +140,6 @@
           "lib/netstandard2.0/UnityEngine.XRModule.dll": {},
           "lib/netstandard2.0/UnityEngine.dll": {}
         }
-      },
-      "ThunderRoad/1.0.0": {
-        "type": "project",
-        "framework": ".NETStandard,Version=v2.1",
-        "compile": {
-          "bin/placeholder/ThunderRoad.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/ThunderRoad.dll": {}
-        }
       }
     }
   },
@@ -362,16 +352,10 @@
         "unityengine.modules.2021.3.33.nupkg.sha512",
         "unityengine.modules.nuspec"
       ]
-    },
-    "ThunderRoad/1.0.0": {
-      "type": "project",
-      "path": "ThunderRoad.csproj",
-      "msbuildProject": "ThunderRoad.csproj"
     }
   },
   "projectFileDependencyGroups": {
     ".NETStandard,Version=v2.1": [
-      "ThunderRoad >= 1.0.0",
       "UnityEngine.Modules >= 2021.3.33"
     ]
   },
@@ -381,9 +365,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/claude/rageengine/build/Deadeye.csproj",
-      "projectName": "Deadeye",
-      "projectPath": "/home/claude/rageengine/build/Deadeye.csproj",
+      "projectUniqueName": "/home/claude/rageengine/build/ThunderRoad.csproj",
+      "projectName": "ThunderRoad",
+      "projectPath": "/home/claude/rageengine/build/ThunderRoad.csproj",
       "packagesPath": "/root/.nuget/packages/",
       "outputPath": "/home/claude/rageengine/build/obj/",
       "projectStyle": "PackageReference",
@@ -399,11 +383,7 @@
       "frameworks": {
         "netstandard2.1": {
           "targetAlias": "netstandard2.1",
-          "projectReferences": {
-            "/home/claude/rageengine/build/ThunderRoad.csproj": {
-              "projectPath": "/home/claude/rageengine/build/ThunderRoad.csproj"
-            }
-          }
+          "projectReferences": {}
         }
       },
       "warningProperties": {
