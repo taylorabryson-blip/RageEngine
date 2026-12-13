@@ -81,6 +81,20 @@ namespace Deadeye
         public static ModOptionString[] npcGunValues = {
             new ModOptionString("Off", null, "off"), new ModOptionString("Some (30%)", null, "some"),
             new ModOptionString("Most (60%)", null, "most"), new ModOptionString("All", null, "all") };
+        public static ModOptionString[] styleValues = { new ModOptionString("My colors", null, "custom"), new ModOptionString("John Marston", null, "marston") };
+        [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
+        [ModOption("Color style", "My colors: the settings below. John Marston: his Deadeye - a red-orange world, every vital spot plain red, no injury colors.", valueSourceName = nameof(styleValues), defaultValueIndex = 0)]
+        public static string colorStyle = "custom";
+        internal static bool Marston => colorStyle == "marston";
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(15)]
+        [ModOption("Meter in view", "Show your Deadeye core low in your sight while Deadeye is on, so you can watch it drain. The wrist meter still works.", defaultValueIndex = 1)]
+        public static bool meterInView = true;
+
+        [ModOptionCategory(Cat, 0), ModOptionOrder(99)]
+        [ModOption("Infinite Deadeye (debug)", "Your Deadeye core never runs out. For testing.", defaultValueIndex = 0)]
+        public static bool infiniteDeadeye = false;
+
         [ModOptionCategory(Cat, 0), ModOptionOrder(10)]
         [ModOption("NPC guns", "How many enemy humans spawn with a revolver or shotgun (and shoot it). Needs VY's guns.", valueSourceName = nameof(npcGunValues), defaultValueIndex = 2)]
         public static string npcGuns = "most";
@@ -132,6 +146,7 @@ namespace Deadeye
         internal static Color WorldTint() { WorldLook(out var c, out _); return c; }
         internal static void WorldLook(out Color c, out float strength)
         {
+            if (Marston) { c = new Color(0.62f, 0.2f, 0.05f); strength = Mathf.Clamp01(0.64f * F(worldStrength, 1f)); return; }
             switch (worldColor)
             {
                 case "western":   c = new Color(0.56f, 0.38f, 0.18f); strength = 0.62f; break;   // Old Western: sepia, like an old photograph
@@ -156,11 +171,12 @@ namespace Deadeye
             }
             strength = Mathf.Clamp01(strength * F(worldStrength, 1f));
         }
-        internal static Color GlowColor() => enemyGlow == "off" ? new Color(0f, 0f, 0f, 0f) : PalOr(enemyGlow, new Color(0.98f, 0.9f, 0.74f));
-        internal static Color CriticalColor() => PalOr(criticalColor, new Color(1f, 0.42f, 0.04f));
-        internal static Color LethalColor() => PalOr(lethalColor, new Color(1f, 0.08f, 0.06f));
-        internal static Color InjuryColor() => PalOr(injuryColor, new Color(1f, 0.88f, 0.1f));
-        internal static Color MarkColor() => PalOr(markColor, new Color(0.95f, 0.08f, 0.05f));
+        static readonly Color MarstonRed = new Color(1f, 0.16f, 0.05f), MarstonGlow = new Color(1f, 0.62f, 0.3f);
+        internal static Color GlowColor() => Marston ? MarstonGlow : enemyGlow == "off" ? new Color(0f, 0f, 0f, 0f) : PalOr(enemyGlow, new Color(0.98f, 0.9f, 0.74f));
+        internal static Color CriticalColor() => Marston ? MarstonRed : PalOr(criticalColor, new Color(1f, 0.42f, 0.04f));
+        internal static Color LethalColor() => Marston ? MarstonRed : PalOr(lethalColor, new Color(1f, 0.08f, 0.06f));
+        internal static Color InjuryColor() => Marston ? MarstonGlow : PalOr(injuryColor, new Color(1f, 0.88f, 0.1f));
+        internal static Color MarkColor() => Marston ? MarstonRed : PalOr(markColor, new Color(0.95f, 0.08f, 0.05f));
     }
 
     /// Saves the Deadeye options to Deadeye_settings.txt and puts them back next session.

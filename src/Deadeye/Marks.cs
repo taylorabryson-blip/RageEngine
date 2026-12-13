@@ -215,7 +215,12 @@ namespace Deadeye
                 bool spell = ch.alternateUsePressed, trig = ch.usePressed;
                 bool spellEdge = spell && !spellWas[i], trigEdge = trig && !trigWas[i];
                 spellWas[i] = spell; trigWas[i] = trig;
-                if (!spell) { onWhat[i] = null; continue; }
+                var held = h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                bool gunHand = held != null && Guns.IsGun(held);
+                // in Deadeye a hand that isn't holding a gun also marks with its trigger - so one hand can mark while the other
+                // holds what you're about to throw at the mark
+                bool trigMark = !gunHand && trigEdge;
+                if (!spell && !trigMark) { onWhat[i] = null; continue; }
 
                 AimOf(h, out var o, out var d);
                 var a = Aimed(o, d);
@@ -227,7 +232,7 @@ namespace Deadeye
                 var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
                 // any hand marks the same way - gun, knife, bottle or empty: press the spell button. (A non-gun used to need the
                 // spell button held plus a trigger pull, and the game takes that trigger pull for the item's own use, so it never marked.)
-                bool mark = spellEdge;
+                bool mark = spellEdge || trigMark;
                 if (!mark || !a.ok) continue;
                 if (paints.Count >= MaxPaints) { ch.HapticShort(0.6f); Sfx.Play2D("DE_Paint", 0.35f, 0.55f); continue; }   // out of marks
                 bool dup = false;
@@ -391,7 +396,7 @@ namespace Deadeye
 
         internal static void GunTrigger(Item gun)
         {
-            if (On && DeadeyeScript.Level >= 1) rapidAt[gun] = Time.unscaledTime;
+            if (On && DeadeyeScript.Level >= 1) { rapidAt[gun] = Time.unscaledTime; Core.Use(DeadeyeScript.ShotCost); }      // every shot in Deadeye costs core
             if (!On || DeadeyeScript.Level < 1 || fan.Count > 0 || fanAt > 0f) return;
             if (NextMarkFor(gun) == null) return;                                // just aiming and shooting: no fan, no tracking
             fanGun = gun;
@@ -464,7 +469,7 @@ namespace Deadeye
                 if (s.x == null) s.x = Visuals.Get(true);
                 float u = Mathf.Clamp01((now - s.paintedAt) / 0.14f);
                 var c = pc; c.a = On ? 1f : Mathf.Clamp01((lingerUntil - now) / 1f) * 0.9f + 0.1f;
-                float size = Mathf.Clamp(0.018f + Vector3.Distance(cam.position, s.shown) * 0.008f, 0.02f, 0.25f);
+                float size = Mathf.Clamp(0.03f + Vector3.Distance(cam.position, s.shown) * 0.013f, 0.034f, 0.4f);   // bigger marks
                 Visuals.Place(s.x, s.shown, size * Mathf.Lerp(2.2f, 1f, u), c, cam, Mathf.Lerp(-35f, 0f, u));
             }
             Visuals.TickEffects(cam);
@@ -489,6 +494,7 @@ namespace Deadeye
             for (int i = paints.Count - 1; i >= 0; i--) { var s = paints[i]; if (s.c == c && s.on != null && Vector3.Distance(s.on.TransformPoint(s.local), contact) < 0.25f) { Drop(s); marked++; } }
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
             if (marked > 0) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun));
+            if (marked > 0) DeadeyeScript.Guard("wound", () => Dismember.Wound(c, part, contact, h.grade >= Anatomy.Grade.Critical));
             if (h.grade == Anatomy.Grade.None) return;
             if (DeadeyeScript.Level == 1 && !(h.name == "Head" || h.name == "Heart" || h.name == "Eye" || h.name == "Throat")) return;   // tier 1 only knows head and heart
             if (h.grade == Anatomy.Grade.Lethal)                                       // red: a sure kill

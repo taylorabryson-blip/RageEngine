@@ -65,7 +65,7 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ Rage Engine, if it's installed (found by reflection, nothing required)
-        static Type re; static FieldInfo reInst, reStates; static MethodInfo rePopEye, reHeadPop; static bool looked;
+        static Type re; static FieldInfo reInst, reStates; static MethodInfo rePopEye, reHeadPop, reClutch, reBleed; static bool looked;
         static void Look()
         {
             if (looked) return; looked = true;
@@ -78,6 +78,7 @@ namespace Deadeye
             const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
             reInst = re.GetField("instance", all); reStates = re.GetField("byCreature", all);
             rePopEye = re.GetMethod("PopEye42", all); reHeadPop = re.GetMethod("HeadPop49", all);
+            reClutch = re.GetMethod("StartClutch", all); reBleed = re.GetMethod("AddBleed62", all);
             DeadeyeScript.Log($"dismemberment: Rage Engine found (eyes {(rePopEye != null ? "yes" : "no")}, head pop {(reHeadPop != null ? "yes" : "no")})");
         }
         static bool RageState(Creature c, out object inst, out object state)
@@ -87,6 +88,17 @@ namespace Deadeye
             inst = reInst.GetValue(null); if (inst == null) return false;
             var d = reStates.GetValue(inst) as IDictionary; if (d == null || !d.Contains(c)) return false;
             state = d[c]; return state != null;
+        }
+
+        /// A marked shot he lives through: the wound bleeds straight away and he grabs it (Rage Engine's own bleeding and clutch,
+        /// so its gore - or the blood mod it hands gore to - shows it). Without Rage Engine the game's own blood is what you get.
+        internal static void Wound(Creature c, RagdollPart part, Vector3 point, bool vital)
+        {
+            if (c == null || c.isKilled || part == null) return;
+            if (!RageState(c, out var inst, out var st)) return;
+            if (reBleed != null) DeadeyeScript.Guard("wound.bleed", () => reBleed.Invoke(inst, new object[] { st, part, point, vital ? 0.6f : 0.35f, vital }));
+            if (reClutch != null && !(part.type == RagdollPart.Type.LeftHand || part.type == RagdollPart.Type.RightHand))
+                DeadeyeScript.Guard("wound.clutch", () => reClutch.Invoke(inst, new object[] { st, part, point, null, false, false }));
         }
 
         static bool PopEye(Creature c, Vector3 contact)

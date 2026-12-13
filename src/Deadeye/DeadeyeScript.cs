@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.19.0";
+        public const string Version = "0.20.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -52,6 +52,8 @@ namespace Deadeye
         // ---- progression: the further you are, the slower the world, the faster your gun, the cheaper a mark, the bigger the bar
         internal static float WorldScale => Level >= 4 ? 0.18f : Level == 3 ? 0.25f : Level == 2 ? 0.35f : 0.45f;
         internal static float ShotInterval => (Level >= 4 ? 0.12f : Level == 3 ? 0.18f : Level == 2 ? 0.25f : 0.35f) * (OneMan ? 0.8f : 1f);
+        /// Each shot fired in Deadeye (in segments): cheaper the higher you go.
+        internal static float ShotCost => Level >= 4 ? 0.15f : Level == 3 ? 0.2f : Level == 2 ? 0.25f : 0.3f;
         internal static float MarkCost => (Level >= 4 ? 0.2f : Level == 3 ? 0.35f : Level == 2 ? 0.5f : 0.6f) * (Core.Boosted ? 0.5f : 1f);   // in bar segments
         internal static int Segments => Level <= 0 ? 3 : 3 + 4 * (Level - 1);          // 3, then +4 for every tier mastered
         internal const float SegmentSeconds = 1.25f;
@@ -214,6 +216,7 @@ namespace Deadeye
             Guard("extras", () => Extras.Late(state == State.Active, fade));
             Guard("marks.late", Marks.Late);
             Guard("wrist", () => Visuals.Wrist(Core.Value, Level >= 1));
+            Guard("hudmeter", () => Visuals.HudMeter(Core.Value, Level >= 1 && (state == State.Active || Time.unscaledTime < Core.showUntil)));
         }
 
         public override void ScriptFixedUpdate()
@@ -240,6 +243,7 @@ namespace Deadeye
             float target = state == State.Active ? 1f : 0f;
             fade = Mathf.MoveTowards(fade, target, dt * (target > fade ? FadeIn : FadeOut));
             Sfx.Heartbeat(heartbeat ? fade : 0f);
+            Sfx.Ambient(state == State.Active && fade > 0.6f && heartbeat);
 
             if (slow == TimeManager.SlowMotionState.Disabled) thisSlowmoSeen = false;
             if (state == State.Idle)

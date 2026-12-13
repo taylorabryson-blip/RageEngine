@@ -46,12 +46,43 @@ jobs:
             ffmpeg -nostdin -loglevel error -y -ss $ST -t 0.38 -i /tmp/au/cock.wav -af "loudnorm=I=-15:TP=-1,afade=t=in:d=0.005,afade=t=out:st=0.28:d=0.1" -c:a pcm_s16le $S/DE_Paint.wav && vol $S/DE_Paint.wav
             echo "DE_Paint: \"Cocking a small revolver\" by acidsnowflake of Freesound.org https://freesound.org/s/402790/ - CC0" >> /tmp/au/credits.txt
           else echo "MISSING sound: paint" | tee -a build.log; fi
-          # going in / coming out: a real rope swoosh, slowed down (in) and played backwards (out)
-          if fs https://freesound.org/s/77938/ /tmp/au/rope.mp3; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/rope.mp3 -ac 1 -af "asetrate=44100*0.5,aresample=44100,lowpass=f=2600,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.05,afade=t=out:st=2.1:d=0.45" -t 2.55 -c:a pcm_s16le $S/DE_Enter.wav && vol $S/DE_Enter.wav
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/rope.mp3 -ac 1 -af "areverse,asetrate=44100*0.75,aresample=44100,lowpass=f=3500,loudnorm=I=-17:TP=-1.5,afade=t=in:d=0.15,afade=t=out:st=1.45:d=0.25" -t 1.7 -c:a pcm_s16le $S/DE_Exit.wav && vol $S/DE_Exit.wav
-            echo "DE_Enter, DE_Exit: rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed / reversed)" >> /tmp/au/credits.txt
-          else echo "MISSING sound: enter/exit" | tee -a build.log; fi
+          # going in / coming out: a real hawk (kvgarlic, CC0) - a screech going in, the same cry pitched down and dying away coming out,
+          # with the old slowed rope swoosh tucked underneath for weight; plus distant cries for the background while you're in Deadeye
+          fs https://freesound.org/s/77938/ /tmp/au/rope.mp3 || true
+          if fs https://freesound.org/s/377759/ /tmp/au/hawk1.mp3; then
+            fs https://freesound.org/s/683743/ /tmp/au/hawk2.mp3 || cp /tmp/au/hawk1.mp3 /tmp/au/hawk2.mp3
+            for k in 1 2; do ffmpeg -nostdin -loglevel error -y -i /tmp/au/hawk$k.mp3 -ac 1 -ar 44100 -af "highpass=f=350" -c:a pcm_s16le /tmp/au/hawk$k.wav; done
+            python3 - <<'PY' > /tmp/au/cries.txt
+          import wave, struct
+          def peaks(f, want):
+              w = wave.open(f); n = w.getnframes(); r = w.getframerate(); d = struct.unpack('<%dh' % n, w.readframes(n))
+              blk = r // 100; env = [sum(abs(x) for x in d[i:i + blk]) / blk for i in range(0, n - blk, blk)]
+              out = []
+              for i in sorted(range(len(env)), key=lambda k: -env[k]):
+                  if all(abs(i - p) > 220 for p in out) and i > 40 and i < len(env) - 160: out.append(i)
+                  if len(out) == want: break
+              return [max(0, p / 100 - 0.35) for p in out]
+          a = peaks('/tmp/au/hawk1.wav', 2); b = peaks('/tmp/au/hawk2.wav', 3)
+          print('1', a[0]); print('1', a[-1])
+          for t in b: print('2', t)
+          PY
+            read f0 t0 < /tmp/au/cries.txt
+            # in: the loudest screech, a little air around it
+            ffmpeg -nostdin -loglevel error -y -ss $t0 -t 1.9 -i /tmp/au/hawk$f0.wav -af "aecho=0.8:0.5:60|140:0.25|0.15,loudnorm=I=-14:TP=-1,afade=t=in:d=0.02,afade=t=out:st=1.5:d=0.4" -c:a pcm_s16le /tmp/au/hawk_in.wav
+            # out: the same cry, slower and lower, fading away
+            ffmpeg -nostdin -loglevel error -y -ss $t0 -t 2.2 -i /tmp/au/hawk$f0.wav -af "asetrate=44100*0.62,aresample=44100,lowpass=f=2200,aecho=0.8:0.6:120|260:0.3|0.2,loudnorm=I=-18:TP=-1.5,afade=t=in:d=0.05,afade=t=out:st=0.6:d=2.6" -t 3.3 -c:a pcm_s16le /tmp/au/hawk_out.wav
+            if [ -f /tmp/au/rope.mp3 ]; then
+              ffmpeg -nostdin -loglevel error -y -i /tmp/au/rope.mp3 -ac 1 -af "asetrate=44100*0.5,aresample=44100,lowpass=f=2600,volume=0.35,afade=t=out:st=1.4:d=0.5" -t 1.9 -c:a pcm_s16le /tmp/au/swoosh_in.wav
+              ffmpeg -nostdin -loglevel error -y -i /tmp/au/hawk_in.wav -i /tmp/au/swoosh_in.wav -filter_complex "amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1" -c:a pcm_s16le $S/DE_Enter.wav
+            else cp /tmp/au/hawk_in.wav $S/DE_Enter.wav; fi
+            cp /tmp/au/hawk_out.wav $S/DE_Exit.wav; vol $S/DE_Enter.wav; vol $S/DE_Exit.wav
+            # the background: far-off cries with a big open echo
+            k=1; tail -n +2 /tmp/au/cries.txt | while read f t; do
+              ffmpeg -nostdin -loglevel error -y -ss $t -t 2.0 -i /tmp/au/hawk$f.wav -af "lowpass=f=3200,aecho=0.8:0.7:180|420|700:0.35|0.25|0.15,loudnorm=I=-24:TP=-3,afade=t=in:d=0.1,afade=t=out:st=1.4:d=1.6" -t 3.2 -c:a pcm_s16le $S/DE_Hawk_$k.wav && vol $S/DE_Hawk_$k.wav; k=$((k+1))
+            done
+            echo "DE_Enter, DE_Exit, DE_Hawk_*: Red-shouldered hawk recordings by kvgarlic of Freesound.org https://freesound.org/s/377759/ and https://freesound.org/s/683743/ - CC0 (cut, echoed, pitched)" >> /tmp/au/credits.txt
+            echo "DE_Enter (underlay): rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed)" >> /tmp/au/credits.txt
+          else echo "MISSING sound: hawk" | tee -a build.log; fi
           # fanning a gun in Deadeye: real black powder revolver shots (cut from one recording of six shots)
           if fs https://freesound.org/s/34708/ /tmp/au/rev.mp3; then
             ffmpeg -nostdin -loglevel error -y -i /tmp/au/rev.mp3 -ac 1 -ar 44100 -c:a pcm_s16le /tmp/au/rev.wav

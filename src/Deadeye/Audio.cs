@@ -61,6 +61,17 @@ namespace Deadeye
             return host;
         }
 
+        /// While Deadeye is on: a hawk crying somewhere far off every few seconds, under the heartbeat.
+        static float nextHawk;
+        internal static void Ambient(bool on)
+        {
+            float now = Time.unscaledTime;
+            if (!on) { nextHawk = now + UnityEngine.Random.Range(1.2f, 2.5f); return; }
+            if (now < nextHawk) return;
+            nextHawk = now + UnityEngine.Random.Range(5f, 10f);
+            Play2D("DE_Hawk", 0.5f, UnityEngine.Random.Range(0.88f, 1.02f));
+        }
+
         /// In your head (not placed in the world).
         internal static void Play2D(string key, float vol, float pitch = 1f)
         {
@@ -121,6 +132,7 @@ namespace Deadeye
 
         internal static void Tick(bool active)
         {
+            if (DeadeyeScript.infiniteDeadeye) { Value = 1f; return; }      // debug: never runs out
             float dt = Time.unscaledDeltaTime, now = Time.unscaledTime;
             if (Over > 0f && now > overUntil) Over = Mathf.MoveTowards(Over, 0f, dt * 0.5f);
             if (active)
@@ -138,6 +150,7 @@ namespace Deadeye
         /// Spend part of the bar (in segments). False if there isn't enough.
         internal static bool Spend(float segments)
         {
+            if (DeadeyeScript.infiniteDeadeye) return true;
             float f = segments / Mathf.Max(1, DeadeyeScript.Segments);
             if (Over + Value < f) return false;
             float fromOver = Mathf.Min(Over, f); Over -= fromOver; Value = Mathf.Clamp01(Value - (f - fromOver));
@@ -146,6 +159,15 @@ namespace Deadeye
         }
 
         /// Snake Oil: fills the bar; on a full bar it adds the yellow bar (half a bar more, for 60 seconds).
+        /// Take part of the bar (in segments) even if there isn't that much left - what's left goes.
+        internal static void Use(float segments)
+        {
+            if (DeadeyeScript.infiniteDeadeye) return;
+            showUntil = Time.unscaledTime + 2.5f;
+            float f = segments / Mathf.Max(1, DeadeyeScript.Segments);
+            float fromOver = Mathf.Min(Over, f); Over -= fromOver; Value = Mathf.Clamp01(Value - (f - fromOver));
+        }
+
         internal static void SnakeOil()
         {
             showUntil = Time.unscaledTime + 4f;

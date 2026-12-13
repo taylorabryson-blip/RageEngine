@@ -495,6 +495,7 @@ namespace Deadeye
         sealed class Streak { public LineRenderer lr; public float t0; public Color c; }
         static readonly List<Streak> streaks = new List<Streak>();
         static readonly Stack<LineRenderer> freeLines = new Stack<LineRenderer>();
+        internal static Material LineMat { get { EnsureAssets(); return lineMat; } }
         internal static void StreakLine(Vector3 a, Vector3 b, Color c)
         {
             EnsureAssets();
@@ -592,6 +593,48 @@ namespace Deadeye
             var cc = Color.Lerp(dark, lit, 0.35f + 0.65f * value); cc.a = coreFade;
             Place(centre, pos, 0.046f, cc, cam, 0f);
             coreShown = true;
+        }
+
+        // ------------------------------------------------------------------ the same meter, in view: low in your sight while Deadeye
+        // is on (and for a moment after it changes), so you can watch it drain without turning your hand over.
+        static readonly Quad[] hudSeg = new Quad[Segs]; static Quad hudCentre; static float hudFade; static bool hudShown;
+        static Vector3 hudFwd = Vector3.forward;
+        internal static void HudMeter(float value, bool show)
+        {
+            var pl = Player.local; Transform cam = pl != null && pl.head != null && pl.head.cam != null ? pl.head.cam.transform : null;
+            hudFade = Mathf.MoveTowards(hudFade, show && cam != null && DeadeyeScript.meterInView ? 1f : 0f, Time.unscaledDeltaTime * 5f);
+            if (hudFade <= 0.01f || cam == null)
+            {
+                if (hudShown) { foreach (var q in hudSeg) if (q != null && q.t != null) q.t.gameObject.SetActive(false); if (hudCentre != null && hudCentre.t != null) hudCentre.t.gameObject.SetActive(false); hudShown = false; }
+                return;
+            }
+            // follows your view gently (no hard head-lock): low and a little left of centre
+            hudFwd = Vector3.Slerp(hudFwd, cam.forward, Time.unscaledDeltaTime * 6f);
+            Vector3 f = hudFwd.normalized, r = Vector3.Cross(Vector3.up, f).normalized; if (r.sqrMagnitude < 0.01f) r = cam.right;
+            Vector3 u = Vector3.Cross(f, r);
+            Vector3 pos = cam.position + f * 0.9f - u * 0.28f - r * 0.16f;
+            Vector3 dir = (pos - cam.position).normalized, up = Vector3.ProjectOnPlane(u, dir).normalized;
+            Color lit = new Color(0.96f, 0.93f, 0.86f), dark = new Color(0.12f, 0.12f, 0.12f), yellow = new Color(1f, 0.82f, 0.15f);
+            int n = Mathf.Clamp(DeadeyeScript.Segments, 1, Segs);
+            for (int i = 0; i < Segs; i++)
+            {
+                if (hudSeg[i] == null || hudSeg[i].t == null) hudSeg[i] = Get(4);
+                if (i >= n) { hudSeg[i].t.gameObject.SetActive(false); continue; }
+                hudSeg[i].t.gameObject.SetActive(true);
+                float fill = Mathf.Clamp01(value * n - i), over = Mathf.Clamp01(Core.Over * n - i);
+                var c = over > 0f ? Color.Lerp(lit, yellow, over) : Color.Lerp(dark, lit, fill);
+                if (Core.Boosted && over <= 0f && fill > 0f) c = Color.Lerp(c, new Color(1f, 0.6f, 0.35f), 0.35f);
+                c.a = (0.55f + 0.35f * Mathf.Max(fill, over)) * hudFade;
+                hudSeg[i].t.position = pos;
+                hudSeg[i].t.rotation = Quaternion.LookRotation(dir, up) * Quaternion.Euler(0f, 0f, -24f * (i + 0.5f));
+                hudSeg[i].t.localScale = Vector3.one * 0.075f;
+                Tint(hudSeg[i].r, c);
+            }
+            if (hudCentre == null || hudCentre.t == null) hudCentre = Get(5);
+            hudCentre.t.gameObject.SetActive(true);
+            var cc = Color.Lerp(dark, lit, 0.35f + 0.65f * value); cc.a = hudFade * 0.9f;
+            Place(hudCentre, pos, 0.043f, cc, cam, 0f);
+            hudShown = true;
         }
 
         internal static void Teardown()

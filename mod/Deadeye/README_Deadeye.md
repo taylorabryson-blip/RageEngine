@@ -59,3 +59,12 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 
 ## Credits
 - Organ art rendered from BodyParts3D, (c) The Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan, via the "human-body" atlas by Alexis Parrón (CC BY-SA 4.0). The organ textures (Textures/DE_Organ_*.png) are shared under CC BY-SA 4.0.
+
+## 0.20.0
+- Sound: a hawk's screech when Deadeye starts, the same cry dying away when it ends, and a far-off hawk now and then under the heartbeat.
+- Every shot you fire in Deadeye costs a little core (less at higher tiers). Setting "Infinite Deadeye (debug)" for testing.
+- Color style: "John Marston" - a red-orange world, every vital spot plain red, no injury colors.
+- Meter in view: your core shows low in your sight while Deadeye is on.
+- Danger sense: an enemy drawing a bow or aiming a gun at you starts Deadeye for a moment and shows his line of fire.
+- In Deadeye a hand without a gun marks with its trigger too - mark with one hand, throw with the other. Marks are bigger.
+- Marked hits bleed at once and he clutches the wound (Rage Engine's bleeding and clutch - and whatever blood mod it hands gore to).

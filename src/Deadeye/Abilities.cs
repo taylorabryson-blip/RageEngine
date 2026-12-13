@@ -43,6 +43,7 @@ namespace Deadeye
             if (me == null) return;
             if (state == State.Active && ownUntil > 0f && now > ownUntil) End(false);
             Guard("reactions", () => Reactions(me, now));
+            Guard("danger", () => Danger(me, now));
             Guard("grit", () => Grit(me, now));
             Guard("grip", () => Grip(me));
             Guard("consume", () => Consumables(me, now));
