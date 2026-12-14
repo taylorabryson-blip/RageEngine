@@ -155,3 +155,6 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Music: Fleeting Joy and Blood Feuds, Ancient And Modern play in fights; Outlaws From The West joins the loading screen. New switches: Battle music, Menu & loading music, and Music in Deadeye (Quieter / Keep playing / Silent).
 - Loading screen cylinder: see-through chambers (no white dots), and it simply spins.
 - Count Your Rounds shows a row of rounds, one per round left: red shells for shotguns (straight-on, in your photo's colours), your .45 rounds for revolvers and other guns.
+
+## 0.31.5
+- The .45 rounds in Count Your Rounds are fully solid now: no see-through sliver or pale edge.

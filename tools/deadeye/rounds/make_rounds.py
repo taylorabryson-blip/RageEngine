@@ -68,11 +68,26 @@ top = min(range(1, n_), key=lambda i: cen[i][1] if st[i, cv2.CC_STAT_AREA] > 300
 poly = np.zeros_like(a); cv2.fillPoly(poly, [np.array([(108, 36), (182, 34), (332, 100), (392, 148), (392, 200), (352, 218), (292, 206), (204, 182), (150, 162), (108, 140), (102, 90)], np.int32)], 255)
 m = np.where(poly > 0, a, 0).astype(np.uint8)                                   # the upper round, traced by hand (the two touch)
 cnt = max(cv2.findContours((m > 40).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+# solid, not see-through: the round's whole outline filled in (bright highlights used to come out translucent),
+# pulled in a little to drop the photo's pale edge, with a soft 1-pixel edge only
+m = np.zeros_like(m); cv2.drawContours(m, [cnt], -1, 255, cv2.FILLED)
+m = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
 (cx_, cy_), (rw, rh), ang = cv2.minAreaRect(cnt)
 if rw > rh: ang += 90                                                            # stand it up: long axis vertical
 R = cv2.getRotationMatrix2D((cx_, cy_), ang, 1.0)
 rgba_ = cv2.warpAffine(np.dstack([ph, m]), R, (ph.shape[1], ph.shape[0]), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255, 0))
-rgba_[..., 3] = cv2.erode(rgba_[..., 3], np.ones((5, 5), np.uint8))            # trim the photo's white fringe
+rgba_[..., 3] = np.where(rgba_[..., 3] > 127, 255, 0).astype(np.uint8)        # fully solid inside
+# the pale, washed-out strip along the round's edge (white backdrop showing through): any pale, colourless pixel
+# joined to the outside is cut away, so only the metal is left
+hsv = cv2.cvtColor(rgba_[..., :3], cv2.COLOR_BGR2HSV)
+pale = ((hsv[..., 1] < 70) & (hsv[..., 2] > 150)) | (rgba_[..., 3] == 0)
+n2, lab2 = cv2.connectedComponents(pale.astype(np.uint8))
+outside = set(np.unique(np.concatenate([lab2[0], lab2[-1], lab2[:, 0], lab2[:, -1]]))) - {0}
+cut = np.isin(lab2, list(outside))
+rgba_[..., 3][cut] = 0
+rgba_[..., 3] = cv2.morphologyEx(rgba_[..., 3], cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+rgba_[..., 3] = cv2.erode(rgba_[..., 3], np.ones((3, 3), np.uint8))
+rgba_[..., 3] = cv2.GaussianBlur(rgba_[..., 3], (3, 3), 0)                       # 1-pixel soft edge
 ys, xs = np.where(rgba_[..., 3] > 40); one = rgba_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 # nose up: the copper bullet end is redder than the brass case
 q = one.shape[0] // 5
