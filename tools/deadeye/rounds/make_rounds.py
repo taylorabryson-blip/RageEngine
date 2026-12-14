@@ -33,7 +33,10 @@ n, lab, st, cen = cv2.connectedComponentsWithStats(inside_white)
 blobs = sorted([(st[i, cv2.CC_STAT_AREA], cen[i]) for i in range(1, n)], key=lambda x: -x[0])[:7]
 chambers = sorted([c for a, c in blobs[:6]], key=lambda c: (round(c[1] / 60), c[0]))
 area = blobs[0][0]; rad = int(np.sqrt(area / np.pi) * 0.98)
-base = np.dstack([ref, np.where(ff == 128, 0, 255).astype(np.uint8)])
+solid = np.zeros_like(inside_white, bool)                                      # the solid white holes (chambers, centre): see-through, no white dots
+for i in range(1, n):
+    if st[i, cv2.CC_STAT_AREA] / (st[i, cv2.CC_STAT_WIDTH] * st[i, cv2.CC_STAT_HEIGHT]) > 0.6 and st[i, cv2.CC_STAT_AREA] > 2000: solid |= lab == i
+base = np.dstack([ref, np.where((ff == 128) | solid, 0, 255).astype(np.uint8)])
 # order the chambers clockwise from the top, the way a cylinder turns
 cx0, cy0 = np.mean([c[0] for c in chambers]), np.mean([c[1] for c in chambers])
 chambers = sorted(chambers, key=lambda c: (np.arctan2(c[0] - cx0, -(c[1] - cy0)) + 0.2 + 2 * np.pi) % (2 * np.pi))
