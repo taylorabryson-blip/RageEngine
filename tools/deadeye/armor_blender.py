@@ -86,19 +86,39 @@ def fit_hat(hatV, headV):
     log("hat scale", round(s, 3), "skull", round(skull_w, 3), round(skull_d, 3))
     return out
 
-def fit_boot(bootV, footV, side):
+def fit_boot(bootV, footV, side, ankle=None, knee=None):
+    """the boot follows the foot: turned the way the toes point (the game's feet splay out), its shaft leaning with the shin"""
     mn, mx = bbox(bootV)
     if (mx.x - mn.x) > (mx.z - mn.z): bootV = [Vector((-v.z, v.y, v.x)) for v in bootV]; mn, mx = bbox(bootV)
-    # toes forward: the shaft rises over the heel
     shaft = [v for v in bootV if v.y > mn.y + 0.6 * (mx.y - mn.y)]
     sz = sum(v.z for v in shaft) / max(1, len(shaft))
     if sz > (mn.z + mx.z) / 2: bootV = [Vector((-v.x, v.y, -v.z)) for v in bootV]; mn, mx = bbox(bootV)
-    fmn, fmx = bbox(footV)
-    foot_len = fmx.z - fmn.z
+    # the foot's own direction: the long axis of its footprint, pointing forward (+Z)
+    low = [v for v in footV if v.y < min(f.y for f in footV) + 0.05] or footV
+    cx = sum(v.x for v in low) / len(low); cz = sum(v.z for v in low) / len(low)
+    sxx = sum((v.x - cx) ** 2 for v in low); szz = sum((v.z - cz) ** 2 for v in low); sxz = sum((v.x - cx) * (v.z - cz) for v in low)
+    ang = 0.5 * math.atan2(2 * sxz, szz - sxx)                                   # angle of the long axis, from +Z toward +X
+    f = Vector((math.sin(ang), 0, math.cos(ang)))
+    if f.z < 0: f = -f
+    r = Vector((f.z, 0, -f.x))                                                   # the foot's own sideways
+    proj = [(v - Vector((cx, 0, cz))).dot(f) for v in footV]
+    foot_len = max(proj) - min(proj)
     s = foot_len * 1.12 / max(1e-4, mx.z - mn.z)
-    fx = (fmn.x + fmx.x) / 2
-    out = [Vector((fx + (v.x - (mn.x + mx.x) / 2) * s, fmn.y - 0.006 + (v.y - mn.y) * s, fmn.z - 0.014 + (v.z - mn.z) * s)) for v in bootV]
-    log("boot", side, "scale", round(s, 3), "foot length", round(foot_len, 3))
+    sole = min(v.y for v in footV) - 0.006
+    heel = Vector((cx, 0, cz)) + f * (min(proj) - 0.014)
+    # the shin's lean (the game's bind pose stands the legs apart): sheared in above the ankle
+    lean = Vector((0, 0, 0)); ah = 0.09
+    if ankle is not None and knee is not None and knee.y - ankle.y > 0.1:
+        d = knee - ankle; lean = Vector((d.x / d.y, 0, d.z / d.y)); ah = ankle.y - sole
+    out = []
+    bc = (mn.x + mx.x) / 2
+    for v in bootV:
+        h = (v.y - mn.y) * s
+        p = heel + r * ((v.x - bc) * s) + f * ((v.z - mn.z) * s)
+        p.y = sole + h
+        if h > ah: p += lean * (h - ah)
+        out.append(p)
+    log("boot", side, "scale", round(s, 3), "foot length", round(foot_len, 3), "turned", round(math.degrees(ang), 1), "lean", [round(c, 3) for c in lean])
     return out
 
 def weights_from_body(P, bodyV, bodyW, k=6, only=None):
@@ -148,7 +168,8 @@ for who in ("HumanMale", "HumanFemale"):
         for bn in ("Head", "LeftLeg", "LeftFoot", "LeftToe", "RightFoot", "RightToe"):
             if bn in bones: log(who, "bone", bn, [round(c, 3) for c in bones[bn]])
         fl = foot("Left"); mn_, mx_ = bbox(fl); log(who, "left foot verts", len(fl), [round(c, 3) for c in mn_], [round(c, 3) for c in mx_])
-        bL = fit_boot(bootL0, foot("Left"), "Left"); bR = fit_boot(bootR0, foot("Right"), "Right")
+        bL = fit_boot(bootL0, foot("Left"), "Left", bones.get("LeftFoot"), bones.get("LeftLeg"))
+        bR = fit_boot(bootR0, foot("Right"), "Right", bones.get("RightFoot"), bones.get("RightLeg"))
         mn_, mx_ = bbox(bL); log(who, "left boot placed", [round(c, 3) for c in mn_], [round(c, 3) for c in mx_])
         legs = ("LeftFoot", "LeftToe", "LeftLeg", "RightFoot", "RightToe", "RightLeg")
         P = bL + bR; UV = bootLUV + bootRUV; T = bootLT + [[i + len(bL) for i in t] for t in bootRT]
