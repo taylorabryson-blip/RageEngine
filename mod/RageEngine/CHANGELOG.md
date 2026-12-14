@@ -1,5 +1,16 @@
 # Rage Engine changelog
 
+## 0.85
+- **Hurt men walk hurt** (new option, NPCs tab, on by default). How steady a man is now shows in how he moves, all the time, not just in a hit reaction:
+  - **Unsteady:** small corrective side-steps, a little sway in the chest and head, slightly slower.
+  - **Staggering:** irregular steps that pull him off his line, arms out, head lolling, clearly slower.
+  - **Severe:** big lurches and knee dips, emergency catches. Running or turning hard can put him down.
+  - **Recovering:** after he gets up or catches himself, the sway dies away over a few seconds.
+  - **Limp:** a hurt leg makes him dip toward that side on every step.
+  - Each correction is different from the last. Running makes it worse.
+  - Pain, daze, blood loss, fatigue and leg damage all add to it; adrenaline hides most of it.
+  - Men far away are updated less often to save performance.
+
 ## 0.84
 - **No more hollow NPCs:**
   - Every hole is closed now. Its edge turns inward into a short tunnel of meat with a bottom. It's part of his own model, so it bends and moves with him, even when his face moves.

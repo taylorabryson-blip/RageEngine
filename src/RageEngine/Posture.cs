@@ -57,7 +57,8 @@ namespace RageEngine
             if (s.fatigue > 0f) s.fatigue = Mathf.Max(0f, s.fatigue - 0.02f * dt);
 
             // locomotion follows the physical state
-            float speed = Mathf.Lerp(0.75f, 1f, s.balance) * (1f - 0.2f * Mathf.Clamp01(s.pain * painIntensity));
+            { if (On("gait85")) try { TickGait85(s, dt); } catch (System.Exception __ge) { Fail42("gait85", __ge); } }   // 0.85: how he walks follows how steady he is
+            float speed = Mathf.Lerp(0.75f, 1f, s.balance) * (1f - 0.2f * Mathf.Clamp01(s.pain * painIntensity)) * s.gaitSpeed85;
             if (s.onAdrenaline) speed = Mathf.Max(speed, 1f);
             speed = Mathf.Round(speed * 20f) / 20f;
             if (!Mathf.Approximately(speed, s.lastSpeedMult))
