@@ -40,7 +40,7 @@ namespace RageEngine
             bool limb = !head && !neck && !torso;
             Vector3 outward = (p - part.transform.position); outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : -dir;
             bool graze = limb && Mathf.Abs(Vector3.Dot(dir, outward)) < 0.22f && Random.value < 0.7f;
-
+            if (limb && !c.isKilled) { if (On("shotlimb83")) try { ShotLimb83(s, part, p, graze); } catch (System.Exception __ge) { Fail42("shotlimb83", __ge); } }   // 0.83
             // ---- the hole
             if (graze)
             {

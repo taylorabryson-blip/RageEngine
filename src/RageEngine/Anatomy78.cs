@@ -28,7 +28,17 @@ namespace RageEngine
         static readonly Dictionary<NpcState, Body78> bodies78 = new Dictionary<NpcState, Body78>();
         static readonly Dictionary<Mesh, Mesh> shellCache78 = new Dictionary<Mesh, Mesh>();
         static Material innerMat78;
-        static Material InnerMat78() => innerMat78 != null ? innerMat78 : innerMat78 = Mats.MakeTextured(GoreTex.MeshTex("RE_InnerFlesh.png") ?? TexGen.Bone(), null, Color.white, 0.8f, false);
+        static Material InnerMat78()
+        {
+            if (innerMat78 != null) return innerMat78;
+            innerMat78 = Mats.MakeTextured(GoreTex.MeshTex("RE_InnerFlesh.png") ?? TexGen.Bone(), null, Color.white, 0.8f, false);
+            // 0.83: one-sided, whatever the game's material was - from outside the lining must never show
+            if (innerMat78.HasProperty("_Cull")) innerMat78.SetFloat("_Cull", 2f);
+            if (innerMat78.HasProperty("_CullMode")) innerMat78.SetFloat("_CullMode", 2f);
+            if (innerMat78.HasProperty("_RenderFace")) innerMat78.SetFloat("_RenderFace", 2f);
+            innerMat78.doubleSidedGI = false;
+            return innerMat78;
+        }
         const int MaxBodies78 = 6;
 
         static Material BitMat78(string name) => name.StartsWith("RE_Bone") ? BoneMat26() : organMat44(name);
@@ -241,17 +251,30 @@ namespace RageEngine
         void Shells78(NpcState s, Body78 b)
         {
             var c = s.creature;
-            SkinnedMeshRenderer biggest = null;
+            // 0.83: only his skin gets a lining - never his clothes (a lining inside a shirt showed through as ham).
+            // His skin is the mesh his fingers are part of; his head is the one named for it.
+            SkinnedMeshRenderer skin = null; int best = 0;
             foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (r == null || r.sharedMesh == null || !r.enabled) continue;
                 string n = r.name.ToLowerInvariant();
                 if (n.Contains("hair") || n.Contains("brow") || n.Contains("lash") || n.Contains("eye") || n.Contains("teeth") || n.Contains("tongue") || n.Contains("beard")) continue;
-                bool head = n.Contains("head") || n.Contains("face");
-                if (head) Shell78(c, r, b);
-                else if (biggest == null || r.sharedMesh.vertexCount > biggest.sharedMesh.vertexCount) biggest = r;
+                if ((n.Contains("head") || n.Contains("face")) && !n.Contains("helm") && !n.Contains("hood") && !n.Contains("mask")) { Shell78(c, r, b); continue; }
+                int fingers = FingerVerts83(r);
+                if (fingers > best) { best = fingers; skin = r; }
             }
-            if (biggest != null) Shell78(c, biggest, b);
+            if (skin != null && best > 20) Shell78(c, skin, b);
+        }
+
+        static int FingerVerts83(SkinnedMeshRenderer r)
+        {
+            var bones = r.bones; if (bones == null) return 0;
+            var fb = new bool[bones.Length]; bool any = false;
+            for (int i = 0; i < bones.Length; i++) { if (bones[i] == null) continue; string n = bones[i].name.ToLowerInvariant(); if (n.Contains("finger") || n.Contains("thumb") || n.Contains("index") || n.Contains("pinky")) { fb[i] = true; any = true; } }
+            if (!any || !r.sharedMesh.isReadable) return 0;
+            int k = 0; var bw = r.sharedMesh.boneWeights;
+            for (int i = 0; i < bw.Length; i += 2) { var w = bw[i]; if ((w.boneIndex0 < fb.Length && fb[w.boneIndex0] && w.weight0 > 0.5f)) k++; }
+            return k;
         }
 
         void Shell78(Creature c, SkinnedMeshRenderer r, Body78 b)

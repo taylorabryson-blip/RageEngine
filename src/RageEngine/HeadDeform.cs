@@ -110,16 +110,19 @@ namespace RageEngine
                 var m = r.transform.localToWorldMatrix;
                 Vector3 ab = b - a; float abl = ab.sqrMagnitude;
                 var hit = new bool[bv.Length]; int nh = 0;
-                float r2 = radius * radius;
+                var wv = new Vector3[bv.Length]; var near = new bool[bv.Length]; int nn = 0;
+                float r2 = radius * radius, near2 = Mathf.Max(radius * 3f, 0.045f); near2 *= near2;
                 for (int i = 0; i < bv.Length; i++)
                 {
-                    Vector3 w = m.MultiplyPoint3x4(bv[i]);
+                    Vector3 w = wv[i] = m.MultiplyPoint3x4(bv[i]);
                     float t = Mathf.Clamp01(Vector3.Dot(w - a, ab) / abl);
                     // ragged edge: the radius wobbles around the hole
                     float rr = r2 * (0.75f + 0.5f * Mathf.PerlinNoise(w.x * 140f, w.z * 140f + w.y * 70f));
-                    if ((a + ab * t - w).sqrMagnitude < rr) { hit[i] = true; nh++; }
+                    float d2 = (a + ab * t - w).sqrMagnitude;
+                    if (d2 < rr) { hit[i] = true; nh++; }
+                    if (d2 < near2) { near[i] = true; nn++; }
                 }
-                if (nh == 0) continue;
+                if (nh == 0 && nn == 0) continue;
                 if (swap == null)
                 {
                     var copy = Object.Instantiate(r.sharedMesh);
@@ -137,6 +140,9 @@ namespace RageEngine
                     {
                         int h = (hit[tris[k]] ? 1 : 0) + (hit[tris[k + 1]] ? 1 : 0) + (hit[tris[k + 2]] ? 1 : 0);
                         if (h >= 2) { cut++; continue; }
+                        // 0.83: small bullets - the triangle the bullet actually goes through always goes, however big
+                        // it is (a pistol's hole used to be smaller than the mesh's triangles, so nothing was cut)
+                        if ((near[tris[k]] || near[tris[k + 1]] || near[tris[k + 2]]) && SegTri(a, b, wv[tris[k]], wv[tris[k + 1]], wv[tris[k + 2]])) { cut++; continue; }
                         keep.Add(tris[k]); keep.Add(tris[k + 1]); keep.Add(tris[k + 2]);
                     }
                     if (keep.Count != tris.Length) src.SetTriangles(keep, sm, false);
@@ -248,6 +254,16 @@ namespace RageEngine
             Object.Destroy(baked);
             if (piece.v.Count >= 3) LastPiece = piece;
             return total > 0 ? (float)gone / total : 0f;
+        }
+
+        /// Does the segment a-b pass through the triangle?
+        static bool SegTri(Vector3 a, Vector3 b, Vector3 p0, Vector3 p1, Vector3 p2)
+        {
+            Vector3 d = b - a, e1 = p1 - p0, e2 = p2 - p0, h = Vector3.Cross(d, e2);
+            float det = Vector3.Dot(e1, h); if (Mathf.Abs(det) < 1e-10f) return false;
+            float f = 1f / det; Vector3 s = a - p0; float u = f * Vector3.Dot(s, h); if (u < 0f || u > 1f) return false;
+            Vector3 q = Vector3.Cross(s, e1); float v = f * Vector3.Dot(d, q); if (v < 0f || u + v > 1f) return false;
+            float t = f * Vector3.Dot(e2, q); return t >= 0f && t <= 1f;
         }
 
         static float HeadWeight(BoneWeight b, int hi)

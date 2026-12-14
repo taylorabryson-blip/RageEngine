@@ -1,5 +1,18 @@
 # Rage Engine changelog
 
+## 0.83
+- **Small pistols make holes:** a pistol's hole was smaller than the body's own triangles, so nothing got cut. The triangle the bullet goes through is now always opened, along with what's behind it.
+- **No ham on clothes:** only his skin gets the inner flesh layer, never his clothes, and that layer can never be seen from outside.
+- **Shot in a limb:**
+  - Leg: his knee gives, he screams and grabs it.
+  - Arm, elbow or hand: whatever that hand held falls out, he screams and holds the arm with his other hand.
+  - Grazes hurt less.
+- **Heads come apart where you hit them:**
+  - A shotgun blast is one wound: the first pellet tears a chunk out of the side it hit, and the rest only pock the head around it. Each pellet used to tear its own chunk, so one blast took the whole head.
+  - The side you hit flies off: skull, brain and scalp, more the bigger the bite.
+  - Most of the head has to be gone before the rest goes, so men often keep what's left.
+- **Never sunk into the floor:** a standing man whose feet end up below the ground is lifted back onto it.
+
 ## 0.82
 - **Left hip holster works with VY's Shotgun Pack:** that pack makes the hip holster accept only a bayonet. Rage Engine puts the game's own rule back, and a bayonet still fits.
 - **No more inside-out heads:** repeated head and face crushing could push the face out through the back of the head. A dent now never goes deeper than a skull really caves in.

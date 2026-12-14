@@ -43,6 +43,20 @@ namespace RageEngine
                     if (p.physicBody.angularVelocity.sqrMagnitude > 30f * 30f) p.physicBody.angularVelocity = p.physicBody.angularVelocity.normalized * 12f;
                 }
                 if (fixedOne) { physicsFixes++; if (debugLog) Log($"{WhoIs(s)}: launch stopped"); }
+                // ---- 0.83: never sunk into the floor - a standing man whose feet are under the ground is lifted back up
+                if (now > s.floorCheck83 && c.ragdoll.state == Ragdoll.State.Standing && !c.isKilled)
+                {
+                    s.floorCheck83 = now + 0.5f;
+                    Vector3 fp = c.transform.position;
+                    if (Physics.Raycast(fp + Vector3.up * 1.2f, Vector3.down, out var gh, 1.6f, ~0, QueryTriggerInteraction.Ignore)
+                        && gh.collider != null && gh.collider.GetComponentInParent<Creature>() == null && gh.collider.attachedRigidbody == null
+                        && gh.point.y > fp.y + 0.18f && gh.normal.y > 0.7f)
+                    {
+                        AllowMove79(s);
+                        { if (On("safety.floor")) try { c.Teleport(new Vector3(fp.x, gh.point.y + 0.02f, fp.z), c.transform.rotation); } catch (System.Exception __ge) { Fail42("safety.floor", __ge); } }
+                        Log($"{WhoIs(s)}: was sunk {gh.point.y - fp.y:0.00} m into the floor - lifted out");
+                    }
+                }
                 // ---- no vanishing off the map
                 if (!guard79.TryGetValue(s, out var g)) { guard79[s] = g = new Guard79 { good = c.transform.position, rot = c.transform.rotation, goodAt = now }; continue; }
                 Vector3 at = c.transform.position;

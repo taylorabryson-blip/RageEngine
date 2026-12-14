@@ -132,8 +132,13 @@ namespace RageEngine
             s.headCrushed = true;
             // what comes out of it
             Vector3 fly = (throwDir * 0.7f + outward * 0.5f).normalized;
-            SpawnGoreModels(at, fly, "RE_Skull_Frag", Random.Range(2, 5), SkullMat(), 1.3f, c);
-            SpawnGoreModels(at, fly, "RE_Brain", Random.Range(1, 3), BrainMat(), 1.1f, c);
+            // 0.83: the bigger the bite, the more of that side goes flying - out the side that was hit
+            int bits = Mathf.RoundToInt(radius * 140f);
+            SpawnGoreModels(at, fly, "RE_Skull_Frag", Random.Range(2, 4) + bits, SkullMat(), 1.4f, c);
+            SpawnGoreModels(at, fly, "RE_Brain", Random.Range(1, 3) + bits / 2, BrainMat(), 1.2f, c);
+            if (Variants68("RE_ScalpFlap") > 0) SpawnGoreModels(at, fly, "RE_ScalpFlap", 1 + bits / 4, organMat44("RE_ScalpFlap"), 1.1f, c);
+            Mist79(at, fly, 0.8f + radius * 15f);
+            { if (On("chunk.open")) try { Open78(s, at, radius, -outward, radius * 1.8f); } catch (System.Exception __ge) { Fail42("chunk.open", __ge); } }
             TissueBurst68(at, fly, 1.2f, c, true);
             Guard("chunk.fibres", () => { for (int i = 0; i < Random.Range(2, 5); i++) Fibre71(head, at + Random.insideUnitSphere * radius * 0.7f, null, Vector3.zero, Random.Range(0.0012f, 0.0022f), s, -1f, Random.value < 0.5f); });
             Stamp(c, at, radius * 1.6f, "blood_splatter", 0.9f, true);
@@ -142,7 +147,7 @@ namespace RageEngine
             Sfx.Play("NRE_Squelch", head.transform, 1f, Random.Range(0.9f, 1.1f));
             s.bleedRate += 0.6f * bleedingRate;
             Log($"{WhoIs(s)}: chunk blown out of his head ({gone:P0} of the head gone)");
-            if (gone > 0.55f) { HeadPop49(s, head, at, -outward); return true; }
+            if (gone > 0.72f) { HeadPop49(s, head, at, -outward); return true; }   // 0.83: most of it has to go before the rest does
             return false;
         }
 
@@ -150,6 +155,14 @@ namespace RageEngine
         bool HeadShot73(NpcState s, RagdollPart head, Vector3 entry, Vector3 dir)
         {
             var c = s.creature;
+            // 0.83: one shotgun blast is one wound - the first pellet tears the chunk, the rest of the load only
+            // pocks the head around it (each pellet used to tear its own chunk, so one blast took the whole head)
+            if (Time.time - s.headShotAt83 < 0.15f)
+            {
+                { if (On("headshot.pellet")) try { HeadDeform.Hole(c, entry, dir, 0.008f, 0.04f); Stamp(c, entry, 0.02f, "bullet_entry", 1f); } catch (System.Exception __ge) { Fail42("headshot.pellet", __ge); } }
+                return true;
+            }
+            s.headShotAt83 = Time.time;
             var g = PlayerGunItem65();
             int kind = g != null ? GunKind61(g.data.id, g.data.displayName) : 1;
             string gn = g != null ? (g.data.id + " " + g.data.displayName).ToLowerInvariant() : "";
