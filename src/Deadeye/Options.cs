@@ -26,6 +26,14 @@ namespace Deadeye
         [ModOption("Honor icons", "The icon on the honor bar: a cowboy (high) and a skull (low), or a deer and a wolf.", valueSourceName = nameof(honorIconValues), defaultValueIndex = 0)]
         public static string honorIcons = "cowboy";
 
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(5)]
+        [ModOption("Professionalism", "Clear a fight or dungeon taking few or no lives and you earn honor: most if nobody ever saw you, still plenty if they did.", defaultValueIndex = 1)]
+        public static bool honorProfessional = true;
+
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(6)]
+        [ModOption("Brutality costs honor", "Taking a man's head or limbs off as he dies, or a bloodbath (six kills in fifteen seconds), costs honor.", defaultValueIndex = 1)]
+        public static bool honorBrutal = true;
+
         [ModOptionCategory(CatHonor, 2), ModOptionOrder(2)]
         [ModOption("Honor sounds", "A sound when you gain or lose honor.", defaultValueIndex = 1)]
         public static bool honorSounds = true;

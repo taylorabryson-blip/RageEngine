@@ -181,3 +181,8 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Main menu: the western pictures stand behind the menu as its backdrop (over the sky, behind the menu), so the menu stays usable.
 - Less lag: a part of the mod that keeps failing no longer floods the log every frame (it logs 3 times, then switches off until the next level). Less garbage made every frame for each NPC.
 - Bounty hunters (Extras, on by default): now and then a party of armed bounty hunters turns up out of sight in a level you fight in (Crystal Hunt dungeons, outposts, sandbox - never Home or the menu) and comes for you. Low honor: more often and more of them (up to 4). High honor: rarely. One party at a time, and never in the first 45 seconds of a level.
+
+## 0.32.4
+- Honor - professionalism (Honor, on by default): clear a fight or dungeon taking few or no lives and you earn honor. Nobody dies and nobody sees you: a lot. Nobody dies but they saw you: still plenty. One or two dead: a little.
+- Honor - brutality (Honor, on by default): taking a man's head off as he dies, or cutting him apart, costs honor; so does a bloodbath (six kills in fifteen seconds).
+- Clearing a level no longer needs five kills to count.

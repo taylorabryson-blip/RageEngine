@@ -75,6 +75,9 @@ namespace Deadeye
         static readonly Dictionary<Creature, int> lootedFrom = new Dictionary<Creature, int>();
         static readonly Dictionary<Item, Creature> ownerOf = new Dictionary<Item, Creature>();
         static int levelKills, levelDishonor, levelSpared; static float levelStart;
+        static readonly HashSet<Creature> levelFoes = new HashSet<Creature>(); static bool levelNoticed; static int levelBrutal;
+        static readonly List<float> killTimes = new List<float>(); static float lastBloodbath = -99f;
+        static readonly List<(Creature c, float at)> brutalCheck = new List<(Creature, float)>();
         static void Dishonor(float d, string why) { levelDishonor++; Change(d, why); }
         static void NoteDeadMansItems(Creature c)
         {
@@ -114,13 +117,20 @@ namespace Deadeye
             var low = id.ToLowerInvariant();
             if (low.Contains("menu") || low.Contains("characterselection") || low == "home") return;
             var pc = Player.local != null ? Player.local.creature : null;
-            if (pc == null || pc.isKilled || levelKills < 5 || Time.unscaledTime - levelStart < 60f) return;
+            if (pc == null || pc.isKilled || Time.unscaledTime - levelStart < 60f) return;
+            if (levelKills < 5 && levelFoes.Count < 3) return;                        // nothing was fought here
             float diff = Difficulty(lvl);
             bool dungeon = low.Contains("dungeon");
             try { var pi = typeof(Level).GetProperty("IsDungeon", BindingFlags.Public | BindingFlags.Static); if (pi != null && pi.GetValue(null) is bool b && b) dungeon = true; } catch { }
             float gain = 0.02f * (1f + 0.5f * diff) * (dungeon ? 1.5f : 1f);
             Change(Mathf.Min(gain, 0.08f), dungeon ? "cleared a dungeon" : "won the fight");
             if (levelDishonor == 0 && (levelSpared > 0 || levelKills >= 8)) Change(0.02f, "a noble run: no dishonor");
+            // professionalism: the fewer men you took out, the more honor - most of all if nobody ever saw you
+            if (DeadeyeScript.honorProfessional && levelFoes.Count >= 3)
+            {
+                if (levelKills == 0) Change(levelNoticed ? 0.06f : 0.10f, levelNoticed ? "cleared it without taking a life" : "a ghost: unseen, and nobody died");
+                else if (levelKills <= 2) Change(0.03f, "a light touch: hardly anyone died");
+            }
         }
         static float Difficulty(Level lvl)
         {
@@ -148,12 +158,30 @@ namespace Deadeye
             if (me0 == null || c.factionId != me0.factionId) levelKills++;
             knockedOut.Remove(c); downSince.Remove(c);
             var me = Player.local != null ? Player.local.creature : null;
+            if (DeadeyeScript.honorBrutal && (me0 == null || c.factionId != me0.factionId))
+            {
+                brutalCheck.Add((c, Time.unscaledTime + 0.5f));                     // a moment later: did he lose his head, or a limb?
+                float now = Time.unscaledTime; killTimes.Add(now); killTimes.RemoveAll(k => now - k > 15f);
+                if (killTimes.Count >= 6 && now - lastBloodbath > 30f) { lastBloodbath = now; killTimes.Clear(); Dishonor(-0.04f, "a bloodbath: six men in fifteen seconds"); }
+            }
             if (spared.Remove(c)) { Dishonor(-0.06f, "killed a man you had spared"); return; }   // takes the mercy back, and then some
             if (me != null && c.factionId == me.factionId) { Dishonor(-0.08f, "killed an ally"); return; }
             if (wasOut.TryGetValue(c, out var o) && o) { Dishonor(-0.04f, "killed a man who couldn't fight back"); }
         }
         /// Every few seconds: who's lying knocked out right now.
         static float nextScan;
+        static void CheckBrutal()
+        {
+            for (int i = brutalCheck.Count - 1; i >= 0; i--)
+            {
+                if (Time.unscaledTime < brutalCheck[i].at) continue;
+                var c = brutalCheck[i].c; brutalCheck.RemoveAt(i);
+                if (c == null || c.ragdoll == null || c.ragdoll.parts == null || levelBrutal >= 6) continue;
+                bool head = c.ragdoll.headPart != null && c.ragdoll.headPart.isSliced, limb = false;
+                foreach (var p in c.ragdoll.parts) if (p != null && p.isSliced) limb = true;
+                if (head || limb) { levelBrutal++; Dishonor(head ? -0.03f : -0.02f, head ? "a brutal kill: took his head off" : "a brutal kill: cut him apart"); }
+            }
+        }
         static void ScanKnockedOut()
         {
             if (Time.unscaledTime < nextScan) return; nextScan = Time.unscaledTime + 2f;
@@ -161,6 +189,12 @@ namespace Deadeye
             foreach (var c in all)
             {
                 if (c == null || c.isPlayer || c.isKilled) continue;
+                var pcx = Player.local != null ? Player.local.creature : null;
+                if (pcx != null && c.factionId != pcx.factionId)
+                {
+                    if (levelFoes.Count < 256) levelFoes.Add(c);
+                    try { if (c.brain != null && c.brain.currentTarget == pcx) levelNoticed = true; } catch { }
+                }
                 bool o = false; try { o = c.brain != null && c.brain.isUnconscious; } catch { }
                 if (!o) { downSince.Remove(c); continue; }
                 knockedOut.Add(c);
@@ -174,7 +208,7 @@ namespace Deadeye
         internal static void OnLevelUnload()
         {
             if (On) DeadeyeScript.Guard("honor.finished", Finished);
-            levelKills = 0; levelDishonor = 0; levelSpared = 0; levelStart = Time.unscaledTime;
+            levelKills = 0; levelDishonor = 0; levelSpared = 0; levelStart = Time.unscaledTime; levelFoes.Clear(); levelNoticed = false; levelBrutal = 0; killTimes.Clear(); brutalCheck.Clear();
             deadMens.Clear(); ownerOf.Clear(); lootedFrom.Clear(); corpseHits.Clear();
             if (!On) { knockedOut.Clear(); return; }
             knockedOut.Clear(); wasOut.Clear(); downSince.Clear(); spared.Clear(); playerHitAt.Clear();   // mercy is counted as it happens now
@@ -219,7 +253,7 @@ namespace Deadeye
         internal static void Tick()
         {
             Load();
-            if (On) { ScanKnockedOut(); CheckLooting(); }
+            if (On) { ScanKnockedOut(); CheckLooting(); if (brutalCheck.Count > 0) CheckBrutal(); }
             var pl = Player.local; Transform cam = pl != null && pl.head != null && pl.head.cam != null ? pl.head.cam.transform : null;
             bool want = On && DeadeyeScript.honorBar != "off" && cam != null &&
                         (Time.unscaledTime < showUntil || (DeadeyeScript.honorBar == "deadeye" && DeadeyeScript.state == DeadeyeScript.State.Active));
