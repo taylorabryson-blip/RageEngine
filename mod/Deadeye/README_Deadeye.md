@@ -173,3 +173,6 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
   - Native lands (option): in Crystal Hunt, the Wildfolk camps and dungeons become Native lands.
   - With Maurerlmao's Native Americans mod installed, braves carry its tomahawks and knives. That mod is not included.
 - Honor now also drops for looting the dead (taking what a dead man carried) and for hacking at bodies. It rises for clearing a dungeon or a fight (more for harder ones), with a bonus for a clean run.
+
+## 0.32.1
+- Natives sounds: wordless war yells, layered whispers for the shaman, and their battle music. Large downloads no longer time out, so the desert loading music is back too.

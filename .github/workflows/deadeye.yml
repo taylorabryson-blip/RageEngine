@@ -27,7 +27,7 @@ jobs:
           ffmpeg -version | head -1 | tee -a build.log
           S=mod/Deadeye/Sounds; mkdir -p /tmp/au; : > /tmp/au/credits.txt
           fs() { u=$(curl -fsSL --max-time 40 -A "Mozilla/5.0" "$1" | grep -o 'https://cdn.freesound.org/previews/[^"]*-hq.mp3' | head -1)
-                 [ -n "$u" ] && curl -fsSL --max-time 60 -A "Mozilla/5.0" -o "$2" "$u"; }
+                 [ -n "$u" ] && curl -fsSL --max-time 300 --retry 2 -A "Mozilla/5.0" -o "$2" "$u"; }
           vol() { ffmpeg -nostdin -hide_banner -i "$1" -af volumedetect -f null - 2>&1 | grep -o "mean_volume: [-0-9.]* dB" | sed "s|^|$(basename $1) |" | tee -a build.log; }
           # heartbeat: a real recording of a heartbeat (mics on the chest), 8 s loop
           if fs https://freesound.org/s/535478/ /tmp/au/heart.mp3; then
@@ -139,28 +139,56 @@ jobs:
           if fs https://freesound.org/s/165492/ /tmp/au/wc2.mp3; then cutcry /tmp/au/wc2.mp3 $S/DE_NativeWarCry_$k.wav 3.9
             echo "DE_NativeWarCry: \"VICTORY CRY REVERB 1.wav\" by chripei of Freesound.org https://freesound.org/s/165492/ - CC BY 4.0 (trimmed)" >> /tmp/au/credits.txt; fi
           [ -f $S/DE_NativeWarCry_1.wav ] || echo "MISSING sound: native war cry" | tee -a build.log
-          # single braves crying out as they charge
-          fsq yell 4 "battle cry man"
-          k=1; for f in /tmp/au/yell_*.mp3; do [ -f "$f" ] || continue; cutcry "$f" $S/DE_NativeYell_$k.wav 2.2; k=$((k+1)); done
-          sed -i 's/^yell_\([0-9]\)/DE_NativeYell_\1/' /tmp/au/credits.txt
-          [ -f $S/DE_NativeYell_1.wav ] || { echo "MISSING sound: native yell (using the war cry)" | tee -a build.log; [ -f $S/DE_NativeWarCry_1.wav ] && cutcry /tmp/au/wc1.mp3 $S/DE_NativeYell_1.wav 1.6; }
+          # single braves crying out as they charge: wordless male yells (HaelDB, OpenGameArt, CC0) - no words, no language
+          ogafile() { curl -fsSL --max-time 60 -A "Mozilla/5.0" "$1" | grep -oE 'href="https://opengameart.org/sites/default/files/[^"]+"' | sed 's/href="//;s/"$//' | grep -iE "$2" | head -1; }
+          u=$(ogafile https://opengameart.org/content/male-gruntyelling-sounds '\.zip$'); echo "yells zip: $u" | tee -a build.log
+          if [ -n "$u" ] && curl -fsSL --max-time 300 --retry 2 -A "Mozilla/5.0" -o /tmp/au/yells.zip "$u"; then
+            mkdir -p /tmp/au/yells && unzip -qo /tmp/au/yells.zip -d /tmp/au/yells
+            # the loud ones: longest-lasting yells, not grunts or death cries
+            python3 - <<'PY' > /tmp/au/yells.txt
+          import os, subprocess
+          fs = []
+          for r, _, n in os.walk('/tmp/au/yells'):
+              for f in n:
+                  if f.lower().endswith(('.wav', '.ogg', '.mp3')) and 'death' not in f.lower() and 'die' not in f.lower(): fs.append(os.path.join(r, f))
+          def dur(f):
+              o = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout.strip()
+              try: return float(o)
+              except: return 0
+          fs = sorted(fs, key=dur, reverse=True)
+          # spread across the four voices: every few files
+          pick = fs[::max(1, len(fs) // 6)][:6]
+          print("\n".join(pick))
+          PY
+            k=1; while read f; do cutcry "$f" $S/DE_NativeYell_$k.wav 2.0; k=$((k+1)); done < /tmp/au/yells.txt
+            echo "DE_NativeYell_1-6: \"Male Grunt/Yelling sounds\" by HaelDB, OpenGameArt.org https://opengameart.org/content/male-gruntyelling-sounds - CC0" >> /tmp/au/credits.txt
+          fi
+          [ -f $S/DE_NativeYell_1.wav ] || { echo "MISSING sound: native yell (using the war cry)" | tee -a build.log; [ -f /tmp/au/wc1.mp3 ] && cutcry /tmp/au/wc1.mp3 $S/DE_NativeYell_1.wav 1.6; }
           # the shaman: a whisper when you're near him, and his spell
-          fsq whisper 2 "whisper chant"
-          k=1; for f in /tmp/au/whisper_*.mp3; do [ -f "$f" ] || continue; cutcry "$f" $S/DE_ShamanWhisper_$k.wav 4.0; k=$((k+1)); done
-          sed -i 's/^whisper_\([0-9]\)/DE_ShamanWhisper_\1/' /tmp/au/credits.txt
+          lic() { curl -fsSL --max-time 40 -A "Mozilla/5.0" "$1" | grep -oE 'Creative Commons 0|Attribution NonCommercial [0-9.]+|Attribution [0-9.]+' | head -1; }
+          k=1
+          for id in 193809 143902; do
+            L=$(lic https://freesound.org/s/$id/); echo "whisper $id: $L" | tee -a build.log
+            case "$L" in *NonCommercial*|"") continue;; esac
+            if fs https://freesound.org/s/$id/ /tmp/au/wh$id.mp3; then
+              ffmpeg -nostdin -loglevel error -y -i /tmp/au/wh$id.mp3 -ac 1 -ar 44100 -af "atrim=0:4.5,asetrate=44100*0.86,aresample=44100,lowpass=f=5000,aecho=0.8:0.5:90:0.3,loudnorm=I=-20:TP=-2,afade=t=in:d=0.4,afade=t=out:st=3.6:d=0.9" -c:a pcm_s16le $S/DE_ShamanWhisper_$k.wav && vol $S/DE_ShamanWhisper_$k.wav
+              echo "DE_ShamanWhisper_$k: whispering voices by geoneo0 of Freesound.org https://freesound.org/s/$id/ - $L (trimmed, pitched down)" >> /tmp/au/credits.txt; k=$((k+1))
+            fi
+          done
+          [ -f $S/DE_ShamanWhisper_1.wav ] || echo "MISSING sound: shaman whisper" | tee -a build.log
           fsq spell 2 "magic spell cast"
           k=1; for f in /tmp/au/spell_*.mp3; do [ -f "$f" ] || continue; cutcry "$f" $S/DE_ShamanSpell_$k.wav 2.0; k=$((k+1)); done
           sed -i 's/^spell_\([0-9]\)/DE_ShamanSpell_\1/' /tmp/au/credits.txt
           ls $S | grep -E "Native|Shaman" | tee -a build.log || true
           # their battle music (CC0, OpenGameArt): Eldritch Grim's war march and William Hector's war drums
           M=mod/Deadeye/Music; mkdir -p $M
-          oga() { u=$(curl -fsSL --max-time 40 -A "Mozilla/5.0" "$1" | grep -oE 'https://opengameart.org/sites/default/files/[^"]+\.(wav|mp3|ogg|flac)' | head -1)
-                  [ -n "$u" ] && curl -fsSL --max-time 120 -A "Mozilla/5.0" -o "$2" "$u"; }
-          if oga https://opengameart.org/node/160893 /tmp/au/manganda.wav; then
+          oga() { u=$(ogafile "$1" "$3"); echo "music link: $u" | tee -a build.log
+                  [ -n "$u" ] && curl -fsSL --max-time 300 --retry 2 -A "Mozilla/5.0" -o "$2" "$u"; }
+          if oga https://opengameart.org/content/march-of-manganda /tmp/au/manganda.wav 'manganda.*\.(wav|mp3|ogg)$' || oga https://opengameart.org/node/160893 /tmp/au/manganda.wav 'manganda'; then
             ffmpeg -nostdin -loglevel error -y -i /tmp/au/manganda.wav -af "loudnorm=I=-18:TP=-1.5" -c:a libvorbis -q:a 4 $M/Native_MarchOfManganda.ogg && vol $M/Native_MarchOfManganda.ogg
             echo "Music/Native_MarchOfManganda: \"March of Manganda\" by Eldritch Grim, OpenGameArt.org https://opengameart.org/node/160893 - CC0" >> /tmp/au/credits.txt
           else echo "MISSING music: March of Manganda" | tee -a build.log; fi
-          if oga https://opengameart.org/node/176112 /tmp/au/horde.wav; then
+          if oga https://opengameart.org/content/horde-war-drums-loop /tmp/au/horde.wav 'horde.*\.(wav|mp3|ogg)$' || oga https://opengameart.org/node/176112 /tmp/au/horde.wav 'horde'; then
             ffmpeg -nostdin -loglevel error -y -stream_loop 3 -i /tmp/au/horde.wav -af "loudnorm=I=-18:TP=-1.5,afade=t=out:st=100:d=6" -t 106 -c:a libvorbis -q:a 4 $M/Native_HordeWarDrums.ogg && vol $M/Native_HordeWarDrums.ogg
             echo "Music/Native_HordeWarDrums: \"Horde War Drums loop\" by William Hector, OpenGameArt.org https://opengameart.org/node/176112 - CC0 (looped)" >> /tmp/au/credits.txt
           else echo "MISSING music: Horde War Drums" | tee -a build.log; fi
