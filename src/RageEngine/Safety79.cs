@@ -50,7 +50,7 @@ namespace RageEngine
                     Vector3 fp = c.transform.position;
                     if (Physics.Raycast(fp + Vector3.up * 1.2f, Vector3.down, out var gh, 1.6f, ~0, QueryTriggerInteraction.Ignore)
                         && gh.collider != null && gh.collider.GetComponentInParent<Creature>() == null && gh.collider.attachedRigidbody == null
-                        && gh.point.y > fp.y + 0.18f && gh.normal.y > 0.7f)
+                        && gh.point.y > fp.y + 0.18f && gh.point.y < fp.y + 0.45f && gh.normal.y > 0.7f)
                     {
                         AllowMove79(s);
                         { if (On("safety.floor")) try { c.Teleport(new Vector3(fp.x, gh.point.y + 0.02f, fp.z), c.transform.rotation); } catch (System.Exception __ge) { Fail42("safety.floor", __ge); } }
