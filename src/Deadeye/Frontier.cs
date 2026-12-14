@@ -81,10 +81,12 @@ namespace Deadeye
             // the fight builds: 0-5 kills plain outlaws, then specialists, leaders (12+), lawmen (18+), bounty hunters (25+), all of it (35+)
             float r = Random.value;
             m.role = heat >= 25 && r < 0.18f ? Role.BountyHunter : heat >= 18 && r < 0.4f ? Role.Lawman : Role.Outlaw;
+            bool called = BountyHunters.called.Contains(c);                              // came for the bounty on your head
+            if (called) m.role = Role.BountyHunter;
             if (m.role == Role.BountyHunter) m.rank = Random.value < 0.4f ? Rank.Elite : Rank.Experienced;
             else if (m.role == Role.Lawman) m.rank = heat >= 30 && Random.value < 0.15f ? Rank.Leader : Random.value < 0.5f ? Rank.Experienced : Rank.Common;
             else m.rank = heat >= 12 && Random.value < 0.12f ? Rank.Leader : heat >= 6 && Random.value < 0.35f ? Rank.Experienced : heat >= 35 && Random.value < 0.25f ? Rank.Elite : Rank.Common;
-            int n = heat < 6 ? 0 : m.rank == Rank.Common ? (Random.value < 0.35f ? 1 : 0) : m.rank == Rank.Experienced ? 1 : 2;
+            int n = called ? (Random.value < 0.5f ? 2 : 1) : heat < 6 ? 0 : m.rank == Rank.Common ? (Random.value < 0.35f ? 1 : 0) : m.rank == Rank.Experienced ? 1 : 2;
             for (int i = 0; i < n; i++) m.traits |= Pick(m);
             if (m.rank == Rank.Leader) m.traits |= Trait.GangLeader;
             if (m.role == Role.BountyHunter) m.resist = Mathf.Max(m.resist, 0.35f);   // experienced: Deadeye bites less
@@ -155,7 +157,7 @@ namespace Deadeye
         // ------------------------------------------------------------------ every frame
         internal static void Tick(bool deadeye, float timeScale)
         {
-            if (pending.Count > 0 && Applies)
+            if (pending.Count > 0)
             {
                 float now = Time.time;
                 for (int i = pending.Count - 1; i >= 0; i--)
@@ -163,10 +165,10 @@ namespace Deadeye
                     if (pending[i].c == null || pending[i].c.isKilled) { pending.RemoveAt(i); continue; }
                     if (now < pending[i].at) continue;
                     var c = pending[i].c; pending.RemoveAt(i);
+                    if (!Applies && !BountyHunters.called.Contains(c)) continue;      // western-only: bounty hunters still come
                     if (!men.ContainsKey(c)) DeadeyeScript.Guard("frontier.make", () => Make(c));
                 }
             }
-            else if (!Applies) pending.Clear();
             var cam = Player.local != null && Player.local.head != null && Player.local.head.cam != null ? Player.local.head.cam.transform : null;
             List<Creature> gone = null;
             foreach (var kv in men)

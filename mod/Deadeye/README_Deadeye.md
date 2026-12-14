@@ -180,3 +180,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 ## 0.32.2 - The Frontier Update
 - Main menu: the western pictures stand behind the menu as its backdrop (over the sky, behind the menu), so the menu stays usable.
 - Less lag: a part of the mod that keeps failing no longer floods the log every frame (it logs 3 times, then switches off until the next level). Less garbage made every frame for each NPC.
+- Bounty hunters (Extras, on by default): now and then a party of armed bounty hunters turns up out of sight in a level you fight in (Crystal Hunt dungeons, outposts, sandbox - never Home or the menu) and comes for you. Low honor: more often and more of them (up to 4). High honor: rarely. One party at a time, and never in the first 45 seconds of a level.

@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.32.2";
+        public const string Version = "0.32.3";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -160,7 +160,7 @@ namespace Deadeye
         void OnLevelUnload(LevelData level, LevelData.Mode mode, EventTime t)
         {
             if (t != EventTime.OnStart) return;
-            End(true); ResumePaused();
+            End(true); ResumePaused(); BountyHunters.OnLevelUnload();
             Marks.Clear();
             Highlight.ClearAll(); Extras.OnLevelChange();
             hooked.Clear(); handlers.Clear();
@@ -234,6 +234,7 @@ namespace Deadeye
             Guard("npcguns", NpcGuns.Tick);
             Guard("loadscreen", LoadScreen.Tick);
             Guard("menuscreen", LoadScreen.MenuTick);
+            Guard("bounty", BountyHunters.Tick);
             Guard("music", Music.Tick);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));
