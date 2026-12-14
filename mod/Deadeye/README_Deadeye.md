@@ -134,3 +134,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Show organs (tier 3) and Chain bells can be switched off.
 - Fix: the left slot works again. The cowboy hat no longer goes in the Crystal Hunt kit; as an item, the game parked it in your left slot where it could never come out.
 - Honor uses Red Dead's own honor sounds and brush-stroke bar. Honor icons: cowboy & skull (default) or deer & wolf.
+- Honor for mercy as it happens: put a man down with non-fatal hits and, if he's still breathing 8 seconds later, you gain honor. Killing him after that takes it back, and more.

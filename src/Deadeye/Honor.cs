@@ -8,7 +8,8 @@ namespace Deadeye
 {
     /// Honor, like Red Dead: how you conduct yourself, kept between sessions.
     ///   Loses honor: killing a man who's knocked out, killing an ally, attacking the Baron.
-    ///   Gains honor: sparing the men you knock out (still breathing when you leave the level).
+    ///   Gains honor: sparing a man - you put him down with non-fatal hits and he's still breathing 8 seconds later.
+    ///   Killing him after that takes the honor back (and more).
     ///   High honor: your Deadeye core refills faster.  Low honor: your shots in Deadeye hit harder.
     /// The honor bar shows (in view, low) whenever it changes: red for low, white for high, with your honor icon on it.
     internal static class Honor
@@ -17,6 +18,9 @@ namespace Deadeye
         static bool loaded;
         static readonly Dictionary<Creature, bool> wasOut = new Dictionary<Creature, bool>();
         static readonly HashSet<Creature> knockedOut = new HashSet<Creature>();
+        static readonly Dictionary<Creature, float> playerHitAt = new Dictionary<Creature, float>();   // when you last hurt him
+        static readonly Dictionary<Creature, float> downSince = new Dictionary<Creature, float>();
+        static readonly HashSet<Creature> spared = new HashSet<Creature>();                             // already counted as spared
         static float lastBaron;
 
         static string FilePath => string.IsNullOrEmpty(DeadeyeScript.modFolder) ? null : Path.Combine(DeadeyeScript.modFolder, "Deadeye_honor.txt");
@@ -58,14 +62,16 @@ namespace Deadeye
         internal static void OnPlayerHit(Creature c)
         {
             if (!On || c == null || c.data == null) return;
+            playerHitAt[c] = Time.unscaledTime; if (playerHitAt.Count > 128) playerHitAt.Clear();
             var id = (c.data.id ?? "").ToLowerInvariant();
             if (id.Contains("baron") && Time.unscaledTime - lastBaron > 15f) { lastBaron = Time.unscaledTime; Change(-0.15f, "attacked the Baron"); }
         }
         internal static void OnKilled(Creature c, bool byPlayer)
         {
             if (!On || c == null || !byPlayer) return;
-            knockedOut.Remove(c);
+            knockedOut.Remove(c); downSince.Remove(c);
             var me = Player.local != null ? Player.local.creature : null;
+            if (spared.Remove(c)) { Change(-0.06f, "killed a man you had spared"); return; }   // takes the mercy back, and then some
             if (me != null && c.factionId == me.factionId) { Change(-0.08f, "killed an ally"); return; }
             if (wasOut.TryGetValue(c, out var o) && o) { Change(-0.04f, "killed a man who couldn't fight back"); }
         }
@@ -79,17 +85,19 @@ namespace Deadeye
             {
                 if (c == null || c.isPlayer || c.isKilled) continue;
                 bool o = false; try { o = c.brain != null && c.brain.isUnconscious; } catch { }
-                if (o) knockedOut.Add(c);
+                if (!o) { downSince.Remove(c); continue; }
+                knockedOut.Add(c);
+                // you put him down without killing him - he's still breathing 8 seconds later: that's mercy, right away
+                if (!downSince.ContainsKey(c)) downSince[c] = Time.unscaledTime;
+                bool yours = playerHitAt.TryGetValue(c, out var hitAt) && Time.unscaledTime - hitAt < 30f;
+                if (yours && !spared.Contains(c) && Time.unscaledTime - downSince[c] > 8f) { spared.Add(c); Change(0.03f, "spared a man"); }
             }
         }
         /// Leaving a level: every man you knocked out and let live is mercy.
         internal static void OnLevelUnload()
         {
             if (!On) { knockedOut.Clear(); return; }
-            int spared = 0;
-            foreach (var c in knockedOut) if (c != null && !c.isKilled) spared++;
-            knockedOut.Clear(); wasOut.Clear();
-            if (spared > 0) Change(Mathf.Min(0.1f, 0.025f * spared), spared == 1 ? "spared a man" : $"spared {spared} men");
+            knockedOut.Clear(); wasOut.Clear(); downSince.Clear(); spared.Clear(); playerHitAt.Clear();   // mercy is counted as it happens now
         }
 
         // ------------------------------------------------------------------ the honor bar

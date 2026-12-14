@@ -13,7 +13,7 @@ namespace Deadeye
 
         // ---------------------------------------------------------------- Honor
         [ModOptionCategory(CatHonor, 2), ModOptionOrder(0)]
-        [ModOption("Honor", "Red Dead's honor: killing men who are down or your allies, or attacking the Baron, costs honor; sparing the men you knock out earns it. High honor refills your core faster; low honor makes your Deadeye shots hit harder. Kept between sessions.", defaultValueIndex = 1)]
+        [ModOption("Honor", "Red Dead's honor: killing men who are down or your allies, or attacking the Baron, costs honor; sparing a man (putting him down with non-fatal hits and letting him live) earns it. High honor refills your core faster; low honor makes your Deadeye shots hit harder. Kept between sessions.", defaultValueIndex = 1)]
         public static bool honorSystem = true;
 
         public static ModOptionString[] honorBarValues = { new ModOptionString("When it changes", null, "change"), new ModOptionString("In Deadeye too", null, "deadeye"), new ModOptionString("Off", null, "off") };
