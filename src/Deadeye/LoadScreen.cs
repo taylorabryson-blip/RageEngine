@@ -125,7 +125,7 @@ namespace Deadeye
                 ma = Mat(4900); mb = Mat(4901); if (ma == null || mb == null) return;
                 root = new GameObject("Deadeye_Loading"); Object.DontDestroyOnLoad(root);
                 qa = Quad("SlideA", ma); qb = Quad("SlideB", mb); qb.localScale = Vector3.one * 0.995f;
-                // a revolver cylinder in the lower right corner, turning one chamber at a time while it loads
+                // a revolver cylinder in the lower right corner, spinning while it loads
                 var ct = Visuals.LoadTexture("DE_Cylinder.png");
                 if (ct != null)
                 {
@@ -229,9 +229,8 @@ namespace Deadeye
             qb.gameObject.SetActive(fadeIn > 0f);
             if (cyl != null)
             {
-                // a chamber every 0.6 s: a quick, eased 60 degree turn, then a rest - like thumbing the hammer back
-                float ph = (now - shownAt) / 0.6f; int step = (int)ph; float f = Mathf.Clamp01((ph - step) / 0.35f);
-                float ang = (step + f * f * (3f - 2f * f)) * 60f;
+                // just turning: a steady spin, one full turn every 2.4 seconds
+                float ang = (now - shownAt) * 150f;
                 var face = Quaternion.LookRotation(new Vector3(cyl.localPosition.x, 0f, cyl.localPosition.z).normalized, Vector3.up);
                 cyl.localRotation = face * Quaternion.Euler(0f, 0f, -ang);
                 cylMat.color = new Color(1f, 1f, 1f, alpha);
