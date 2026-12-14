@@ -1,5 +1,17 @@
 # Rage Engine changelog
 
+## 0.84
+- **No more hollow NPCs:**
+  - Every hole is closed now. Its edge turns inward into a short tunnel of meat with a bottom. It's part of his own model, so it bends and moves with him, even when his face moves.
+  - Bites out of the head are lined with broken skull and have brain at the bottom.
+  - No balls or boxes are stuck inside him.
+- **A useless arm:**
+  - An arm shot through hangs tucked against his belly and won't hold anything; he drops whatever's in it.
+  - His other hand holds the hurt arm whenever it's free, and lets go to fight.
+  - It lasts about half a minute to a minute, or until he's out or dead.
+- **Shot dead, he falls his own way:** knees first, twisting, slumping down, or going over sideways.
+- **Living through a head shot:** he isn't always knocked out cold. Sometimes he reels on his feet, screaming and holding his head.
+
 ## 0.83
 - **Small pistols make holes:** a pistol's hole was smaller than the body's own triangles, so nothing got cut. The triangle the bullet goes through is now always opened, along with what's behind it.
 - **No ham on clothes:** only his skin gets the inner flesh layer, never his clothes, and that layer can never be seen from outside.

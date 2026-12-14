@@ -164,7 +164,21 @@ namespace RageEngine
                 foreach (var p in c.ragdoll.parts)
                     if (p != null && p.physicBody != null && Has(p.type, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg))
                         p.physicBody.velocity = Vector3.ProjectOnPlane(p.physicBody.velocity, Vector3.up) * 0.2f + c.transform.forward * Random.Range(0.3f, 0.7f) + Vector3.down * 0.4f;
-                Log($"{WhoIs(s)}: shot dead - drops");
+                // 0.84: not every man falls the same way
+                int how = Random.Range(0, 4);
+                Vector3 fw = c.transform.forward, rt = c.transform.right;
+                foreach (var p in c.ragdoll.parts)
+                {
+                    if (p == null || p.physicBody == null) continue;
+                    bool top = Has(p.type, RagdollPart.Type.Torso | RagdollPart.Type.Head | RagdollPart.Type.Neck);
+                    switch (how)
+                    {
+                        case 1: if (top) p.physicBody.angularVelocity += Vector3.up * Random.Range(-3f, 3f); break;                                    // twists as he goes
+                        case 2: if (top) p.physicBody.velocity += fw * 0.6f; else if (Has(p.type, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg)) p.physicBody.velocity -= fw * 0.3f; break;   // sits down hard, slumps forward
+                        case 3: if (top) p.physicBody.velocity += rt * (Random.value < 0.5f ? -0.7f : 0.7f); break;                                // goes over sideways
+                    }
+                }
+                Log($"{WhoIs(s)}: shot dead - drops ({(how == 0 ? "knees" : how == 1 ? "twists" : how == 2 ? "slumps" : "sideways")})");
             }
             if (now > s.crumpleUntil76) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f), k = Mathf.Exp(-9f * dt);

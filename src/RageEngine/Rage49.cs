@@ -607,6 +607,7 @@ namespace RageEngine
             { if (On("music50")) try { TickWaveMusic50(); } catch (System.Exception __ge) { Fail42("music50", __ge); } }
             { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
+            if (HeadDeform.CapWall == null) { if (On("caps84")) try { HeadDeform.CapWall = organMat44("RE_FleshChunk"); HeadDeform.CapBottom = InnerMat78(); HeadDeform.CapSkull = SkullMat(); HeadDeform.CapBrain = BrainMat(); } catch (System.Exception __ge) { Fail42("caps84", __ge); } }
             { if (On("lens82")) try { TickLens82(); } catch (System.Exception __ge) { Fail42("lens82", __ge); } }
             { if (On("holster82")) try { TickHolster82(); } catch (System.Exception __ge) { Fail42("holster82", __ge); } }
             { if (On("safety79")) try { TickSafety79(); } catch (System.Exception __ge) { Fail42("safety79", __ge); } }

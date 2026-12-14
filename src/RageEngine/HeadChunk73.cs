@@ -192,7 +192,13 @@ namespace RageEngine
                     popped = HeadChunk73(s, head, entry + dir * 0.01f, (entry - hc).normalized, -dir, big ? 0.05f : 0.032f);
             }
             AddBleed62(s, head, entry, 0.4f, true);
-            if (s.headLives78 && !popped) { if (On("headshot.lives")) try { Knockout(s, dir, true, true); s.bleedRate += 0.5f * bleedingRate; Log($"{WhoIs(s)}: shot in the head - and lives"); } catch (System.Exception __ge) { Fail42("headshot.lives", __ge); } }
+            if (s.headLives78 && !popped) { if (On("headshot.lives")) try
+                {
+                    // 0.84: not always out cold - sometimes he reels, clutching his head, and stays on his feet
+                    if (Random.value < 0.5f) Knockout(s, dir, true, true);
+                    else { s.daze = Mathf.Max(s.daze, 1.6f); s.pain = 1f; Scream(s, true); BuckleLeg(s, Random.value < 0.5f ? RagdollPart.Type.LeftLeg : RagdollPart.Type.RightLeg, 1f); StartClutch(s, head, entry, null, false, true); }
+                    s.bleedRate += 0.5f * bleedingRate; Log($"{WhoIs(s)}: shot in the head - and lives");
+                } catch (System.Exception __ge) { Fail42("headshot.lives", __ge); } }
             else if (!c.isKilled) { if (On("headshot.kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("headshot.kill", __ge); } }
             RageMoment(popped ? "head shot off" : "head shot");
             return true;
