@@ -72,6 +72,7 @@ cnt = max(cv2.findContours((m > 40).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHA
 if rw > rh: ang += 90                                                            # stand it up: long axis vertical
 R = cv2.getRotationMatrix2D((cx_, cy_), ang, 1.0)
 rgba_ = cv2.warpAffine(np.dstack([ph, m]), R, (ph.shape[1], ph.shape[0]), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255, 0))
+rgba_[..., 3] = cv2.erode(rgba_[..., 3], np.ones((5, 5), np.uint8))            # trim the photo's white fringe
 ys, xs = np.where(rgba_[..., 3] > 40); one = rgba_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 # nose up: the copper bullet end is redder than the brass case
 q = one.shape[0] // 5
@@ -84,20 +85,9 @@ for k in range(13):
     cv2.imwrite(f'{OUT}/DE_Rounds_Bullets_{k}.png', strip)
 print('rows ok')
 
-# shotguns: a row of the user's red shells, standing brass-down, one per shell left
-ph = cv2.imread('shells_ref.jpg'); g = cv2.cvtColor(ph, cv2.COLOR_BGR2GRAY)
-a = np.clip((248 - g.astype(np.float32)) * 12, 0, 255).astype(np.uint8)
-poly = np.zeros_like(a); cv2.fillPoly(poly, [np.array([(212, 232), (560, 176), (600, 232), (596, 306), (240, 312), (206, 280)], np.int32)], 255)
-m = np.where(poly > 0, a, 0).astype(np.uint8)                                   # the shell on the right, traced (they overlap)
-cnt = max(cv2.findContours((m > 40).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
-(cx_, cy_), (rw, rh), ang = cv2.minAreaRect(cnt)
-if rw > rh: ang += 90
-R = cv2.getRotationMatrix2D((cx_, cy_), ang, 1.0)
-r = cv2.warpAffine(np.dstack([ph, m]), R, (ph.shape[1], ph.shape[0]), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255, 0))
-ys, xs = np.where(r[..., 3] > 40); sh = r[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-q = sh.shape[0] // 5
-brass = lambda part: float((part[..., 1].astype(int) - part[..., 2].astype(int) // 2)[part[..., 3] > 100].mean())
-if brass(sh[:q]) > brass(sh[-q:]): sh = cv2.rotate(sh, cv2.ROTATE_180)       # brass end down
+# shotguns: a row of red shells (shell_render.py: straight-on, in the colours of the user's shell photo)
+import shell_render
+sh = shell_render.shell()
 sh = cv2.resize(sh, (int(sh.shape[1] * bh / sh.shape[0]), bh), interpolation=cv2.INTER_AREA)
 for k in range(1, 9):
     W_ = k * (sh.shape[1] + 10); strip = np.zeros((bh, W_, 4), np.uint8)
