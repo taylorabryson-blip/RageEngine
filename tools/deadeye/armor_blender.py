@@ -94,7 +94,7 @@ def fit_boot(bootV, footV, side, ankle=None, knee=None):
     sz = sum(v.z for v in shaft) / max(1, len(shaft))
     if sz > (mn.z + mx.z) / 2: bootV = [Vector((-v.x, v.y, -v.z)) for v in bootV]; mn, mx = bbox(bootV)
     # the foot's own direction: the long axis of its footprint, pointing forward (+Z)
-    low = [v for v in footV if v.y < min(f.y for f in footV) + 0.05] or footV
+    low = footV
     cx = sum(v.x for v in low) / len(low); cz = sum(v.z for v in low) / len(low)
     sxx = sum((v.x - cx) ** 2 for v in low); szz = sum((v.z - cz) ** 2 for v in low); sxz = sum((v.x - cx) * (v.z - cz) for v in low)
     ang = 0.5 * math.atan2(2 * sxz, szz - sxx)                                   # angle of the long axis, from +Z toward +X
@@ -104,6 +104,10 @@ def fit_boot(bootV, footV, side, ankle=None, knee=None):
     proj = [(v - Vector((cx, 0, cz))).dot(f) for v in footV]
     foot_len = max(proj) - min(proj)
     s = foot_len * 1.12 / max(1e-4, mx.z - mn.z)
+    # wide enough for the game's foot (its bare foot is hidden under the boot in game, but the boot must still cover it)
+    side_ = [(v - Vector((cx, 0, cz))).dot(r) for v in footV]
+    foot_w = max(side_) - min(side_); boot_w = (mx.x - mn.x) * s
+    sw = max(1.0, foot_w * 1.08 / max(1e-4, boot_w)); mid = (max(side_) + min(side_)) / 2
     sole = min(v.y for v in footV) - 0.006
     heel = Vector((cx, 0, cz)) + f * (min(proj) - 0.014)
     # the shin's lean (the game's bind pose stands the legs apart): sheared in above the ankle
@@ -114,11 +118,11 @@ def fit_boot(bootV, footV, side, ankle=None, knee=None):
     bc = (mn.x + mx.x) / 2
     for v in bootV:
         h = (v.y - mn.y) * s
-        p = heel + r * ((v.x - bc) * s) + f * ((v.z - mn.z) * s)
+        p = heel + r * ((v.x - bc) * s * sw + mid) + f * ((v.z - mn.z) * s)
         p.y = sole + h
         if h > ah: p += lean * (h - ah)
         out.append(p)
-    log("boot", side, "scale", round(s, 3), "foot length", round(foot_len, 3), "turned", round(math.degrees(ang), 1), "lean", [round(c, 3) for c in lean])
+    log("boot", side, "scale", round(s, 3), "widen", round(sw, 2), "foot length", round(foot_len, 3), "turned", round(math.degrees(ang), 1), "lean", [round(c, 3) for c in lean])
     return out
 
 def weights_from_body(P, bodyV, bodyW, k=6, only=None):
