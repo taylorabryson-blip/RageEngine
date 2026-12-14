@@ -15,12 +15,66 @@ namespace Deadeye
         static bool done; static float next;
         const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        static int stockedFor = 99;
         internal static void Tick()
         {
-            if (done || Time.unscaledTime < next) return; next = Time.unscaledTime + 5f;
+            if (Time.unscaledTime < next) return; next = Time.unscaledTime + 5f;
             if (DeadeyeScript.Level < 1 || !DeadeyeScript.shopGuns) return;
-            done = true;
-            DeadeyeScript.Guard("shop.stock", Stock);
+            if (!done) { done = true; DeadeyeScript.Guard("shop.stock", Stock); }
+            int standing = Honor.Standing;                                          // 1 high, 0 middling, -1 low
+            if (standing != stockedFor) { stockedFor = standing; DeadeyeScript.Guard("shop.honor", () => HonorStock(standing)); }
+        }
+
+        // ------------------------------------------------------------------ what your honor puts on the racks
+        //   high honor - the lawman's stock: rifles, repeaters and carbines, the coach gun, more rounds, Snake Oil
+        //   low honor  - the outlaw's stock: sawed-offs, extra pistols and revolvers, more rounds, cigars
+        static readonly List<string> honorAdded = new List<string>(); static readonly HashSet<string> baseIds = new HashSet<string>();
+        static readonly string[] rifleWords = { "rifle", "repeater", "carbine", "winchester", "springfield", "henry", "lancaster", "litchfield", "evans", "bolt", "musket" };
+        static readonly string[] pistolWords = { "revolver", "pistol", "colt", "schofield", "cattleman", "lemat", "volcanic", "mauser", "navy", "deringer", "derringer" };
+        static bool Has(string s, string[] w) { foreach (var x in w) if (s.Contains(x)) return true; return false; }
+        static void HonorStock(int standing)
+        {
+            var tables = new List<LootTable>();
+            for (int tier = 0; tier <= 4; tier++) { var t = Catalog.GetData<LootTable>("Shop_WeaponRack_T" + tier, false); if (t != null) tables.Add(t); }
+            foreach (var t in tables) Remove(t, honorAdded);
+            honorAdded.Clear();
+            if (standing == 0) { DeadeyeScript.Log("shop: middling honor - the plain stock"); return; }
+            var items = Catalog.GetDataList(Category.Item); if (items == null) return;
+            var want = new List<string>(); string ammo = null;
+            foreach (var d in items)
+            {
+                if (!(d is ItemData it) || it.id == null) continue;
+                var pf = it.GetType().GetField("prefabAddress")?.GetValue(it) as string ?? "";
+                if (pf == StarterKit.LoaderPrefabPublic || pf == StarterKit.AmmoPrefabPublic) ammo = ammo ?? it.id;
+                if (it.type != ItemData.Type.Weapon && it.id != DeadeyeScript.SnakeOilId && it.id != DeadeyeScript.CigarId) continue;
+                var n = ((it.id ?? "") + " " + (it.displayName ?? "")).ToLowerInvariant();
+                if (n.Contains("gunpowder") || n.Contains("npc")) continue;
+                if (standing > 0 && (Has(n, rifleWords) || it.id == "CoachGun" || it.id == DeadeyeScript.SnakeOilId)) want.Add(it.id);
+                if (standing < 0 && (n.Contains("sawoff") || n.Contains("sawed") || (Has(n, pistolWords) && !Has(n, rifleWords)) || it.id == DeadeyeScript.CigarId)) want.Add(it.id);
+            }
+            want.RemoveAll(x => baseIds.Contains(x));                                  // the plain stock stays as it is
+            int added = 0;
+            for (int i = 0; i < tables.Count; i++)
+            {
+                var picks = new List<(string, float)>(); foreach (var id in want) picks.Add((id, 0.3f / Mathf.Max(1, want.Count) * (1 + i * 0.5f)));
+                added += Add(tables[i], picks);
+            }
+            honorAdded.AddRange(want);
+            DeadeyeScript.Log($"shop: {(standing > 0 ? "high" : "low")} honor stock - {want.Count} items, {added} entries");
+        }
+        static void Remove(LootTable table, List<string> ids)
+        {
+            if (ids.Count == 0) return;
+            var levels = table.GetType().GetField("levelledDrops", F)?.GetValue(table) as IList; if (levels == null) return;
+            foreach (var lvl in levels)
+            {
+                var drops = lvl.GetType().GetField("drops", F)?.GetValue(lvl) as IList; if (drops == null) continue;
+                for (int i = drops.Count - 1; i >= 0; i--)
+                {
+                    var d = drops[i]; var id = d.GetType().GetField("referenceID", F)?.GetValue(d) as string;
+                    if (id != null && ids.Contains(id) && drops.Count > 1) drops.RemoveAt(i);
+                }
+            }
         }
 
         static void Stock()
@@ -35,6 +89,7 @@ namespace Deadeye
                 else if (pf == StarterKit.LoaderPrefabPublic || pf == StarterKit.AmmoPrefabPublic) ammo = ammo ?? it.id;
                 foreach (var s in new[] { "CoachGun", "DoubleBarrelShotgun", "SawOffShotgun", "DoubleBarrelShotgun2" }) if (it.id == s) shotguns.Add(s);
             }
+            if (colt != null) baseIds.Add(colt); if (ammo != null) baseIds.Add(ammo); foreach (var sg in shotguns) baseIds.Add(sg);
             if (colt == null && shotguns.Count == 0) { DeadeyeScript.Log("shop: no gun mods installed, nothing to stock"); return; }
             int added = 0;
             for (int tier = 0; tier <= 4; tier++)

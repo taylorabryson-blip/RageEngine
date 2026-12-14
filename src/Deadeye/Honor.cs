@@ -41,6 +41,17 @@ namespace Deadeye
         /// High honor: the core refills up to 30% faster.
         internal static float RefillBonus => On && Value > 0.25f ? 1f + 0.4f * (Value - 0.25f) : 1f;
         /// Low honor: your shots in Deadeye hit up to 20% harder.
+        /// 1 high honor, -1 low honor, 0 in between.
+        internal static int Standing => !On ? 0 : Value >= 0.25f ? 1 : Value <= -0.25f ? -1 : 0;
+        /// Low honor's edge for an aggressive fighter - bloodthirst: every man you kill hands back some Deadeye core and a little health.
+        internal static void Bloodthirst(Creature c)
+        {
+            if (Standing >= 0 || c == null) return;
+            var me = Player.local != null ? Player.local.creature : null; if (me == null || c.factionId == me.factionId) return;
+            float k = Mathf.Clamp01((-Value - 0.25f) / 0.75f);
+            Core.Add(0.05f + 0.07f * k);
+            me.currentHealth = Mathf.Min(me.maxHealth, me.currentHealth + me.maxHealth * (0.03f + 0.04f * k));
+        }
         internal static float DamageBonus => On && Value < -0.25f ? 1f + 0.27f * (-Value - 0.25f) : 1f;
 
         internal static void Change(float d, string why)

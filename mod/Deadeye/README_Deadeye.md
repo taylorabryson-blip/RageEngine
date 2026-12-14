@@ -186,3 +186,5 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Honor - professionalism (Honor, on by default): clear a fight or dungeon taking few or no lives and you earn honor. Nobody dies and nobody sees you: a lot. Nobody dies but they saw you: still plenty. One or two dead: a little.
 - Honor - brutality (Honor, on by default): taking a man's head off as he dies, or cutting him apart, costs honor; so does a bloodbath (six kills in fifteen seconds).
 - Clearing a level no longer needs five kills to count.
+- 0.32.5 - Honor in the shop: with high honor the weapon racks also stock rifles, repeaters and carbines (whatever gun mods you have) and Snake Oil; with low honor, extra pistols and revolvers and cigars. The racks change as your honor does.
+- Low honor - Bloodthirst: every man you kill hands back some Deadeye core and a little health (more the lower you go).
