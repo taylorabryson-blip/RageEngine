@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.26.1";
+        public const string Version = "0.27.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -39,12 +39,13 @@ namespace Deadeye
         // T3 Gunslinger (fast draw = Quick Draw, one-hand anything), Eagle Eyes (throwables + chests)
         // T4 One Man Stand Down (instant, fast), Hunter's Sight (through walls), Faster Reactions (auto on incoming), Dirt and Grit (+40% HP)
         internal const string SkOutlaw = "DeadeyeCore", SkManual = "DeadeyeMastery", SkGunslinger = "DeadeyeGunslingerSkill", SkEagle = "DeadeyeEagleEyes",
-            SkOneMan = "DeadeyeOneManStandDown", SkSight = "DeadeyeHuntersSight", SkReactions = "DeadeyeFasterReactions", SkGrit = "DeadeyeDirtAndGrit";
+            SkOneMan = "DeadeyeOneManStandDown", SkSight = "DeadeyeHuntersSight", SkReactions = "DeadeyeFasterReactions", SkGrit = "DeadeyeDirtAndGrit",
+            SkColdBlood = "DeadeyeColdBlood", SkIronNerves = "DeadeyeIronNerves", SkSteadyHand = "DeadeyeSteadyHand", SkSlowSteady = "DeadeyeSlowAndSteady";
         internal const string SkCore = SkOutlaw;   // tree check
         internal static int Level;               // 0 = no Deadeye, 1..4 = the highest tier you've reached
         internal static bool Gunslinger, EagleEyes, OneMan, HuntersSight, FasterReactions, DirtAndGrit;
         // kept for older code paths; the new tree has no such skills
-        internal static bool ColdBlood, SteadyHand, IronNerves, SecondWind, Executioner;
+        internal static bool ColdBlood, SteadyHand, IronNerves, SlowAndSteady, SecondWind, Executioner;
         internal static bool QuickDraw => Gunslinger;
         internal static bool Manual => Level >= 2;
         static bool treeLoaded; static float nextSkillCheck;
@@ -54,7 +55,7 @@ namespace Deadeye
         internal static float ShotInterval => (Level >= 4 ? 0.12f : Level == 3 ? 0.18f : Level == 2 ? 0.25f : 0.35f) * (OneMan ? 0.8f : 1f);
         /// Each shot fired in Deadeye (in segments): cheaper the higher you go.
         internal static float ShotCost => Level >= 4 ? 0.15f : Level == 3 ? 0.2f : Level == 2 ? 0.25f : 0.3f;
-        internal static float MarkCost => (Level >= 4 ? 0.2f : Level == 3 ? 0.35f : Level == 2 ? 0.5f : 0.6f) * (Core.Boosted ? 0.5f : 1f);   // in bar segments
+        internal static float MarkCost => (Level >= 4 ? 0.2f : Level == 3 ? 0.35f : Level == 2 ? 0.5f : 0.6f) * (Core.Boosted ? 0.5f : 1f) * (SteadyHand ? 0.5f : 1f);   // in bar segments; Steady Hand halves it
         internal static int Segments => Level <= 0 ? 3 : 3 + 4 * (Level - 1);          // 3, then +4 for every tier mastered
         internal const float SegmentSeconds = 1.25f;
 
@@ -65,12 +66,13 @@ namespace Deadeye
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
             treeLoaded = TreeInCatalog();
-            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = false; return; }
-            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = true; return; }
+            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = false; return; }
+            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = true; return; }
+            ColdBlood = Learned(c, SkColdBlood); IronNerves = Learned(c, SkIronNerves); SteadyHand = Learned(c, SkSteadyHand); SlowAndSteady = Learned(c, SkSlowSteady);
             Gunslinger = Learned(c, SkGunslinger); EagleEyes = Learned(c, SkEagle);
             OneMan = Learned(c, SkOneMan); HuntersSight = Learned(c, SkSight); FasterReactions = Learned(c, SkReactions); DirtAndGrit = Learned(c, SkGrit);
             // the tree has 3 tiers; power grows in 4 steps: tier 1, tier 2, the Gunslinger, then any tier-3 capstone
-            Level = (OneMan || FasterReactions || DirtAndGrit) ? 4 : Gunslinger ? 3 : (Learned(c, SkManual) || EagleEyes || HuntersSight) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
+            Level = (OneMan || FasterReactions || DirtAndGrit || SlowAndSteady) ? 4 : Gunslinger ? 3 : (Learned(c, SkManual) || EagleEyes || HuntersSight || IronNerves || SteadyHand) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
             if (Level >= 1) Guard("slowtime", () => SlowTimeGrant.Ensure(c));
         }
 
@@ -198,6 +200,7 @@ namespace Deadeye
             Guard("playerhook", HookPlayer);
             if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); }
             Guard("settings", Settings.Tick);
+            Guard("imbue", GunImbue.Tick);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);
             Guard("quickdraw", TickQuickDraw);

@@ -41,11 +41,12 @@ namespace Deadeye
         }
 
         /// Called for every hit on one of your marks. Returns true if it took something off (the caller still deals its damage).
-        internal static bool OnMarkedHit(Creature c, RagdollPart part, Vector3 contact, Vector3 dir, string spot, bool gun, bool precise = false)
+        internal static bool OnMarkedHit(Creature c, RagdollPart part, Vector3 contact, Vector3 dir, string spot, bool gun, bool precise = false, bool marked = true)
         {
             if (!DeadeyeScript.dismember || c == null || part == null) return false;
             int w = Weapon(gun);
             // the head: a shotgun blows it apart
+            if (!marked && !Limb(part.type)) return false;                          // unmarked: only limbs
             if (w == 2 && (spot == "Head" || spot == "Eye" || spot == "Brain"))
                 return HeadPop(c, contact, dir);
             // an eye: shot out
@@ -55,11 +56,12 @@ namespace Deadeye
             float now = Time.unscaledTime;
             if (!tally.TryGetValue(part, out var t) || now - t.last > 4f) tally[part] = t = new Tally();
             t.n++; t.last = now;
-            int need = precise ? 1 : (w == 2 ? 1 : w == 1 ? 3 : 2) - (Small(part.type) ? 1 : 0);   // a precise shot on a hand-placed mark: off it comes
+            // any gun - pistols too - takes a marked limb in one shot; unmarked it takes two (one for a hand or foot); a blade needs two marks
+            int need = precise ? 1 : marked ? (w >= 1 ? 1 : 2 - (Small(part.type) ? 1 : 0)) : (2 - (Small(part.type) ? 1 : 0));
             if (t.n < Mathf.Max(1, need)) return false;
             tally.Remove(part);
             bool ok = false;
-            DeadeyeScript.Guard("dismember.slice", () => ok = part.sliceAllowed && part.TrySlice());
+            DeadeyeScript.Guard("dismember.slice", () => { if (!part.sliceAllowed) part.sliceAllowed = true; ok = part.TrySlice(); });   // limbs only: let it come off
             if (ok) { Visuals.Impact(contact, DeadeyeScript.LethalColor(), 0.12f, 1f, -dir); Sfx.PlayAt("DE_Crit", contact, 1f, 0.8f); DeadeyeScript.Log($"marked shots took off his {part.type}"); }
             if (tally.Count > 64) tally.Clear();
             return ok;

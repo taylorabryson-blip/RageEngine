@@ -118,3 +118,9 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 ## 0.26.0
 - Like Red Dead, you earn the detail: tiers 1 and 2 show glowing spots where the vitals are (tier 1: head and heart only); the third tier shows the organs themselves.
 - New Red Dead style thumbnail.
+
+## 0.27.0
+- Dismemberment: any gun, pistols too, takes a marked arm, leg, hand or foot off in one shot. Unmarked gun hits in Deadeye take it off in two (one for a hand or foot).
+- Spells on guns (Extras, experimental): imbue the gun you hold like a sword, and its guided bullets carry the spell.
+- Four new skills: Cold Blood (tier 1), Iron Nerves and Steady Hand (tier 2), Slow and Steady (tier 3).
+- Faster Reactions now refills your core three times as fast. Dirt and Grit fills your core when you're nearly dead. Neither starts Deadeye by itself unless Starts on its own is on.

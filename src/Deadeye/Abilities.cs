@@ -83,11 +83,11 @@ namespace Deadeye
                     float k = me.maxHealth > 0f ? me.currentHealth / me.maxHealth : 1f;
                     me.maxHealth = gritBase * 1.4f; me.currentHealth = me.maxHealth * k;
                 }
-                if (autoStart && !me.isKilled && me.maxHealth > 0f && me.currentHealth / me.maxHealth < 0.25f && now > nextGrit && state == State.Idle)
+                if (!me.isKilled && me.maxHealth > 0f && me.currentHealth / me.maxHealth < 0.25f && now > nextGrit)
                 {
                     nextGrit = now + 45f;
-                    Core.Value = Mathf.Max(Core.Value, 0.6f);
-                    StartOwn("Dirt and Grit", 8f);
+                    Core.Add(1f);                                                   // nearly dead: a full core, ready when you are
+                    if (autoStart && state == State.Idle) StartOwn("Dirt and Grit", 8f);
                 }
             }
             else if (gritOn != null)

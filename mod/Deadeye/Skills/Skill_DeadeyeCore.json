@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Outlaw Precision",
-  "description": "Your slow-mo becomes Deadeye: the world slows and darkens, enemies light up. Aim any weapon at an enemy and Deadeye marks him for you - each mark costs core, and you can hold 3 marks (+3 for every tier after). Passive: only the head and the heart show (red = always fatal).",
+  "description": "Your slow-mo becomes Deadeye: the world slows and darkens, enemies light up. Aim any weapon at an enemy and Deadeye marks him for you - each mark costs core, and you can hold 3 marks (+3 for every tier after). Passive: glowing spots on the head and the heart (red = always fatal).",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

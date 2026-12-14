@@ -141,11 +141,11 @@ namespace Deadeye
             if (Over > 0f && now > overUntil) Over = Mathf.MoveTowards(Over, 0f, dt * 0.5f);
             if (active)
             {
-                float drain = dt / Mathf.Max(1f, DeadeyeScript.CoreSeconds) * (Boosted ? 0.5f : 1f);
+                float drain = dt / Mathf.Max(1f, DeadeyeScript.CoreSeconds) * (Boosted ? 0.5f : 1f) * (DeadeyeScript.SlowAndSteady ? 0.7f : 1f);
                 if (Over > 0f) { float take = Mathf.Min(Over, drain); Over -= take; drain -= take; }
                 Value -= drain;
             }
-            else Value += dt / 75f;
+            else Value += dt / 75f * (DeadeyeScript.FasterReactions ? 3f : 1f);   // Faster Reactions: refills three times as fast
             Value = Mathf.Clamp01(Value);
         }
 

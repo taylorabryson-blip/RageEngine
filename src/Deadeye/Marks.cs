@@ -488,9 +488,9 @@ namespace Deadeye
                 float dd = Vector3.Distance(s.on.TransformPoint(s.local), contact);
                 if (dd < 0.25f) { if (s.manual && dd < 0.08f) precise = true; Drop(s); marked++; }   // precise: right on a hand-placed mark
             }
-            if (marked == 0) return;
+            if (marked == 0 && !gun) return;
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
-            DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, precise));
+            DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, precise, marked > 0));
         }
 
         internal static void Crit(Creature c, RagdollPart part, Vector3 contact, float dmg, bool gun)
@@ -506,6 +506,7 @@ namespace Deadeye
             }
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
             if (marked > 0) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, precise));
+            else if (gun) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, false, false));   // unmarked gun hits in Deadeye can still take a limb
             if (marked > 0) DeadeyeScript.Guard("wound", () => Dismember.Wound(c, part, contact, h.grade >= Anatomy.Grade.Critical));
             if (h.grade == Anatomy.Grade.None) return;
             if (DeadeyeScript.Level == 1 && !(h.name == "Head" || h.name == "Heart" || h.name == "Eye" || h.name == "Throat")) return;   // tier 1 only knows head and heart
@@ -600,6 +601,7 @@ namespace Deadeye
                     if (Vector3.Distance(it.transform.position, muzzle) > 2.5f) continue;
                     claimed[it] = now;
                     Guns.NoteCaught(gun);                                                  // the gun fired by itself (rapid fire stays out of it)
+                    var bullet = it; DeadeyeScript.Guard("imbue.bullet", () => GunImbue.OnBullet(gun, bullet));   // a spell on the gun rides the bullet
                     if (!pullMark.TryGetValue(gun, out var s) || s == null || s.consumed)
                     {
                         s = NextMark(it.transform.position, bdir);

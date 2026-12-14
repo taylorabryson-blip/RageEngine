@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Faster Reactions",
-  "description": "Deadeye kicks in on its own when anything is thrown or shot at you.",
+  "description": "Your core refills three times as fast between fights. With Starts on its own turned on, Deadeye also kicks in when something is thrown or shot at you.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

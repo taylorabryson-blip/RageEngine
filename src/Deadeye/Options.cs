@@ -98,6 +98,10 @@ namespace Deadeye
         [ModOption("Instant on and off", "Deadeye snaps on the moment you hit slow-mo and snaps off the moment you let go, like Red Dead. Off: it eases in and out, faster at higher tiers.", defaultValueIndex = 1)]
         public static bool instantOnOff = true;
 
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(0)]
+        [ModOption("Spells on guns", "Imbue a gun you're holding like a sword - fire, lightning, gravity - and its bullets carry the spell. Experimental.", defaultValueIndex = 1)]
+        public static bool imbueGuns = true;
+
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(-1)]
         [ModOption("Starts on its own", "Deadeye may start by itself: drawing a weapon with an enemy in sight, an enemy aiming at you, something flying at your head, or low health. Off: it only starts when you use slow-mo.", defaultValueIndex = 0)]
         public static bool autoStart = false;
