@@ -147,11 +147,11 @@ namespace Deadeye
             if (fade <= 0.01f) { if (root != null && root.activeSelf) root.SetActive(false); return; }
             if (!Build()) return;
             if (!root.activeSelf) root.SetActive(true);
-            // low in your view, centred, following gently
+            // low in your view, following gently
             fwd = Vector3.Slerp(fwd, cam.forward, Time.unscaledDeltaTime * 5f);
             Vector3 f = fwd.normalized, r = Vector3.Cross(Vector3.up, f).normalized; if (r.sqrMagnitude < 0.01f) r = cam.right;
             Vector3 u = Vector3.Cross(f, r);
-            Vector3 c = cam.position + f * 1.0f - u * 0.36f;
+            Vector3 c = cam.position + f * 1.0f - u * 0.47f + r * 0.13f;              // well below and to the right of the Deadeye core, never touching it
             var rot = Quaternion.LookRotation((c - cam.position).normalized, u);
             const float W = 0.42f, H = W * 108f / 1512f;                            // Red Dead's brush stroke, 1512 x 108
             root.transform.SetPositionAndRotation(c, rot);

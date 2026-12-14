@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.29.0";
+        public const string Version = "0.30.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -40,13 +40,16 @@ namespace Deadeye
         // T4 One Man Stand Down (instant, fast), Hunter's Sight (through walls), Faster Reactions (auto on incoming), Dirt and Grit (+40% HP)
         internal const string SkOutlaw = "DeadeyeCore", SkManual = "DeadeyeMastery", SkGunslinger = "DeadeyeGunslingerSkill", SkEagle = "DeadeyeEagleEyes",
             SkOneMan = "DeadeyeOneManStandDown", SkSight = "DeadeyeHuntersSight", SkReactions = "DeadeyeFasterReactions", SkGrit = "DeadeyeDirtAndGrit",
-            SkEyeForEye = "DeadeyeEyeForAnEye", SkPerfectTiming = "DeadeyePerfectTiming",
+            SkEyeForEye = "DeadeyeEyeForAnEye", SkPerfectTiming = "DeadeyePerfectTiming", SkCountRounds = "DeadeyeCountRounds",
             SkColdBlood = "DeadeyeColdBlood", SkIronNerves = "DeadeyeIronNerves", SkSteadyHand = "DeadeyeSteadyHand", SkSlowSteady = "DeadeyeSlowAndSteady";
         internal const string SkCore = SkOutlaw;   // tree check
         internal static int Level;               // 0 = no Deadeye, 1..4 = the highest tier you've reached
         internal static bool Gunslinger, EagleEyes, OneMan, HuntersSight, FasterReactions, DirtAndGrit;
         // kept for older code paths; the new tree has no such skills
-        internal static bool ColdBlood, SteadyHand, IronNerves, SlowAndSteady, EyeForEye, PerfectTiming, SecondWind, Executioner;
+        internal static bool ColdBlood, SteadyHand, IronNerves, SlowAndSteady, EyeForEye, PerfectTiming, CountRounds, SecondWind, Executioner;
+        /// Moving in Deadeye: faster than the world always; with One Man Stand Down (full mastery) you move like butter -
+        /// nearly your full speed while everyone else crawls.
+        internal static float PlayerSpeed => OneMan ? Mathf.Lerp(PlayerSpeedUp, 1f / Mathf.Max(0.05f, WorldScale), 0.85f) : PlayerSpeedUp;
         /// Adaptive Eyesight: how far you can sense men through walls (grows with mastery).
         internal static float EyesightRadius => Level >= 4 ? 30f : Level == 3 ? 22f : 15f;
         internal static bool QuickDraw => Gunslinger;
@@ -69,9 +72,9 @@ namespace Deadeye
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
             treeLoaded = TreeInCatalog();
-            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = EyeForEye = PerfectTiming = false; return; }
-            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = EyeForEye = PerfectTiming = true; return; }
-            EyeForEye = Learned(c, SkEyeForEye); PerfectTiming = Learned(c, SkPerfectTiming);
+            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = EyeForEye = PerfectTiming = CountRounds = false; return; }
+            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = EyeForEye = PerfectTiming = CountRounds = true; return; }
+            EyeForEye = Learned(c, SkEyeForEye); PerfectTiming = Learned(c, SkPerfectTiming); CountRounds = Learned(c, SkCountRounds);
             ColdBlood = Learned(c, SkColdBlood); IronNerves = Learned(c, SkIronNerves); SteadyHand = Learned(c, SkSteadyHand); SlowAndSteady = Learned(c, SkSlowSteady);
             Gunslinger = Learned(c, SkGunslinger); EagleEyes = Learned(c, SkEagle);
             OneMan = Learned(c, SkOneMan); HuntersSight = Learned(c, SkSight); FasterReactions = Learned(c, SkReactions); DirtAndGrit = Learned(c, SkGrit);
@@ -208,6 +211,8 @@ namespace Deadeye
             Guard("settings", Settings.Tick);
             Guard("imbue", GunImbue.Tick);
             Guard("honor", Honor.Tick);
+            Guard("rounds", RoundCount.Tick);
+            Guard("shop", ShopGuns.Tick);
             Guard("frontier", () => Frontier.Tick(state == State.Active, Time.timeScale));
             Guard("honor.reset", TickHonorReset);
             Guard("core", () => Core.Tick(state == State.Active));
@@ -302,7 +307,7 @@ namespace Deadeye
             Guard("speed", () =>
             {
                 var loco = Player.local != null ? Player.local.locomotion : null;
-                if (loco != null && loco.globalMoveSpeedMultiplier != null) { loco.globalMoveSpeedMultiplier.Add(instance, PlayerSpeedUp); speedAdded = true; }
+                if (loco != null && loco.globalMoveSpeedMultiplier != null) { loco.globalMoveSpeedMultiplier.Add(instance, PlayerSpeed); speedAdded = true; }
             });
             Log($"Deadeye on (level {Level})");
         }

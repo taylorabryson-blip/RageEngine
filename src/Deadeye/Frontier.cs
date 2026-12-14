@@ -19,13 +19,14 @@ namespace Deadeye
     {
         internal enum Role { Outlaw, Lawman, BountyHunter }
         internal enum Rank { Common, Experienced, Elite, Leader }
-        [System.Flags] internal enum Trait { None = 0, Quickdraw = 1, FastHands = 2, Veteran = 4, Hardcase = 8, GangLeader = 16, DeadeyeResistant = 32 }
+        [System.Flags] internal enum Trait { None = 0, Quickdraw = 1, FastHands = 2, Veteran = 4, Hardcase = 8, GangLeader = 16, DeadeyeResistant = 32, Deadeye = 64 }
 
         internal sealed class Man
         {
             public Creature c; public Role role; public Rank rank; public Trait traits; public string name;
             public float resist;                 // 0 = Deadeye slows him like anyone, 1 = not at all
             public TextMesh tag; public bool tagged;
+            public float ownEyeUntil, ownEyeNext;  // his own Deadeye: a few seconds at full speed, now and then
         }
         internal static readonly Dictionary<Creature, Man> men = new Dictionary<Creature, Man>();
         static readonly List<(Creature c, float at)> pending = new List<(Creature, float)>();
@@ -96,6 +97,7 @@ namespace Deadeye
         {
             float r = Random.value;
             if (r < 0.03f && heat >= 20) return Trait.DeadeyeResistant;                // extremely rare
+            if (r < 0.07f && heat >= 15) return Trait.Deadeye;                         // rare: a gunman with his own Deadeye
             if (r < 0.28f) return Trait.Quickdraw;
             if (r < 0.50f) return Trait.FastHands;
             if (r < 0.75f) return Trait.Veteran;
@@ -106,7 +108,7 @@ namespace Deadeye
             notoriousThisLevel = true;
             switch (Random.Range(0, 4))
             {
-                case 0: m.name = "The Drifter"; m.role = Role.Outlaw; m.rank = Rank.Elite; m.traits = Trait.Quickdraw | Trait.DeadeyeResistant; break;
+                case 0: m.name = "The Drifter"; m.role = Role.Outlaw; m.rank = Rank.Elite; m.traits = Trait.Quickdraw | Trait.DeadeyeResistant | Trait.Deadeye; break;
                 case 1: m.name = "The Marshal"; m.role = Role.Lawman; m.rank = Rank.Leader; m.traits = Trait.Veteran | Trait.GangLeader; break;
                 case 2: m.name = "The Butcher"; m.role = Role.Outlaw; m.rank = Rank.Leader; m.traits = Trait.Hardcase | Trait.GangLeader; break;
                 default: m.name = "The Tracker"; m.role = Role.BountyHunter; m.rank = Rank.Elite; m.traits = Trait.FastHands | Trait.Veteran; break;
@@ -138,7 +140,7 @@ namespace Deadeye
             if ((m.traits & Trait.GangLeader) != 0 && m.role == Role.Outlaw) parts.Add("Gang Leader");
             return string.Join(" · ", parts);
         }
-        static string Pretty(Trait t) => t == Trait.FastHands ? "Fast Hands" : t == Trait.DeadeyeResistant ? "Deadeye Resistant" : t.ToString();
+        static string Pretty(Trait t) => t == Trait.FastHands ? "Fast Hands" : t == Trait.DeadeyeResistant ? "Deadeye Resistant" : t == Trait.Deadeye ? "Has Deadeye" : t.ToString();
 
         // The Tracker remembers you between sessions: how many times he's come for you.
         static int Tracker(int add)
@@ -174,6 +176,17 @@ namespace Deadeye
                 float speed = 1f;
                 if (deadeye && m.resist > 0f && timeScale > 0.01f) speed = Mathf.Lerp(1f, 1f / timeScale, m.resist);
                 if ((m.traits & Trait.FastHands) != 0) speed *= 1.15f;
+                // his own Deadeye: every 12-20 s, when you're close, his eyes go red (a low hawk cry) and for 3 s he moves at double speed
+                if ((m.traits & Trait.Deadeye) != 0 && cam != null)
+                {
+                    float now = Time.unscaledTime;
+                    if (now > m.ownEyeNext && Vector3.Distance(cam.position, c.transform.position) < 20f)
+                    {
+                        m.ownEyeNext = now + Random.Range(12f, 20f); m.ownEyeUntil = now + 3f;
+                        Sfx.PlayAt(DeadeyeScript.RdrSounds ? "DE_RdrEnter" : "DE_Enter", c.transform.position, 0.5f, 0.7f);
+                    }
+                    if (now < m.ownEyeUntil) speed *= deadeye && timeScale > 0.01f ? 1f / timeScale : 2f;
+                }
                 if (c.animator != null && Mathf.Abs(c.animator.speed - speed) > 0.01f) c.animator.speed = speed;
                 // name tag in Deadeye
                 bool show = deadeye && DeadeyeScript.frontierTags && cam != null && c.ragdoll != null && c.ragdoll.headPart != null;

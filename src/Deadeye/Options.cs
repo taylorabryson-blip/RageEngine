@@ -40,6 +40,10 @@ namespace Deadeye
         [ModOption("The Frontier", "Human enemies become men of the West: outlaws, lawmen and bounty hunters, with ranks and specialties (Quickdraw, Fast Hands, Veteran, Hardcase, Gang Leader, the rare Deadeye Resistant) and now and then a notorious man by name. The fight builds as you kill.", valueSourceName = nameof(frontierValues), defaultValueIndex = 0)]
         public static string frontier = "everywhere";
 
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(7)]
+        [ModOption("Guns in the shop", "Once you have Deadeye, the shop's weapon racks stock a revolver and rounds from the first tier, shotguns from tier 2.", defaultValueIndex = 1)]
+        public static bool shopGuns = true;
+
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(6)]
         [ModOption("Frontier name tags", "In Deadeye, a tag over each man says who he is.", defaultValueIndex = 1)]
         public static bool frontierTags = true;

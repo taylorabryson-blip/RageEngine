@@ -78,6 +78,7 @@ public static partial class DeadeyeBuilder
             Set = "Cowboy";
             var entries = BuildOutfits();
             if (entries.Count == 0) throw new Exception("no cowboy garments built (missing " + Path.Combine(OutfitSrc, SetJson("HumanMale")) + "?)");
+            if (DeadeyeProps.HasSources) entries.AddRange(DeadeyeProps.BuildAll());   // Snake Oil goes in the same bundle
             BuildBundles(entries);
             Status("DONE");
             if (Application.isBatchMode) EditorApplication.Exit(0);

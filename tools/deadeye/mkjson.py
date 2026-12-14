@@ -22,6 +22,7 @@ skills = [
     ("DeadeyeCore", 0, True, [], "Outlaw Precision", "Your slow-mo becomes Deadeye: the world slows and darkens, enemies light up. Aim any weapon at an enemy and Deadeye marks him for you - each mark costs core, and you can hold 3 marks (+3 for every tier after). Passive: glowing spots on the head and the heart (red = always fatal).", "PrecisionFocus"),
     # tier 2
     ("DeadeyeMastery", 1, True, ["DeadeyeCore"], "Deadeye", "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every vital spot glows - red always kills, orange might, yellow only injures. Instinct Chain: every marked hit in one Deadeye rings a climbing bell, and from the third on hands back a little core.", "HomingRedirection"),
+    ("DeadeyeCountRounds", 0, False, ["DeadeyeCore"], "Count Your Rounds", "Bring a gun up close and look at it: the rounds left in it show beside it.", "RangedExpertise"),
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Every kill and every critical hit puts Deadeye back into your core.", "FocusCharge"),
     ("DeadeyeIronNerves", 1, False, ["DeadeyeMastery"], "Iron Nerves", "In Deadeye you take 40% less damage.", "Juggernaut"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMastery"], "Steady Hand", "Marks cost half as much core.", "PrecisionFocus"),
@@ -30,7 +31,7 @@ skills = [
     ("DeadeyeSlowAndSteady", 2, False, ["DeadeyeGunslingerSkill"], "Slow and Steady", "Your core drains 30% slower in Deadeye.", "FocusedReflexes"),
     ("DeadeyeEagleEyes", 1, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, items around you are outlined, even through walls: red for anything you can throw or fight with, rose gold for healing, food, valuables and treasure chests.", "FocusedReflexes"),
     # tier 4
-    ("DeadeyeOneManStandDown", 2, False, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Deadeye kicks in instantly and everything in it is faster - marking, firing and the fan of shots.", "RipAndTear"),
+    ("DeadeyeOneManStandDown", 2, False, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Full mastery: in Deadeye you move like butter - nearly your full speed while everyone else crawls - and marking, firing and the fan of shots are all faster.", "RipAndTear"),
     ("DeadeyeHuntersSight", 1, False, ["DeadeyeMastery"], "Adaptive Eyesight", "In Deadeye you sense men through walls when they're close: red - he's after you, yellow - he's on guard, white - he's calm. Your reach grows with mastery (15 m, 22 m, 30 m).", "RangedExpertise"),
     ("DeadeyeEyeForAnEye", 1, False, ["DeadeyeMastery"], "Eye for an Eye", "Headshots ring a bell and pour Deadeye back into your core.", "PrecisionFocus"),
     ("DeadeyePerfectTiming", 1, False, ["DeadeyeMastery"], "Perfect Timing", "When a man is about to shoot you, Deadeye kicks in for a moment so you can answer first (if your core has enough). Can be switched off in Extras.", "FocusedReflexes"),
@@ -134,12 +135,16 @@ waves = [
     ("Deadeye_Scattergun", "5Scattergun", "A gang of shotgunners. Get close or get Deadeye.", "NoLoop", 3,
      [group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslingerCoach", -1, 0, "BrainVYRifle"), group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslingerDouble", 0, 1, "BrainVYRifle"),
       group("ScavengerAlertMelee", (2, 2), "DeadeyeGunslingerSawOff", 1, 1, "BrainVYRifle")]),
+    ("Deadeye_Frontier", "6The Frontier", "It never stops: outlaws, lawmen and bounty hunters, revolvers and shotguns, and now and then a notorious man by name.", "Loop", 5,
+     [group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger"), group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerCoach", -1, 0, "BrainVYRifle"),
+      group("SoldierAlertMelee", (2, 2), "DeadeyeGunslingerOfficer", 0, 2), group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerDouble", 1, 2, "BrainVYRifle"),
+      group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerSawOff", 2, 2, "BrainVYRifle")]),
     ("Deadeye_Sheriff", "4The Sheriff", "His deputies first. Then the sheriff himself.", "NoLoop", 4,
      [group("SoldierAlertMelee", (4, 4), "DeadeyeGunslingerOfficer"), group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 0)]),
 ]
 for wid, title, desc, loop, maxAlive, groups in waves:
     save('Waves/Wave_%s.json' % wid, {"$type": "ThunderRoad.WaveData, ThunderRoad", "id": wid, "sensitiveContent": "None", "sensitiveFilterBehaviour": "Discard",
-         "version": 2, "category": "Gunslingers", "localizationId": None, "title": title, "description": desc, "loopBehavior": loop,
+         "version": 2, "category": "The Frontier", "localizationId": None, "title": title, "description": desc, "loopBehavior": loop,
          "totalMaxAlive": maxAlive, "alwaysAvailable": False, "waveSelectors": SELECTORS,
          "factions": [{"$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad", "factionID": 4, "factionHealthMultiplier": 1.0, "factionMaxAlive": maxAlive}],
          "groups": groups, "groupPath": "Sandbox"})

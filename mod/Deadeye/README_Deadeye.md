@@ -140,3 +140,11 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - The Frontier (Extras): human enemies become outlaws, lawmen and bounty hunters, with ranks (Common, Experienced, Elite, Leader) and specialties: Quickdraw, Fast Hands, Veteran, Hardcase, Gang Leader (his men take less damage while he stands) and the rare Deadeye Resistant (Deadeye barely slows him; he glows cold blue). Now and then a notorious man walks in: The Drifter, The Marshal, The Butcher or The Tracker (he remembers you and comes back tougher). The fight builds as you kill, like waves. Killing a lawman costs honor. In Deadeye, a name tag over each man says who he is.
 - Honor icons: the wolf is red for low honor; switch between cowboy & skull and deer & wolf in Honor.
 - Cowboy hat and boots: fitted onto the game's bodies and built as wearable armor on GitHub (needs the Unity secrets); once built, gunslingers and the Crystal Hunt kit wear them.
+
+## 0.30.0
+- Loading screen: the whole picture shows (no cropping, black around it), and it and its music go away as soon as you're standing in the level. Crystal Hunt's Home no longer plays menu music.
+- The honor bar sits well below and to the right of the Deadeye core.
+- New skill, Count Your Rounds: bring a gun close and look at it to see the rounds left.
+- One Man Stand Down (full mastery): you move like butter in Deadeye, nearly full speed while everyone else crawls.
+- The Frontier: some men have their own Deadeye (eyes glint, a low cry, 3 seconds at full speed). The Drifter has it too. Without the Wild West Armor Pack, frontiersmen wear the game's pirate hats, boots and bandanas mixed with civilian clothes. The waves are listed as The Frontier, with a new endless Frontier wave.
+- Guns in the shop (Extras): once you have Deadeye, the weapon racks stock a revolver and rounds, plus shotguns from tier 2.

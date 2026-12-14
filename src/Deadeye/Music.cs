@@ -54,7 +54,7 @@ namespace Deadeye
             if (id != lastLevel) { lastLevel = id; DeadeyeScript.Log("music: level " + (id ?? "none")); }
             if (string.IsNullOrEmpty(id)) return false;
             var l = id.ToLowerInvariant();
-            return l.Contains("menu") || l.Contains("characterselection") || l == "home";
+            return l.Contains("menu") || l.Contains("characterselection");   // not "Home": that's Crystal Hunt's hub, a place you play in
         }
         static List<string> MenuSongs => menu.Count > 0 ? menu : load;
 

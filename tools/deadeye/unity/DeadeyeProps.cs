@@ -17,7 +17,10 @@ using UnityEngine.Rendering;
 public static class DeadeyeProps
 {
     const string Dir = DeadeyeBuilder.Root + "/Props";
-    static string Docs => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "NomadHumanBehaviorOverhaul", "deadeye");
+    static string Docs => Environment.GetEnvironmentVariable("DEADEYE_DOCS") is string d && d.Length > 0 ? d
+                        : Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "DeadeyeDocs")) ? Path.Combine(Directory.GetCurrentDirectory(), "DeadeyeDocs")
+                        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "NomadHumanBehaviorOverhaul", "deadeye");
+    public static bool HasSources => Directory.Exists(TexSrc) && Directory.GetFiles(TexSrc, "*.png").Length > 0;
     static string TexSrc => Path.Combine(Docs, "props");
     static string Shots => Path.Combine(Docs, "shots");
     static string StatusFile => Path.Combine(Docs, "props.status");

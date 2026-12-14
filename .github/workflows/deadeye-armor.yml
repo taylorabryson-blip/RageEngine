@@ -15,6 +15,7 @@ on:
       - 'tools/deadeye/boots/**'
       - 'tools/deadeye/armor_blender.py'
       - 'tools/deadeye/unity/**'
+      - 'tools/deadeye/props/**'
       - '.github/workflows/deadeye-armor.yml'
 permissions:
   contents: write
@@ -79,6 +80,9 @@ jobs:
       - uses: actions/download-artifact@v4
         if: steps.lic.outputs.ok == '1'
         with: { name: outfits, path: sdk/DeadeyeDocs/outfits }
+      - name: Snake Oil textures
+        if: steps.lic.outputs.ok == '1'
+        run: mkdir -p sdk/DeadeyeDocs/props && cp tools/deadeye/props/*.png sdk/DeadeyeDocs/props/
       - name: Deadeye's builder into the SDK
         if: steps.lic.outputs.ok == '1'
         run: mkdir -p sdk/Assets/Editor/Deadeye && cp tools/deadeye/unity/*.cs sdk/Assets/Editor/Deadeye/
@@ -104,6 +108,7 @@ jobs:
           test -d sdk/DeadeyeDocs/build/Deadeye
           cp -r sdk/DeadeyeDocs/build/Deadeye/. mod/Deadeye/
           mkdir -p mod/Deadeye/Items && cp tools/deadeye/wardrobe_items/*.json mod/Deadeye/Items/
+          if grep -q "SnakeOil" sdk/DeadeyeDocs/unity_build.status 2>/dev/null || ls sdk/DeadeyeDocs/build/Deadeye | grep -qi bundle; then cp tools/deadeye/props/Item_DeadeyeSnakeOil.json mod/Deadeye/Items/; fi
           git config user.name "Deadeye armor build"; git config user.email "actions@users.noreply.github.com"
           git add mod/Deadeye
           git commit -m "Deadeye: cowboy hat and boots built as wearable armor (Unity, GitHub Actions)" || exit 0

@@ -66,7 +66,8 @@ namespace Deadeye
             gameImg = null;
         }
 
-        const float Slide = 7f, Fade = 1.2f, Radius = 4f, Arc = 150f, ScreenH = 7.2f;   // a curved screen 150 degrees wide around you
+        // a gently curved screen 100 degrees wide in front of you, as tall as a 16:10 picture needs: the whole picture shows, nothing cut off
+        const float Slide = 7f, Fade = 1.2f, Radius = 4f, Arc = 100f, ScreenH = Arc * Mathf.Deg2Rad * Radius / 1.6f;
         static float yaw; static Mesh curved;
         static Mesh Curved()
         {
@@ -86,7 +87,7 @@ namespace Deadeye
         }
         static GameObject root; static Transform qa, qb, dome, cyl; static Material ma, mb, domeMat, cylMat;
         static readonly List<Texture2D> pics = new List<Texture2D>();
-        static float shownAt, hideAt = -1f, alpha; static int first;
+        static float shownAt, hideAt = -1f, alpha, playerSeenAt = -1f; static int first;
         static Camera placedFor; static bool loaded;
 
         static void LoadPics()
@@ -144,7 +145,7 @@ namespace Deadeye
                 d.transform.localScale = Vector3.one * 14f; Object.DontDestroyOnLoad(d); d.transform.SetParent(root.transform, true); dome = d.transform;
             }
             if (root.activeSelf && hideAt < 0f) return;                              // already showing (unload, then load start)
-            root.SetActive(true); shownAt = Time.unscaledTime; hideAt = -1f; placedFor = null;
+            root.SetActive(true); shownAt = Time.unscaledTime; hideAt = -1f; placedFor = null; playerSeenAt = -1f;
             first = Random.Range(0, pics.Count);                                      // a different picture first each time
             gameImg = null; searchUntil = Time.unscaledTime;                       // our own screen straight away (swapping the game's
                                                                                       // picture caught its spinning loading icon instead)
@@ -158,8 +159,11 @@ namespace Deadeye
             if (m.mainTexture != t) m.mainTexture = t;
             float aspect = t.height > 0 ? (float)t.width / t.height : 1.6f;
             float screen = Arc * Mathf.Deg2Rad * Radius / ScreenH;                // the screen's own width / height
-            Vector2 sc = aspect > screen ? new Vector2(screen / aspect, 1f) : new Vector2(1f, aspect / screen);
-            sc /= zoom;
+            // the WHOLE picture shows: the screen shrinks to the picture's shape (black around it), never cropping it;
+            // the slow zoom only drifts a few percent into the picture
+            float k = q == qb ? 0.995f : 1f;
+            q.localScale = aspect > screen ? new Vector3(k, k * screen / aspect, 1f) : new Vector3(k * aspect / screen, k, 1f);
+            Vector2 sc = Vector2.one / zoom;
             m.mainTextureScale = sc; m.mainTextureOffset = (Vector2.one - sc) * 0.5f;
         }
 
@@ -168,6 +172,14 @@ namespace Deadeye
             if (root == null || !root.activeSelf) return;
             float now = Time.unscaledTime;
             if (now - shownAt > 90f) Hide();                                         // never stuck on
+            // the level is up and you're standing in it: the loading screen and its music go, even if the game never says so
+            var pc = Player.local != null ? Player.local.creature : null;
+            if (pc != null && !pc.isKilled && hideAt < 0f && Time.timeScale > 0.01f)
+            {
+                if (playerSeenAt < 0f) playerSeenAt = now;
+                else if (now - playerSeenAt > 1.0f) { Hide(); Music.LoadingEnded(); }
+            }
+            else if (pc == null) playerSeenAt = -1f;
             float target = hideAt > 0f && now > hideAt ? 0f : 1f;
             alpha = Mathf.MoveTowards(alpha, target, Time.unscaledDeltaTime * 1.5f);
             if (alpha <= 0f && target == 0f) { DeadeyeScript.Guard("loadscreen.restore", RestoreGameImage); root.SetActive(false); return; }
@@ -208,7 +220,7 @@ namespace Deadeye
             // the slideshow: this picture slowly zooms in; near the end the next one fades in over it
             float t = now - shownAt; int k = (int)(t / Slide); float u = (t - k * Slide) / Slide;
             var cur = pics[(first + k) % pics.Count]; var next = pics[(first + k + 1) % pics.Count];
-            Fit(qa, ma, cur, 1f + 0.06f * u);
+            Fit(qa, ma, cur, 1f + 0.03f * u);
             float fadeIn = pics.Count > 1 ? Mathf.Clamp01((t - k * Slide - (Slide - Fade)) / Fade) : 0f;
             Fit(qb, mb, next, 1f);
             dome.localPosition = Vector3.zero; dome.gameObject.SetActive(true); domeMat.color = new Color(0f, 0f, 0f, alpha);

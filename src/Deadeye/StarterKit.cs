@@ -56,6 +56,7 @@ namespace Deadeye
         // The Colt Police .38 Special (vyvince1997's mod) is found by its prefab address, so its item id doesn't matter.
         // Without that mod installed nothing is added and the kit stays crystal + slow-mo.
         const string ColtPrefab = "vy.ColtPolice", LoaderPrefab = "vy.ColtPolice_LoaderPouch", AmmoPrefab = "vy.ColtPolice_AmmoPouch";
+        internal const string LoaderPrefabPublic = LoaderPrefab, AmmoPrefabPublic = AmmoPrefab;
 
         static bool AddColt(CatalogData kit)
         {
@@ -115,8 +116,54 @@ namespace Deadeye
             }
             DeadeyeScript.Log(pack ? $"Wild West Armor Pack found: gunslingers dress western ({changed} plain pieces swapped out)"
                                    : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
+            if (!pack) try { PirateMix(cons); } catch (Exception e) { DeadeyeScript.Log("frontier outfits: " + e.Message); }
             HuntingKnife(cons);
             try { CowboyArmor(cons); } catch (Exception e) { DeadeyeScript.Log("cowboy armor: " + e.Message); }
+        }
+
+        // The Frontier's men without the Wild West Armor Pack: the game's own pirate hats, boots and bandanas mixed with civilian
+        // clothes - found by name in the catalog, so whatever pirate gear this version of the game has gets used.
+        static void PirateMix(List<CatalogData> cons)
+        {
+            var items = Catalog.GetDataList(Category.Item); if (items == null) return;
+            var hats = new List<string>(); var boots = new List<string>(); var bandanas = new List<string>();
+            foreach (var d in items)
+            {
+                var id = (d as ItemData)?.id; if (id == null || id.IndexOf("Pirate", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (id.IndexOf("Hat", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("Tricorn", StringComparison.OrdinalIgnoreCase) >= 0) hats.Add(id);
+                else if (id.IndexOf("Boot", StringComparison.OrdinalIgnoreCase) >= 0) boots.Add(id);
+                else if (id.IndexOf("Bandana", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("Scarf", StringComparison.OrdinalIgnoreCase) >= 0) bandanas.Add(id);
+            }
+            if (hats.Count + boots.Count + bandanas.Count == 0) { DeadeyeScript.Log("frontier outfits: no pirate gear in this game version"); return; }
+            var wornType = Type.GetType("ThunderRoad.ContentStateWorn, ThunderRoad");
+            int k = 0, n = 0;
+            foreach (var c in cons)
+            {
+                if (c == null || c.id == null || !c.id.StartsWith("DeadeyeGunslinger")) continue;
+                if (!(c.GetType().GetField("containerContents")?.GetValue(c) is IList contents)) continue;
+                k++;
+                object template = null;
+                foreach (var x in contents)
+                {
+                    if (x == null || x.GetType().Name != "ItemContent") continue;
+                    if (x.GetType().GetField("state")?.GetValue(x)?.GetType().Name == "ContentStateWorn") { template = template ?? x; }
+                    var f = x.GetType().GetField("referenceID"); var id = f?.GetValue(x) as string ?? "";
+                    // every other kind of frontiersman swaps his boots and bandana for pirate ones: a mix, not a uniform
+                    if (k % 2 == 0 && boots.Count > 0 && id.IndexOf("Boots", StringComparison.OrdinalIgnoreCase) >= 0) { f.SetValue(x, boots[k % boots.Count]); n++; }
+                    if (k % 2 == 1 && bandanas.Count > 0 && id.IndexOf("Bandana", StringComparison.OrdinalIgnoreCase) >= 0) { f.SetValue(x, bandanas[k % bandanas.Count]); n++; }
+                }
+                if (hats.Count > 0 && template != null && wornType != null)
+                {
+                    var clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
+                    var t = clone.GetType(); var hid = hats[k % hats.Count];
+                    Set(t, clone, "referenceID", hid); Set(t, clone, "mergeKey", "de0d00h" + k); Set(t, clone, "state", Activator.CreateInstance(wornType));
+                    for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
+                        foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                            if (fi.FieldType.IsAssignableFrom(typeof(ItemData)) && fi.FieldType != typeof(object)) fi.SetValue(clone, Catalog.GetData<ItemData>(hid, false));
+                    contents.Add(clone); n++;
+                }
+            }
+            DeadeyeScript.Log($"frontier outfits: {n} pirate pieces mixed in (hats {hats.Count}, boots {boots.Count}, bandanas {bandanas.Count})");
         }
 
         // The user's cowboy hat and boots (built as wearable armor by the Unity step): gunslingers wear them in place of their
