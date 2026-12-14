@@ -1,5 +1,14 @@
 # Rage Engine changelog
 
+## 0.87
+- **Loads much faster:** Rage Engine no longer reads its hundreds of models and sounds at start-up. Each one is read the first time it's needed, and the rest load quietly while you play.
+- **Legs aren't the first thing to go:**
+  - A shotgun blast gets one chance to take a limb off, not one per pellet. Legs hold on far more often than arms.
+  - Each blast to a limb gets one reaction, not one per pellet.
+  - A shot leg makes the knee dip. It takes about three leg hits (or a broken bone) before he actually goes down.
+  - He grabs the leg but keeps hold of his weapon.
+  - Staggering men only fall if they try to run on badly hurt legs.
+
 ## 0.86
 - **No more sinking into the floor up close:** that was the game's duck dodge. Men no longer duck; they lean or step aside instead. They only dodge a real swing or punch coming straight at them, not your hands just moving nearby, and less often.
 - **Cheats save:** they're put back every time you load a level, not just the first, and saved somewhere the game can always write to. The game's reset used to save over yours.

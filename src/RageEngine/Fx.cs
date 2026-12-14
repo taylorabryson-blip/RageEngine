@@ -34,6 +34,9 @@ namespace RageEngine
             return idx;
         }
 
+        static readonly Dictionary<string, List<string>> files = new Dictionary<string, List<string>>();
+        static readonly List<string> pendingKeys = new List<string>();
+        /// 0.87: sounds are read when first played (or quietly in the background) - not all at boot.
         public static void LoadAll(string modFolder)
         {
             if (string.IsNullOrEmpty(modFolder)) return;
@@ -42,19 +45,36 @@ namespace RageEngine
             int n = 0;
             foreach (var file in Directory.GetFiles(dir, "*.wav"))
             {
-                try
-                {
-                    var clip = FromWav(File.ReadAllBytes(file), Path.GetFileNameWithoutExtension(file));
-                    if (clip == null) continue;
-                    string name = clip.name;
-                    int us = name.LastIndexOf('_');
-                    string key = us > 0 && int.TryParse(name.Substring(us + 1), out _) ? name.Substring(0, us) : name;
-                    if (!clips.TryGetValue(key, out var list)) clips[key] = list = new List<AudioClip>();
-                    list.Add(clip); n++;
-                }
-                catch (Exception e) { Debug.LogWarning("[RageEngine] bad sound " + file + ": " + e.Message); }
+                string name = Path.GetFileNameWithoutExtension(file);
+                int us = name.LastIndexOf('_');
+                string key = us > 0 && int.TryParse(name.Substring(us + 1), out _) ? name.Substring(0, us) : name;
+                if (!files.TryGetValue(key, out var l)) { files[key] = l = new List<string>(); pendingKeys.Add(key); }
+                l.Add(file); n++;
             }
-            Debug.Log($"[RageEngine] loaded {n} sounds ({clips.Count} sets)");
+            Debug.Log($"[RageEngine] found {n} sounds ({files.Count} sets, read when needed)");
+        }
+
+        static bool Clips(string key, out List<AudioClip> list)
+        {
+            if (clips.TryGetValue(key, out list)) return list.Count > 0;
+            list = new List<AudioClip>();
+            if (files.TryGetValue(key, out var fl))
+                foreach (var file in fl)
+                {
+                    try { var clip = FromWav(File.ReadAllBytes(file), Path.GetFileNameWithoutExtension(file)); if (clip != null) list.Add(clip); }
+                    catch (Exception e) { Debug.LogWarning("[RageEngine] bad sound " + file + ": " + e.Message); }
+                }
+            clips[key] = list;
+            return list.Count > 0;
+        }
+
+        internal static void Trickle()
+        {
+            while (pendingKeys.Count > 0)
+            {
+                var k = pendingKeys[pendingKeys.Count - 1]; pendingKeys.RemoveAt(pendingKeys.Count - 1);
+                if (!clips.ContainsKey(k)) { Clips(k, out _); return; }
+            }
         }
 
         /// Minimal RIFF/WAVE reader: PCM 16-bit or IEEE float 32-bit, any channel count.
@@ -86,12 +106,12 @@ namespace RageEngine
             return clip;
         }
 
-        public static bool Has(string key) => clips.ContainsKey(key);
+        public static bool Has(string key) => clips.ContainsKey(key) || files.ContainsKey(key);
 
         /// One-shot at a world position (for hits where the body part may move away).
         public static void PlayAt(string key, Vector3 pos, float volume)
         {
-            if (!RageEngineScript.modSfx || !Allowed(key) || !clips.TryGetValue(key, out var list) || list.Count == 0) return;
+            if (!RageEngineScript.modSfx || !Allowed(key) || !Clips(key, out var list)) return;
             RageEngineScript.Guard("sound", () =>
             {
                 var go = new GameObject("RageEngine_SFX");
@@ -105,7 +125,7 @@ namespace RageEngine
         public static bool TryClip(string key, out AudioClip clip)
         {
             clip = null;
-            if (!RageEngineScript.modSfx || !clips.TryGetValue(key, out var list) || list.Count == 0) return false;
+            if (!RageEngineScript.modSfx || !Clips(key, out var list)) return false;
             clip = list[0]; return clip != null;
         }
 
@@ -114,7 +134,7 @@ namespace RageEngine
 
         public static void Play(string key, Transform at, float volume, float pitchMul)
         {
-            if (at == null || !RageEngineScript.modSfx || !Allowed(key) || !clips.TryGetValue(key, out var list) || list.Count == 0) return;
+            if (at == null || !RageEngineScript.modSfx || !Allowed(key) || !Clips(key, out var list)) return;
             RageEngineScript.Guard("sound", () =>
             {
                 // 0.16: voice cap + shuffle bag (every variant plays once before any repeats; never the same twice in a row)

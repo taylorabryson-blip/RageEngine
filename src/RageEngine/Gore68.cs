@@ -76,6 +76,12 @@ namespace RageEngine
             float chance = shotgun ? Mathf.Lerp(0.75f, 0.15f, Mathf.InverseLerp(3f, 12f, dist))
                          : kind == 2 ? 0.5f : kind == 1 ? 0.25f : bigPistol ? 0.15f : 0.04f;
             if (Has(t, RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot)) chance *= 1.3f;   // thin, comes off easier
+            // 0.87: one roll per blast (every pellet used to roll - a shotgun took a leg off nearly every time), and legs
+            // are thick: they hold on far more often than arms
+            if (Time.time - s.limbRollAt87 < 0.2f) return false;
+            s.limbRollAt87 = Time.time;
+            if (Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg)) chance *= 0.35f;
+            chance *= 0.7f;
             if (Random.value > chance) return false;
             bool ok = false;
             { if (On("gun.slice")) try { ok = part.TrySlice(); } catch (System.Exception __ge) { Fail42("gun.slice", __ge); } }

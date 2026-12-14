@@ -13,14 +13,21 @@ namespace RageEngine
         {
             var c = s.creature;
             var t = part.type;
+            // 0.87: one reaction per blast, not one per pellet
+            if (Time.time - s.limbShotAt87 < 0.2f) return;
+            s.limbShotAt87 = Time.time;
             bool leg = Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot);
             bool arm = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm | RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand);
             s.pain = Mathf.Max(s.pain, graze ? 0.6f : 1f);
             if (leg)
             {
-                BuckleLeg(s, Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot) ? RagdollPart.Type.LeftLeg : RagdollPart.Type.RightLeg, graze ? 0.6f : 1.2f);
+                // the knee dips; it takes a few hits to the legs (or a broken bone) before he actually goes down
+                if (Time.time > s.legHitDecay87) s.legHits87 = 0;
+                s.legHits87++; s.legHitDecay87 = Time.time + 6f;
+                float buckle = graze ? 0.4f : s.legHits87 >= 3 ? 1.3f : 0.65f;
+                BuckleLeg(s, Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot) ? RagdollPart.Type.LeftLeg : RagdollPart.Type.RightLeg, buckle);
                 if (!graze || Random.value < 0.5f) Scream(s, true);
-                StartClutch(s, part, p, null, false, !graze);
+                StartClutch(s, part, p, null, false, false);
                 Log($"{WhoIs(s)}: shot in the {t} - grabs it");
             }
             else if (arm)

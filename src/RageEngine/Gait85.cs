@@ -115,7 +115,7 @@ namespace RageEngine
             Loosen(s, RagdollPart.Type.Head | RagdollPart.Type.Neck, 0.25f + 0.35f * k, 0.35f);
             if (lvl >= Gait85.Staggering) Loosen(s, ArmParts, 0.3f * k, 0.3f);
             // pushing it while badly off balance: he goes down
-            if (lvl == Gait85.Severe && (running || Random.value < 0.12f * i) && Random.value > s.balanceStability * 0.7f)
+            if (lvl == Gait85.Severe && running && i > 0.8f && Random.value > s.balanceStability * 0.7f)          // 0.87: only pushing it hard on bad legs puts him down
             {
                 AllowFallHurt(s, 1.5f); Fall(s, fw, 1.1f);
                 Log($"{WhoIs(s)}: couldn't stay on his feet ({(running ? "running" : "staggering")})");

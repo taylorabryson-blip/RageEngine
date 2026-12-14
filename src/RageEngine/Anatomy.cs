@@ -16,24 +16,39 @@ namespace RageEngine
     internal static class BoneModels
     {
         static readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
-        internal static Mesh Get(string name) => meshes.TryGetValue(name, out var m) ? m : null;
+        static readonly Dictionary<string, string> files = new Dictionary<string, string>();
+        static readonly List<string> pending = new List<string>();
+
+        /// 0.87: a model is read the first time it's needed (or quietly in the background), not all at boot - reading
+        /// every model at start-up made the game take half a minute to load.
+        internal static Mesh Get(string name)
+        {
+            if (meshes.TryGetValue(name, out var m)) return m;
+            if (!files.TryGetValue(name, out var f)) return null;
+            m = null;
+            try { m = ParseObj(System.IO.File.ReadAllLines(f)); m.name = name; }
+            catch (System.Exception e) { Debug.LogWarning("[RageEngine] model " + f + ": " + e.Message); }
+            meshes[name] = m;
+            return m;
+        }
 
         public static void Load(string modFolder)
         {
             if (string.IsNullOrEmpty(modFolder)) return;
             string dir = System.IO.Path.Combine(modFolder, "Models");
             if (!System.IO.Directory.Exists(dir)) { Debug.LogWarning("[RageEngine] no Models folder - bones fall back to the simple shard"); return; }
-            foreach (var f in System.IO.Directory.GetFiles(dir, "*.obj"))
+            foreach (var f in System.IO.Directory.GetFiles(dir, "*.obj")) { var n = System.IO.Path.GetFileNameWithoutExtension(f); files[n] = f; pending.Add(n); }
+            Debug.Log("[RageEngine] models found: " + files.Count + " (read when needed)");
+        }
+
+        /// One model per call, while you play, so nothing waits on them later.
+        internal static void Trickle()
+        {
+            while (pending.Count > 0)
             {
-                try
-                {
-                    var m = ParseObj(System.IO.File.ReadAllLines(f));
-                    m.name = System.IO.Path.GetFileNameWithoutExtension(f);
-                    meshes[m.name] = m;
-                }
-                catch (System.Exception e) { Debug.LogWarning("[RageEngine] bone model " + f + ": " + e.Message); }
+                var n = pending[pending.Count - 1]; pending.RemoveAt(pending.Count - 1);
+                if (!meshes.ContainsKey(n)) { Get(n); return; }
             }
-            Debug.Log("[RageEngine] bone models loaded: " + string.Join(", ", meshes.Keys));
         }
 
         static Mesh ParseObj(string[] lines)
