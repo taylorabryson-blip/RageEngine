@@ -170,8 +170,7 @@ for who in ("HumanMale", "HumanFemale"):
         pts = [o.matrix_world @ v.co for o in sc.objects if o.type == "MESH" and not o.hide_render for v in list(o.data.vertices)[::20]]
         mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
         c = (mn + mx) / 2; hgt = mx.z - mn.z
-        sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "CYCLES"
-        if sc.render.engine == "CYCLES": sc.cycles.samples = 24
+        sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 16; sc.cycles.use_denoising = False   # no GPU/EGL on the runner
         sc.render.resolution_x, sc.render.resolution_y = 700, 1000
         for tag, d in (("front", Vector((0, -1, 0))), ("side", Vector((1, 0, 0)))):
             cam.location = c + d * hgt * 1.6; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 50
