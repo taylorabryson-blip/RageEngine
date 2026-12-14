@@ -347,8 +347,17 @@ namespace RageEngine
         }
 
         // ------------------------------------------------------------------ cheats remembered
-        static float nextCheatCheck; static bool cheatsApplied; static string cheatSnap;
-        static string CheatPath => string.IsNullOrEmpty(modFolder) ? null : Path.Combine(modFolder, "RageEngine_cheats.txt");
+        static float nextCheatCheck; static bool cheatsApplied; static string cheatSnap; static Creature cheatBody;
+        // 0.86: kept where the game can always write (the mod folder can be read-only on Quest); the old file is still read
+        static string CheatPath
+        {
+            get
+            {
+                string p = null; try { p = Path.Combine(Application.persistentDataPath, "RageEngine_cheats.txt"); } catch { }
+                if (p != null && !File.Exists(p) && !string.IsNullOrEmpty(modFolder)) { var old = Path.Combine(modFolder, "RageEngine_cheats.txt"); if (File.Exists(old)) try { File.Copy(old, p); } catch { } }
+                return p ?? (string.IsNullOrEmpty(modFolder) ? null : Path.Combine(modFolder, "RageEngine_cheats.txt"));
+            }
+        }
         static string CheatSnapshot() => $"freeClimb={(RagdollHandClimb.climbFree ? 1 : 0)}\nfallDamage={(Player.fallDamage ? 1 : 0)}\ninfiniteFocus={(Mana.infiniteFocus ? 1 : 0)}\ninfiniteImbue={(Imbue.infiniteImbue ? 1 : 0)}\ninvincibility={(Player.invincibility ? 1 : 0)}\n";
 
         static void TickCheats28()
@@ -358,6 +367,9 @@ namespace RageEngine
             if (now < nextCheatCheck) return;
             nextCheatCheck = now + 2f;
             if (Player.local == null || Player.local.creature == null) return;      // wait until you're actually in a level
+            // 0.86: every new level (new player body) the game resets its cheats - put them back each time, and don't
+            // save until they're back (it used to save the game's reset over yours)
+            if (Player.local.creature != cheatBody) { cheatBody = Player.local.creature; cheatsApplied = false; }
             var path = CheatPath; if (path == null) return;
             if (!cheatsApplied)
             {

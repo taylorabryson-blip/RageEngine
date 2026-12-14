@@ -31,20 +31,22 @@ namespace RageEngine
                 Vector3 hp = h.transform.position, hv = h.physicBody != null ? h.physicBody.velocity : Vector3.zero;
                 var it = h.grabbedHandle != null ? h.grabbedHandle.item : null;
                 if (it != null && it.physicBody != null) { hv = it.physicBody.velocity; hp = it.transform.position + (it.flyDirRef != null ? it.flyDirRef.forward : it.transform.forward) * 0.35f; }
-                if (hv.magnitude < 3.5f || (hp - at).sqrMagnitude > 1.7f * 1.7f || Vector3.Dot(hv, at - hp) <= 0f) continue;
+                // 0.86: a real swing or punch, close, coming at him - not your hands just moving near him (that set men
+                // ducking over and over, sinking into the floor every time you got close)
+                if (hv.magnitude < (it != null ? 4.5f : 5.5f) || (hp - at).sqrMagnitude > 1.4f * 1.4f || Vector3.Dot(hv.normalized, (at - hp).normalized) < 0.6f) continue;
                 if (hv.sqrMagnitude > v.sqrMagnitude) { v = hv; p = hp; seen = true; }
             }
             if (!seen) return false;
             // he has to be looking your way to see it coming
             Vector3 look = c.centerEyes != null ? c.centerEyes.forward : c.transform.forward;
             if (Vector3.Dot(Vector3.ProjectOnPlane(look, Vector3.up).normalized, Vector3.ProjectOnPlane(p - at, Vector3.up).normalized) < 0.3f) return false;
-            s.dodgeAt57 = now + 0.6f;                                                    // one decision per swing
+            s.dodgeAt57 = now + 1.2f;                                                    // one decision per swing
             float skill = Mathf.Clamp01(s.prof43), tired = Mathf.Clamp01(s.exert54);
             float chance = 0.18f + 0.45f * skill - 0.35f * tired - 0.3f * Mathf.Clamp01(s.pain) - 0.4f * Mathf.Clamp01(s.drunk) - (s.wear44 * 0.3f);
             var t = s.personality != null ? s.personality.type : PersonalityType.Calm;
             if (t == PersonalityType.Nervous || t == PersonalityType.Cautious) chance += 0.08f;
             if (now - s.lastDodge57 < 2.5f) chance *= 0.3f;                              // not twice in a row
-            if (Random.value > Mathf.Clamp(chance, 0f, 0.65f)) return false;
+            if (Random.value > Mathf.Clamp(chance, 0f, 0.45f)) return false;
             var d = s.def54; bool done = false;
             Guard("dodge57", () =>
             {
@@ -58,7 +60,7 @@ namespace RageEngine
                 if (spd < 1.15f) d.dodgeSpeed = Mathf.Lerp(1.1f, 1.35f, skill);           // quick enough to beat the blade
                 // a high swing (head height) is aimed a touch higher, so the game picks its duck rather than a step back
                 float head = c.ragdoll.headPart != null ? c.ragdoll.headPart.transform.position.y : at.y + 0.45f;
-                float hy = p.y > at.y + 0.2f ? Mathf.Max(p.y, head + 0.05f) : p.y;
+                float hy = at.y;                                                          // 0.86: no ducking - the game's duck sinks them into the floor; they lean or step instead
                 d.TryToDodge(v, hy, (at - p).normalized);
                 done = c.brain.isDodging;
                 d.dodgeChanceCurve = curve; d.dodgeSpeed = spd;

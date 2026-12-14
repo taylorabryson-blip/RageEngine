@@ -20,7 +20,7 @@ namespace RageEngine
             public int heldBy = -1, heldIdx; public Vector3 heldAt;                  // 0.78: in your hand
         }
         static readonly List<FibreRope71> fibres71 = new List<FibreRope71>();
-        const int FibrePts71 = 8, MaxFibres71 = 90;
+        const int FibrePts71 = 8, MaxFibres71 = 60;
 
         static Material fibreMat71;
         static Material FibreMat71(bool red)

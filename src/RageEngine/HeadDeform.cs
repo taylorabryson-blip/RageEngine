@@ -10,7 +10,7 @@ namespace RageEngine
 {
     internal static class HeadDeform
     {
-        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; public Vector3[] rest; public List<Material> capMats; public Material[] origMats; }
+        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; public Vector3[] rest; public List<Material> capMats; public Material[] origMats; public int skin; public float lastCap = -10f; }
         static readonly Dictionary<Creature, List<Swap>> swaps = new Dictionary<Creature, List<Swap>>();
         static bool loggedUnreadable;
 
@@ -152,7 +152,7 @@ namespace RageEngine
                 if (cut == 0) continue;
                 // 0.84: the hole isn't left open onto nothing - its edge is turned in to a short tunnel of meat with a
                 // closed bottom, part of his own mesh, so it bends and moves with him
-                try { CapHole(r, swap, src, goneTris, wv, Mathf.Clamp(radius * 2.2f, 0.025f, 0.05f), CapWall, CapBottom); } catch (System.Exception e) { RageEngineScript.Log("cap: " + e.Message); }
+                if (CapOk(r, swap, src)) try { CapHole(r, swap, src, goneTris, wv, Mathf.Clamp(radius * 2.2f, 0.025f, 0.05f), CapWall, CapBottom); } catch (System.Exception e) { RageEngineScript.Log("cap: " + e.Message); }
                 r.sharedMesh = src;
                 done++;
             }
@@ -162,6 +162,31 @@ namespace RageEngine
 
         // ---------------------------------------------------------------- 0.84: closing holes
         internal static Material CapWall, CapBottom, CapSkull, CapBrain;
+        /// 0.86: only his skin is closed with meat (closing a hole in his shirt put meat on the shirt), not too often
+        /// (each one rebuilds the mesh), and not on meshes so full of face shapes that it'd hitch.
+        static bool CapOk(SkinnedMeshRenderer r, Swap sw, Mesh m)
+        {
+            if (sw == null || m == null || m.blendShapeCount > 24) return false;
+            if (Time.time - sw.lastCap < 0.25f) return false;
+            if (sw.skin == 0)
+            {
+                bool fingers = false, head = false; var bones = r.bones;
+                // his skin is the mesh his fingers are actually part of (a shirt lists every bone, but none of its vertices
+                // hang off a finger)
+                if (bones != null && m.isReadable)
+                {
+                    var fb = new bool[bones.Length]; bool any = false;
+                    for (int i = 0; i < bones.Length; i++) { if (bones[i] == null) continue; string n = bones[i].name.ToLowerInvariant(); if (n.Contains("finger") || n.Contains("thumb") || n.Contains("index")) { fb[i] = true; any = true; } }
+                    if (any) { var bw = m.boneWeights; int k = 0; for (int i = 0; i < bw.Length && k < 20; i += 3) if (bw[i].boneIndex0 < fb.Length && fb[bw[i].boneIndex0] && bw[i].weight0 > 0.5f) k++; fingers = k >= 20; }
+                }
+                string rn = r.name.ToLowerInvariant(); head = (rn.Contains("head") || rn.Contains("face")) && !rn.Contains("helm") && !rn.Contains("hood") && !rn.Contains("mask") && !rn.Contains("hair");
+                sw.skin = (fingers && !rn.Contains("glove")) || head ? 1 : 2;
+            }
+            if (sw.skin != 1) return false;
+            sw.lastCap = Time.time;
+            return true;
+        }
+
         static int CapSubCount(Swap sw) => sw != null && sw.capMats != null ? sw.capMats.Count : 0;
 
         /// Closes a hole cut in a skinned mesh: every edge where kept skin meets removed skin gets a wall running
@@ -390,7 +415,7 @@ namespace RageEngine
                     if (cr > 0)
                     {
                         // 0.84: the bite is closed: broken skull round the inside, brain at the bottom
-                        try { CapHole(r, swap, src, goneT, worldV, Mathf.Clamp(radius * 0.9f, 0.03f, 0.06f), CapSkull ?? CapWall, CapBrain ?? CapBottom); } catch (System.Exception e) { RageEngineScript.Log("cap: " + e.Message); }
+                        if (CapOk(r, swap, src)) try { CapHole(r, swap, src, goneT, worldV, Mathf.Clamp(radius * 0.9f, 0.03f, 0.06f), CapSkull ?? CapWall, CapBrain ?? CapBottom); } catch (System.Exception e) { RageEngineScript.Log("cap: " + e.Message); }
                         r.sharedMesh = src; cut += cr;
                     }
                 }

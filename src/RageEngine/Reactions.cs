@@ -165,14 +165,16 @@ namespace RageEngine
             {
                 float where = head ? 1f : neck ? 0.6f : trunk ? 0.12f : 0f;
                 float gainDaze = where * Mathf.Clamp(severity / 0.5f, 0.4f, 1.5f) / Mathf.Max(1f, punchesToDrop) / (fist ? 1.5f : 1f);   // 0.57: fists take more
+                gainDaze *= Mathf.Lerp(1.25f, 0.55f, HpFrac(c));                                // 0.86: a fresh man shrugs off a lot more; a beaten one goes quickly
                 if (s.glassJaw) gainDaze *= 2f;
                 s.daze += gainDaze * adren;
             }
             // 0.20 knockout: enough head trauma and they're out cold for good
             float fk57 = fist ? 1.6f : 1f;                                                          // 0.57: a punch has to be a lot bigger than a weapon blow to floor him
-            if (blunt && (head || neck) && (s.daze >= 1.35f || (s.drunk >= 1.25f && eff >= knockdownForce * thr * 0.5f * fk57) || eff >= knockdownForce * thr * 1.5f * fk57 * (s.glassJaw ? 0.6f : 1f)))
+            if (blunt && (head || neck) && (s.daze >= 1.35f || (s.drunk >= 1.25f && eff >= knockdownForce * thr * 0.5f * fk57) || eff >= knockdownForce * thr * 1.5f * fk57 * Mathf.Lerp(0.8f, 1.4f, HpFrac(c)) * (s.glassJaw ? 0.6f : 1f)))
             { Knockout(s, flat, fist || PlayerTarget() != null && Vector3.Distance(PlayerTarget().position, point) < 2.5f); return; }
-            if (s.daze >= 1f || eff >= knockdownForce * thr * fk57 * (s.glassJaw ? 0.6f : 1f))
+            float will86 = Mathf.Lerp(0.8f, 1.6f, HpFrac(c));                                          // 0.86: how much he wants to stay up goes with his health
+            if (s.daze >= 1f || eff >= knockdownForce * thr * fk57 * will86 * (s.glassJaw ? 0.6f : 1f))
             {
                 s.daze = 0.25f;
                 Fall(s, flat, Mathf.Max(eff, 1.5f));

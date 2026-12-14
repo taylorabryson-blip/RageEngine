@@ -18,9 +18,23 @@ namespace RageEngine
         /// A Rage Engine move that really does put him somewhere else (blink power, rescue to your floor).
         internal static void AllowMove79(NpcState s) { if (s != null) { if (!guard79.TryGetValue(s, out var g)) guard79[s] = g = new Guard79(); g.okUntil = Time.time + 1.5f; } }
 
+        static bool lowMemHooked86;
+        /// 0.86: the headset is running out of memory - clear away everything of ours that can go before the game crashes.
+        void OnLowMemory86()
+        {
+            int n = goreModels.Count + puffs79.Count + fibres71.Count;
+            foreach (var g in goreModels) if (g != null) Object.Destroy(g); goreModels.Clear();
+            foreach (var p in puffs79) if (p.t != null) Object.Destroy(p.t.gameObject); puffs79.Clear();
+            for (int i = fibres71.Count - 1; i >= 0; i--) KillFibre71(i);
+            var keys = new List<NpcState>(bodies78.Keys); foreach (var k in keys) Clear78(k);
+            try { Resources.UnloadUnusedAssets(); System.GC.Collect(); } catch { }
+            Log($"low memory: cleared {n} gore pieces and {keys.Count} opened bodies");
+        }
+
         void TickSafety79()
         {
             float now = Time.time;
+            if (!lowMemHooked86) { lowMemHooked86 = true; try { Application.lowMemory += OnLowMemory86; } catch { } }
             for (int i = 0; i < MaxTracked; i++)
             {
                 var s = pool[i];
@@ -107,7 +121,7 @@ namespace RageEngine
         {
             if (ExternalGore || NoBlood67) return;
             int n = Mathf.Clamp(Mathf.RoundToInt(3 + 4 * power), 3, 9);
-            while (puffs79.Count + n > 72 && puffs79.Count > 0) { if (puffs79[0].t != null) Object.Destroy(puffs79[0].t.gameObject); puffs79.RemoveAt(0); }
+            while (puffs79.Count + n > 48 && puffs79.Count > 0) { if (puffs79[0].t != null) Object.Destroy(puffs79[0].t.gameObject); puffs79.RemoveAt(0); }
             var mat = MistMat79(); var mesh = Quad();
             for (int i = 0; i < n; i++)
             {
@@ -161,7 +175,31 @@ namespace RageEngine
                 if (pw > 1.2f) { if (On("impact.floor")) try { GroundBlood(p + Vector3.ProjectOnPlane(dir + Random.insideUnitSphere * 0.4f, Vector3.up).normalized * Random.Range(0.3f, 0.9f), "blood_ground_splat", Random.Range(0.3f, 0.5f), c); } catch (System.Exception __ge) { Fail42("impact.floor", __ge); } }
                 return;
             }
-            if (severity > 1.4f && hit.damageStruct.damageType == DamageType.Blunt) Mist79(p, -dir + Vector3.up * 0.2f, 0.5f);   // a really heavy blow
+            // 0.86: blades and blows bleed you can see
+            var dt = hit.damageStruct.damageType;
+            bool head = part != null && Has(part.type, RagdollPart.Type.Head | RagdollPart.Type.Neck);
+            if (dt == DamageType.Pierce || dt == DamageType.Slash)
+            {
+                if (severity < 0.25f) return;
+                float pw = Mathf.Clamp(severity, 0.5f, 1.6f);
+                Mist79(p, -dir + Random.insideUnitSphere * 0.4f, pw * 0.8f);
+                BloodAt62(p, (-dir + hit.contactNormal + Random.insideUnitSphere * 0.3f).normalized, part.transform);
+                Stamp(c, p, 0.04f + 0.03f * pw, "blood_splatter", 0.8f, true);
+                if (head && dt == DamageType.Pierce)
+                {
+                    // a blade in the head or neck: it pours
+                    AddBleed62(s, part, p, 0.9f, true);
+                    BloodBurst78(p, -dir + Vector3.up * 0.3f, part.transform, 0.9f, c);
+                }
+                return;
+            }
+            if (dt == DamageType.Blunt && severity > 0.6f)
+            {
+                float pw = Mathf.Clamp(severity, 0.6f, 2f);
+                Mist79(p, -dir + Vector3.up * 0.2f, pw * 0.6f);
+                if (head) { Stamp(c, p, 0.035f * pw, "blood_splatter", 0.75f, true); if (pw > 1f) BloodAt62(p, (hit.contactNormal + Vector3.down * 0.3f).normalized, part.transform); }
+                if (pw > 1.3f) { if (On("blunt.floor")) try { GroundBlood(p + Vector3.ProjectOnPlane(-dir + Random.insideUnitSphere * 0.4f, Vector3.up).normalized * Random.Range(0.3f, 0.8f), "blood_ground_splat", Random.Range(0.25f, 0.45f), c); } catch (System.Exception __ge) { Fail42("blunt.floor", __ge); } }
+            }
         }
     }
 }

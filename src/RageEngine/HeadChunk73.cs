@@ -138,7 +138,7 @@ namespace RageEngine
             SpawnGoreModels(at, fly, "RE_Brain", Random.Range(1, 3) + bits / 2, BrainMat(), 1.2f, c);
             if (Variants68("RE_ScalpFlap") > 0) SpawnGoreModels(at, fly, "RE_ScalpFlap", 1 + bits / 4, organMat44("RE_ScalpFlap"), 1.1f, c);
             Mist79(at, fly, 0.8f + radius * 15f);
-            { if (On("chunk.open")) try { Open78(s, at, radius, -outward, radius * 1.8f); } catch (System.Exception __ge) { Fail42("chunk.open", __ge); } }
+            { if (On("chunk.open")) try { Open78(s, at, radius, -outward, radius * 1.8f); if (radius >= 0.04f) RevealBrain78(s); } catch (System.Exception __ge) { Fail42("chunk.open", __ge); } }
             TissueBurst68(at, fly, 1.2f, c, true);
             Guard("chunk.fibres", () => { for (int i = 0; i < Random.Range(2, 5); i++) Fibre71(head, at + Random.insideUnitSphere * radius * 0.7f, null, Vector3.zero, Random.Range(0.0012f, 0.0022f), s, -1f, Random.value < 0.5f); });
             Stamp(c, at, radius * 1.6f, "blood_splatter", 0.9f, true);

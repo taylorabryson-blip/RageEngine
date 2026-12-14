@@ -1,5 +1,24 @@
 # Rage Engine changelog
 
+## 0.86
+- **No more sinking into the floor up close:** that was the game's duck dodge. Men no longer duck; they lean or step aside instead. They only dodge a real swing or punch coming straight at them, not your hands just moving nearby, and less often.
+- **Cheats save:** they're put back every time you load a level, not just the first, and saved somewhere the game can always write to. The game's reset used to save over yours.
+- **The ham is gone:**
+  - The flesh layer inside the body is removed.
+  - Holes are closed with meat only on his skin, never on his clothes.
+  - The inside of a wound is dark muscle.
+- **The skeleton stays in:** bones never show through a wound any more. Only an organ right behind a real opening shows. A cut-off limb shows only its own bone, and bones are slimmer so they stay inside him.
+- **Fewer crashes:**
+  - Fewer opened-up bodies are kept at once, with lighter blood mist and strand limits.
+  - Hole-closing no longer runs on every shot of full-auto fire or on heavy face meshes.
+  - If the headset runs low on memory, Rage Engine clears its gore before the game crashes.
+- **More blood:**
+  - Stabs and cuts throw a spray and mist and splash him.
+  - A blade in the head or neck pours.
+  - Hard blunt hits mist blood, bloody the face and splat the floor.
+  - Works alongside other blood mods.
+- **Harder to put down:** a healthy man takes several more punches before he falls; a beaten one still drops quickly. How much he wants to stay up goes with his health.
+
 ## 0.85
 - **Hurt men walk hurt** (new option, NPCs tab, on by default). How steady a man is now shows in how he moves, all the time, not just in a hit reaction:
   - **Unsteady:** small corrective side-steps, a little sway in the chest and head, slightly slower.

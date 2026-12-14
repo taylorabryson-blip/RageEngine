@@ -39,7 +39,7 @@ namespace RageEngine
             innerMat78.doubleSidedGI = false;
             return innerMat78;
         }
-        const int MaxBodies78 = 6;
+        const int MaxBodies78 = 3;                                                // 0.86: lighter
 
         static Material BitMat78(string name) => name.StartsWith("RE_Bone") ? BoneMat26() : organMat44(name);
 
@@ -58,7 +58,7 @@ namespace RageEngine
             b = new Body78 { life = s.life54 };
             bodies78[s] = b;
             { if (On("anatomy.build")) try { Build78(s, b); } catch (System.Exception __ge) { Fail42("anatomy.build", __ge); } }
-            { if (On("anatomy.shell")) try { Shells78(s, b); } catch (System.Exception __ge) { Fail42("anatomy.shell", __ge); } }
+            // 0.86: no inner lining any more - holes are closed on his own skin now (the lining read as ham)
             return b;
         }
 
@@ -138,7 +138,7 @@ namespace RageEngine
             Vector3 d = z - a; float want = d.magnitude * 0.92f; if (want < 0.02f) return;
             Quaternion rot = Quaternion.FromToRotation(ax, d.normalized);
             float along = want / L;
-            Vector3 sc = Vector3.one * k; sc = Vector3.Scale(sc, Vector3.one - ax) + ax * along;
+            Vector3 sc = Vector3.one * k * 0.8f; sc = Vector3.Scale(sc, Vector3.one - ax) + ax * along;   // 0.86: slimmer, so it stays inside him
             Put78(c, b, name, (a + z) * 0.5f + sideDir * side, rot, sc, parent, false);
         }
 
@@ -320,13 +320,30 @@ namespace RageEngine
         {
             if (!anatomy78 || s == null || s.creature == null) return;
             var b = Body78Of(s, true); if (b == null) return;
-            float reach = radius + 0.07f;
+            // 0.86: only an organ right behind a real opening shows - never bones (a stab used to show the whole
+            // ribcage, spine and pelvis through him), and never from a pinprick
+            if (radius < 0.025f && len <= 0f) return;
+            float reach = radius + 0.03f;
             foreach (var x in b.bits)
             {
                 if (x.go == null || x.loose) continue;
-                if (x.r.bounds.SqrDistance(p) < reach * reach) x.r.enabled = true;
+                bool bone = !x.organ;
+                if (!bone && x.name != "RE_Organ_Brain" && (x.go.transform.position - p).sqrMagnitude < reach * reach) x.r.enabled = true;
                 if (len > 0f && x.r.enabled) { if (On("anatomy.hole")) try { HoleBit78(x, p, dir, len, Mathf.Max(0.008f, radius * 0.6f)); } catch (System.Exception __ge) { Fail42("anatomy.hole", __ge); } }
             }
+        }
+
+        /// 0.86: a limb cut off shows its own bone at the cut - only that limb's.
+        internal void RevealBones78(NpcState s, RagdollPart part)
+        {
+            var b = Body78Of(s, true); if (b == null) return;
+            foreach (var x in b.bits) if (x.go != null && !x.loose && !x.organ && x.part == part) x.r.enabled = true;
+        }
+        /// 0.86: the head opened up: the brain shows through it.
+        internal void RevealBrain78(NpcState s)
+        {
+            var b = Body78Of(s, true); if (b == null) return;
+            foreach (var x in b.bits) if (x.go != null && !x.loose && x.name == "RE_Organ_Brain") x.r.enabled = true;
         }
 
         /// The bullet goes through an organ or a bone too: its own copy loses what was in the bullet's way.
@@ -414,7 +431,7 @@ namespace RageEngine
             foreach (var x in b.bits)
             {
                 if (x.go == null || x.loose) continue;
-                if (x.part == part || (part.parentPart != null && x.part == part.parentPart)) x.r.enabled = true;
+                if (x.part == part && x.organ) x.r.enabled = true;
                 if (x.organ && x.part == part && x.name != "RE_Organ_Brain" && Random.value < 0.6f && n < 4) { Loosen78(s, x, x.go.transform.position, (x.go.transform.position - part.transform.position).normalized); n++; }
             }
         }
