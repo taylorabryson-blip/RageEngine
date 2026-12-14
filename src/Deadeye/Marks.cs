@@ -506,6 +506,7 @@ namespace Deadeye
             }
             Vector3 dir = Player.local != null && Player.local.head != null ? (contact - Player.local.head.transform.position).normalized : Vector3.forward;
             if (marked > 0) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, precise));
+            if (marked > 0 && DeadeyeScript.Level >= 2) Chain.Hit();
             else if (gun) DeadeyeScript.Guard("dismember", () => Dismember.OnMarkedHit(c, part, contact, dir, h.name, gun, false, false));   // unmarked gun hits in Deadeye can still take a limb
             if (marked > 0) DeadeyeScript.Guard("wound", () => Dismember.Wound(c, part, contact, h.grade >= Anatomy.Grade.Critical));
             if (h.grade == Anatomy.Grade.None) return;

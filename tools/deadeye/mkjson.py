@@ -21,17 +21,19 @@ skills = [
     # tier 1
     ("DeadeyeCore", 0, True, [], "Outlaw Precision", "Your slow-mo becomes Deadeye: the world slows and darkens, enemies light up. Aim any weapon at an enemy and Deadeye marks him for you - each mark costs core, and you can hold 3 marks (+3 for every tier after). Passive: glowing spots on the head and the heart (red = always fatal).", "PrecisionFocus"),
     # tier 2
-    ("DeadeyeMastery", 1, True, ["DeadeyeCore"], "Deadeye", "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every vital spot glows - red always kills, orange might, yellow only injures.", "HomingRedirection"),
+    ("DeadeyeMastery", 1, True, ["DeadeyeCore"], "Deadeye", "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every vital spot glows - red always kills, orange might, yellow only injures. Instinct Chain: every marked hit in one Deadeye rings a climbing bell, and from the third on hands back a little core.", "HomingRedirection"),
     ("DeadeyeColdBlood", 0, False, ["DeadeyeCore"], "Cold Blood", "Every kill and every critical hit puts Deadeye back into your core.", "FocusCharge"),
     ("DeadeyeIronNerves", 1, False, ["DeadeyeMastery"], "Iron Nerves", "In Deadeye you take 40% less damage.", "Juggernaut"),
     ("DeadeyeSteadyHand", 1, False, ["DeadeyeMastery"], "Steady Hand", "Marks cost half as much core.", "PrecisionFocus"),
     # tier 3
-    ("DeadeyeGunslingerSkill", 2, True, ["DeadeyeMastery"], "Gunslinger", "Drawing from the holster is faster, and anything - even a heavy weapon - can be held and swung in one hand, so you can dual wield with anything. Passive: you see the organs themselves, not just glowing spots.", "DiveStrike"),
+    ("DeadeyeGunslingerSkill", 2, True, ["DeadeyeMastery"], "Gunslinger", "Drawing from the holster is faster, and anything - even a heavy weapon - can be held and swung in one hand, so you can dual wield with anything. Passive - Anatomical Sight: you see the organs themselves, not just glowing spots.", "DiveStrike"),
     ("DeadeyeSlowAndSteady", 2, False, ["DeadeyeGunslingerSkill"], "Slow and Steady", "Your core drains 30% slower in Deadeye.", "FocusedReflexes"),
     ("DeadeyeEagleEyes", 1, False, ["DeadeyeMastery"], "Eagle Eyes", "In Deadeye, items around you are outlined, even through walls: red for anything you can throw or fight with, rose gold for healing, food, valuables and treasure chests.", "FocusedReflexes"),
     # tier 4
     ("DeadeyeOneManStandDown", 2, False, ["DeadeyeGunslingerSkill"], "One Man Stand Down", "Deadeye kicks in instantly and everything in it is faster - marking, firing and the fan of shots.", "RipAndTear"),
-    ("DeadeyeHuntersSight", 1, False, ["DeadeyeMastery"], "Hunter's Sight", "In Deadeye, enemies can be seen through walls.", "RangedExpertise"),
+    ("DeadeyeHuntersSight", 1, False, ["DeadeyeMastery"], "Adaptive Eyesight", "In Deadeye you sense men through walls when they're close: red - he's after you, yellow - he's on guard, white - he's calm. Your reach grows with mastery (15 m, 22 m, 30 m).", "RangedExpertise"),
+    ("DeadeyeEyeForAnEye", 1, False, ["DeadeyeMastery"], "Eye for an Eye", "Headshots ring a bell and pour Deadeye back into your core.", "PrecisionFocus"),
+    ("DeadeyePerfectTiming", 1, False, ["DeadeyeMastery"], "Perfect Timing", "When a man is about to shoot you, Deadeye kicks in for a moment so you can answer first (if your core has enough). Can be switched off in Extras.", "FocusedReflexes"),
     ("DeadeyeFasterReactions", 2, False, ["DeadeyeGunslingerSkill"], "Faster Reactions", "Your core refills three times as fast between fights. With Starts on its own turned on, Deadeye also kicks in when something is thrown or shot at you.", "FocusCharge"),
     ("DeadeyeDirtAndGrit", 2, False, ["DeadeyeGunslingerSkill"], "Dirt and Grit", "40% more health, and when you're nearly dead your core fills right up (once every 45 seconds).", "Juggernaut"),
 ]

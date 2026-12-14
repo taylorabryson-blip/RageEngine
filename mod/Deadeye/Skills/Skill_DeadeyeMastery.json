@@ -15,7 +15,7 @@
   "showInTree": true,
   "hideInSkillMenu": false,
   "skillTreeDisplayName": "Deadeye",
-  "description": "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every vital spot glows - red always kills, orange might, yellow only injures.",
+  "description": "Manual marking: aim anywhere - with a gun, a knife or anything in your hand - and press the spell button to mark that exact spot: an eye, a foot, a bottle. Anything you shoot or throw flies to your next mark. Passive: every vital spot glows - red always kills, orange might, yellow only injures. Instinct Chain: every marked hit in one Deadeye rings a climbing bell, and from the third on hands back a little core.",
   "imageAddress": "",
   "videoAddress": "",
   "buttonSpriteSheetAddress": "Bas.Ui.SkillTree.Icons",

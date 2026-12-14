@@ -124,3 +124,11 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Spells on guns (Extras, experimental): imbue the gun you hold like a sword, and its guided bullets carry the spell.
 - Four new skills: Cold Blood (tier 1), Iron Nerves and Steady Hand (tier 2), Slow and Steady (tier 3).
 - Faster Reactions now refills your core three times as fast. Dirt and Grit fills your core when you're nearly dead. Neither starts Deadeye by itself unless Starts on its own is on.
+
+## 0.28.0
+- Honor (own settings section): killing men who are knocked out, killing allies or attacking the Baron costs honor; sparing the men you knock out earns it. High honor refills your core faster; low honor makes your Deadeye shots hit harder. Kept between sessions. The honor bar shows low in your view when it changes, with your honor icon and a + or -.
+- New skills: Eye for an Eye (headshots ring a bell and refill core), Perfect Timing (Deadeye kicks in for a moment when a man is about to shoot you; can be switched off).
+- Hunter's Sight is now Adaptive Eyesight: men behind walls are sensed only within reach (15/22/30 m), colored red (after you), yellow (on guard) or white (calm).
+- Instinct Chain (tier 2): marked hits in one Deadeye ring a climbing bell; from the third on, each hands back a little core.
+- Show organs (tier 3) and Chain bells can be switched off.
+- Fix: the left slot works again. The cowboy hat no longer goes in the Crystal Hunt kit; as an item, the game parked it in your left slot where it could never come out.

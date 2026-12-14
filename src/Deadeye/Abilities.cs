@@ -43,7 +43,7 @@ namespace Deadeye
             if (me == null) return;
             if (state == State.Active && ownUntil > 0f && now > ownUntil) End(false);
             if (autoStart) Guard("reactions", () => Reactions(me, now));
-            if (autoStart) Guard("danger", () => Danger(me, now));
+            if (autoStart || (PerfectTiming && perfectTiming)) Guard("danger", () => Danger(me, now));   // Perfect Timing: only when a man is about to shoot you
             Guard("grit", () => Grit(me, now));
             Guard("grip", () => Grip(me));
             Guard("consume", () => Consumables(me, now));

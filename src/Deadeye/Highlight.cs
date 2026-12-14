@@ -18,7 +18,7 @@ namespace Deadeye
         {
             public Creature c; public readonly List<Copy> copies = new List<Copy>();
             public readonly List<Transform> stubs = new List<Transform>();
-            public bool visible; public float nextLos; public float weight;     // weight: fades in/out
+            public bool visible; public float nextLos; public float weight; public bool walled;   // walled: sensed through a wall (Adaptive Eyesight)     // weight: fades in/out
             public bool solidBuilt;
             public readonly List<GlowPart> glows = new List<GlowPart>();
             public readonly List<Visuals.Quad> organQ = new List<Visuals.Quad>();
@@ -273,6 +273,7 @@ namespace Deadeye
                 {
                     bool on = show && !solid && gp.part != null && gp.part.transform != null && !gp.part.isSliced;
                     Color col = out_ ? ko : limbs && gp.zone == Zone.Injury ? inj : g;          // the head is not painted red - only the organs are
+                    if (L.walled && !out_) col = Intent(c);                                     // behind a wall: red = after you, yellow = on guard, white = calm
                     if (on && col.a <= 0f) on = false;
                     if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
                     if (gp.q == null) gp.q = Visuals.Get(2);
@@ -307,12 +308,22 @@ namespace Deadeye
 
         static readonly List<Anatomy.Organ> organs = new List<Anatomy.Organ>();
         /// The vital points: heart, lungs, liver, stomach, spleen, kidneys, guts, brain, eyes, throat - each a hot glowing spot.
+        /// What a man sensed through a wall is up to: red - he's after you, yellow - he's on guard, white - he's calm.
+        static Color Intent(Creature c)
+        {
+            var me = Player.local != null ? Player.local.creature : null;
+            bool hunting = false, guard = false;
+            DeadeyeScript.Guard("highlight.intent", () => { var b = c.brain; if (b != null) { hunting = me != null && b.currentTarget == me; guard = b.currentTarget != null || b.isAttacking || b.isDefending; } });
+            return hunting ? new Color(1f, 0.12f, 0.08f, 0.75f) : guard ? new Color(1f, 0.85f, 0.2f, 0.7f) : new Color(0.95f, 0.95f, 0.95f, 0.6f);
+        }
+
         static void DrawOrgans(Lit L, bool on, Color le, Color cr, int level, float w, Transform cam, float now)
         {
+            if (L.walled) on = false;                                                        // through walls you sense the man, not his insides
             if (!on) { foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear(); foreach (var q in L.spotQ) Visuals.Put(q); L.spotQ.Clear(); return; }
             Anatomy.Organs(L.c, organs);
             if (level < 2) organs.RemoveAll(o => o.name != "Brain" && o.name != "Heart");   // tier 1: head and heart only
-            if (level < 3)
+            if (level < 3 || !DeadeyeScript.showOrgans)
             {
                 // like Red Dead: before the third tier you see where to shoot - a glowing spot - not the organ itself
                 foreach (var q in L.organQ) Visuals.Put(q); L.organQ.Clear();
@@ -415,7 +426,7 @@ namespace Deadeye
                     lit[c] = L;
                 }
                 if (!inView) { L.visible = false; continue; }
-                if (now() >= L.nextLos) { L.nextLos = now() + 0.25f; L.visible = Sight.Clear(cp + fwd * 0.25f, c, dist); }
+                if (now() >= L.nextLos) { L.nextLos = now() + 0.25f; L.visible = Sight.Clear(cp + fwd * 0.25f, c, dist, out L.walled); }
             }
         }
         static float now() => Time.unscaledTime;
@@ -424,14 +435,17 @@ namespace Deadeye
     /// Can you see this NPC? Checks the head and the chest, so half-cover still counts.
     internal static class Sight
     {
-        internal static bool Clear(Vector3 from, Creature c, float dist)
+        internal static bool Clear(Vector3 from, Creature c, float dist) => Clear(from, c, dist, out _);
+        internal static bool Clear(Vector3 from, Creature c, float dist, out bool walled)
         {
+            walled = false;
             if (c.ragdoll == null || c.ragdoll.headPart == null) return false;
-            if (DeadeyeScript.HuntersSight) return true;                 // tier 4: walls don't hide them
             if (Line(from, c.ragdoll.headPart.transform.position, c, dist)) return true;
             foreach (var p in c.ragdoll.parts)
                 if (p != null && (p.type == RagdollPart.Type.Torso || p.type == RagdollPart.Type.LeftHand || p.type == RagdollPart.Type.RightHand || p.type == RagdollPart.Type.LeftFoot || p.type == RagdollPart.Type.RightFoot)
                     && Line(from, p.transform.position, c, dist)) return true;
+            // Adaptive Eyesight: a man behind a wall is sensed only when he's close enough
+            if (DeadeyeScript.HuntersSight && dist <= DeadeyeScript.EyesightRadius) { walled = true; return true; }
             return false;
         }
         static bool Line(Vector3 from, Vector3 to, Creature c, float dist)

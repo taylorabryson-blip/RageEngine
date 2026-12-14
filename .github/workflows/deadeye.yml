@@ -83,6 +83,14 @@ jobs:
             echo "DE_Enter, DE_Exit, DE_Hawk_*: Red-shouldered hawk recordings by kvgarlic of Freesound.org https://freesound.org/s/377759/ and https://freesound.org/s/683743/ - CC0 (cut, echoed, pitched)" >> /tmp/au/credits.txt
             echo "DE_Enter (underlay): rope swoosh by Benboncan of Freesound.org https://freesound.org/s/77938/ - CC BY 4.0 (slowed)" >> /tmp/au/credits.txt
           else echo "MISSING sound: hawk" | tee -a build.log; fi
+          # the bell (Eye for an Eye, Instinct Chain) and the honor sounds: one real bicycle bell, struck once
+          if fs https://freesound.org/s/484344/ /tmp/au/bell.mp3; then
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/bell.mp3 -t 1.6 -af "loudnorm=I=-14:TP=-1,afade=t=out:st=1.1:d=0.5" -ac 1 -c:a pcm_s16le $S/DE_Bell.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/bell.mp3 -t 2.0 -af "asetrate=44100*0.84,aresample=44100,aecho=0.8:0.5:60:0.3,lowpass=f=6000,loudnorm=I=-18:TP=-2,afade=t=in:d=0.01,afade=t=out:st=1.3:d=0.7" -ac 1 -c:a pcm_s16le $S/DE_HonorUp.wav
+            ffmpeg -nostdin -loglevel error -y -i /tmp/au/bell.mp3 -t 2.4 -af "asetrate=44100*0.42,aresample=44100,lowpass=f=1800,aecho=0.8:0.6:90:0.35,loudnorm=I=-16:TP=-1.5,afade=t=out:st=1.6:d=0.8" -ac 1 -c:a pcm_s16le $S/DE_HonorDown.wav
+            vol $S/DE_Bell.wav; vol $S/DE_HonorUp.wav; vol $S/DE_HonorDown.wav
+            echo "DE_Bell, DE_HonorUp, DE_HonorDown: \"Bike, Bell Ding, Single, 01-01.wav\" by InspectorJ (www.jshaw.co.uk) of Freesound.org https://freesound.org/s/484344/ - CC BY 4.0 (pitched, echoed)" >> /tmp/au/credits.txt
+          else echo "MISSING sound: bell" | tee -a build.log; fi
           # loading-screen music: slow, lonely western pieces (real recordings) - Deadeye/Music/Load_*.ogg
           M=mod/Deadeye/Music; mkdir -p $M
           if fs "https://freesound.org/people/ZHR%C3%98/sounds/686838/" /tmp/au/desert.mp3 || fs https://freesound.org/s/686838/ /tmp/au/desert.mp3; then

@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.27.0";
+        public const string Version = "0.28.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -40,12 +40,15 @@ namespace Deadeye
         // T4 One Man Stand Down (instant, fast), Hunter's Sight (through walls), Faster Reactions (auto on incoming), Dirt and Grit (+40% HP)
         internal const string SkOutlaw = "DeadeyeCore", SkManual = "DeadeyeMastery", SkGunslinger = "DeadeyeGunslingerSkill", SkEagle = "DeadeyeEagleEyes",
             SkOneMan = "DeadeyeOneManStandDown", SkSight = "DeadeyeHuntersSight", SkReactions = "DeadeyeFasterReactions", SkGrit = "DeadeyeDirtAndGrit",
+            SkEyeForEye = "DeadeyeEyeForAnEye", SkPerfectTiming = "DeadeyePerfectTiming",
             SkColdBlood = "DeadeyeColdBlood", SkIronNerves = "DeadeyeIronNerves", SkSteadyHand = "DeadeyeSteadyHand", SkSlowSteady = "DeadeyeSlowAndSteady";
         internal const string SkCore = SkOutlaw;   // tree check
         internal static int Level;               // 0 = no Deadeye, 1..4 = the highest tier you've reached
         internal static bool Gunslinger, EagleEyes, OneMan, HuntersSight, FasterReactions, DirtAndGrit;
         // kept for older code paths; the new tree has no such skills
-        internal static bool ColdBlood, SteadyHand, IronNerves, SlowAndSteady, SecondWind, Executioner;
+        internal static bool ColdBlood, SteadyHand, IronNerves, SlowAndSteady, EyeForEye, PerfectTiming, SecondWind, Executioner;
+        /// Adaptive Eyesight: how far you can sense men through walls (grows with mastery).
+        internal static float EyesightRadius => Level >= 4 ? 30f : Level == 3 ? 22f : 15f;
         internal static bool QuickDraw => Gunslinger;
         internal static bool Manual => Level >= 2;
         static bool treeLoaded; static float nextSkillCheck;
@@ -66,13 +69,14 @@ namespace Deadeye
             var c = Player.local != null ? Player.local.creature : null;
             if (c == null) return;
             treeLoaded = TreeInCatalog();
-            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = false; return; }
-            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = true; return; }
+            if (!treeChecked) { Level = 0; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = EyeForEye = PerfectTiming = false; return; }
+            if (!treeLoaded) { Level = 4; Gunslinger = EagleEyes = OneMan = HuntersSight = FasterReactions = DirtAndGrit = ColdBlood = IronNerves = SteadyHand = SlowAndSteady = EyeForEye = PerfectTiming = true; return; }
+            EyeForEye = Learned(c, SkEyeForEye); PerfectTiming = Learned(c, SkPerfectTiming);
             ColdBlood = Learned(c, SkColdBlood); IronNerves = Learned(c, SkIronNerves); SteadyHand = Learned(c, SkSteadyHand); SlowAndSteady = Learned(c, SkSlowSteady);
             Gunslinger = Learned(c, SkGunslinger); EagleEyes = Learned(c, SkEagle);
             OneMan = Learned(c, SkOneMan); HuntersSight = Learned(c, SkSight); FasterReactions = Learned(c, SkReactions); DirtAndGrit = Learned(c, SkGrit);
             // the tree has 3 tiers; power grows in 4 steps: tier 1, tier 2, the Gunslinger, then any tier-3 capstone
-            Level = (OneMan || FasterReactions || DirtAndGrit || SlowAndSteady) ? 4 : Gunslinger ? 3 : (Learned(c, SkManual) || EagleEyes || HuntersSight || IronNerves || SteadyHand) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
+            Level = (OneMan || FasterReactions || DirtAndGrit || SlowAndSteady) ? 4 : Gunslinger ? 3 : (Learned(c, SkManual) || EagleEyes || HuntersSight || IronNerves || SteadyHand || EyeForEye || PerfectTiming) ? 2 : Learned(c, SkOutlaw) ? 1 : 0;
             if (Level >= 1) Guard("slowtime", () => SlowTimeGrant.Ensure(c));
         }
 
@@ -154,7 +158,7 @@ namespace Deadeye
         static readonly HashSet<Creature> hooked = new HashSet<Creature>();
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
-        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) { Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); } }
+        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) { Guard("honor.unload", Honor.OnLevelUnload); Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); } }
         void OnLevelLoadLS(LevelData d, LevelData.Mode m, EventTime t)
         {
             if (t == EventTime.OnStart) { Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); }       // every load, from the menu too
@@ -185,6 +189,7 @@ namespace Deadeye
             Guard("kill", () =>
             {
                 bool ours = p != null || Marks.RecentlyHitByPlayer(c);
+                Guard("honor.kill", () => Honor.OnKilled(c, ours));
                 Marks.Forget(c);
                 Highlight.Forget(c);
                 if (ours && ColdBlood && Level >= 1) Core.Add(state == State.Active ? 0.12f : 0.25f);
@@ -201,6 +206,8 @@ namespace Deadeye
             if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); }
             Guard("settings", Settings.Tick);
             Guard("imbue", GunImbue.Tick);
+            Guard("honor", Honor.Tick);
+            Guard("honor.reset", TickHonorReset);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);
             Guard("quickdraw", TickQuickDraw);
@@ -300,6 +307,7 @@ namespace Deadeye
 
         static void End(bool hard)
         {
+            Chain.Reset();
             if (speedAdded)
             {
                 speedAdded = false;
@@ -451,6 +459,7 @@ namespace Deadeye
                 if (time == EventTime.OnStart)
                 {
                     if (gun) { if (hit.damageStruct.pushLevel > 0) hit.damageStruct.pushLevel = 0; Guns.Calm(c, 3f); }
+                    if (fromPlayer) { Honor.BeforeHit(c); if (state == State.Active) hit.damageStruct.damage *= Honor.DamageBonus; }
                     if (fromPlayer && ts < 0.95f)
                     {
                         float k = Mathf.Clamp(ts * 1.6f, 0.4f, 1f);
@@ -470,6 +479,7 @@ namespace Deadeye
                     if (!c.isKilled && lost > pd.intended + 0.5f) c.currentHealth = pd.before - pd.intended;   // the game used the raw number: give the rest back
                 }
                 if (!fromPlayer) return;
+                Honor.OnPlayerHit(c);
                 Marks.NotePlayerHit(c);
                 Headshot(c, hit);
                 if (state != State.Active || Level < 1) return;
@@ -498,7 +508,8 @@ namespace Deadeye
             Core.Add(state == State.Active ? 0.10f : 0.18f);
             var m = PlayerMana;
             if (m != null && m.MaxFocus > 0f) m.currentFocus = Mathf.Min(m.MaxFocus, m.currentFocus + m.MaxFocus * 0.15f);
-            Sfx.Play2D("DE_Paint", 0.35f, 1.25f);
+            if (EyeForEye) { Core.Add(state == State.Active ? 0.12f : 0.15f); Sfx.Play2D("DE_Bell", 0.7f, 1f); }   // Eye for an Eye: the bell, and more core
+            else Sfx.Play2D("DE_Paint", 0.35f, 1.25f);
         }
 
         internal static void ApplyDamage(Creature c, CollisionInstance ci)

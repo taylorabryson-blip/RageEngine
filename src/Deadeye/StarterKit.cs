@@ -29,7 +29,8 @@ namespace Deadeye
             if (kit == null) { DeadeyeScript.Log("starter kit container not loaded"); return; }
             bool colt = false;
             try { colt = AddColt(kit); } catch (Exception e) { DeadeyeScript.Log("starter kit revolver: " + e.Message); }
-            try { AddHat(kit); } catch (Exception e) { DeadeyeScript.Log("starter kit hat: " + e.Message); }
+            // no hat in the kit: a hat is clothing, and as a kit item the game parked it in your left slot, where it could never be taken out
+            // (that left slot looked broken). It comes back as clothing once Deadeye's own hat is built.
             foreach (var d in list)
             {
                 if (d == null || d.id != "CrystalHunt") continue;

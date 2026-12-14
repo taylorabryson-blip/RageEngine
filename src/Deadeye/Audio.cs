@@ -145,7 +145,7 @@ namespace Deadeye
                 if (Over > 0f) { float take = Mathf.Min(Over, drain); Over -= take; drain -= take; }
                 Value -= drain;
             }
-            else Value += dt / 75f * (DeadeyeScript.FasterReactions ? 3f : 1f);   // Faster Reactions: refills three times as fast
+            else Value += dt / 75f * (DeadeyeScript.FasterReactions ? 3f : 1f) * Honor.RefillBonus;   // high honor refills faster   // Faster Reactions: refills three times as fast
             Value = Mathf.Clamp01(Value);
         }
 

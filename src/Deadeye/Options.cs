@@ -9,7 +9,38 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript
     {
-        const string Cat = "Deadeye", CatLook = "Deadeye - Visuals & Sounds", CatExtras = "Deadeye - Extras", CatDebug = "Deadeye - Debug";
+        const string Cat = "Deadeye", CatLook = "Deadeye - Visuals & Sounds", CatExtras = "Deadeye - Extras", CatHonor = "Deadeye - Honor", CatDebug = "Deadeye - Debug";
+
+        // ---------------------------------------------------------------- Honor
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(0)]
+        [ModOption("Honor", "Red Dead's honor: killing men who are down or your allies, or attacking the Baron, costs honor; sparing the men you knock out earns it. High honor refills your core faster; low honor makes your Deadeye shots hit harder. Kept between sessions.", defaultValueIndex = 1)]
+        public static bool honorSystem = true;
+
+        public static ModOptionString[] honorBarValues = { new ModOptionString("When it changes", null, "change"), new ModOptionString("In Deadeye too", null, "deadeye"), new ModOptionString("Off", null, "off") };
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(1)]
+        [ModOption("Honor bar", "When the honor bar shows, low in your view.", valueSourceName = nameof(honorBarValues), defaultValueIndex = 0)]
+        public static string honorBar = "change";
+
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(2)]
+        [ModOption("Honor sounds", "A sound when you gain or lose honor.", defaultValueIndex = 1)]
+        public static bool honorSounds = true;
+
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(3)]
+        [ModOption("Reset honor", "Switch on to put your honor back in the middle.", defaultValueIndex = 0)]
+        public static bool resetHonor = false;
+        internal static void TickHonorReset() { if (resetHonor) { resetHonor = false; Honor.Reset(); } }
+
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(1)]
+        [ModOption("Perfect Timing", "With the Perfect Timing skill, Deadeye kicks in for a moment when a man is about to shoot you (if your core has enough). Off: never.", defaultValueIndex = 1)]
+        public static bool perfectTiming = true;
+
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(30)]
+        [ModOption("Show organs (tier 3)", "From the third tier, see the organs themselves. Off: glowing spots at every tier.", defaultValueIndex = 1)]
+        public static bool showOrgans = true;
+
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(31)]
+        [ModOption("Chain bells", "The Instinct Chain: a bell that climbs with every marked hit in one Deadeye.", defaultValueIndex = 1)]
+        public static bool chainBells = true;
 
         // (order kept from older versions so saved choices still match: new looks are added at the end)
         public static ModOptionString[] worldValues = {
@@ -90,7 +121,7 @@ namespace Deadeye
         internal const bool meterInView = true;   // the core meter always shows in view (the wrist meter is gone)
 
         public static ModOptionString[] versionValues = { new ModOptionString(Version, null, Version) };
-        [ModOptionCategory(CatDebug, 2), ModOptionOrder(0)]
+        [ModOptionCategory(CatDebug, 3), ModOptionOrder(0)]
         [ModOption("Installed version", "The Deadeye version the game has loaded. If this isn't the newest, an old copy is installed.", valueSourceName = nameof(versionValues), defaultValueIndex = 0)]
         public static string installedVersion = Version;
 
@@ -106,7 +137,7 @@ namespace Deadeye
         [ModOption("Starts on its own", "Deadeye may start by itself: drawing a weapon with an enemy in sight, an enemy aiming at you, something flying at your head, or low health. Off: it only starts when you use slow-mo.", defaultValueIndex = 0)]
         public static bool autoStart = false;
 
-        [ModOptionCategory(CatDebug, 2), ModOptionOrder(1)]
+        [ModOptionCategory(CatDebug, 3), ModOptionOrder(1)]
         [ModOption("Infinite Deadeye", "Your Deadeye core and your focus never run out, so Deadeye lasts as long as you hold it.", defaultValueIndex = 0)]
         public static bool infiniteDeadeye = false;
 
