@@ -6,7 +6,7 @@ namespace Deadeye
     /// Count Your Rounds (skill): bring a gun up close and look at it, and the rounds left in it show beside it.
     ///   Revolver - its cylinder, end-on: brass cartridge heads in the loaded chambers, dark holes in the spent ones.
     ///   Shotgun  - its breech, broken open: a shell in each loaded barrel.
-    ///   Anything else - a row of rounds and the count.
+    ///   Anything else - a row of the user's .45 rounds, one per round left, and the count.
     /// Only what Deadeye can read from the gun's own script (see Guns.Ammo).
     internal static class RoundCount
     {
@@ -49,21 +49,24 @@ namespace Deadeye
                 if (t == null) continue;
                 // which picture: the gun's kind decides
                 string kind = Guns.ShotSound(gun);
-                string pic = n < 0 ? null : kind == "DE_ShotShotgun" ? "DE_Rounds_Shotgun_" + Mathf.Clamp(n, 0, 2) : kind == "DE_ShotRevolver" || kind == "DE_Gunshot" ? "DE_Rounds_Revolver_" + Mathf.Clamp(n, 0, 6) : null;
+                bool row = kind != "DE_ShotShotgun" && kind != "DE_ShotRevolver" && kind != "DE_Gunshot";
+                string pic = n < 0 ? null : kind == "DE_ShotShotgun" ? "DE_Rounds_Shotgun_" + Mathf.Clamp(n, 0, 2)
+                           : !row ? "DE_Rounds_Revolver_" + Mathf.Clamp(n, 0, 6) : n > 0 ? "DE_Rounds_Bullets_" + Mathf.Min(n, 12) : null;
                 var icon = pic != null ? Icon(i) : null; var tx = pic != null ? Tex(pic) : null;
                 Vector3 above = at + Vector3.up * 0.1f;
                 Quaternion face = Quaternion.LookRotation(above - cam.position, Vector3.up);
                 if (icon != null && tx != null)
                 {
                     icon.gameObject.SetActive(true); iconMats[i].mainTexture = tx;
-                    icon.SetPositionAndRotation(above, face); icon.localScale = Vector3.one * 0.07f;
+                    icon.SetPositionAndRotation(above, face);
+                    icon.localScale = row ? new Vector3(0.032f * tx.width / Mathf.Max(1f, tx.height), 0.032f, 1f) : Vector3.one * 0.07f;   // a row of your rounds, or the cylinder / breech
                 }
                 else if (icons[i] != null) icons[i].gameObject.SetActive(false);
                 t.gameObject.SetActive(true);
                 bool pictured = icon != null && tx != null;
-                t.text = n < 0 ? "?" : n == 0 ? "empty" : pictured ? n.ToString() : new string('|', Mathf.Min(n, 12)) + "  " + n;
+                t.text = n < 0 ? "?" : n == 0 ? "empty" : n.ToString();
                 t.color = n == 0 ? new Color(1f, 0.3f, 0.2f) : new Color(0.95f, 0.78f, 0.4f);
-                t.transform.position = pictured ? above - Vector3.up * 0.045f : above;
+                t.transform.position = pictured ? above - Vector3.up * (row ? 0.03f : 0.045f) : above;
                 t.transform.rotation = face;
                 t.transform.localScale = Vector3.one * (pictured ? 0.0016f : 0.0022f);
             }

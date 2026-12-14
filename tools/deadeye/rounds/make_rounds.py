@@ -2,14 +2,23 @@
 # and a matching double-barrel breech for shotguns, after the user's photo of a broken-open shotgun.
 import sys, numpy as np, cv2
 OUT = sys.argv[1]; S = 512
-def shell(img, cx, cy, r):
-    """a cartridge head seen end-on: brass rim, darker inner ring, nickel primer"""
-    cv2.circle(img, (cx, cy), r, (40, 120, 175, 255), -1, cv2.LINE_AA)               # brass (BGR)
-    cv2.circle(img, (cx, cy), int(r * 0.86), (70, 165, 215, 255), -1, cv2.LINE_AA)
-    cv2.circle(img, (cx, cy), int(r * 0.80), (60, 140, 195, 255), 2, cv2.LINE_AA)    # the rim's edge
-    cv2.circle(img, (cx, cy), int(r * 0.34), (190, 195, 200, 255), -1, cv2.LINE_AA)  # primer
-    cv2.circle(img, (cx, cy), int(r * 0.34), (90, 95, 100, 255), 2, cv2.LINE_AA)
-    cv2.circle(img, (cx - int(r * 0.08), cy - int(r * 0.1)), int(r * 0.12), (235, 238, 240, 255), -1, cv2.LINE_AA)   # shine
+# the user's own cartridges: the end of the .45 (FEDERAL 45 AUTO) and of a shotgun shell, straightened from their photos into circles
+def head_from(photo, center, axes, angle, R=128):
+    src = cv2.imread(photo); out = np.zeros((2 * R, 2 * R, 4), np.uint8)
+    yy, xx = np.mgrid[0:2 * R, 0:2 * R].astype(np.float32); u, v = (xx - R) / R, (yy - R) / R
+    t = np.deg2rad(angle); a, b = axes[0] / 2, axes[1] / 2
+    mx = center[0] + np.cos(t) * u * a - np.sin(t) * v * b; my = center[1] + np.sin(t) * u * a + np.cos(t) * v * b
+    out[..., :3] = cv2.remap(src, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC)
+    m = np.zeros((2 * R, 2 * R), np.uint8); cv2.circle(m, (R, R), R - 2, 255, -1, cv2.LINE_AA); out[..., 3] = m
+    return out
+HEAD_45 = head_from('bullets_ref.jpg', (317, 360), (72, 96), 28)
+HEAD_SHELL = head_from('shells_ref.jpg', (64, 322), (100, 112), -25)
+def paste(img, src, cx, cy, r):
+    s_ = cv2.resize(src, (2 * r, 2 * r), interpolation=cv2.INTER_AREA).astype(np.float32); a_ = s_[..., 3:] / 255
+    roi = img[cy - r:cy + r, cx - r:cx + r].astype(np.float32); roi[..., :3] = roi[..., :3] * (1 - a_) + s_[..., :3] * a_
+    roi[..., 3:] = np.maximum(roi[..., 3:], s_[..., 3:]); img[cy - r:cy + r, cx - r:cx + r] = roi.astype(np.uint8)
+def shell(img, cx, cy, r, head=None):
+    paste(img, HEAD_45 if head is None else head, cx, cy, r)
 def spent(img, cx, cy, r):
     cv2.circle(img, (cx, cy), r, (18, 18, 18, 255), -1, cv2.LINE_AA)
     cv2.circle(img, (cx, cy), int(r * 0.7), (6, 6, 6, 255), -1, cv2.LINE_AA)
@@ -42,7 +51,32 @@ for k in range(3):
     cv2.ellipse(img, (S // 2, S // 2), (int(S * 0.46), int(S * 0.27)), 0, 0, 360, (12, 12, 12, 255), -1, cv2.LINE_AA)   # the breech face
     for i, x in enumerate((int(S * 0.29), int(S * 0.71))):
         cv2.circle(img, (x, S // 2), int(S * 0.2), (245, 245, 245, 255), int(S * 0.012), cv2.LINE_AA)                   # the white ring, like the cylinder's
-        (shell if i < k else spent)(img, x, S // 2, int(S * 0.165))
+        (lambda im, a_, b_, c_: shell(im, a_, b_, c_, HEAD_SHELL)) (img, x, S // 2, int(S * 0.165)) if i < k else spent(img, x, S // 2, int(S * 0.165))
     cv2.circle(img, (S // 2, int(S * 0.29)), int(S * 0.03), (200, 200, 200, 255), -1, cv2.LINE_AA)                     # the top lever pin
     cv2.imwrite(f'{OUT}/DE_Rounds_Shotgun_{k}.png', img)
 print('chambers', len(chambers), 'radius', rad)
+
+# other guns: a row of the user's .45 rounds, side on (white background taken out), one per round left
+ph = cv2.imread('bullets_ref.jpg'); g = cv2.cvtColor(ph, cv2.COLOR_BGR2GRAY)
+a = np.clip((248 - g.astype(np.float32)) * 12, 0, 255).astype(np.uint8)
+n_, lab, st, cen = cv2.connectedComponentsWithStats((a > 40).astype(np.uint8))
+# the upper round: the big piece whose centre is highest (if both rounds touch, cut at the gap between them)
+top = min(range(1, n_), key=lambda i: cen[i][1] if st[i, cv2.CC_STAT_AREA] > 3000 else 1e9)
+poly = np.zeros_like(a); cv2.fillPoly(poly, [np.array([(108, 36), (182, 34), (332, 100), (392, 148), (392, 200), (352, 218), (292, 206), (204, 182), (150, 162), (108, 140), (102, 90)], np.int32)], 255)
+m = np.where(poly > 0, a, 0).astype(np.uint8)                                   # the upper round, traced by hand (the two touch)
+cnt = max(cv2.findContours((m > 40).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+(cx_, cy_), (rw, rh), ang = cv2.minAreaRect(cnt)
+if rw > rh: ang += 90                                                            # stand it up: long axis vertical
+R = cv2.getRotationMatrix2D((cx_, cy_), ang, 1.0)
+rgba_ = cv2.warpAffine(np.dstack([ph, m]), R, (ph.shape[1], ph.shape[0]), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255, 0))
+ys, xs = np.where(rgba_[..., 3] > 40); one = rgba_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+# nose up: the copper bullet end is redder than the brass case
+q = one.shape[0] // 5
+red = lambda part: float((part[..., 2].astype(int) - part[..., 1].astype(int))[part[..., 3] > 100].mean())
+if red(one[-q:]) > red(one[:q]): one = cv2.rotate(one, cv2.ROTATE_180)
+bh = 160; one = cv2.resize(one, (int(one.shape[1] * bh / one.shape[0]), bh), interpolation=cv2.INTER_AREA)
+for k in range(13):
+    W_ = max(1, k) * (one.shape[1] + 10); strip = np.zeros((bh, W_, 4), np.uint8)
+    for i in range(k): strip[:, i * (one.shape[1] + 10):i * (one.shape[1] + 10) + one.shape[1]] = one
+    cv2.imwrite(f'{OUT}/DE_Rounds_Bullets_{k}.png', strip)
+print('rows ok')
