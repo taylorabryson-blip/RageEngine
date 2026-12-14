@@ -174,6 +174,8 @@ for who in ("HumanMale", "HumanFemale"):
         sc.render.resolution_x, sc.render.resolution_y = 700, 1000
         for tag, d in (("front", Vector((0, -1, 0))), ("side", Vector((1, 0, 0)))):
             cam.location = c + d * hgt * 1.6; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 50
+            cam.data.clip_start = hgt * 0.01; cam.data.clip_end = hgt * 20                   # the body may come in centimetres
+            sun.data.energy = 4
             sc.render.filepath = os.path.join(OUT, f"{who}_cowboy_{tag}.png"); bpy.ops.render.render(write_still=True)
         log(who, "rendered")
     except Exception:
