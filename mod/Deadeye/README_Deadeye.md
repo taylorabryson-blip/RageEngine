@@ -88,6 +88,7 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 ## Red Dead shots
 DE_Shot*: from RWS (Realistic Weapon Sounds) 1.2a for Red Dead Redemption 2, nexusmods file 3650, supplied by the mod author for this mod.
 DE_Rdr*: Arthur Morgan's Deadeye sound from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
+DE_HonorUp, DE_HonorDown, the honor bar stroke: Red Dead Redemption 2 (Rockstar Games), supplied by the mod author. Deer and wolf honor icons: the Honor Icons mod (Nexus Mods, RDR2 file 8246), supplied by the mod author.
 Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
 - Fix: Arthur's knife now fits the left hip holster where the dagger was, so that slot works again.
 
@@ -132,3 +133,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Instinct Chain (tier 2): marked hits in one Deadeye ring a climbing bell; from the third on, each hands back a little core.
 - Show organs (tier 3) and Chain bells can be switched off.
 - Fix: the left slot works again. The cowboy hat no longer goes in the Crystal Hunt kit; as an item, the game parked it in your left slot where it could never come out.
+- Honor uses Red Dead's own honor sounds and brush-stroke bar. Honor icons: cowboy & skull (default) or deer & wolf.

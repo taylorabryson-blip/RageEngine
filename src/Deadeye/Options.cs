@@ -21,6 +21,11 @@ namespace Deadeye
         [ModOption("Honor bar", "When the honor bar shows, low in your view.", valueSourceName = nameof(honorBarValues), defaultValueIndex = 0)]
         public static string honorBar = "change";
 
+        public static ModOptionString[] honorIconValues = { new ModOptionString("Cowboy & skull", null, "cowboy"), new ModOptionString("Deer & wolf", null, "animals") };
+        [ModOptionCategory(CatHonor, 2), ModOptionOrder(4)]
+        [ModOption("Honor icons", "The icon on the honor bar: a cowboy (high) and a skull (low), or a deer and a wolf.", valueSourceName = nameof(honorIconValues), defaultValueIndex = 0)]
+        public static string honorIcons = "cowboy";
+
         [ModOptionCategory(CatHonor, 2), ModOptionOrder(2)]
         [ModOption("Honor sounds", "A sound when you gain or lose honor.", defaultValueIndex = 1)]
         public static bool honorSounds = true;

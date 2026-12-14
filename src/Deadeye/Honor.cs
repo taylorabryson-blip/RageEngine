@@ -112,10 +112,14 @@ namespace Deadeye
             var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             go.transform.SetParent(root.transform, false); return go.transform;
         }
+        static string builtIcons;
         static bool Build()
         {
+            if (root != null && builtIcons != DeadeyeScript.honorIcons) { Object.Destroy(root); root = null; }   // icon style changed: rebuild
             if (root != null) return true;
-            barMat = Mat("DE_Honor_Bar.png", 4030); hiMat = Mat("DE_Honor_High.png", 4031); loMat = Mat("DE_Honor_Low.png", 4031);
+            bool animals = DeadeyeScript.honorIcons == "animals";
+            barMat = Mat("DE_Honor_Bar.png", 4030); hiMat = Mat(animals ? "DE_Honor_Deer.png" : "DE_Honor_High.png", 4031); loMat = Mat(animals ? "DE_Honor_Wolf.png" : "DE_Honor_Low.png", 4031);
+            builtIcons = DeadeyeScript.honorIcons;
             plusMat = Mat("DE_Honor_Plus.png", 4031); minusMat = Mat("DE_Honor_Minus.png", 4031);
             if (barMat == null || hiMat == null) return false;
             markMat = new Material(hiMat); signMat = new Material(plusMat);
@@ -141,19 +145,19 @@ namespace Deadeye
             Vector3 u = Vector3.Cross(f, r);
             Vector3 c = cam.position + f * 1.0f - u * 0.36f;
             var rot = Quaternion.LookRotation((c - cam.position).normalized, u);
-            const float W = 0.42f, H = W * 96f / 1024f;
+            const float W = 0.42f, H = W * 108f / 1512f;                            // Red Dead's brush stroke, 1512 x 108
             root.transform.SetPositionAndRotation(c, rot);
             bar.localPosition = Vector3.zero; bar.localRotation = Quaternion.identity; bar.localScale = new Vector3(W, H, 1f);
-            // the line runs from 50/1024 to 964/1024 of the bar
-            float t = (Value + 1f) * 0.5f, x = Mathf.Lerp(50f / 1024f, 964f / 1024f, t) - 0.5f;
-            marker.localPosition = new Vector3(x * W, 0f, -0.002f); marker.localRotation = Quaternion.identity; marker.localScale = Vector3.one * H * 1.9f;
+            // the line runs from 5% to 94% of the stroke
+            float t = (Value + 1f) * 0.5f, x = Mathf.Lerp(0.0496f, 0.9398f, t) - 0.5f;
+            marker.localPosition = new Vector3(x * W, 0f, -0.002f); marker.localRotation = Quaternion.identity; marker.localScale = Vector3.one * H * 1.25f;
             markMat.mainTexture = (Value >= 0f ? hiMat : loMat).mainTexture;
             bool signOn = Time.unscaledTime < signUntil;
             sign.gameObject.SetActive(signOn);
             if (signOn)
             {
                 signMat.mainTexture = (lastDelta > 0f ? plusMat : minusMat).mainTexture;
-                sign.localPosition = new Vector3(-W * 0.5f - H * 1.3f, 0f, -0.002f); sign.localRotation = Quaternion.identity; sign.localScale = Vector3.one * H * 1.8f;
+                sign.localPosition = new Vector3(-W * 0.5f - H * 0.5f, 0f, -0.002f); sign.localRotation = Quaternion.identity; sign.localScale = Vector3.one * H * 1.1f;
                 signMat.color = new Color(1f, 1f, 1f, fade * Mathf.Clamp01((signUntil - Time.unscaledTime) * 2f));
             }
             barMat.color = new Color(1f, 1f, 1f, fade * 0.95f); markMat.color = new Color(1f, 1f, 1f, fade);
