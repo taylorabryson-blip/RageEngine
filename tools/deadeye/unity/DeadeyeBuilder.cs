@@ -25,10 +25,17 @@ public static partial class DeadeyeBuilder
 {
     public const string Root = "Assets/Deadeye";
     public const string Folder = "Deadeye";            // ships inside the Deadeye mod folder
-    static string Docs => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "NomadHumanBehaviorOverhaul", "deadeye");
+    // where the inputs (outfits/) and the build output (build/Deadeye) live: $DEADEYE_DOCS, else a DeadeyeDocs folder next to
+    // Assets/ (GitHub Actions puts it there), else Documents/NomadHumanBehaviorOverhaul/deadeye (the laptop)
+    static string Docs => Environment.GetEnvironmentVariable("DEADEYE_DOCS") is string d && d.Length > 0 ? d
+                        : Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "DeadeyeDocs")) ? Path.Combine(Directory.GetCurrentDirectory(), "DeadeyeDocs")
+                        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "NomadHumanBehaviorOverhaul", "deadeye");
     static string OutfitSrc => Path.Combine(Docs, "outfits");
     static string ExportDir => Path.Combine(Docs, "build", Folder);
     static string StatusFile => Path.Combine(Docs, "unity_build.status");
+    // which garment set: "Gunslinger" (<who>_garments.json) or "Cowboy" (the user's hat and boots, <who>_cowboy.json)
+    static string Set = "Gunslinger";
+    static string SetJson(string who) => Set == "Gunslinger" ? who + "_garments.json" : who + "_" + Set.ToLowerInvariant() + ".json";
 
     static void Status(string s) { Debug.Log("[Deadeye] " + s); File.AppendAllText(StatusFile, DateTime.Now.ToString("HH:mm:ss ") + s + "\n"); }
 
@@ -60,6 +67,24 @@ public static partial class DeadeyeBuilder
         catch { EditorApplication.Exit(1); }
     }
 
+    /// CI (GitHub Actions): the user's cowboy hat + boots, fitted by armor_blender.py, built into Android bundles.
+    [MenuItem("Deadeye/Cowboy armor only (Android)", false, 2)]
+    public static void CowboyArmorBatch()
+    {
+        try
+        {
+            Directory.CreateDirectory(Docs); File.WriteAllText(StatusFile, "");
+            EnsureAndroid();
+            Set = "Cowboy";
+            var entries = BuildOutfits();
+            if (entries.Count == 0) throw new Exception("no cowboy garments built (missing " + Path.Combine(OutfitSrc, SetJson("HumanMale")) + "?)");
+            BuildBundles(entries);
+            Status("DONE");
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+        catch (Exception e) { Status("FAILED " + e); if (Application.isBatchMode) EditorApplication.Exit(1); else throw; }
+    }
+
     [MenuItem("Deadeye/Only the outfits", false, 1)]
     public static void OutfitsOnly() { File.WriteAllText(StatusFile, ""); BuildOutfits(); Status("outfits done"); }
 
@@ -84,15 +109,15 @@ public static partial class DeadeyeBuilder
         "Feet" => $"Assets/SDK/Assets/WardrobeDatas/{who}/Civilian/{who}_Civilian_Feet.asset",
         _ => $"Assets/SDK/Assets/WardrobeDatas/{who}/Hats/{who}_BaronHat.asset",
     };
-    public static string WardrobeAddress(string who, string part) => $"Deadeye.Wardrobe.{who}.Gunslinger.{part}";
-    public static string ItemAddress(string part) => $"Deadeye.Item.Gunslinger.{part}";
+    public static string WardrobeAddress(string who, string part) => $"Deadeye.Wardrobe.{who}.{Set}.{part}";
+    public static string ItemAddress(string part) => $"Deadeye.Item.{Set}.{part}";
 
     class Built { public Mesh skinned, still; public Material[] mats; public GameObject partPrefab; public ManikinWardrobeData wardrobe; }
 
     static List<(string, string)> BuildOutfits()
     {
         var entries = new List<(string, string)>();
-        string dir = Root + "/Outfits";
+        string dir = Root + "/Outfits/" + Set;
         foreach (var d in new[] { dir, dir + "/Textures", dir + "/Meshes", dir + "/Materials", dir + "/Parts", dir + "/Wardrobes", dir + "/Items" }) Directory.CreateDirectory(d);
         // textures in
         foreach (var png in Directory.GetFiles(OutfitSrc, "*.png").Where(p => p.EndsWith("_albedo.png") || p.EndsWith("_normal.png")))
@@ -111,7 +136,7 @@ public static partial class DeadeyeBuilder
         var built = new Dictionary<(string who, string part), Built>();
         foreach (var who in new[] { "HumanMale", "HumanFemale" })
         {
-            string jsonPath = Path.Combine(OutfitSrc, who + "_garments.json");
+            string jsonPath = Path.Combine(OutfitSrc, SetJson(who));
             if (!File.Exists(jsonPath)) { Status("missing " + jsonPath); continue; }
             var js = JObject.Parse(File.ReadAllText(jsonPath));
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/SDK/Examples/Characters/Sources/{who}_Complete_Model.fbx");
@@ -131,7 +156,7 @@ public static partial class DeadeyeBuilder
                 SaveAsset(b.skinned, $"{dir}/Meshes/{who}_{part}.asset");
                 b.mats = BuildMaterials(g, who, part, dir);
                 // the Manikin part: an SMR on the SDK rig, initialised (bone name hashes), saved as a prefab
-                var go = new GameObject($"Gunslinger_{part}");
+                var go = new GameObject($"{Set}_{part}");
                 go.transform.SetParent(inst.transform, false);
                 var smr = go.AddComponent<SkinnedMeshRenderer>();
                 smr.sharedMesh = b.skinned; smr.bones = used; smr.rootBone = rootBone; smr.sharedMaterials = b.mats;
@@ -139,7 +164,7 @@ public static partial class DeadeyeBuilder
                 go.AddComponent<MaterialInstance>();
                 var mp = go.AddComponent<ManikinSmrPart>();
                 mp.Initialize();
-                string prefabPath = $"{dir}/Parts/{who}_Gunslinger_{part}.prefab";
+                string prefabPath = $"{dir}/Parts/{who}_{Set}_{part}.prefab";
                 b.partPrefab = PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
                 // wardrobe data: our part in the slot the game's own garment uses
                 var van = AssetDatabase.LoadAssetAtPath<ManikinWardrobeData>(VanillaWardrobe(who, part));
@@ -155,10 +180,10 @@ public static partial class DeadeyeBuilder
                 else Status("no vanilla wardrobe for " + who + " " + part);
                 wd.tags = new string[0]; wd.dependencies = new ManikinWardrobeData[0];
                 wd.assetPrefab = new AssetReferenceManikinPart(AssetDatabase.AssetPathToGUID(prefabPath));
-                string wdPath = $"{dir}/Wardrobes/{who}_Gunslinger_{part}.asset";
+                string wdPath = $"{dir}/Wardrobes/{who}_{Set}_{part}.asset";
                 SaveAsset(wd, wdPath);
                 b.wardrobe = wd;
-                entries.Add((prefabPath, $"Deadeye.WardrobePart.{who}.Gunslinger.{part}"));
+                entries.Add((prefabPath, $"Deadeye.WardrobePart.{who}.{Set}.{part}"));
                 entries.Add((wdPath, WardrobeAddress(who, part)));
                 // a still (unskinned) copy, centred, for the item you can hold and drop
                 b.still = StillMesh(b.skinned, $"{dir}/Meshes/{who}_{part}_item.asset");
@@ -321,15 +346,15 @@ public static partial class DeadeyeBuilder
     static string MakeItemPrefab(string part, Built male, Built female, string dir)
     {
         const string src = "Assets/SDK/Examples/Characters/Items/ArmorItems_ProtoHelmet.prefab";
-        string dst = $"{dir}/Items/Item_Gunslinger{part}.prefab";
+        string dst = $"{dir}/Items/Item_{Set}{part}.prefab";
         if (AssetDatabase.LoadAssetAtPath<GameObject>(dst) != null) AssetDatabase.DeleteAsset(dst);
         if (!AssetDatabase.CopyAsset(src, dst)) throw new Exception("copy " + src);
         var root = PrefabUtility.LoadPrefabContents(dst);
         try
         {
-            root.name = "Item_Gunslinger" + part;
+            root.name = "Item_" + Set + part;
             var item = root.GetComponent<Item>();
-            item.itemId = "DeadeyeGunslinger" + part;
+            item.itemId = "Deadeye" + Set + part;
             var sw = root.GetComponents<MonoBehaviour>().FirstOrDefault(c => c != null && c.GetType().Name == "ClothingGenderSwitcher");
             var so = sw != null ? new SerializedObject(sw) : null;
             GameObject maleGo = so?.FindProperty("maleModel")?.objectReferenceValue as GameObject;

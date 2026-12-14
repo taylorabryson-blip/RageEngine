@@ -273,7 +273,8 @@ namespace Deadeye
                 {
                     bool on = show && !solid && gp.part != null && gp.part.transform != null && !gp.part.isSliced;
                     Color col = out_ ? ko : limbs && gp.zone == Zone.Injury ? inj : g;          // the head is not painted red - only the organs are
-                    if (L.walled && !out_) col = Intent(c);                                     // behind a wall: red = after you, yellow = on guard, white = calm
+                    if (L.walled && !out_) col = Intent(c);
+                    else if (!out_ && Frontier.Resistant(c, out float res) && res >= 0.7f) col = new Color(0.45f, 0.75f, 1f, 0.7f);   // Deadeye barely touches him: cold blue                                     // behind a wall: red = after you, yellow = on guard, white = calm
                     if (on && col.a <= 0f) on = false;
                     if (!on) { if (gp.q != null) { Visuals.Put(gp.q); gp.q = null; } continue; }
                     if (gp.q == null) gp.q = Visuals.Get(2);

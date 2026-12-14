@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.28.2";
+        public const string Version = "0.29.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -158,13 +158,13 @@ namespace Deadeye
         static readonly HashSet<Creature> hooked = new HashSet<Creature>();
         static readonly Dictionary<Creature, Creature.DamageEvent> handlers = new Dictionary<Creature, Creature.DamageEvent>();
 
-        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) { Guard("honor.unload", Honor.OnLevelUnload); Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); } }
+        void OnLevelUnloadLS(LevelData d, LevelData.Mode m, EventTime t) { if (t == EventTime.OnStart) { Guard("honor.unload", Honor.OnLevelUnload); Guard("frontier.unload", Frontier.OnLevelUnload); Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); } }
         void OnLevelLoadLS(LevelData d, LevelData.Mode m, EventTime t)
         {
             if (t == EventTime.OnStart) { Guard("loadscreen.show", LoadScreen.Show); Music.LoadingStarted(); }       // every load, from the menu too
             else { Guard("loadscreen.hide", LoadScreen.Hide); Music.LoadingEnded(); }
         }
-        void OnSpawn(Creature c) { Guard("hook", () => Hook(c)); Guard("npcguns.spawn", () => NpcGuns.OnSpawn(c)); }
+        void OnSpawn(Creature c) { Guard("hook", () => Hook(c)); Guard("npcguns.spawn", () => NpcGuns.OnSpawn(c)); Guard("frontier.spawn", () => Frontier.OnSpawn(c)); }
         void OnDespawn(Creature c, EventTime t) { if (t == EventTime.OnStart) Guard("hook", () => Unhook(c)); }
 
         static void Hook(Creature c)
@@ -190,6 +190,7 @@ namespace Deadeye
             {
                 bool ours = p != null || Marks.RecentlyHitByPlayer(c);
                 Guard("honor.kill", () => Honor.OnKilled(c, ours));
+                Guard("frontier.kill", () => Frontier.OnKilled(c, ours));
                 Marks.Forget(c);
                 Highlight.Forget(c);
                 if (ours && ColdBlood && Level >= 1) Core.Add(state == State.Active ? 0.12f : 0.25f);
@@ -207,6 +208,7 @@ namespace Deadeye
             Guard("settings", Settings.Tick);
             Guard("imbue", GunImbue.Tick);
             Guard("honor", Honor.Tick);
+            Guard("frontier", () => Frontier.Tick(state == State.Active, Time.timeScale));
             Guard("honor.reset", TickHonorReset);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);
@@ -459,7 +461,7 @@ namespace Deadeye
                 if (time == EventTime.OnStart)
                 {
                     if (gun) { if (hit.damageStruct.pushLevel > 0) hit.damageStruct.pushLevel = 0; Guns.Calm(c, 3f); }
-                    if (fromPlayer) { Honor.BeforeHit(c); if (state == State.Active) hit.damageStruct.damage *= Honor.DamageBonus; }
+                    if (fromPlayer) { Honor.BeforeHit(c); if (state == State.Active) hit.damageStruct.damage *= Honor.DamageBonus; hit.damageStruct.damage *= Frontier.DamageTaken(c); }
                     if (fromPlayer && ts < 0.95f)
                     {
                         float k = Mathf.Clamp(ts * 1.6f, 0.4f, 1f);

@@ -1,0 +1,110 @@
+# Deadeye cowboy armor: builds the user's cowboy hat and boots into wearable Blade & Sorcery: Nomad (Quest) armor, on GitHub,
+# so no computer is needed.
+#   1. fit     - Blender fits the hat and boots onto the game's own male and female bodies (from the official SDK) and renders
+#                the fit. Always runs. The pictures are attached to the "deadeye-armor" release.
+#   2. unity   - Unity (the SDK's version, 2021.3.38f1) turns the fitted armor into Android bundles and wardrobe data, then
+#                commits them into mod/Deadeye, which triggers the normal Deadeye build. Runs only when the repository has the
+#                Unity secrets: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (Settings > Secrets and variables > Actions).
+name: Deadeye armor
+on:
+  workflow_dispatch:
+  push:
+    branches: [deadeye]
+    paths:
+      - 'tools/deadeye/hat/**'
+      - 'tools/deadeye/boots/**'
+      - 'tools/deadeye/armor_blender.py'
+      - 'tools/deadeye/unity/**'
+      - '.github/workflows/deadeye-armor.yml'
+permissions:
+  contents: write
+concurrency: { group: deadeye-armor, cancel-in-progress: true }
+
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The game's body models (official SDK)
+        run: |
+          git lfs install
+          git clone --depth 1 --filter=blob:none --no-checkout https://github.com/KospY/BasSDK sdk
+          cd sdk
+          git sparse-checkout init --no-cone
+          git sparse-checkout set '/Assets/SDK/Examples/Characters/Sources/HumanMale_Complete_Model.fbx' '/Assets/SDK/Examples/Characters/Sources/HumanFemale_Complete_Model.fbx'
+          git checkout
+          git lfs pull --include 'Assets/SDK/Examples/Characters/Sources/*_Complete_Model.fbx'
+          ls -la Assets/SDK/Examples/Characters/Sources/
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Blender
+        run: pip install bpy==4.2.0
+      - name: Fit the hat and boots onto the bodies
+        run: |
+          python tools/deadeye/armor_blender.py sdk/Assets/SDK/Examples/Characters/Sources out/outfits
+          cat out/outfits/armor_log.txt
+          # textures, named the way the Unity builder looks for them
+          python - <<'EOF'
+          from PIL import Image
+          for src, dst in [('tools/deadeye/hat/textures/cowboy_hat_cowboy_hat_BaseColor.png', 'CowboyHat_albedo.png'),
+                           ('tools/deadeye/hat/textures/cowboy_hat_cowboy_hat_Normal.png', 'CowboyHat_normal.png'),
+                           ('tools/deadeye/boots/textures/Boot_Albedo.png', 'CowboyBoots_albedo.png'),
+                           ('tools/deadeye/boots/textures/Boot_Normal.png', 'CowboyBoots_normal.png')]:
+              Image.open(src).convert('RGB').resize((1024, 1024), Image.LANCZOS).save('out/outfits/' + dst)
+          EOF
+          ls -la out/outfits
+          test -f out/outfits/HumanMale_cowboy.json
+      - name: Show the fit (pictures on the deadeye-armor release)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete deadeye-armor --yes --cleanup-tag 2>/dev/null || true
+          gh release create deadeye-armor out/outfits/*.png out/outfits/armor_log.txt --title "Deadeye armor fit" --target ${{ github.sha }} --latest=false --notes "How the cowboy hat and boots sit on the game's bodies."
+      - uses: actions/upload-artifact@v4
+        with: { name: outfits, path: out/outfits }
+
+  unity:
+    needs: fit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unity secrets?
+        id: lic
+        env: { L: '${{ secrets.UNITY_LICENSE }}', E: '${{ secrets.UNITY_EMAIL }}' }
+        run: |
+          if [ -n "$L" ] && [ -n "$E" ]; then echo "ok=1" >> $GITHUB_OUTPUT; else echo "ok=0" >> $GITHUB_OUTPUT; echo "::warning::No Unity secrets yet (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD): the armor is fitted but not built."; fi
+      - uses: actions/checkout@v4
+        if: steps.lic.outputs.ok == '1'
+      - uses: actions/checkout@v4
+        if: steps.lic.outputs.ok == '1'
+        with: { repository: KospY/BasSDK, path: sdk, lfs: true }
+      - uses: actions/download-artifact@v4
+        if: steps.lic.outputs.ok == '1'
+        with: { name: outfits, path: sdk/DeadeyeDocs/outfits }
+      - name: Deadeye's builder into the SDK
+        if: steps.lic.outputs.ok == '1'
+        run: mkdir -p sdk/Assets/Editor/Deadeye && cp tools/deadeye/unity/*.cs sdk/Assets/Editor/Deadeye/
+      - uses: actions/cache@v4
+        if: steps.lic.outputs.ok == '1'
+        with: { path: sdk/Library, key: sdk-library-android-2021.3.38f1 }
+      - uses: game-ci/unity-builder@v4
+        if: steps.lic.outputs.ok == '1'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: sdk
+          unityVersion: 2021.3.38f1
+          targetPlatform: Android
+          buildMethod: DeadeyeBuilder.CowboyArmorBatch
+          allowDirtyBuild: true
+      - name: Into the mod
+        if: steps.lic.outputs.ok == '1'
+        run: |
+          cat sdk/DeadeyeDocs/unity_build.status || true
+          test -d sdk/DeadeyeDocs/build/Deadeye
+          cp -r sdk/DeadeyeDocs/build/Deadeye/. mod/Deadeye/
+          mkdir -p mod/Deadeye/Items && cp tools/deadeye/wardrobe_items/*.json mod/Deadeye/Items/
+          git config user.name "Deadeye armor build"; git config user.email "actions@users.noreply.github.com"
+          git add mod/Deadeye
+          git commit -m "Deadeye: cowboy hat and boots built as wearable armor (Unity, GitHub Actions)" || exit 0
+          git push

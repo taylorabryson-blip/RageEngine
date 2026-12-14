@@ -35,6 +35,15 @@ namespace Deadeye
         public static bool resetHonor = false;
         internal static void TickHonorReset() { if (resetHonor) { resetHonor = false; Honor.Reset(); } }
 
+        public static ModOptionString[] frontierValues = { new ModOptionString("Everywhere", null, "everywhere"), new ModOptionString("Western levels only", null, "western"), new ModOptionString("Off", null, "off") };
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(5)]
+        [ModOption("The Frontier", "Human enemies become men of the West: outlaws, lawmen and bounty hunters, with ranks and specialties (Quickdraw, Fast Hands, Veteran, Hardcase, Gang Leader, the rare Deadeye Resistant) and now and then a notorious man by name. The fight builds as you kill.", valueSourceName = nameof(frontierValues), defaultValueIndex = 0)]
+        public static string frontier = "everywhere";
+
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(6)]
+        [ModOption("Frontier name tags", "In Deadeye, a tag over each man says who he is.", defaultValueIndex = 1)]
+        public static bool frontierTags = true;
+
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(1)]
         [ModOption("Perfect Timing", "With the Perfect Timing skill, Deadeye kicks in for a moment when a man is about to shoot you (if your core has enough). Off: never.", defaultValueIndex = 1)]
         public static bool perfectTiming = true;

@@ -116,6 +116,52 @@ namespace Deadeye
             DeadeyeScript.Log(pack ? $"Wild West Armor Pack found: gunslingers dress western ({changed} plain pieces swapped out)"
                                    : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
             HuntingKnife(cons);
+            try { CowboyArmor(cons); } catch (Exception e) { DeadeyeScript.Log("cowboy armor: " + e.Message); }
+        }
+
+        // The user's cowboy hat and boots (built as wearable armor by the Unity step): gunslingers wear them in place of their
+        // boots and hats, and the Crystal Hunt kit starts you wearing them - worn, never as a loose item (a loose hat once sat in
+        // the left slot forever).
+        const string CowboyHat = "DeadeyeCowboyHead", CowboyBoots = "DeadeyeCowboyFeet";
+        static void CowboyArmor(List<CatalogData> cons)
+        {
+            if (Catalog.GetData<ItemData>(CowboyHat, false) == null || Catalog.GetData<ItemData>(CowboyBoots, false) == null)
+            { DeadeyeScript.Log("cowboy armor not built yet: hat and boots stay as they are"); return; }
+            var wornType = Type.GetType("ThunderRoad.ContentStateWorn, ThunderRoad");
+            int n = 0;
+            foreach (var c in cons)
+            {
+                if (c == null || c.id == null) continue;
+                bool gunslinger = c.id.StartsWith("DeadeyeGunslinger"), kit = c.id == ContainerId;
+                if (!gunslinger && !kit) continue;
+                if (!(c.GetType().GetField("containerContents")?.GetValue(c) is IList contents)) continue;
+                bool hasHat = false, hasBoots = false; object template = null;
+                foreach (var x in contents)
+                {
+                    if (x == null || x.GetType().Name != "ItemContent") continue;
+                    var f = x.GetType().GetField("referenceID"); var id = f?.GetValue(x) as string ?? "";
+                    bool worn = x.GetType().GetField("state")?.GetValue(x)?.GetType().Name == "ContentStateWorn";
+                    if (template == null) template = x;
+                    if (!worn) continue;
+                    if (id == CowboyHat) hasHat = true; else if (id == CowboyBoots) hasBoots = true;
+                    else if (id.IndexOf("Boots", StringComparison.OrdinalIgnoreCase) >= 0) { f.SetValue(x, CowboyBoots); hasBoots = true; n++; }
+                    else if (id.IndexOf("Hat", StringComparison.OrdinalIgnoreCase) >= 0) { f.SetValue(x, CowboyHat); hasHat = true; n++; }
+                }
+                if (template == null || wornType == null) continue;
+                foreach (var (id, key, has) in new[] { (CowboyHat, "de0c0001", hasHat), (CowboyBoots, "de0c0002", hasBoots) })
+                {
+                    if (has) continue;
+                    var clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
+                    var t = clone.GetType();
+                    Set(t, clone, "referenceID", id); Set(t, clone, "mergeKey", key); Set(t, clone, "quantity", 1);
+                    Set(t, clone, "state", Activator.CreateInstance(wornType)); Set(t, clone, "customDataList", null);
+                    for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
+                        foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                            if (fi.FieldType.IsAssignableFrom(typeof(ItemData)) && fi.FieldType != typeof(object)) fi.SetValue(clone, Catalog.GetData<ItemData>(id, false));
+                    contents.Add(clone); n++;
+                }
+            }
+            DeadeyeScript.Log($"cowboy armor: {n} pieces put on gunslingers and the Crystal Hunt kit");
         }
 
         // The RDR2 hunting knife (Jaslet's model, shipped next to Deadeye): the gunslingers carry it on the hip instead of a dagger,

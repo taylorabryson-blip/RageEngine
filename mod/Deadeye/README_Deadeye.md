@@ -135,3 +135,8 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Fix: the left slot works again. The cowboy hat no longer goes in the Crystal Hunt kit; as an item, the game parked it in your left slot where it could never come out.
 - Honor uses Red Dead's own honor sounds and brush-stroke bar. Honor icons: cowboy & skull (default) or deer & wolf.
 - Honor for mercy as it happens: put a man down with non-fatal hits and, if he's still breathing 8 seconds later, you gain honor. Killing him after that takes it back, and more.
+
+## 0.29.0
+- The Frontier (Extras): human enemies become outlaws, lawmen and bounty hunters, with ranks (Common, Experienced, Elite, Leader) and specialties: Quickdraw, Fast Hands, Veteran, Hardcase, Gang Leader (his men take less damage while he stands) and the rare Deadeye Resistant (Deadeye barely slows him; he glows cold blue). Now and then a notorious man walks in: The Drifter, The Marshal, The Butcher or The Tracker (he remembers you and comes back tougher). The fight builds as you kill, like waves. Killing a lawman costs honor. In Deadeye, a name tag over each man says who he is.
+- Honor icons: the wolf is red for low honor; switch between cowboy & skull and deer & wolf in Honor.
+- Cowboy hat and boots: fitted onto the game's bodies and built as wearable armor on GitHub (needs the Unity secrets); once built, gunslingers and the Crystal Hunt kit wear them.

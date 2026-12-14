@@ -162,6 +162,22 @@ for part, base, name, desc, cat in OUTFIT:
     save('Items/Item_Wardrobe_DeadeyeGunslinger%s.json' % part, d)
 print("outfit items ok")
 
+# ---------------------------------------------------------------- the user's cowboy hat and boots (wearable; meshes from the Unity step)
+# Written to tools/deadeye/wardrobe_items/: the Unity workflow copies them into the mod together with the bundle, never before.
+stage = os.path.join(here, 'wardrobe_items'); os.makedirs(stage, exist_ok=True)
+for part, base, name, desc, cat in [("Head", "BaronHat", "Cowboy Hat", "A worn cattleman hat with a studded band.", "Leather"),
+                                    ("Feet", "ApparelCivilianBoots", "Cowboy Boots", "Old tooled-leather cowboy boots with pointed toes.", "Leather")]:
+    d = load('base_wardrobe_%s.json' % base)
+    d.update({"id": "DeadeyeCowboy" + part, "localizationId": None, "displayName": name, "description": desc, "author": "Deadeye",
+              "groupPath": "Deadeye/Cowboy", "category": cat, "prefabAddress": "Deadeye.Item.Cowboy." + part, "iconAddress": None, "value": 80.0, "tier": 1})
+    for m in d["modules"]:
+        if m.get("$type", "").startswith("ThunderRoad.ItemModuleWardrobe"):
+            m["wardrobes"] = [{"$type": "ThunderRoad.ItemModuleWardrobe+CreatureWardrobe, ThunderRoad", "creatureName": w,
+                               "wardrobeDataAddress": "Deadeye.Wardrobe.%s.Cowboy.%s" % (w, part), "runtimeBlendshapeActivators": None} for w in ("HumanMale", "HumanFemale")]
+            m["isMetal"] = False
+    open(os.path.join(stage, 'Item_Wardrobe_DeadeyeCowboy%s.json' % part), 'w').write(json.dumps(d, indent=2))
+print("cowboy armor items staged")
+
 # ---------------------------------------------------------------- smarter gunslinger brains
 # Deadeye's own copies of vyvince1997's gun brains, retuned: they spot and hear you from further (the town is long),
 # share a target faster, keep strafing between shots, take a beat to aim instead of spraying, look for a firing position

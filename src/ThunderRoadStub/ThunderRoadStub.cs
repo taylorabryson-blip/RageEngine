@@ -426,6 +426,7 @@ namespace ThunderRoad
         public void Damage(CollisionInstance collisionInstance) { }
         public Ragdoll ragdoll;
         public Brain brain;
+        public Animator animator;
         public Locomotion locomotion;
         public RagdollHand handLeft;
         public RagdollHand handRight;

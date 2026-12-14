@@ -8,7 +8,7 @@ namespace Deadeye
 {
     internal static class NpcGuns
     {
-        sealed class Pending { public Creature c; public float at; }
+        sealed class Pending { public Creature c; public float at; public bool force, shotgun; }
         static readonly List<Pending> pending = new List<Pending>();
         static ItemData colt; static readonly List<ItemData> shotguns = new List<ItemData>(); static bool looked;
         static readonly string[] ShotgunIds = { "CoachGun", "DoubleBarrelShotgun", "SawOffShotgun", "DoubleBarrelShotgun2" };
@@ -29,6 +29,14 @@ namespace Deadeye
             if (c == null || c.isPlayer || Chance <= 0f) return;
             if (c.data == null || c.data.id == null || c.data.id.IndexOf("Human", System.StringComparison.OrdinalIgnoreCase) < 0) return;
             pending.Add(new Pending { c = c, at = Time.time + 1.2f });                 // after he has drawn his own weapon
+        }
+
+        /// The Frontier: this man always carries iron (lawmen, bounty hunters, quickdraws), drawn after `delay` seconds.
+        internal static void ArmNow(Creature c, bool shotgun, float delay)
+        {
+            if (c == null) return;
+            pending.RemoveAll(p => p.c == c);
+            pending.Add(new Pending { c = c, at = Time.time + delay, force = true, shotgun = shotgun });
         }
 
         static void Look()
@@ -58,9 +66,9 @@ namespace Deadeye
                 var c = p.c;
                 if (Player.local != null && Player.local.creature != null && c.factionId == Player.local.creature.factionId) continue;   // friends keep theirs
                 if (Guns.HeldGun(c) != null) continue;                                    // already a gunslinger
-                if (Random.value > Chance) continue;
+                if (!p.force && Random.value > Chance) continue;
                 Look();
-                bool shotgun = shotguns.Count > 0 && (colt == null || Random.value < 0.3f);
+                bool shotgun = shotguns.Count > 0 && (colt == null || (p.force ? p.shotgun : Random.value < 0.3f));
                 var data = shotgun ? shotguns[Random.Range(0, shotguns.Count)] : colt;
                 if (data == null) continue;
                 Arm(c, data, shotgun ? "BrainDeadeyeShotgunner" : "BrainDeadeyeGunslinger");
