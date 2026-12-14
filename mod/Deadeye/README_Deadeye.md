@@ -88,6 +88,7 @@ Quick Draw's slow-mo drains your focus like your own slow-mo does (a full bar la
 ## Red Dead shots
 DE_Shot*: from RWS (Realistic Weapon Sounds) 1.2a for Red Dead Redemption 2, nexusmods file 3650, supplied by the mod author for this mod.
 DE_Rdr*: Arthur Morgan's Deadeye sound from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
+Music/Fight_FleetingJoy, Fight_BloodFeuds, Load_OutlawsFromTheWest: Red Dead Redemption 2 soundtrack (Rockstar Games), supplied by the mod author.
 DE_HonorUp, DE_HonorDown, the honor bar stroke: Red Dead Redemption 2 (Rockstar Games), supplied by the mod author. Deer and wolf honor icons: the Honor Icons mod (Nexus Mods, RDR2 file 8246), supplied by the mod author.
 Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Rockstar Games), supplied by the mod author.
 - Fix: Arthur's knife now fits the left hip holster where the dagger was, so that slot works again.
@@ -148,3 +149,7 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - One Man Stand Down (full mastery): you move like butter in Deadeye, nearly full speed while everyone else crawls.
 - The Frontier: some men have their own Deadeye (eyes glint, a low cry, 3 seconds at full speed). The Drifter has it too. Without the Wild West Armor Pack, frontiersmen wear the game's pirate hats, boots and bandanas mixed with civilian clothes. The waves are listed as The Frontier, with a new endless Frontier wave.
 - Guns in the shop (Extras): once you have Deadeye, the weapon racks stock a revolver and rounds, plus shotguns from tier 2.
+
+## 0.31.0
+- Count Your Rounds shows the gun's own picture: a revolver's cylinder with brass in the loaded chambers and dark holes for spent ones, or a shotgun's breech with a shell in each loaded barrel. Other guns show a row of rounds.
+- Music: Fleeting Joy and Blood Feuds, Ancient And Modern play in fights; Outlaws From The West joins the loading screen. New switches: Battle music, Menu & loading music, and Music in Deadeye (Quieter / Keep playing / Silent).

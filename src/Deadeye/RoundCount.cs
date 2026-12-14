@@ -3,12 +3,28 @@ using UnityEngine;
 
 namespace Deadeye
 {
-    /// Count Your Rounds (skill): bring a gun up close and look at it, and the rounds left in it show beside it -
-    /// a row of brass cartridges, spent ones dark. Only what Deadeye can read from the gun's own script (see Guns.Ammo).
+    /// Count Your Rounds (skill): bring a gun up close and look at it, and the rounds left in it show beside it.
+    ///   Revolver - its cylinder, end-on: brass cartridge heads in the loaded chambers, dark holes in the spent ones.
+    ///   Shotgun  - its breech, broken open: a shell in each loaded barrel.
+    ///   Anything else - a row of rounds and the count.
+    /// Only what Deadeye can read from the gun's own script (see Guns.Ammo).
     internal static class RoundCount
     {
         static TextMesh[] tags = new TextMesh[2];
+        static Transform[] icons = new Transform[2]; static Material[] iconMats = new Material[2];
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> tex = new System.Collections.Generic.Dictionary<string, Texture2D>();
         static Font font;
+        static Texture2D Tex(string name) { if (!tex.TryGetValue(name, out var t)) tex[name] = t = Visuals.LoadTexture(name + ".png"); return t; }
+        static Transform Icon(int i)
+        {
+            if (icons[i] != null) return icons[i];
+            var sh = Shader.Find("UI/Default"); if (sh == null) return null;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = "Deadeye_RoundIcon"; Object.DontDestroyOnLoad(go);
+            Object.Destroy(go.GetComponent<Collider>());
+            iconMats[i] = new Material(sh) { renderQueue = 4040 }; iconMats[i].SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always);
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = iconMats[i]; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return icons[i] = go.transform;
+        }
 
         internal static void Tick()
         {
@@ -28,15 +44,28 @@ namespace Deadeye
                     show = to.magnitude < 0.5f && Vector3.Angle(cam.forward, to) < 22f;    // held close, looked at
                 }
                 int n = show ? Guns.Ammo.Left(gun) : -1;
-                if (!show) { if (tags[i] != null) tags[i].gameObject.SetActive(false); continue; }
+                if (!show) { if (tags[i] != null) tags[i].gameObject.SetActive(false); if (icons[i] != null) icons[i].gameObject.SetActive(false); continue; }
                 var t = tags[i] ?? (tags[i] = Make());
                 if (t == null) continue;
+                // which picture: the gun's kind decides
+                string kind = Guns.ShotSound(gun);
+                string pic = n < 0 ? null : kind == "DE_ShotShotgun" ? "DE_Rounds_Shotgun_" + Mathf.Clamp(n, 0, 2) : kind == "DE_ShotRevolver" || kind == "DE_Gunshot" ? "DE_Rounds_Revolver_" + Mathf.Clamp(n, 0, 6) : null;
+                var icon = pic != null ? Icon(i) : null; var tx = pic != null ? Tex(pic) : null;
+                Vector3 above = at + Vector3.up * 0.1f;
+                Quaternion face = Quaternion.LookRotation(above - cam.position, Vector3.up);
+                if (icon != null && tx != null)
+                {
+                    icon.gameObject.SetActive(true); iconMats[i].mainTexture = tx;
+                    icon.SetPositionAndRotation(above, face); icon.localScale = Vector3.one * 0.07f;
+                }
+                else if (icons[i] != null) icons[i].gameObject.SetActive(false);
                 t.gameObject.SetActive(true);
-                t.text = n < 0 ? "?" : n == 0 ? "empty" : new string('|', Mathf.Min(n, 12)) + "  " + n;
+                bool pictured = icon != null && tx != null;
+                t.text = n < 0 ? "?" : n == 0 ? "empty" : pictured ? n.ToString() : new string('|', Mathf.Min(n, 12)) + "  " + n;
                 t.color = n == 0 ? new Color(1f, 0.3f, 0.2f) : new Color(0.95f, 0.78f, 0.4f);
-                t.transform.position = at + Vector3.up * 0.09f;
-                t.transform.rotation = Quaternion.LookRotation(t.transform.position - cam.position, Vector3.up);
-                t.transform.localScale = Vector3.one * 0.0022f;
+                t.transform.position = pictured ? above - Vector3.up * 0.045f : above;
+                t.transform.rotation = face;
+                t.transform.localScale = Vector3.one * (pictured ? 0.0016f : 0.0022f);
             }
         }
 

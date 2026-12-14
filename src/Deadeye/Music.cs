@@ -17,6 +17,19 @@ namespace Deadeye
         [ModOption("Music volume", "Your own songs from the Deadeye/Music folder, in fights and on the loading screen.", valueSourceName = nameof(musicVolumeValues), defaultValueIndex = 3)]
         public static string musicVolumeSetting = "0.75";
         internal static float musicVolume => F(musicVolumeSetting, 0.75f);
+
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(15)]
+        [ModOption("Battle music", "Fight songs (Fleeting Joy, Blood Feuds and any of your own) when enemies are near.", defaultValueIndex = 1)]
+        public static bool battleMusic = true;
+
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(16)]
+        [ModOption("Menu & loading music", "The Housebuilding Song on the menu, Outlaws From The West and the guitar on loading screens.", defaultValueIndex = 1)]
+        public static bool calmMusic = true;
+
+        public static ModOptionString[] deadeyeMusicValues = { new ModOptionString("Quieter", null, "dip"), new ModOptionString("Keep playing", null, "keep"), new ModOptionString("Silent", null, "off") };
+        [ModOptionCategory(CatLook, 0), ModOptionOrder(17)]
+        [ModOption("Music in Deadeye", "What the music does while Deadeye is on: drops low and slows (Quieter), plays on, or goes silent.", valueSourceName = nameof(deadeyeMusicValues), defaultValueIndex = 0)]
+        public static string deadeyeMusic = "dip";
     }
 
     internal static class Music
@@ -90,10 +103,10 @@ namespace Deadeye
                 src = host.AddComponent<AudioSource>(); src.spatialBlend = 0f; src.playOnAwake = false; src.loop = false; src.ignoreListenerPause = true;
             }
             float dt = Time.unscaledDeltaTime;
-            bool inMenu = !wantLoad && MenuSongs.Count > 0 && InMenu();
-            bool loading = (wantLoad && load.Count > 0) || inMenu;                 // the menu plays like the loading screen: calm music
+            bool inMenu = !wantLoad && DeadeyeScript.calmMusic && MenuSongs.Count > 0 && InMenu();
+            bool loading = (wantLoad && DeadeyeScript.calmMusic && load.Count > 0) || inMenu;                 // the menu plays like the loading screen: calm music
             var calm = wantLoad ? load : MenuSongs;
-            bool fighting = !wantLoad && !inMenu && fight.Count > 0 && DeadeyeScript.musicVolume > 0f && InFight();
+            bool fighting = !wantLoad && !inMenu && DeadeyeScript.battleMusic && fight.Count > 0 && DeadeyeScript.musicVolume > 0f && InFight();
             bool want = (loading || fighting) && DeadeyeScript.musicVolume > 0f;
             // finish a load
             if (req != null && req.isDone)
@@ -117,8 +130,8 @@ namespace Deadeye
             // volume: fade in when wanted, out when not; in Deadeye it dips and slows
             float target = want ? DeadeyeScript.musicVolume : 0f;
             vol = Mathf.MoveTowards(vol, target, dt / (want ? 2f : 3f));
-            bool de = DeadeyeScript.MusicDip;
-            src.volume = vol * (de ? 0.55f : 1f);
+            bool de = DeadeyeScript.MusicDip && DeadeyeScript.deadeyeMusic != "keep";
+            src.volume = vol * (de ? (DeadeyeScript.deadeyeMusic == "off" ? 0f : 0.55f) : 1f);
             src.pitch = Mathf.MoveTowards(src.pitch, de ? 0.9f : 1f, dt);
             if (!want && vol <= 0.001f && src.isPlaying) src.Stop();
             MuteGame(src.isPlaying && vol > 0.05f);
