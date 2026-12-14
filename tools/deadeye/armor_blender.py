@@ -145,7 +145,11 @@ for who in ("HumanMale", "HumanFemale"):
             return [v for v, w in zip(BV, BW) if sum(w.get(n, 0) for n in names) > 0.6]
         hat = fit_hat(hatV0, headV)
         # left boot on the left foot (+X), right on the right
+        for bn in ("Head", "LeftLeg", "LeftFoot", "LeftToe", "RightFoot", "RightToe"):
+            if bn in bones: log(who, "bone", bn, [round(c, 3) for c in bones[bn]])
+        fl = foot("Left"); mn_, mx_ = bbox(fl); log(who, "left foot verts", len(fl), [round(c, 3) for c in mn_], [round(c, 3) for c in mx_])
         bL = fit_boot(bootL0, foot("Left"), "Left"); bR = fit_boot(bootR0, foot("Right"), "Right")
+        mn_, mx_ = bbox(bL); log(who, "left boot placed", [round(c, 3) for c in mn_], [round(c, 3) for c in mx_])
         legs = ("LeftFoot", "LeftToe", "LeftLeg", "RightFoot", "RightToe", "RightLeg")
         P = bL + bR; UV = bootLUV + bootRUV; T = bootLT + [[i + len(bL) for i in t] for t in bootRT]
         W = weights_from_body(P, BV, BW, only=legs)
@@ -172,7 +176,10 @@ for who in ("HumanMale", "HumanFemale"):
         c = (mn + mx) / 2; hgt = mx.z - mn.z
         sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 16; sc.cycles.use_denoising = False   # no GPU/EGL on the runner
         sc.render.resolution_x, sc.render.resolution_y = 700, 1000
-        for tag, d in (("front", Vector((0, -1, 0))), ("side", Vector((1, 0, 0)))):
+        for tag, d in (("front", Vector((0, -1, 0))), ("side", Vector((1, 0, 0))), ("feet", Vector((0.7, -0.7, 0.25)))):
+            if tag == "feet":                                                    # a close look at the boots
+                fp = [o.matrix_world @ v.co for o in sc.objects if o.name == "DE_Boots" for v in o.data.vertices]
+                c = sum(fp, Vector()) / len(fp); hgt = max(p.z for p in fp) - min(p.z for p in fp) + 0.2 * (mx.z - mn.z)
             cam.location = c + d * hgt * 1.6; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 50
             cam.data.clip_start = hgt * 0.01; cam.data.clip_end = hgt * 20                   # the body may come in centimetres
             sun.data.energy = 4
