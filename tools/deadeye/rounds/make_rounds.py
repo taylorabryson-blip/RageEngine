@@ -47,7 +47,7 @@ for k in range(7):
     ys, xs = np.where(img[..., 3] > 0); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max(); s = max(y1 - y0, x1 - x0) + 10
     sq = np.zeros((s, s, 4), np.uint8); cy, cx = (y0 + y1) // 2, (x0 + x1) // 2
     sub = img[max(0, cy - s // 2):cy - s // 2 + s, max(0, cx - s // 2):cx - s // 2 + s]; sq[:sub.shape[0], :sub.shape[1]] = sub
-    cv2.imwrite(f'{OUT}/DE_Rounds_Revolver_{k}.png', cv2.resize(sq, (S, S), interpolation=cv2.INTER_AREA))
+    pass   # (cylinder picture: not used - the user chose a row of rounds)
 # ---- shotgun: two barrels side by side in the same black-and-white style, a shell in each loaded one
 for k in range(3):
     img = np.zeros((S, S, 4), np.uint8)
@@ -56,7 +56,7 @@ for k in range(3):
         cv2.circle(img, (x, S // 2), int(S * 0.2), (245, 245, 245, 255), int(S * 0.012), cv2.LINE_AA)                   # the white ring, like the cylinder's
         (lambda im, a_, b_, c_: shell(im, a_, b_, c_, HEAD_SHELL)) (img, x, S // 2, int(S * 0.165)) if i < k else spent(img, x, S // 2, int(S * 0.165))
     cv2.circle(img, (S // 2, int(S * 0.29)), int(S * 0.03), (200, 200, 200, 255), -1, cv2.LINE_AA)                     # the top lever pin
-    cv2.imwrite(f'{OUT}/DE_Rounds_Shotgun_{k}.png', img)
+    pass   # (breech picture: not used - the user chose their red shells)
 print('chambers', len(chambers), 'radius', rad)
 
 # other guns: a row of the user's .45 rounds, side on (white background taken out), one per round left
@@ -83,3 +83,24 @@ for k in range(13):
     for i in range(k): strip[:, i * (one.shape[1] + 10):i * (one.shape[1] + 10) + one.shape[1]] = one
     cv2.imwrite(f'{OUT}/DE_Rounds_Bullets_{k}.png', strip)
 print('rows ok')
+
+# shotguns: a row of the user's red shells, standing brass-down, one per shell left
+ph = cv2.imread('shells_ref.jpg'); g = cv2.cvtColor(ph, cv2.COLOR_BGR2GRAY)
+a = np.clip((248 - g.astype(np.float32)) * 12, 0, 255).astype(np.uint8)
+poly = np.zeros_like(a); cv2.fillPoly(poly, [np.array([(212, 232), (560, 176), (600, 232), (596, 306), (240, 312), (206, 280)], np.int32)], 255)
+m = np.where(poly > 0, a, 0).astype(np.uint8)                                   # the shell on the right, traced (they overlap)
+cnt = max(cv2.findContours((m > 40).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+(cx_, cy_), (rw, rh), ang = cv2.minAreaRect(cnt)
+if rw > rh: ang += 90
+R = cv2.getRotationMatrix2D((cx_, cy_), ang, 1.0)
+r = cv2.warpAffine(np.dstack([ph, m]), R, (ph.shape[1], ph.shape[0]), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255, 0))
+ys, xs = np.where(r[..., 3] > 40); sh = r[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+q = sh.shape[0] // 5
+brass = lambda part: float((part[..., 1].astype(int) - part[..., 2].astype(int) // 2)[part[..., 3] > 100].mean())
+if brass(sh[:q]) > brass(sh[-q:]): sh = cv2.rotate(sh, cv2.ROTATE_180)       # brass end down
+sh = cv2.resize(sh, (int(sh.shape[1] * bh / sh.shape[0]), bh), interpolation=cv2.INTER_AREA)
+for k in range(1, 9):
+    W_ = k * (sh.shape[1] + 10); strip = np.zeros((bh, W_, 4), np.uint8)
+    for i in range(k): strip[:, i * (sh.shape[1] + 10):i * (sh.shape[1] + 10) + sh.shape[1]] = sh
+    cv2.imwrite(f'{OUT}/DE_Rounds_Shells_{k}.png', strip)
+print('shells ok')

@@ -4,9 +4,8 @@ using UnityEngine;
 namespace Deadeye
 {
     /// Count Your Rounds (skill): bring a gun up close and look at it, and the rounds left in it show beside it.
-    ///   Revolver - its cylinder, end-on: brass cartridge heads in the loaded chambers, dark holes in the spent ones.
-    ///   Shotgun  - its breech, broken open: a shell in each loaded barrel.
-    ///   Anything else - a row of the user's .45 rounds, one per round left, and the count.
+    ///   Shotgun - a row of the user's red shells.  Revolvers and every other gun - a row of the user's .45 rounds.
+    ///   One per round left, with the count under it; "empty" in red when there are none.
     /// Only what Deadeye can read from the gun's own script (see Guns.Ammo).
     internal static class RoundCount
     {
@@ -49,9 +48,9 @@ namespace Deadeye
                 if (t == null) continue;
                 // which picture: the gun's kind decides
                 string kind = Guns.ShotSound(gun);
-                bool row = kind != "DE_ShotShotgun" && kind != "DE_ShotRevolver" && kind != "DE_Gunshot";
-                string pic = n < 0 ? null : kind == "DE_ShotShotgun" ? "DE_Rounds_Shotgun_" + Mathf.Clamp(n, 0, 2)
-                           : !row ? "DE_Rounds_Revolver_" + Mathf.Clamp(n, 0, 6) : n > 0 ? "DE_Rounds_Bullets_" + Mathf.Min(n, 12) : null;
+                // a row of the user's own rounds: red shells for a shotgun, .45s for everything else - one per round left
+                bool row = true;
+                string pic = n <= 0 ? null : kind == "DE_ShotShotgun" ? "DE_Rounds_Shells_" + Mathf.Min(n, 8) : "DE_Rounds_Bullets_" + Mathf.Min(n, 12);
                 var icon = pic != null ? Icon(i) : null; var tx = pic != null ? Tex(pic) : null;
                 Vector3 above = at + Vector3.up * 0.1f;
                 Quaternion face = Quaternion.LookRotation(above - cam.position, Vector3.up);

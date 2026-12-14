@@ -154,4 +154,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Count Your Rounds shows the gun's own picture: a revolver's cylinder with brass in the loaded chambers and dark holes for spent ones, or a shotgun's breech with a shell in each loaded barrel. Other guns show a row of rounds.
 - Music: Fleeting Joy and Blood Feuds, Ancient And Modern play in fights; Outlaws From The West joins the loading screen. New switches: Battle music, Menu & loading music, and Music in Deadeye (Quieter / Keep playing / Silent).
 - Loading screen cylinder: see-through chambers (no white dots), and it simply spins.
-- Count Your Rounds uses your own rounds: the end of a .45 (FEDERAL 45 AUTO) in each loaded revolver chamber, a shotgun shell's end in each loaded barrel, and a row of .45 rounds for other guns.
+- Count Your Rounds shows a row of your own rounds, one per round left: your red shells for shotguns, your .45 rounds for revolvers and other guns.
