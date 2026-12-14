@@ -14,13 +14,16 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.32.1";
+        public const string Version = "0.32.2";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
         internal static ModManager.ModData myModData;
 
         static readonly HashSet<string> disabled = new HashSet<string>();
+        static readonly System.Collections.Generic.Dictionary<string, int> errCount = new System.Collections.Generic.Dictionary<string, int>();
+        static readonly System.Collections.Generic.List<string> pausedTillLevel = new System.Collections.Generic.List<string>();
+        internal static void ResumePaused() { foreach (var f in pausedTillLevel) disabled.Remove(f); pausedTillLevel.Clear(); errCount.Clear(); }
         internal static void Guard(string feature, Action a)
         {
             if (disabled.Contains(feature)) return;
@@ -29,7 +32,14 @@ namespace Deadeye
             {
                 if (e is MissingMethodException || e is MissingFieldException || e is TypeLoadException || e is MissingMemberException)
                 { disabled.Add(feature); Debug.LogWarning($"[Deadeye] '{feature}' turned off: not in this game version ({e.Message})"); }
-                else Debug.LogWarning($"[Deadeye] {feature}: {e.GetType().Name} {e.Message}");
+                else
+                {
+                    // a part that keeps failing every frame would flood the log (slow on Quest) and drag the game down:
+                    // log it a few times, then switch that part off until the next level
+                    errCount.TryGetValue(feature, out int n); errCount[feature] = ++n;
+                    if (n <= 3) Debug.LogWarning($"[Deadeye] {feature}: {e.GetType().Name} {e.Message}");
+                    if (n == 20) { disabled.Add(feature); pausedTillLevel.Add(feature); Debug.LogWarning($"[Deadeye] '{feature}' keeps failing - off until the next level"); }
+                }
             }
         }
         internal static void Log(string m) => Debug.Log("[Deadeye] " + m);
@@ -150,7 +160,7 @@ namespace Deadeye
         void OnLevelUnload(LevelData level, LevelData.Mode mode, EventTime t)
         {
             if (t != EventTime.OnStart) return;
-            End(true);
+            End(true); ResumePaused();
             Marks.Clear();
             Highlight.ClearAll(); Extras.OnLevelChange();
             hooked.Clear(); handlers.Clear();
@@ -223,6 +233,7 @@ namespace Deadeye
             Guard("abilities", TickAbilities);
             Guard("npcguns", NpcGuns.Tick);
             Guard("loadscreen", LoadScreen.Tick);
+            Guard("menuscreen", LoadScreen.MenuTick);
             Guard("music", Music.Tick);
             Guard("guns", Guns.Tick);
             Guard("marks", () => Marks.Tick(state == State.Active));

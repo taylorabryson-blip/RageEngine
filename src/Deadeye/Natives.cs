@@ -213,7 +213,7 @@ namespace Deadeye
             {
                 var b = kv.Value; var c = kv.Key;
                 if (c == null || c.isKilled) { (gone ??= new List<Creature>()).Add(c); continue; }
-                bool awake = true; DeadeyeScript.Guard("natives.ko", () => awake = c.brain != null && !c.brain.isUnconscious);
+                bool awake = true; try { awake = c.brain != null && !c.brain.isUnconscious; } catch { }
                 float d = cam != null ? Vector3.Distance(cam.position, c.transform.position) : 99f;
                 // a cry as he comes at you
                 if (awake && DeadeyeScript.warCries && d < 14f && now >= b.nextYell && now - lastYell > 3.5f && !deadeye)

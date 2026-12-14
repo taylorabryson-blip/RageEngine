@@ -176,3 +176,7 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 
 ## 0.32.1
 - Natives sounds: wordless war yells, layered whispers for the shaman, and their battle music. Large downloads no longer time out, so the desert loading music is back too.
+
+## 0.32.2 - The Frontier Update
+- Main menu: the western pictures stand behind the menu as its backdrop (over the sky, behind the menu), so the menu stays usable.
+- Less lag: a part of the mod that keeps failing no longer floods the log every frame (it logs 3 times, then switches off until the next level). Less garbage made every frame for each NPC.

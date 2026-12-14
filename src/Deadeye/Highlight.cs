@@ -267,7 +267,7 @@ namespace Deadeye
                 bool solid = DeadeyeScript.ZoneSolid;
                 if (solid && show && !L.solidBuilt && !builtThisScan && (builtThisScan = true)) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
                 // knocked out: a slow-breathing pale blue, always shown (even with Body glow off) so you can tell at a glance
-                bool out_ = false; DeadeyeScript.Guard("highlight.ko", () => out_ = c.brain != null && c.brain.isUnconscious);
+                bool out_ = false; try { out_ = c.brain != null && c.brain.isUnconscious; } catch { }
                 Color ko = new Color(0.45f, 0.62f, 1f, 0.55f + 0.25f * Mathf.Sin(now * 1.6f));
                 // glow look
                 foreach (var gp in L.glows)

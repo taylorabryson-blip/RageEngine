@@ -62,13 +62,17 @@ namespace Deadeye
 
         // the main menu: Menu_* songs (or the loading songs when there are none)
         static string lastLevel;
+        static bool lastWasMenu;
         internal static bool InMenu()
         {
             var id = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
-            if (id != lastLevel) { lastLevel = id; DeadeyeScript.Log("music: level " + (id ?? "none")); }
-            if (string.IsNullOrEmpty(id)) return false;
-            var l = id.ToLowerInvariant();
-            return l.Contains("menu") || l.Contains("characterselection");   // not "Home": that's Crystal Hunt's hub, a place you play in
+            if (id != lastLevel)
+            {
+                lastLevel = id; DeadeyeScript.Log("music: level " + (id ?? "none"));
+                var l = (id ?? "").ToLowerInvariant();
+                lastWasMenu = l.Contains("menu") || l.Contains("characterselection");   // not "Home": that's Crystal Hunt's hub, a place you play in
+            }
+            return lastWasMenu;
         }
         static List<string> MenuSongs => menu.Count > 0 ? menu : load;
 

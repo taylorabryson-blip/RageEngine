@@ -154,6 +154,57 @@ namespace Deadeye
                                                                                       // picture caught its spinning loading icon instead)
         }
 
+        // ------------------------------------------------------------------ the main menu: the western pictures stand behind the menu as
+        // its backdrop - drawn over the sky but behind everything solid and behind the menu itself, so the menu stays usable
+        static GameObject menuRoot; static Transform menuA, menuB; static Material menuMatA, menuMatB; static float menuShownAt; static float menuYaw;
+        static Material BackMat(int queue)
+        {
+            var sh = Shader.Find("UI/Default"); if (sh == null) return null;
+            var m = new Material(sh) { name = "Deadeye_MenuBackdrop", renderQueue = queue };       // after the sky (2500), before see-through UI (3000)
+            m.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+            return m;
+        }
+        internal static void MenuTick()
+        {
+            bool loadingUp = root != null && root.activeSelf;
+            bool want = DeadeyeScript.westernLoading && !loadingUp && Music.InMenu();
+            if (!want) { if (menuRoot != null && menuRoot.activeSelf) menuRoot.SetActive(false); return; }
+            LoadPics(); if (pics.Count == 0) return;
+            if (menuRoot == null)
+            {
+                menuMatA = BackMat(2600); menuMatB = BackMat(2601); if (menuMatA == null || menuMatB == null) return;
+                menuRoot = new GameObject("Deadeye_MenuBackdrop"); Object.DontDestroyOnLoad(menuRoot);
+                Transform Make(string n, Material m)
+                {
+                    var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = n; Object.Destroy(go.GetComponent<Collider>());
+                    var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                    go.GetComponent<MeshFilter>().sharedMesh = Curved(); go.transform.SetParent(menuRoot.transform, false); return go.transform;
+                }
+                menuA = Make("MenuA", menuMatA); menuB = Make("MenuB", menuMatB);
+                menuRoot.SetActive(false);
+            }
+            var cam = Camera.main; if (cam == null) { foreach (var c in Camera.allCameras) if (c.enabled) { cam = c; break; } }
+            if (cam == null) return;
+            var ct = cam.transform; float now = Time.unscaledTime;
+            if (!menuRoot.activeSelf)
+            {
+                menuRoot.SetActive(true); menuShownAt = now;
+                Vector3 f = Vector3.ProjectOnPlane(ct.forward, Vector3.up); if (f.sqrMagnitude < 0.01f) f = Vector3.forward;
+                menuYaw = Quaternion.LookRotation(f, Vector3.up).eulerAngles.y;            // behind the menu, where you face when it opens
+            }
+            // a bigger, farther screen than the loading one: twice as far, so the menu floats in front of it
+            menuRoot.transform.SetPositionAndRotation(ct.position, Quaternion.Euler(0f, menuYaw, 0f));
+            menuRoot.transform.localScale = Vector3.one * 2.2f;
+            const float MenuSlide = 12f;
+            float t = now - menuShownAt; int k = (int)(t / MenuSlide); float u = (t - k * MenuSlide) / MenuSlide;
+            var cur = pics[(first + k) % pics.Count]; var next = pics[(first + k + 1) % pics.Count];
+            Fit(menuA, menuMatA, cur, 1f + 0.03f * u); Fit(menuB, menuMatB, next, 1f);
+            float fadeIn = pics.Count > 1 ? Mathf.Clamp01((t - k * MenuSlide - (MenuSlide - Fade)) / Fade) : 0f;
+            float a = Mathf.Clamp01(t / 1.5f);
+            menuMatA.color = new Color(1f, 1f, 1f, a); menuMatB.color = new Color(1f, 1f, 1f, a * Mathf.SmoothStep(0f, 1f, fadeIn));
+            menuB.gameObject.SetActive(fadeIn > 0f);
+        }
+
         internal static void Hide() { if (root != null && hideAt < 0f) hideAt = Time.unscaledTime + 0.6f; }
         static float nextSearch;
 
@@ -164,7 +215,7 @@ namespace Deadeye
             float screen = Arc * Mathf.Deg2Rad * Radius / ScreenH;                // the screen's own width / height
             // the WHOLE picture shows: the screen shrinks to the picture's shape (black around it), never cropping it;
             // the slow zoom only drifts a few percent into the picture
-            float k = q == qb ? 0.995f : 1f;
+            float k = q == qb || q == menuB ? 0.995f : 1f;
             q.localScale = aspect > screen ? new Vector3(k, k * screen / aspect, 1f) : new Vector3(k * aspect / screen, k, 1f);
             Vector2 sc = Vector2.one / zoom;
             m.mainTextureScale = sc; m.mainTextureOffset = (Vector2.one - sc) * 0.5f;
