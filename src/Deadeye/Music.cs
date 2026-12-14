@@ -34,11 +34,11 @@ namespace Deadeye
 
     internal static class Music
     {
-        static readonly List<string> fight = new List<string>(), load = new List<string>(), menu = new List<string>();
+        static readonly List<string> fight = new List<string>(), load = new List<string>(), menu = new List<string>(), native = new List<string>();
         static bool scanned; static AudioSource src; static GameObject host;
         static UnityWebRequest req; static string reqFor; static bool reqLoading;
         static float vol, lastEnemy = -99f; static bool wantLoad;
-        static int fightIdx; static readonly List<AudioSource> muted = new List<AudioSource>(); static float nextMute;
+        static int fightIdx; static bool playingNative; static readonly List<AudioSource> muted = new List<AudioSource>(); static float nextMute;
 
         static void Scan()
         {
@@ -50,7 +50,8 @@ namespace Deadeye
                 var ext = Path.GetExtension(f).ToLowerInvariant();
                 if (ext != ".mp3" && ext != ".ogg" && ext != ".wav") continue;
                 var nm = Path.GetFileName(f);
-                (nm.StartsWith("Load", System.StringComparison.OrdinalIgnoreCase) ? load : nm.StartsWith("Menu", System.StringComparison.OrdinalIgnoreCase) ? menu : fight).Add(f);
+                (nm.StartsWith("Load", System.StringComparison.OrdinalIgnoreCase) ? load : nm.StartsWith("Menu", System.StringComparison.OrdinalIgnoreCase) ? menu
+                 : nm.StartsWith("Native", System.StringComparison.OrdinalIgnoreCase) ? native : fight).Add(f);
             }
             for (int i = fight.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); var t = fight[i]; fight[i] = fight[j]; fight[j] = t; }
             DeadeyeScript.Log($"music: {fight.Count} fight songs, {load.Count} loading songs, {menu.Count} menu songs");
@@ -61,7 +62,7 @@ namespace Deadeye
 
         // the main menu: Menu_* songs (or the loading songs when there are none)
         static string lastLevel;
-        static bool InMenu()
+        internal static bool InMenu()
         {
             var id = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
             if (id != lastLevel) { lastLevel = id; DeadeyeScript.Log("music: level " + (id ?? "none")); }
@@ -106,7 +107,10 @@ namespace Deadeye
             bool inMenu = !wantLoad && DeadeyeScript.calmMusic && MenuSongs.Count > 0 && InMenu();
             bool loading = (wantLoad && DeadeyeScript.calmMusic && load.Count > 0) || inMenu;                 // the menu plays like the loading screen: calm music
             var calm = wantLoad ? load : MenuSongs;
-            bool fighting = !wantLoad && !inMenu && DeadeyeScript.battleMusic && fight.Count > 0 && DeadeyeScript.musicVolume > 0f && InFight();
+            bool fighting = !wantLoad && !inMenu && DeadeyeScript.battleMusic && (fight.Count > 0 || native.Count > 0) && DeadeyeScript.musicVolume > 0f && InFight();
+            var pc0 = Player.local != null ? Player.local.creature : null;
+            bool nativeFight = fighting && native.Count > 0 && pc0 != null && Natives.Near(pc0.transform.position, 30f);
+            if (fighting && !nativeFight && fight.Count == 0) fighting = false;
             bool want = (loading || fighting) && DeadeyeScript.musicVolume > 0f;
             // finish a load
             if (req != null && req.isDone)
@@ -121,11 +125,13 @@ namespace Deadeye
             }
             // pick a song when one is wanted and none is playing (or the wrong kind is)
             bool playingLoad = src.clip != null && reqLoading;
-            if (want && req == null && (!src.isPlaying || playingLoad != loading))
+            bool wrongFight = fighting && src.isPlaying && !playingLoad && playingNative != nativeFight;
+            if (want && req == null && (!src.isPlaying || playingLoad != loading || wrongFight))
             {
                 if (src.isPlaying && vol > 0.02f) { vol = Mathf.MoveTowards(vol, 0f, dt / 1.2f); }      // fade the wrong one out first
                 else if (loading) Play(calm[Random.Range(0, calm.Count)]);
-                else { Play(fight[fightIdx % fight.Count]); fightIdx++; }
+                else if (nativeFight) { Play(native[fightIdx % native.Count]); fightIdx++; playingNative = true; }
+                else { Play(fight[fightIdx % fight.Count]); fightIdx++; playingNative = false; }
             }
             // volume: fade in when wanted, out when not; in Deadeye it dips and slows
             float target = want ? DeadeyeScript.musicVolume : 0f;
@@ -143,7 +149,7 @@ namespace Deadeye
             float now = Time.unscaledTime;
             if (on && now >= nextMute)
             {
-                nextMute = now + 2f;
+                nextMute = now + 8f;
                 foreach (var a in Object.FindObjectsOfType<AudioSource>())
                 {
                     if (a == null || a == src || a.mute || !a.isPlaying) continue;

@@ -1,0 +1,274 @@
+// Deadeye - The Natives: a second faction of the West, at war with the Frontier (and with you).
+//   Warrior            - a knife or a tomahawk, close and fast.
+//   Eagle Eyed Warrior - the ranged one: bow and arrows, a spear, and now and then a rifle or revolver.
+//   Shaman             - poisoned arrows and a poison-tipped knife: a cut keeps hurting for a few seconds. Whispers when near.
+//   War Chief          - a bigger, tougher man with a spear and a bow. His braves fight harder while he stands.
+//   Dog Fighter        - the most aggressive: double axes, more often a gun, no retreat.
+// Every brave looks different: skin, eyes and hair are drawn from a wide range, so no two look alike.
+// Where they come from: Deadeye's own "The Natives" waves (Deadeye_Native* containers), and - with "Native lands" on - the game's
+// own Wildfolk (Tribal) camps and dungeons in Crystal Hunt, which become Native lands. With Maurerlmao's Native Americans mod
+// installed, braves carry its tomahawks, knives and clothes too.
+using System.Collections.Generic;
+using System.Reflection;
+using ThunderRoad;
+using UnityEngine;
+
+namespace Deadeye
+{
+    public sealed partial class DeadeyeScript
+    {
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(40)]
+        [ModOption("Natives", "The Native faction: warriors, eagle eyed warriors, shamans, dog fighters and war chiefs, at war with the Frontier. War cries, their own battle music.", defaultValueIndex = 1)]
+        public static bool natives = true;
+
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(41)]
+        [ModOption("Native lands", "In Crystal Hunt, the Wildfolk camps and dungeons become Native lands: every tribesman there is a Native brave.", defaultValueIndex = 1)]
+        public static bool nativeLands = true;
+
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(42)]
+        [ModOption("War cries", "Natives cry out as they charge, and the war party raises a cry together when it finds you.", defaultValueIndex = 1)]
+        public static bool warCries = true;
+    }
+
+    internal static class Natives
+    {
+        internal enum Role { Warrior, EagleEye, Shaman, WarChief, DogFighter }
+        internal sealed class Brave { public Creature c; public Role role; public TextMesh tag; public float nextYell, nextWhisper; }
+        internal static readonly Dictionary<Creature, Brave> braves = new Dictionary<Creature, Brave>();
+        static readonly List<(Creature c, float at)> pending = new List<(Creature, float)>();
+        static int faction = int.MinValue; static float groupCryAt = -99f, lastYell = -99f; static int spawnedRecently; static float spawnWindow;
+        const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        internal static bool On => DeadeyeScript.natives;
+        internal static bool Is(Creature c) => c != null && braves.ContainsKey(c);
+        internal static bool IsPending(Creature c) { foreach (var p in pending) if (p.c == c) return true; return false; }
+        /// Natives alive and close: their music plays instead of the Frontier's.
+        internal static bool Near(Vector3 at, float r)
+        {
+            foreach (var b in braves.Values) if (b.c != null && !b.c.isKilled && (b.c.transform.position - at).sqrMagnitude < r * r) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ who is a brave
+        static string ContainerOf(Creature c)
+        {
+            try
+            {
+                var cont = c.GetType().GetField("container", F)?.GetValue(c) ?? c.GetType().GetProperty("container", F)?.GetValue(c);
+                if (cont == null) return null;
+                return cont.GetType().GetField("containerID", F)?.GetValue(cont) as string
+                    ?? cont.GetType().GetProperty("containerID", F)?.GetValue(cont) as string;
+            }
+            catch { return null; }
+        }
+        static bool RoleOf(string cid, out Role r)
+        {
+            r = Role.Warrior; if (string.IsNullOrEmpty(cid)) return false;
+            if (cid.StartsWith("DeadeyeNative"))
+            {
+                if (cid.Contains("Shaman")) r = Role.Shaman; else if (cid.Contains("Eagle")) r = Role.EagleEye; else if (cid.Contains("Chief")) r = Role.WarChief;
+                else if (cid.Contains("Dog")) r = Role.DogFighter; else r = Role.Warrior;
+                return true;
+            }
+            if (!DeadeyeScript.nativeLands || !cid.StartsWith("Tribal")) return false;
+            if (cid.Contains("Druid")) r = Role.Shaman;
+            else if (cid.Contains("Stalker") || cid.Contains("Tracker")) r = Role.EagleEye;
+            else if (cid.Contains("Champion")) r = Role.WarChief;
+            else if (cid.Contains("Berserker") || cid.Contains("Raider")) r = Role.DogFighter;
+            else r = Role.Warrior;
+            return true;
+        }
+
+        internal static void OnSpawn(Creature c)
+        {
+            if (!On || c == null || c.isPlayer) return;
+            pending.Add((c, Time.time + 0.3f));                                        // the container is read once he's fully up
+        }
+        internal static void OnKilled(Creature c)
+        {
+            if (braves.TryGetValue(c, out var b)) { if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Remove(c); }
+        }
+        internal static void OnLevelUnload() { foreach (var b in braves.Values) if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Clear(); pending.Clear(); spawnedRecently = 0; }
+
+        static void Make(Creature c)
+        {
+            if (!RoleOf(ContainerOf(c), out var role)) return;
+            var me = Player.local != null ? Player.local.creature : null;
+            if (me != null && c.factionId == me.factionId) return;
+            var b = new Brave { c = c, role = role, nextYell = Time.unscaledTime + Random.Range(2f, 6f), nextWhisper = Time.unscaledTime + Random.Range(3f, 8f) };
+            braves[c] = b;
+            DeadeyeScript.Guard("natives.faction", () => { int f = Faction(); if (f != int.MinValue && c.factionId != f) c.SetFaction(f); });
+            DeadeyeScript.Guard("natives.look", () => Look(c, role));
+            DeadeyeScript.Guard("natives.hp", () =>
+            {
+                float hp = role == Role.WarChief ? 1.8f : role == Role.DogFighter ? 1.25f : role == Role.Shaman ? 0.9f : 1f;
+                if (hp != 1f) { float k = c.maxHealth > 0f ? c.currentHealth / c.maxHealth : 1f; c.maxHealth *= hp; c.currentHealth = c.maxHealth * k; }
+            });
+            if (role == Role.WarChief) DeadeyeScript.Guard("natives.size", () => c.SetHeight(Mathf.Max(1.9f, c.GetHeight() * 1.12f)));
+            // guns: dog fighters most often, eagle eyed warriors sometimes
+            float gun = role == Role.DogFighter ? 0.45f : role == Role.EagleEye ? 0.3f : 0f;
+            if (gun > 0f && Random.value < gun) NpcGuns.ArmNow(c, false, 1.0f);
+            else if (role == Role.Warrior || role == Role.DogFighter) NpcGuns.ArmWithAny(c, role == Role.Warrior ? WarriorWeapons : DogWeapons, 0.8f);
+            if (role == Role.Shaman) Sfx.PlayAt("DE_ShamanSpell", c.transform.position, 0.6f);
+            // the war party: a few of them arriving together raise a cry
+            float now = Time.unscaledTime;
+            if (now - spawnWindow > 10f) { spawnWindow = now; spawnedRecently = 0; }
+            spawnedRecently++;
+            if (spawnedRecently >= 3 && now - groupCryAt > 25f && DeadeyeScript.warCries) { groupCryAt = now; Sfx.PlayAt("DE_NativeWarCry", c.transform.position, 1f); }
+            DeadeyeScript.Log($"natives: {Label(b)}");
+        }
+        // Maurerlmao's Native Americans items first (if installed), then the game's own
+        static readonly string[] WarriorWeapons = { "TOMOHAWK", "NativeDagger", "BoneClaw" };
+        static readonly string[] DogWeapons = { "TOMOHAWK", "BoneClaw" };
+
+        /// The Natives' side: the game's own Wildfolk faction if it has one, else a faction that's neither yours nor the Frontier's.
+        static int Faction()
+        {
+            if (faction != int.MinValue) return faction;
+            var gd = Catalog.gameData; var me = Player.local != null ? Player.local.creature : null;
+            int mine = me != null ? me.factionId : 0;
+            if (gd == null || gd.factions == null) return faction;
+            foreach (var f in gd.factions)
+            {
+                var n = (f.name ?? "").ToLowerInvariant();
+                if (f.id != mine && (n.Contains("tribal") || n.Contains("wild") || n.Contains("native"))) { faction = f.id; break; }
+            }
+            if (faction == int.MinValue)
+                foreach (var f in gd.factions)
+                    if (f.id != mine && f.id != 4 && f.id > 1 && f.attackBehaviour != GameData.Faction.AttackBehaviour.Ignored && f.attackBehaviour != GameData.Faction.AttackBehaviour.Passive) { faction = f.id; break; }
+            DeadeyeScript.Log("natives: faction " + faction);
+            return faction;
+        }
+
+        // ------------------------------------------------------------------ every face different
+        static readonly Color[] Skin =
+        {
+            new Color(0.96f, 0.84f, 0.74f), new Color(0.92f, 0.76f, 0.62f), new Color(0.85f, 0.66f, 0.5f), new Color(0.78f, 0.57f, 0.42f),
+            new Color(0.7f, 0.5f, 0.36f), new Color(0.62f, 0.42f, 0.3f), new Color(0.52f, 0.35f, 0.24f), new Color(0.43f, 0.28f, 0.19f),
+            new Color(0.34f, 0.22f, 0.15f), new Color(0.27f, 0.17f, 0.12f)
+        };
+        static readonly Color[] Eyes =
+        {
+            new Color(0.22f, 0.13f, 0.07f), new Color(0.32f, 0.2f, 0.1f), new Color(0.45f, 0.3f, 0.12f), new Color(0.6f, 0.42f, 0.15f),   // browns, amber
+            new Color(0.4f, 0.38f, 0.2f), new Color(0.3f, 0.42f, 0.25f), new Color(0.38f, 0.45f, 0.5f), new Color(0.25f, 0.38f, 0.6f)     // hazel, green, grey, blue
+        };
+        static readonly Color[] Hair =
+        {
+            new Color(0.03f, 0.03f, 0.03f), new Color(0.08f, 0.06f, 0.05f), new Color(0.16f, 0.1f, 0.06f), new Color(0.27f, 0.17f, 0.1f),
+            new Color(0.4f, 0.22f, 0.12f), new Color(0.5f, 0.3f, 0.15f), new Color(0.62f, 0.48f, 0.3f), new Color(0.55f, 0.55f, 0.55f)
+        };
+        static void Look(Creature c, Role role)
+        {
+            var skin = Skin[Random.Range(0, Skin.Length)];
+            skin = Color.Lerp(skin, Skin[Random.Range(0, Skin.Length)], Random.value * 0.35f);              // in between, too
+            var eye = Eyes[Random.Range(0, Random.value < 0.75f ? 4 : Eyes.Length)];                         // mostly brown, sometimes not
+            var hair = role == Role.WarChief && Random.value < 0.4f ? Hair[7] : Hair[Random.Range(0, Random.value < 0.7f ? 3 : 7)];
+            c.SetColor(skin, Creature.ColorModifier.Skin, false);
+            c.SetColor(eye, Creature.ColorModifier.EyesIris, false);
+            c.SetColor(hair, Creature.ColorModifier.Hair, false);
+            c.SetColor(Color.Lerp(hair, Color.black, 0.3f), Creature.ColorModifier.HairSecondary, true);
+        }
+
+        // ------------------------------------------------------------------ shaman poison: a cut or an arrow from him keeps hurting
+        sealed class Poison { public float until, next; public int stacks; }
+        static readonly Poison poison = new Poison();
+        internal static void OnPlayerHit(CollisionInstance hit)
+        {
+            if (!On || hit == null || hit.sourceCollider == null || braves.Count == 0) return;
+            var item = hit.sourceCollider.GetComponentInParent<Item>();
+            Creature from = null;
+            if (item != null) { var h = item.mainHandler != null ? item.mainHandler : item.lastHandler; from = h != null ? h.creature : null; }
+            if (from == null || !braves.TryGetValue(from, out var b) || b.role != Role.Shaman) return;
+            float now = Time.time;
+            poison.stacks = now < poison.until ? Mathf.Min(3, poison.stacks + 1) : 1;
+            poison.until = now + 6f; poison.next = now + 1f;
+            Sfx.Play2D("DE_ShamanSpell", 0.5f, 1.3f);
+            DeadeyeScript.Log($"poisoned by a shaman (x{poison.stacks})");
+        }
+
+        // ------------------------------------------------------------------ every frame
+        internal static void Tick(bool deadeye)
+        {
+            if (!On) { if (braves.Count > 0) OnLevelUnload(); return; }
+            float t = Time.time;
+            for (int i = pending.Count - 1; i >= 0; i--)
+            {
+                var p = pending[i];
+                if (p.c == null || p.c.isKilled) { pending.RemoveAt(i); continue; }
+                if (t < p.at) continue;
+                pending.RemoveAt(i);
+                if (!braves.ContainsKey(p.c)) DeadeyeScript.Guard("natives.make", () => Make(p.c));
+            }
+            var pl = Player.local; var me = pl != null ? pl.creature : null;
+            if (me != null && !me.isKilled && t < poison.until && t >= poison.next)
+            {
+                poison.next = t + 1f;
+                DeadeyeScript.Guard("natives.poison", () => me.Damage(1.5f * poison.stacks));
+            }
+            if (braves.Count == 0) return;
+            var cam = pl != null && pl.head != null && pl.head.cam != null ? pl.head.cam.transform : null;
+            float now = Time.unscaledTime;
+            List<Creature> gone = null;
+            foreach (var kv in braves)
+            {
+                var b = kv.Value; var c = kv.Key;
+                if (c == null || c.isKilled) { (gone ??= new List<Creature>()).Add(c); continue; }
+                bool awake = true; DeadeyeScript.Guard("natives.ko", () => awake = c.brain != null && !c.brain.isUnconscious);
+                float d = cam != null ? Vector3.Distance(cam.position, c.transform.position) : 99f;
+                // a cry as he comes at you
+                if (awake && DeadeyeScript.warCries && d < 14f && now >= b.nextYell && now - lastYell > 3.5f && !deadeye)
+                {
+                    b.nextYell = now + Random.Range(10f, 18f); lastYell = now;
+                    Sfx.PlayAt("DE_NativeYell", c.transform.position, 0.9f, Random.Range(0.92f, 1.08f));
+                }
+                // the shaman whispers when you're near him
+                if (awake && b.role == Role.Shaman && d < 9f && now >= b.nextWhisper)
+                {
+                    b.nextWhisper = now + Random.Range(7f, 12f);
+                    Sfx.PlayAt("DE_ShamanWhisper", c.transform.position, 0.7f);
+                }
+                // name tag in Deadeye
+                bool show = deadeye && DeadeyeScript.frontierTags && cam != null && c.ragdoll != null && c.ragdoll.headPart != null;
+                if (show && b.tag == null) b.tag = Tag(Label(b), b.role == Role.WarChief ? new Color(1f, 0.55f, 0.2f) : b.role == Role.Shaman ? new Color(0.55f, 1f, 0.45f) : new Color(0.98f, 0.86f, 0.7f));
+                if (b.tag != null)
+                {
+                    b.tag.gameObject.SetActive(show);
+                    if (show)
+                    {
+                        var head = c.ragdoll.headPart.transform.position + Vector3.up * 0.38f;
+                        b.tag.transform.position = head;
+                        b.tag.transform.rotation = Quaternion.LookRotation(head - cam.position, Vector3.up);
+                        b.tag.transform.localScale = Vector3.one * Mathf.Clamp(Vector3.Distance(cam.position, head) * 0.0035f, 0.006f, 0.05f);
+                    }
+                }
+            }
+            if (gone != null) foreach (var c in gone) OnKilled(c);
+        }
+
+        /// The War Chief's braves take less damage while he stands near them.
+        internal static float DamageTaken(Creature c)
+        {
+            if (!braves.TryGetValue(c, out var b) || b.role == Role.WarChief) return 1f;
+            foreach (var o in braves.Values)
+                if (o.role == Role.WarChief && o.c != null && !o.c.isKilled && Vector3.Distance(o.c.transform.position, c.transform.position) < 12f) return 0.85f;
+            return 1f;
+        }
+
+        internal static string Label(Brave b) => "Native · " + (b.role == Role.EagleEye ? "Eagle Eyed Warrior" : b.role == Role.WarChief ? "War Chief" : b.role == Role.DogFighter ? "Dog Fighter" : b.role.ToString());
+
+        static Font font;
+        static TextMesh Tag(string text, Color col)
+        {
+            if (font == null) font = Resources.GetBuiltinResource<Font>("Arial.ttf") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font == null) return null;
+            var go = new GameObject("Deadeye_NativeTag");
+            var t = go.AddComponent<TextMesh>();
+            t.font = font; t.text = text; t.fontSize = 48; t.characterSize = 1f; t.anchor = TextAnchor.LowerCenter; t.alignment = TextAlignment.Center; t.color = col;
+            var r = go.GetComponent<MeshRenderer>();
+            if (tagMat == null) { tagMat = new Material(font.material) { renderQueue = 4040 }; tagMat.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always); }
+            r.sharedMaterial = tagMat;
+            return t;
+        }
+        static Material tagMat;
+    }
+}

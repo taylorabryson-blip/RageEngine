@@ -1,7 +1,9 @@
 // Deadeye - gun logic. Works with gun mods: finds the barrel, knows a bullet hit from a sword hit, keeps bullets from
 // launching NPCs across the room (a real round jolts a body, it doesn't throw it), and in Deadeye every shot you fire
 // goes to your next painted X.
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using ThunderRoad;
 using UnityEngine;
 
@@ -225,50 +227,146 @@ namespace Deadeye
         /// and takes each one out of it. A gun whose count can't be found gets no extra shots: only its own bullets, which it pays for itself.
         internal static class Ammo
         {
-            sealed class Counter { public object owner; public System.Reflection.FieldInfo f; public System.Reflection.PropertyInfo p; }
-            static readonly Dictionary<Item, Counter> found = new Dictionary<Item, Counter>();
-            static readonly string[] want = { "currentammo", "ammocount", "currentrounds", "roundsleft", "roundsloaded", "loadedrounds", "bulletsleft", "bulletcount", "shotsleft", "ammo", "rounds", "bullets", "loaded", "cartridges", "chambered" };
-            static readonly string[] skip = { "max", "capacity", "id", "type", "size", "total", "per", "spare", "reserve", "index" };
-            static Counter Find(Item gun)
+            // Any gun mod: a gun keeps its rounds either as a number (ammo = 6), or as real cartridge objects - in a list or array
+            // (a revolver's chambers, a magazine's stack) or one in the chamber. Deadeye reads all of these, on the gun, on any
+            // magazine component it points to, and on items sitting in the gun's own holders (an inserted magazine).
+            sealed class Counter { public object owner; public FieldInfo f; public PropertyInfo p; }
+            sealed class Probe { public Counter num; public readonly List<KeyValuePair<object, FieldInfo>> carts = new List<KeyValuePair<object, FieldInfo>>(); public bool any; }
+            static readonly Dictionary<Item, Probe> found = new Dictionary<Item, Probe>();
+            static readonly Dictionary<Item, KeyValuePair<float, int>> lastRead = new Dictionary<Item, KeyValuePair<float, int>>();
+            const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            static readonly string[] want = { "currentammo", "ammocount", "currentrounds", "roundsleft", "roundsloaded", "loadedrounds", "bulletsleft", "bulletcount", "shotsleft", "ammo", "rounds", "bullets", "loaded", "cartridges", "chambered", "shells", "shellsleft", "currentshells" };
+            static readonly string[] skip = { "max", "capacity", "id", "type", "size", "total", "per", "spare", "reserve", "index", "layer", "mask" };
+            static readonly string[] roundWords = { "cartridge", "bullet", "round", "shell", "ammo" };
+            static readonly string[] firedWords = { "fired", "spent", "isfired", "used", "empty", "isspent" };
+
+            static bool RoundType(Type t)
             {
-                if (found.TryGetValue(gun, out var c)) return c;
-                c = null; int bestRank = int.MaxValue;
-                const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-                foreach (var mb in gun.GetComponentsInChildren<MonoBehaviour>(true))
-                {
-                    if (mb == null || mb is Item) continue;
-                    var ty = mb.GetType(); if (ty.Namespace != null && ty.Namespace.StartsWith("UnityEngine")) continue;
-                    foreach (var f in ty.GetFields(F))
-                        if (f.FieldType == typeof(int)) Consider(mb, f, null, f.Name, ref c, ref bestRank);
-                    foreach (var p in ty.GetProperties(F))
-                        if (p.PropertyType == typeof(int) && p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0) Consider(mb, null, p, p.Name, ref c, ref bestRank);
-                }
-                found[gun] = c;
-                DeadeyeScript.Log(c != null ? $"ammo: {Name(gun)} counts rounds in {c.owner.GetType().Name}.{(c.f != null ? c.f.Name : c.p.Name)} = {Get(c)}"
-                                            : $"ammo: {Name(gun)} has no round count Deadeye can read - only its own shots are guided");
-                return c;
+                if (t == null || t == typeof(string) || t.IsPrimitive) return false;
+                var n = t.Name.ToLowerInvariant(); foreach (var w in roundWords) if (n.Contains(w)) return !n.Contains("spawner") && !n.Contains("data") && !n.Contains("holder");
+                return false;
             }
-            static void Consider(object owner, System.Reflection.FieldInfo f, System.Reflection.PropertyInfo p, string name, ref Counter c, ref int bestRank)
+            static Type ElemType(Type t)
             {
-                var n = name.ToLowerInvariant().Trim('_', 'm');
-                foreach (var s in skip) if (n.Contains(s)) return;
+                if (t.IsArray) return t.GetElementType();
+                if (t.IsGenericType && typeof(System.Collections.IList).IsAssignableFrom(t)) return t.GetGenericArguments()[0];
+                return null;
+            }
+            static void Scan(object o, Probe pr, HashSet<object> seen, int depth, ref int bestRank)
+            {
+                if (o == null || depth > 2 || !seen.Add(o)) return;
+                var ty = o.GetType(); if (ty.Namespace != null && ty.Namespace.StartsWith("UnityEngine")) return;
+                if (o is Item) return;
+                foreach (var f in ty.GetFields(F))
+                {
+                    var ft = f.FieldType;
+                    if (ft == typeof(int)) { Consider(o, f, null, f.Name, pr, ref bestRank); continue; }
+                    var et = ElemType(ft);
+                    if (et != null && RoundType(et)) { pr.carts.Add(new KeyValuePair<object, FieldInfo>(o, f)); pr.any = true; continue; }
+                    if (RoundType(ft) && !typeof(Item).IsAssignableFrom(ft)) { pr.carts.Add(new KeyValuePair<object, FieldInfo>(o, f)); pr.any = true; continue; }
+                    if (ft.Name.IndexOf("Magazine", StringComparison.OrdinalIgnoreCase) >= 0 || ft.Name.IndexOf("Chamber", StringComparison.OrdinalIgnoreCase) >= 0 || ft.Name.IndexOf("Cylinder", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        object sub = null; try { sub = f.GetValue(o); } catch { }
+                        if (sub is Component || (sub != null && !ft.IsValueType)) Scan(sub, pr, seen, depth + 1, ref bestRank);
+                    }
+                }
+                foreach (var p in ty.GetProperties(F))
+                    if (p.PropertyType == typeof(int) && p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0) Consider(o, null, p, p.Name, pr, ref bestRank);
+            }
+            static void Consider(object owner, FieldInfo f, PropertyInfo p, string name, Probe pr, ref int bestRank)
+            {
+                var n = name.ToLowerInvariant().Trim('_', 'm', '<', '>').Replace("k__backingfield", "").Trim('<', '>', '_');
+                foreach (var s0 in skip) if (n.Contains(s0)) return;
                 for (int r = 0; r < want.Length; r++)
                     if (n == want[r] || n.EndsWith(want[r]))
                     {
-                        if (r < bestRank) { bestRank = r; c = new Counter { owner = owner, f = f, p = p }; }
+                        if (r < bestRank) { bestRank = r; pr.num = new Counter { owner = owner, f = f, p = p }; pr.any = true; }
                         return;
                     }
             }
-            static int Get(Counter c) { try { return c.f != null ? (int)c.f.GetValue(c.owner) : (int)c.p.GetValue(c.owner); } catch { return 0; } }
-            static void Set(Counter c, int v) { try { if (c.f != null) c.f.SetValue(c.owner, v); else c.p.SetValue(c.owner, v); } catch { } }
-            /// Rounds left in the gun, or -1 if it can't be read.
-            internal static int Left(Item gun) { if (gun == null) return -1; var c = Find(gun); return c == null || c.owner == null ? -1 : Get(c); }
+            static IEnumerable<Item> HeldIn(Item gun)
+            {
+                // items in the gun's own holders: an inserted magazine, a loaded speed-loader
+                object hs = null; try { hs = gun.GetType().GetField("childHolders", F)?.GetValue(gun); } catch { }
+                if (!(hs is System.Collections.IEnumerable list)) yield break;
+                foreach (var h in list)
+                {
+                    if (h == null) continue;
+                    object items = null; try { items = h.GetType().GetField("items", F)?.GetValue(h); } catch { }
+                    if (items is System.Collections.IEnumerable il) foreach (var x in il) if (x is Item it && it != gun) yield return it;
+                }
+            }
+            static Probe Find(Item gun)
+            {
+                if (found.TryGetValue(gun, out var pr)) return pr;
+                pr = new Probe(); int bestRank = int.MaxValue; var seen = new HashSet<object>();
+                foreach (var mb in gun.GetComponentsInChildren<MonoBehaviour>(true)) if (mb != null && !(mb is Item)) Scan(mb, pr, seen, 0, ref bestRank);
+                if (found.Count > 64) { found.Clear(); lastRead.Clear(); }
+                found[gun] = pr;
+                DeadeyeScript.Log($"ammo: {Name(gun)} - counter {(pr.num != null ? (pr.num.f != null ? pr.num.f.Name : pr.num.p.Name) : "none")}, cartridge slots {pr.carts.Count}");
+                return pr;
+            }
+            static bool Fired(object c)
+            {
+                if (c == null) return true;
+                if (c is UnityEngine.Object uo && uo == null) return true;
+                var t = c.GetType();
+                foreach (var w in firedWords)
+                {
+                    var f = t.GetField(w, F) ?? t.GetField("_" + w, F) ?? t.GetField("m_" + w, F);
+                    if (f != null && f.FieldType == typeof(bool)) { try { return (bool)f.GetValue(c); } catch { } }
+                    var p = t.GetProperty(w, F) ?? t.GetProperty(char.ToUpper(w[0]) + w.Substring(1), F);
+                    if (p != null && p.PropertyType == typeof(bool) && p.CanRead) { try { return (bool)p.GetValue(c); } catch { } }
+                }
+                return false;
+            }
+            static int CountCarts(Probe pr)
+            {
+                int n = 0;
+                foreach (var kv in pr.carts)
+                {
+                    object v = null; try { v = kv.Value.GetValue(kv.Key); } catch { }
+                    if (v == null) continue;
+                    if (v is System.Collections.IEnumerable e && !(v is string)) { foreach (var x in e) if (!Fired(x)) n++; }
+                    else if (!Fired(v)) n++;
+                }
+                return n;
+            }
+            static int GetNum(Counter c) { try { return c.f != null ? (int)c.f.GetValue(c.owner) : (int)c.p.GetValue(c.owner); } catch { return 0; } }
+            static void SetNum(Counter c, int v) { try { if (c.f != null) c.f.SetValue(c.owner, v); else c.p.SetValue(c.owner, v); } catch { } }
+
+            static int Read(Item gun)
+            {
+                var pr = Find(gun);
+                int total = 0; bool any = false;
+                if (pr.carts.Count > 0) { total += CountCarts(pr); any = true; }
+                else if (pr.num != null && pr.num.owner != null && !(pr.num.owner is UnityEngine.Object uo && uo == null)) { total += Mathf.Max(0, GetNum(pr.num)); any = true; }
+                foreach (var mag in HeldIn(gun))
+                {
+                    var mp = Find(mag);
+                    if (mp.carts.Count > 0) { total += CountCarts(mp); any = true; }
+                    else if (mp.num != null) { total += Mathf.Max(0, GetNum(mp.num)); any = true; }
+                }
+                return any ? total : -1;
+            }
+            /// Rounds left in the gun (chamber + magazine), or -1 if it can't be read. Read at most ~7 times a second.
+            internal static int Left(Item gun)
+            {
+                if (gun == null) return -1;
+                float now = Time.unscaledTime;
+                if (lastRead.TryGetValue(gun, out var lr) && now - lr.Key < 0.15f) return lr.Value;
+                int n = -1; try { n = Read(gun); } catch (Exception e) { DeadeyeScript.Log("ammo read: " + e.Message); }
+                lastRead[gun] = new KeyValuePair<float, int>(now, n);
+                return n;
+            }
             /// Takes one round for a Deadeye shot. False: the gun is empty, or its rounds can't be counted.
             internal static bool Take(Item gun)
             {
-                var c = gun != null ? Find(gun) : null; if (c == null || c.owner == null) return false;
-                int n = Get(c); if (n <= 0) return false;
-                Set(c, n - 1); return true;
+                if (gun == null) return false;
+                var pr = Find(gun);
+                if (pr.num != null && pr.carts.Count == 0) { int n = GetNum(pr.num); if (n <= 0) return false; SetNum(pr.num, n - 1); lastRead.Remove(gun); return true; }
+                int left = Left(gun); if (left <= 0) return false;
+                lastRead.Remove(gun); return true;                                        // cartridge guns: the gun's own shot spends the round
             }
         }
 

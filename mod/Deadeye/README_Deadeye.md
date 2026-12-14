@@ -158,3 +158,18 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 
 ## 0.31.5
 - The .45 rounds in Count Your Rounds are fully solid now: no see-through sliver or pale edge.
+
+## 0.32.0 - The Natives
+- Lag fixes: Deadeye lights up the 6 nearest enemies (was 14) and builds them one at a time, so starting Deadeye no longer stalls the game. The solid zone look draws less. Chests, crates and loot are found without sweeping the whole level every 2 seconds, and outlines draw fewer items. Bows, gun scans and music muting are cached.
+- Count Your Rounds reads more guns: number counters, cartridge lists (revolver cylinders, magazines), a chambered round, and an inserted magazine. If a gun really can't be read, it says "can't count" instead of a lone "?".
+- Main menu: the loading screen now leaves once the menu is up, so the menu can be used again.
+- New faction, The Natives: Warriors, Eagle Eyed Warriors, Shamans, Dog Fighters and War Chiefs. They are at war with the Frontier.
+  - Every brave's skin, eyes and hair are different.
+  - Shamans poison you: their cuts and arrows keep hurting for a few seconds.
+  - The War Chief is bigger and tougher, and his braves take less damage while he stands near them.
+  - Dog Fighters and Eagle Eyed Warriors sometimes carry guns.
+  - War cries, yells, the shaman's whisper and spell, and their own battle music (real recordings, CC0 / CC BY).
+  - Waves under "The Natives": Raid, War Party, Dog Fighters, and Frontier vs Natives.
+  - Native lands (option): in Crystal Hunt, the Wildfolk camps and dungeons become Native lands.
+  - With Maurerlmao's Native Americans mod installed, braves carry its tomahawks and knives. That mod is not included.
+- Honor now also drops for looting the dead (taking what a dead man carried) and for hacking at bodies. It rises for clearing a dungeon or a fight (more for harder ones), with a bonus for a clean run.

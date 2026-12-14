@@ -36,13 +36,22 @@ namespace Deadeye
             return true;
         }
 
-        static readonly List<Renderer> rs = new List<Renderer>();
+        static readonly Dictionary<Component, List<Renderer>> rendCache = new Dictionary<Component, List<Renderer>>();
+        static readonly List<Type> chestTypes = new List<Type>(); static bool chestTypesFound;
+        static readonly Dictionary<Item, Color> colCache = new Dictionary<Item, Color>();
+        internal static void OnLevelChange() { rendCache.Clear(); colCache.Clear(); chestTypes.Clear(); chestTypesFound = false; }
         /// Outline everything under root. thickness: metres of rim on every side (each mesh grows by that much along each of its
         /// own axes, so a long thin blade gets as fat a rim as a round bottle).
         static void Outline(Component root, Color c, float thickness)
         {
-            rs.Clear(); root.GetComponentsInChildren(false, rs);
-            if (rs.Count == 0) return;
+            if (!rendCache.TryGetValue(root, out var list))
+            {
+                list = new List<Renderer>(); root.GetComponentsInChildren(false, list);
+                if (rendCache.Count > 160) rendCache.Clear();
+                rendCache[root] = list;
+            }
+            if (list.Count == 0) return;
+            var rs = list;
             mpb.SetColor("_Color", c); mpb.SetColor("_BaseColor", c);
             foreach (var r in rs)
             {
@@ -126,7 +135,7 @@ namespace Deadeye
             Vector3 cp = cam.position, fwd = cam.forward;
             if (now >= nextHeavy)
             {
-                nextHeavy = now + 2f;
+                nextHeavy = now + 4f; rendCache.Clear();
                 golemSpots.Clear(); golemParts.Clear(); chests.Clear(); breakables.Clear();
                 if (DeadeyeScript.EagleEyes && breakableType != null)
                     DeadeyeScript.Guard("breakables.find", () =>
@@ -136,7 +145,7 @@ namespace Deadeye
                         {
                             if (!(o is Component b) || !b.gameObject.activeInHierarchy || b.GetComponentInParent<Item>() != null) continue;
                             if ((b.transform.position - cp).sqrMagnitude > 15f * 15f) continue;
-                            breakables.Add(b); if (breakables.Count >= 24) break;
+                            breakables.Add(b); if (breakables.Count >= 10) break;
                         }
                     });
                 DeadeyeScript.Guard("golem.find", () =>
@@ -154,15 +163,30 @@ namespace Deadeye
                     DeadeyeScript.Guard("chests.find", () =>
                     {
                         // treasure chests only: a component whose type is a chest (not armour, not anything on a body), out in the level
-                        foreach (var mb in UnityEngine.Object.FindObjectsOfType<MonoBehaviour>())
+                        // the whole-scene sweep runs once per level to learn the chest types; after that only those types are looked up
+                        if (!chestTypesFound)
                         {
+                            chestTypesFound = true;
+                            var seen = new HashSet<Type>();
+                            foreach (var mb0 in UnityEngine.Object.FindObjectsOfType<MonoBehaviour>())
+                            {
+                                if (mb0 == null) continue; var ty = mb0.GetType(); if (!seen.Add(ty)) continue;
+                                var n0 = ty.Name;
+                                if ((n0.EndsWith("Chest", StringComparison.Ordinal) || n0 == "LootChest" || n0 == "TreasureChest")
+                                    && n0.IndexOf("Armor", StringComparison.OrdinalIgnoreCase) < 0 && n0.IndexOf("Plate", StringComparison.OrdinalIgnoreCase) < 0) chestTypes.Add(ty);
+                            }
+                        }
+                        foreach (var cty in chestTypes)
+                        foreach (var o0 in UnityEngine.Object.FindObjectsOfType(cty))
+                        {
+                            var mb = o0 as MonoBehaviour;
                             if (mb == null || !mb.isActiveAndEnabled) continue;
                             var n = mb.GetType().Name;
                             if (!n.EndsWith("Chest", StringComparison.Ordinal) && n != "LootChest" && n != "TreasureChest") continue;
                             if (n.IndexOf("Armor", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Plate", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                             if (Vector3.Distance(mb.transform.position, cp) < 1.2f || OnACreature(mb.transform)) continue;
                             if (!chests.Contains(mb)) chests.Add(mb);
-                            if (chests.Count >= 16) break;
+                            if (chests.Count >= 8) break;
                         }
                     });
             }
@@ -176,8 +200,9 @@ namespace Deadeye
                 if (it.physicBody.mass > 12f || OnACreature(it.transform)) continue;
                 Vector3 d = it.transform.position - cp; float dist = d.magnitude;
                 if (dist < 0.6f || dist > 15f || Vector3.Dot(fwd, d / dist) < 0.3f) continue;     // never on your own face
-                items.Add(it); itemCol.Add(ColorFor(it));
-                if (items.Count >= 30) break;
+                if (!colCache.TryGetValue(it, out var ic)) { if (colCache.Count > 256) colCache.Clear(); colCache[it] = ic = ColorFor(it); }
+                items.Add(it); itemCol.Add(ic);
+                if (items.Count >= 12) break;
             }
         }
 

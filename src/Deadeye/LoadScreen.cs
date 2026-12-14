@@ -89,6 +89,7 @@ namespace Deadeye
         static readonly List<Texture2D> pics = new List<Texture2D>();
         static float shownAt, hideAt = -1f, alpha, playerSeenAt = -1f; static int first;
         static Camera placedFor; static bool loaded;
+        static string shownLevel; static float menuSeenAt = -1f;
 
         static void LoadPics()
         {
@@ -120,6 +121,8 @@ namespace Deadeye
         {
             if (!DeadeyeScript.westernLoading) return;
             LoadPics(); if (pics.Count == 0) return;
+            if (root != null && root.activeSelf && hideAt < 0f) return;              // already up for this load (Show is called twice per load)
+            shownLevel = Level.current != null && Level.current.data != null ? Level.current.data.id : null; menuSeenAt = -1f;
             if (root == null)
             {
                 ma = Mat(4900); mb = Mat(4901); if (ma == null || mb == null) return;
@@ -180,6 +183,14 @@ namespace Deadeye
                 else if (now - playerSeenAt > 1.0f) { Hide(); Music.LoadingEnded(); }
             }
             else if (pc == null) playerSeenAt = -1f;
+            // arrived at the main menu (no player there): the menu has to be usable, so the screen goes once the menu level is up
+            string lid = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
+            if (hideAt < 0f && lid != shownLevel && Music.InMenu())
+            {
+                if (menuSeenAt < 0f) menuSeenAt = now;
+                else if (now - menuSeenAt > 1.0f) { Hide(); Music.LoadingEnded(); }
+            }
+            else menuSeenAt = -1f;
             float target = hideAt > 0f && now > hideAt ? 0f : 1f;
             alpha = Mathf.MoveTowards(alpha, target, Time.unscaledDeltaTime * 1.5f);
             if (alpha <= 0f && target == 0f) { DeadeyeScript.Guard("loadscreen.restore", RestoreGameImage); root.SetActive(false); return; }

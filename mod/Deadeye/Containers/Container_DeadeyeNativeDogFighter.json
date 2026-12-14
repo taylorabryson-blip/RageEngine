@@ -1,0 +1,126 @@
+{
+  "$type": "ThunderRoad.ContainerData, ThunderRoad",
+  "id": "DeadeyeNativeDogFighter",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 1,
+  "groupPath": "Deadeye/Natives",
+  "displayName": "DeadeyeNativeDogFighter",
+  "description": "Deadeye Native brave",
+  "containerContents": [
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateHolder, ThunderRoad",
+        "holderName": "BackRight"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0150",
+      "referenceID": "WeaponTribalBerserker"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateHolder, ThunderRoad",
+        "holderName": "BackLeft"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0151",
+      "referenceID": "WeaponTribalBerserker"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateHolder, ThunderRoad",
+        "holderName": "HipsRight"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0152",
+      "referenceID": "DeadeyeNativeMelee"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateHolder, ThunderRoad",
+        "holderName": "HipsLeft"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0153",
+      "referenceID": "DeadeyeNativeKnife"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0154",
+      "referenceID": "ApparelGladiatorHeadband"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0155",
+      "referenceID": "GladiatorHandR"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0156",
+      "referenceID": "GladiatorHandL"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0157",
+      "referenceID": "ApparelGladiatorShoulderR"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0158",
+      "referenceID": "ApparelGladiatorBoots"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0001",
+      "referenceID": "HairsTribal"
+    },
+    {
+      "$type": "ThunderRoad.TableContent, ThunderRoad",
+      "quantity": 1,
+      "state": {
+        "$type": "ThunderRoad.ContentStateWorn, ThunderRoad"
+      },
+      "customDataList": null,
+      "mergeKey": "de0c0002",
+      "referenceID": "BeardsTribal"
+    }
+  ]
+}

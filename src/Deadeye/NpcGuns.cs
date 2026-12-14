@@ -39,6 +39,15 @@ namespace Deadeye
             pending.Add(new Pending { c = c, at = Time.time + delay, force = true, shotgun = shotgun });
         }
 
+        /// A brave's own weapon, from a mod that may be installed: the first of these ids that exists, in his right hand.
+        internal static void ArmWithAny(Creature c, string[] ids, float delay)
+        {
+            ItemData d = null; foreach (var id in ids) { d = Catalog.GetData<ItemData>(id, false); if (d != null) break; }
+            if (d == null || c == null) return;
+            pendingItems.Add((c, Time.time + delay, d));
+        }
+        static readonly List<(Creature c, float at, ItemData d)> pendingItems = new List<(Creature, float, ItemData)>();
+
         static void Look()
         {
             if (looked) return; looked = true;
@@ -55,6 +64,14 @@ namespace Deadeye
 
         internal static void Tick()
         {
+            for (int i = pendingItems.Count - 1; i >= 0; i--)
+            {
+                var p = pendingItems[i];
+                if (p.c == null || p.c.isKilled) { pendingItems.RemoveAt(i); continue; }
+                if (Time.time < p.at) continue;
+                pendingItems.RemoveAt(i);
+                if (Guns.HeldGun(p.c) == null) Arm(p.c, p.d, null);
+            }
             if (pending.Count == 0) return;
             float now = Time.time;
             for (int i = pending.Count - 1; i >= 0; i--)
@@ -92,7 +109,7 @@ namespace Deadeye
                 bool ok = false;
                 DeadeyeScript.Guard("npcgun.grab", () => { hand.Grab(handle, true); ok = hand.grabbedHandle != null; });
                 if (!ok) { DeadeyeScript.Guard("npcgun.despawn", () => item.Despawn()); return; }
-                if (Catalog.GetData<BrainData>(brain, false) != null && c.brain != null) DeadeyeScript.Guard("npcgun.brain", () => c.brain.Load(brain));
+                if (brain != null && Catalog.GetData<BrainData>(brain, false) != null && c.brain != null) DeadeyeScript.Guard("npcgun.brain", () => c.brain.Load(brain));
                 DeadeyeScript.Log($"armed {c.data?.id} with {data.id}");
             }, hand.transform.position, hand.transform.rotation, null, false);
         }

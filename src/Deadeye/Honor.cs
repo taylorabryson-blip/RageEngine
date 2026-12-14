@@ -1,14 +1,17 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using ThunderRoad;
 using UnityEngine;
 
 namespace Deadeye
 {
     /// Honor, like Red Dead: how you conduct yourself, kept between sessions.
-    ///   Loses honor: killing a man who's knocked out, killing an ally, attacking the Baron.
-    ///   Gains honor: sparing a man - you put him down with non-fatal hits and he's still breathing 8 seconds later.
+    ///   Loses honor: killing a man who's knocked out, killing an ally, attacking the Baron, looting the dead (taking a weapon or
+    ///   anything a dead man was carrying), hacking at a body that's already dead.
+    ///   Gains honor: sparing a man - you put him down with non-fatal hits and he's still breathing 8 seconds later;
+    ///   finishing a dungeon or a fight (more for harder ones); and a clean run - you left a level without one dishonorable act.
     ///   Killing him after that takes the honor back (and more).
     ///   High honor: your Deadeye core refills faster.  Low honor: your shots in Deadeye hit harder.
     /// The honor bar shows (in view, low) whenever it changes: red for low, white for high, with your honor icon on it.
@@ -64,16 +67,90 @@ namespace Deadeye
             if (!On || c == null || c.data == null) return;
             playerHitAt[c] = Time.unscaledTime; if (playerHitAt.Count > 128) playerHitAt.Clear();
             var id = (c.data.id ?? "").ToLowerInvariant();
-            if (id.Contains("baron") && Time.unscaledTime - lastBaron > 15f) { lastBaron = Time.unscaledTime; Change(-0.15f, "attacked the Baron"); }
+            if (id.Contains("baron") && Time.unscaledTime - lastBaron > 15f) { lastBaron = Time.unscaledTime; Dishonor(-0.15f, "attacked the Baron"); }
         }
+        // ---- the dead: what they carried, and what's done to them
+        static readonly HashSet<Item> deadMens = new HashSet<Item>();
+        static readonly Dictionary<Creature, float> corpseHits = new Dictionary<Creature, float>();
+        static readonly Dictionary<Creature, int> lootedFrom = new Dictionary<Creature, int>();
+        static readonly Dictionary<Item, Creature> ownerOf = new Dictionary<Item, Creature>();
+        static int levelKills, levelDishonor, levelSpared; static float levelStart;
+        static void Dishonor(float d, string why) { levelDishonor++; Change(d, why); }
+        static void NoteDeadMansItems(Creature c)
+        {
+            void Add(Item it) { if (it == null || deadMens.Count > 256) return; deadMens.Add(it); ownerOf[it] = c; }
+            foreach (var h in new[] { c.handLeft, c.handRight }) if (h != null && h.grabbedHandle != null) Add(h.grabbedHandle.item);
+            foreach (var hol in c.GetComponentsInChildren<Holder>(true))
+            {
+                object items = null; try { items = hol.GetType().GetField("items", BindingFlags.Public | BindingFlags.Instance)?.GetValue(hol); } catch { }
+                if (items is System.Collections.IEnumerable list) foreach (var x in list) if (x is Item it) Add(it);
+            }
+        }
+        /// You struck a body that was already dead.
+        internal static void CorpseHit(Creature c)
+        {
+            if (!On || c == null) return;
+            float now = Time.unscaledTime;
+            if (corpseHits.TryGetValue(c, out var last) && now - last < 4f) return;      // one count per flurry
+            corpseHits[c] = now; if (corpseHits.Count > 64) corpseHits.Clear();
+            Dishonor(-0.02f, "desecrated a body");
+        }
+        static void CheckLooting()
+        {
+            var pc = Player.local != null ? Player.local.creature : null; if (pc == null || deadMens.Count == 0) return;
+            foreach (var h in new[] { pc.handLeft, pc.handRight })
+            {
+                var it = h != null && h.grabbedHandle != null ? h.grabbedHandle.item : null;
+                if (it == null || !deadMens.Remove(it)) continue;
+                ownerOf.TryGetValue(it, out var from); ownerOf.Remove(it);
+                int n = 0; if (from != null) { lootedFrom.TryGetValue(from, out n); lootedFrom[from] = n + 1; }
+                if (n < 3) Dishonor(-0.02f, "looted the dead");                       // at most three counts per body
+            }
+        }
+        /// Leaving a level you fought through: honor for finishing it, more for harder ones; a clean run adds more.
+        static void Finished()
+        {
+            var lvl = Level.current; var id = lvl != null && lvl.data != null ? (lvl.data.id ?? "") : "";
+            var low = id.ToLowerInvariant();
+            if (low.Contains("menu") || low.Contains("characterselection") || low == "home") return;
+            var pc = Player.local != null ? Player.local.creature : null;
+            if (pc == null || pc.isKilled || levelKills < 5 || Time.unscaledTime - levelStart < 60f) return;
+            float diff = Difficulty(lvl);
+            bool dungeon = low.Contains("dungeon");
+            try { var pi = typeof(Level).GetProperty("IsDungeon", BindingFlags.Public | BindingFlags.Static); if (pi != null && pi.GetValue(null) is bool b && b) dungeon = true; } catch { }
+            float gain = 0.02f * (1f + 0.5f * diff) * (dungeon ? 1.5f : 1f);
+            Change(Mathf.Min(gain, 0.08f), dungeon ? "cleared a dungeon" : "won the fight");
+            if (levelDishonor == 0 && (levelSpared > 0 || levelKills >= 8)) Change(0.02f, "a noble run: no dishonor");
+        }
+        static float Difficulty(Level lvl)
+        {
+            if (lvl == null) return 1f;
+            try
+            {
+                var opts = lvl.GetType().GetField("options", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(lvl) as System.Collections.IDictionary;
+                if (opts != null)
+                    foreach (System.Collections.DictionaryEntry kv in opts)
+                    {
+                        var k = (kv.Key?.ToString() ?? "").ToLowerInvariant();
+                        if (!k.Contains("difficulty") && !k.Contains("tier") && !k.Contains("length")) continue;
+                        if (float.TryParse(kv.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var f)) return Mathf.Clamp(f, 0f, 4f);
+                    }
+            }
+            catch { }
+            return 1f;
+        }
+
         internal static void OnKilled(Creature c, bool byPlayer)
         {
+            if (On && c != null) NoteDeadMansItems(c);
             if (!On || c == null || !byPlayer) return;
+            var me0 = Player.local != null ? Player.local.creature : null;
+            if (me0 == null || c.factionId != me0.factionId) levelKills++;
             knockedOut.Remove(c); downSince.Remove(c);
             var me = Player.local != null ? Player.local.creature : null;
-            if (spared.Remove(c)) { Change(-0.06f, "killed a man you had spared"); return; }   // takes the mercy back, and then some
-            if (me != null && c.factionId == me.factionId) { Change(-0.08f, "killed an ally"); return; }
-            if (wasOut.TryGetValue(c, out var o) && o) { Change(-0.04f, "killed a man who couldn't fight back"); }
+            if (spared.Remove(c)) { Dishonor(-0.06f, "killed a man you had spared"); return; }   // takes the mercy back, and then some
+            if (me != null && c.factionId == me.factionId) { Dishonor(-0.08f, "killed an ally"); return; }
+            if (wasOut.TryGetValue(c, out var o) && o) { Dishonor(-0.04f, "killed a man who couldn't fight back"); }
         }
         /// Every few seconds: who's lying knocked out right now.
         static float nextScan;
@@ -90,12 +167,15 @@ namespace Deadeye
                 // you put him down without killing him - he's still breathing 8 seconds later: that's mercy, right away
                 if (!downSince.ContainsKey(c)) downSince[c] = Time.unscaledTime;
                 bool yours = playerHitAt.TryGetValue(c, out var hitAt) && Time.unscaledTime - hitAt < 30f;
-                if (yours && !spared.Contains(c) && Time.unscaledTime - downSince[c] > 8f) { spared.Add(c); Change(0.03f, "spared a man"); }
+                if (yours && !spared.Contains(c) && Time.unscaledTime - downSince[c] > 8f) { spared.Add(c); levelSpared++; Change(0.03f, "spared a man"); }
             }
         }
         /// Leaving a level: every man you knocked out and let live is mercy.
         internal static void OnLevelUnload()
         {
+            if (On) DeadeyeScript.Guard("honor.finished", Finished);
+            levelKills = 0; levelDishonor = 0; levelSpared = 0; levelStart = Time.unscaledTime;
+            deadMens.Clear(); ownerOf.Clear(); lootedFrom.Clear(); corpseHits.Clear();
             if (!On) { knockedOut.Clear(); return; }
             knockedOut.Clear(); wasOut.Clear(); downSince.Clear(); spared.Clear(); playerHitAt.Clear();   // mercy is counted as it happens now
         }
@@ -139,7 +219,7 @@ namespace Deadeye
         internal static void Tick()
         {
             Load();
-            if (On) ScanKnockedOut();
+            if (On) { ScanKnockedOut(); CheckLooting(); }
             var pl = Player.local; Transform cam = pl != null && pl.head != null && pl.head.cam != null ? pl.head.cam.transform : null;
             bool want = On && DeadeyeScript.honorBar != "off" && cam != null &&
                         (Time.unscaledTime < showUntil || (DeadeyeScript.honorBar == "deadeye" && DeadeyeScript.state == DeadeyeScript.State.Active));

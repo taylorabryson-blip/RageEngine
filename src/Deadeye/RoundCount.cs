@@ -13,6 +13,7 @@ namespace Deadeye
         static Transform[] icons = new Transform[2]; static Material[] iconMats = new Material[2];
         static readonly System.Collections.Generic.Dictionary<string, Texture2D> tex = new System.Collections.Generic.Dictionary<string, Texture2D>();
         static Font font;
+        static readonly System.Collections.Generic.Dictionary<Item, string> kinds = new System.Collections.Generic.Dictionary<Item, string>();
         static Texture2D Tex(string name) { if (!tex.TryGetValue(name, out var t)) tex[name] = t = Visuals.LoadTexture(name + ".png"); return t; }
         static Transform Icon(int i)
         {
@@ -47,7 +48,7 @@ namespace Deadeye
                 var t = tags[i] ?? (tags[i] = Make());
                 if (t == null) continue;
                 // which picture: the gun's kind decides
-                string kind = Guns.ShotSound(gun);
+                if (!kinds.TryGetValue(gun, out var kind)) { if (kinds.Count > 64) kinds.Clear(); kinds[gun] = kind = Guns.ShotSound(gun); }
                 // a row of the user's own rounds: red shells for a shotgun, .45s for everything else - one per round left
                 bool row = true;
                 string pic = n <= 0 ? null : kind == "DE_ShotShotgun" ? "DE_Rounds_Shells_" + Mathf.Min(n, 8) : "DE_Rounds_Bullets_" + Mathf.Min(n, 12);
@@ -63,8 +64,8 @@ namespace Deadeye
                 else if (icons[i] != null) icons[i].gameObject.SetActive(false);
                 t.gameObject.SetActive(true);
                 bool pictured = icon != null && tx != null;
-                t.text = n < 0 ? "?" : n == 0 ? "empty" : n.ToString();
-                t.color = n == 0 ? new Color(1f, 0.3f, 0.2f) : new Color(0.95f, 0.78f, 0.4f);
+                t.text = n < 0 ? "can't count" : n == 0 ? "empty" : n.ToString();
+                t.color = n == 0 ? new Color(1f, 0.3f, 0.2f) : n < 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(0.95f, 0.78f, 0.4f);
                 t.transform.position = pictured ? above - Vector3.up * (row ? 0.03f : 0.045f) : above;
                 t.transform.rotation = face;
                 t.transform.localScale = Vector3.one * (pictured ? 0.0016f : 0.0022f);

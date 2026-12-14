@@ -150,6 +150,64 @@ for wid, title, desc, loop, maxAlive, groups in waves:
          "groups": groups, "groupPath": "Sandbox"})
 print("waves ok")
 
+# ---------------------------------------------------------------- The Natives (Natives.cs gives each brave his role, look, war cries)
+# Tribal wear from the game's own Wildfolk outfits; weapons on the hips and back. With Maurerlmao's Native Americans mod installed,
+# warriors and dog fighters are handed its tomahawks and knives at runtime.
+def tbl(ref, key, holder): return {"$type": "ThunderRoad.TableContent, ThunderRoad", "quantity": 1, "state": {"$type": "ThunderRoad.ContentStateHolder, ThunderRoad", "holderName": holder}, "customDataList": None, "mergeKey": key, "referenceID": ref}
+def loot(tid, ids):
+    save('LootTables/LootTable_%s.json' % tid, {"$type": "ThunderRoad.LootTable, ThunderRoad", "id": tid, "sensitiveContent": "None", "sensitiveFilterBehaviour": "Discard",
+         "version": 1, "groupPath": "Deadeye/Natives", "levelledDrops": [{"$type": "ThunderRoad.LootTable+DropLevel, ThunderRoad", "dropLevel": 0, "drops": [
+            {"$type": "ThunderRoad.LootTable+Drop, ThunderRoad", "referenceID": i, "reference": "Item", "randMode": "ItemCount", "minMaxRand": {"x": 1.0, "y": 1.0}, "probabilityWeight": 1.0} for i in ids]}]})
+loot("DeadeyeNativeMelee", ["AxeShortHatchet", "AxeShortCommon", "DaggerSkinning", "DaggerCommon", "AxeShortHatchet"])
+loot("DeadeyeNativeKnife", ["DaggerSkinning", "DaggerCommon"])
+loot("DeadeyeNativeSpear", ["SpearArrowhead", "SpearJavelin", "SpearBoar"])
+hair = [wornT("HairsTribal", "de0c0001"), wornT("BeardsTribal", "de0c0002")]
+warrior_wear = [worn("ApparelGladiatorHeadband", "de0c0010"), worn("ApparelGladiatorJacket", "de0c0011"), worn("ApparelGladiatorBoots", "de0c0012")]
+native = {
+    "DeadeyeNativeWarrior":   [tbl("DeadeyeNativeMelee", "de0c0100", "HipsRight"), tbl("DeadeyeNativeKnife", "de0c0101", "HipsLeft")] + warrior_wear + hair,
+    "DeadeyeNativeEagle":     [tbl("WeaponTribalBow", "de0c0110", "BackLeft"), hip("QuiverSmallNPC", "de0c0111", "BackRight"),
+                               tbl("DeadeyeNativeMelee", "de0c0112", "HipsRight"), tbl("DeadeyeNativeKnife", "de0c0113", "HipsLeft")] + warrior_wear + hair,
+    "DeadeyeNativeEagleSpear":[tbl("DeadeyeNativeSpear", "de0c0120", "BackRight"), tbl("DeadeyeNativeKnife", "de0c0121", "HipsLeft"),
+                               tbl("DeadeyeNativeMelee", "de0c0122", "HipsRight")] + warrior_wear + hair,
+    "DeadeyeNativeShaman":    [tbl("WeaponTribalBow", "de0c0130", "BackLeft"), hip("QuiverSmallNPC", "de0c0131", "BackRight"),
+                               tbl("DeadeyeNativeKnife", "de0c0132", "HipsRight"), tbl("DeadeyeNativeKnife", "de0c0133", "HipsLeft"),
+                               worn("ApparelDruidHeadband", "de0c0134"), worn("ApparelDruidTorso", "de0c0135"), worn("ApparelDruidShirt", "de0c0136"),
+                               worn("ApparelDruidHandL", "de0c0137"), worn("ApparelDruidHandR", "de0c0138"), worn("ApparelDruidLegs", "de0c0139"), worn("ApparelDruidFeet", "de0c013a")] + hair,
+    "DeadeyeNativeChief":     [tbl("DeadeyeNativeSpear", "de0c0140", "BackRight"), tbl("WeaponTribalBow", "de0c0141", "BackLeft"),
+                               hip("AxeShortWar", "de0c0142", "HipsRight"), tbl("DeadeyeNativeKnife", "de0c0143", "HipsLeft"),
+                               worn("ApparelGladiatorHeadband", "de0c0144"), worn("ApparelGladiatorJacket", "de0c0145"), worn("ApparelGladiatorShoulderR", "de0c0146"),
+                               wornT("GladiatorHandR", "de0c0147"), worn("ApparelDruidHandL", "de0c0148"), worn("ApparelGladiatorBoots", "de0c0149")] + hair,
+    "DeadeyeNativeDogFighter":[tbl("WeaponTribalBerserker", "de0c0150", "BackRight"), tbl("WeaponTribalBerserker", "de0c0151", "BackLeft"),
+                               tbl("DeadeyeNativeMelee", "de0c0152", "HipsRight"), tbl("DeadeyeNativeKnife", "de0c0153", "HipsLeft"),
+                               worn("ApparelGladiatorHeadband", "de0c0154"), wornT("GladiatorHandR", "de0c0155"), wornT("GladiatorHandL", "de0c0156"),
+                               worn("ApparelGladiatorShoulderR", "de0c0157"), worn("ApparelGladiatorBoots", "de0c0158")] + hair,
+}
+for cid, contents in native.items():
+    save('Containers/Container_%s.json' % cid, {"$type": "ThunderRoad.ContainerData, ThunderRoad", "id": cid, "sensitiveContent": "None",
+         "sensitiveFilterBehaviour": "Discard", "version": 1, "groupPath": "Deadeye/Natives", "displayName": cid, "description": "Deadeye Native brave",
+         "containerContents": contents})
+def ngroup(n, container, prereq=-1, left=0): return group("ScavengerAlertMelee", n, container, prereq, left, None) | {"overrideBrain": False, "overrideBrainID": None}
+native_waves = [
+    ("Deadeye_NativeRaid", "1Raid", "A raiding party: warriors with tomahawks and knives, an eagle eyed archer behind them.", "NoLoop", 4,
+     [ngroup((3, 3), "DeadeyeNativeWarrior"), ngroup((1, 1), "DeadeyeNativeEagle"), ngroup((2, 2), "DeadeyeNativeDogFighter", 0, 1)]),
+    ("Deadeye_NativeWarParty", "2War Party", "Warriors, eagle eyed warriors and a shaman with poisoned arrows. When they thin out, the War Chief comes.", "Loop", 5,
+     [ngroup((2, 2), "DeadeyeNativeWarrior"), ngroup((1, 1), "DeadeyeNativeEagle"), ngroup((1, 1), "DeadeyeNativeEagleSpear"),
+      ngroup((1, 1), "DeadeyeNativeShaman", 0, 2), ngroup((2, 2), "DeadeyeNativeDogFighter", 0, 2), ngroup((1, 1), "DeadeyeNativeChief", 1, 2)]),
+    ("Deadeye_NativeDogSoldiers", "3Dog Fighters", "The fiercest of them: dog fighters with axes and rifles. They don't fall back.", "NoLoop", 4,
+     [ngroup((3, 3), "DeadeyeNativeDogFighter"), ngroup((2, 2), "DeadeyeNativeDogFighter", 0, 1), ngroup((1, 1), "DeadeyeNativeChief", 1, 1)]),
+    ("Deadeye_FrontierVsNatives", "4Frontier vs Natives", "Outlaws and a Native war party collide - and both of them want you dead too.", "Loop", 8,
+     [group("ScavengerAlertMelee", (3, 3), "DeadeyeGunslinger"), group("ScavengerAlertMelee", (1, 1), "DeadeyeGunslingerCoach", -1, 0, "BrainVYRifle"),
+      ngroup((3, 3), "DeadeyeNativeWarrior"), ngroup((1, 1), "DeadeyeNativeEagle"), ngroup((1, 1), "DeadeyeNativeShaman", 2, 1),
+      group("SoldierAlertMelee", (1, 1), "DeadeyeGunslingerOfficer", 0, 1), ngroup((1, 1), "DeadeyeNativeChief", 2, 1)]),
+]
+for wid, title, desc, loop, maxAlive, groups in native_waves:
+    save('Waves/Wave_%s.json' % wid, {"$type": "ThunderRoad.WaveData, ThunderRoad", "id": wid, "sensitiveContent": "None", "sensitiveFilterBehaviour": "Discard",
+         "version": 2, "category": "The Natives", "localizationId": None, "title": title, "description": desc, "loopBehavior": loop,
+         "totalMaxAlive": maxAlive, "alwaysAvailable": False, "waveSelectors": SELECTORS,
+         "factions": [{"$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad", "factionID": 4, "factionHealthMultiplier": 1.0, "factionMaxAlive": maxAlive}],
+         "groups": groups, "groupPath": "Sandbox"})
+print("natives ok")
+
 # ---------------------------------------------------------------- Gunslinger outfit items (the meshes/wardrobes come from the Unity build)
 OUTFIT = [("Torso", "ApparelCivilianChest", "Gunslinger Shirt & Vest", "A linen shirt with rolled sleeves, a worn suede vest and a red bandana.", "Clothes"),
           ("Legs", "ApparelCivilianLegs", "Gunslinger Trousers & Gun Belt", "Work trousers under a gun belt with a star buckle and a holster on the right hip.", "Clothes"),

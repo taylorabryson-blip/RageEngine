@@ -49,13 +49,22 @@ namespace Deadeye
 
         // a drawn bow: the item has a bow string pulled back (found by name, so it works with modded bows too)
         static readonly Dictionary<Type, MemberInfo> pullMember = new Dictionary<Type, MemberInfo>();
+        static readonly Dictionary<Item, List<MonoBehaviour>> bowStrings = new Dictionary<Item, List<MonoBehaviour>>();
         static bool Bow(Item it, out Vector3 o, out Vector3 d)
         {
             o = it.transform.position; d = it.transform.forward;
-            foreach (var mb in it.GetComponentsInChildren<MonoBehaviour>())
+            if (!bowStrings.TryGetValue(it, out var strings))
+            {
+                strings = new List<MonoBehaviour>();
+                foreach (var m0 in it.GetComponentsInChildren<MonoBehaviour>())
+                    if (m0 != null && m0.GetType().Name.IndexOf("BowString", StringComparison.OrdinalIgnoreCase) >= 0) strings.Add(m0);
+                if (bowStrings.Count > 128) bowStrings.Clear();
+                bowStrings[it] = strings;
+            }
+            foreach (var mb in strings)
             {
                 if (mb == null) continue;
-                var t = mb.GetType(); if (t.Name.IndexOf("BowString", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                var t = mb.GetType();
                 if (!pullMember.TryGetValue(t, out var m))
                 {
                     m = null;

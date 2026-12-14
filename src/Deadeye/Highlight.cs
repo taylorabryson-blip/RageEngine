@@ -28,8 +28,9 @@ namespace Deadeye
 
         static readonly Dictionary<Creature, Lit> lit = new Dictionary<Creature, Lit>();
         static Material glowMat, lethalMat, injuryMat, haloMat;
+        static bool builtThisScan;
         static readonly MaterialPropertyBlock mpb = new MaterialPropertyBlock();
-        const int MaxLit = 14;
+        const int MaxLit = 6;                                  // Quest 2: the six nearest enemies in view
         static float nextScan;
 
         static Material Make(string n, int queue, bool additive = false)
@@ -176,7 +177,7 @@ namespace Deadeye
                     cp.lethal = Clone(src, b, lethalMat);
                     var hb = new Transform[bones.Length];
                     for (int i = 0; i < bones.Length; i++) hb[i] = bones[i] == null ? null : zones[i] == Zone.Lethal ? Puff(bones[i]) : Stub(bones[i]);
-                    cp.lethalHalo = Clone(src, hb, haloMat);
+                    // (no halo copy: two extra skinned meshes per body part cost too much on Quest)
                 }
                 if (anyI)
                 {
@@ -185,7 +186,7 @@ namespace Deadeye
                     cp.injury = Clone(src, b, injuryMat);
                     var hb = new Transform[bones.Length];
                     for (int i = 0; i < bones.Length; i++) hb[i] = bones[i] == null ? null : zones[i] == Zone.Injury ? Puff(bones[i]) : Stub(bones[i]);
-                    cp.injuryHalo = Clone(src, hb, haloMat);
+                    
                 }
                 L.copies.Add(cp);
             }
@@ -203,7 +204,7 @@ namespace Deadeye
             int n = Mathf.Max(1, src.sharedMesh.subMeshCount);
             var mats = new Material[n]; for (int i = 0; i < n; i++) mats[i] = mat;
             r.sharedMaterials = mats;
-            r.updateWhenOffscreen = true;
+            r.updateWhenOffscreen = false;
             r.quality = src.quality;
             r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             r.enabled = false;
@@ -247,7 +248,7 @@ namespace Deadeye
             var cam = pl.head.cam.transform; float now = Time.unscaledTime, dt = Time.unscaledDeltaTime;
             int level = DeadeyeScript.Level;
 
-            if (active && now >= nextScan) { nextScan = now + 0.25f; Scan(pl, cam); }
+            if (active && now >= nextScan) { nextScan = now + 0.12f; builtThisScan = false; Scan(pl, cam); }
 
             Color g = DeadeyeScript.GlowColor(), le = DeadeyeScript.LethalColor(), inj = DeadeyeScript.InjuryColor(), cr = DeadeyeScript.CriticalColor();
             bool body = DeadeyeScript.bodyGlow;                 // off: no glowing bodies, only the fatal spots
@@ -264,7 +265,7 @@ namespace Deadeye
                 float w = L.weight * fade;
                 bool show = w > 0.01f;
                 bool solid = DeadeyeScript.ZoneSolid;
-                if (solid && show && !L.solidBuilt) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
+                if (solid && show && !L.solidBuilt && !builtThisScan && (builtThisScan = true)) DeadeyeScript.Guard("highlight.solid", () => BuildSolid(L));
                 // knocked out: a slow-breathing pale blue, always shown (even with Body glow off) so you can tell at a glance
                 bool out_ = false; DeadeyeScript.Guard("highlight.ko", () => out_ = c.brain != null && c.brain.isUnconscious);
                 Color ko = new Color(0.45f, 0.62f, 1f, 0.55f + 0.25f * Mathf.Sin(now * 1.6f));
@@ -422,6 +423,7 @@ namespace Deadeye
                 if (L == null)
                 {
                     if (!inView || lit.Count >= MaxLit) continue;
+                    if (builtThisScan) continue; builtThisScan = true;
                     DeadeyeScript.Guard("highlight.build", () => { L = Build(c); });
                     if (L == null) continue;
                     lit[c] = L;

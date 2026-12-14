@@ -140,13 +140,14 @@ namespace Deadeye
 
         static readonly List<Anatomy.Organ> organs = new List<Anatomy.Organ>();
         static RaycastHit[] rayHits = new RaycastHit[32];
+        static readonly Comparer<RaycastHit> byDistance = Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
 
         /// Exactly what you're aiming at: the ray hits his body (any part - eye, neck, foot). A near miss snaps to the closest
         /// vital point or body part within a small margin, so a shaky hand still lands it.
         static Aim Aimed(Vector3 o, Vector3 d)
         {
             int n = Physics.RaycastNonAlloc(o + d * 0.05f, d, rayHits, 600f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            System.Array.Sort(rayHits, 0, n, Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance)));
+            System.Array.Sort(rayHits, 0, n, byDistance);
             Aim world = default;
             for (int i = 0; i < n; i++)
             {

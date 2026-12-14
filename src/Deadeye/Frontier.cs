@@ -76,6 +76,7 @@ namespace Deadeye
         {
             var me = Player.local != null ? Player.local.creature : null;
             if (me != null && c.factionId == me.factionId) return;                      // your own side stays as it is
+            if (Natives.Is(c) || Natives.IsPending(c)) return;                          // a Native brave, not a man of the Frontier
             var m = new Man { c = c };
             // the fight builds: 0-5 kills plain outlaws, then specialists, leaders (12+), lawmen (18+), bounty hunters (25+), all of it (35+)
             float r = Random.value;
