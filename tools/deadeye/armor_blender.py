@@ -164,9 +164,10 @@ for who in ("HumanMale", "HumanFemale"):
         uni = find(lod0, "UnifiedMesh", "Body") or next(iter(lod0.values()))
         BV, BW = mesh_data(uni, inv)
         headV = [v for v, w in zip(BV, BW) if w.get("Head", 0) > 0.6]
-        def foot(side):
-            names = (side + "Foot", side + "Toe")
+        def foot(side):                                                          # every foot and toe bone of that side, whatever the rig calls them
+            names = [n for n in bones if n.startswith(side) and ("Foot" in n or "Toe" in n)]
             return [v for v, w in zip(BV, BW) if sum(w.get(n, 0) for n in names) > 0.6]
+        log(who, "foot bones", [n for n in bones if "Foot" in n or "Toe" in n])
         hat = fit_hat(hatV0, headV)
         # left boot on the left foot (+X), right on the right
         for bn in ("Head", "LeftLeg", "LeftFoot", "LeftToe", "RightFoot", "RightToe"):
@@ -175,7 +176,7 @@ for who in ("HumanMale", "HumanFemale"):
         bL = fit_boot(bootL0, foot("Left"), "Left", bones.get("LeftFoot"), bones.get("LeftLeg"))
         bR = fit_boot(bootR0, foot("Right"), "Right", bones.get("RightFoot"), bones.get("RightLeg"))
         mn_, mx_ = bbox(bL); log(who, "left boot placed", [round(c, 3) for c in mn_], [round(c, 3) for c in mx_])
-        legs = ("LeftFoot", "LeftToe", "LeftLeg", "RightFoot", "RightToe", "RightLeg")
+        legs = tuple(n for n in bones if ("Foot" in n or "Toe" in n or n in ("LeftLeg", "RightLeg")))
         P = bL + bR; UV = bootLUV + bootRUV; T = bootLT + [[i + len(bL) for i in t] for t in bootRT]
         W = weights_from_body(P, BV, BW, only=legs)
         data = {"who": who, "bones": {n: list(v) for n, v in bones.items()}, "garments": [
