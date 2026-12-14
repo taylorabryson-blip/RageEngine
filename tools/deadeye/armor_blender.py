@@ -165,7 +165,9 @@ for who in ("HumanMale", "HumanFemale"):
         cam = bpy.data.objects.new("C", bpy.data.cameras.new("C")); sc.collection.objects.link(cam); sc.camera = cam
         sun = bpy.data.objects.new("S", bpy.data.lights.new("S", "SUN")); sc.collection.objects.link(sun); sun.rotation_euler = (0.9, 0.2, 0.6); sun.data.energy = 4
         w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
-        pts = [o.matrix_world @ v.co for o in sc.objects if o.type == "MESH" for v in o.data.vertices[::20]]
+        for o in sc.objects:                                                     # only the closest body (LOD0) and the armor show
+            if o.type == "MESH": o.hide_render = not ("LOD0" in o.name or o.name.startswith("DE_"))
+        pts = [o.matrix_world @ v.co for o in sc.objects if o.type == "MESH" and not o.hide_render for v in list(o.data.vertices)[::20]]
         mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
         c = (mn + mx) / 2; hgt = mx.z - mn.z
         sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "CYCLES"

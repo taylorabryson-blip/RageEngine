@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - name: Blender
-        run: pip install bpy==4.2.0
+        run: pip install bpy==4.2.0 pillow
       - name: Fit the hat and boots onto the bodies
         run: |
           python tools/deadeye/armor_blender.py sdk/Assets/SDK/Examples/Characters/Sources out/outfits
