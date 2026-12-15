@@ -89,7 +89,8 @@ def frame_of(o, arm):
 
 def bake(o, arm, F):
     me = o.data; me.calc_loop_triangles()
-    uvl = me.uv_layers.active.data
+    uvl = me.uv_layers[0].data                                                    # the first UV set: the one the game's materials use
+    log(o.name, 'uv sets', [u.name for u in me.uv_layers])
     gi = {g.index: g.name for g in o.vertex_groups}
     inv = arm.matrix_world.inverted() @ o.matrix_world
     P = np.array([tuple(inv @ v.co) for v in me.vertices], np.float32)           # armature space (Blender: Z up here)
@@ -149,10 +150,11 @@ for who in ("HumanMale", "HumanFemale"):
         g = "Male" if who == "HumanMale" else "Female"
         head = next((o for n, o in lod0.items() if n.lower().startswith("head")), None) or face_mesh(arm, lod0)
         body = next((o for n, o in lod0.items() if "unified" in n.lower() or n.lower().startswith("body")), None)
+        chest = next((o for n, o in lod0.items() if n.lower().startswith("chest")), None)
         for n_, o_ in lod0.items(): log(who, "mesh", n_, len(o_.data.vertices))
         F = frame_of(head, arm)
         info[g] = {}
-        for part, o_ in (("Head", head), ("Body", body)):
+        for part, o_ in (("Head", head), ("Body", body), ("Chest", chest)):
             if o_ is None: continue
             imgs = bake(o_, arm, F)
             for k, img in enumerate(imgs): save(img, os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_{part}.png"))
@@ -161,7 +163,7 @@ for who in ("HumanMale", "HumanFemale"):
         o = head
         # ---- a look: the face, painted, on light, medium and dark skin
         sc = bpy.context.scene
-        keep = {head, body}
+        keep = {head, chest} if chest is not None else {head, body}
         hairm = bpy.data.materials.new("Hair"); hairm.use_nodes = True; hairm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.015, 0.012, 1)
         for ob in sc.objects:
             if ob.type != "MESH": continue
@@ -182,14 +184,17 @@ for who in ("HumanMale", "HumanFemale"):
             for tone, rgb in (("light", (0.80, 0.60, 0.46)), ("medium", (0.52, 0.34, 0.22)), ("dark", (0.24, 0.15, 0.10))):
                 m = bpy.data.materials.new(f"P{k}{tone}"); m.use_nodes = True; nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
                 im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_Head.png"))
+                uvn = nt.nodes.new("ShaderNodeUVMap"); uvn.uv_map = head.data.uv_layers[0].name; nt.links.new(uvn.outputs["UV"], im.inputs["Vector"])
                 mix = nt.nodes.new("ShaderNodeMixRGB"); mix.inputs[1].default_value = (*rgb, 1)
                 nt.links.new(im.outputs["Alpha"], mix.inputs[0]); nt.links.new(im.outputs["Color"], mix.inputs[2]); nt.links.new(mix.outputs[0], bsdf.inputs["Base Color"])
                 bsdf.inputs["Roughness"].default_value = 0.6
                 o.data.materials.clear(); o.data.materials.append(m)
-                if body is not None:
+                for po, pn in ((body, "Body"), (chest, "Chest")):
+                    if po is None: continue
                     mb = m.copy(); bi = [nd for nd in mb.node_tree.nodes if nd.type == "TEX_IMAGE"][0]
-                    bi.image = bpy.data.images.load(os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_Body.png"))
-                    body.data.materials.clear(); body.data.materials.append(mb)
+                    bi.image = bpy.data.images.load(os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_{pn}.png"))
+                    un = [nd for nd in mb.node_tree.nodes if nd.type == "UVMAP"][0]; un.uv_map = po.data.uv_layers[0].name
+                    po.data.materials.clear(); po.data.materials.append(mb)
                 cam.location = c + front * hgt * 4.2 - Vector((0, 0, hgt * 0.35)); c2 = c - Vector((0, 0, hgt * 0.4)); cam.rotation_euler = (c2 - cam.location).to_track_quat("-Z", "Y").to_euler()
                 cam.data.lens = 50; cam.data.clip_start = hgt * 0.01; cam.data.clip_end = hgt * 50
                 sc.render.filepath = os.path.join(OUT, f"look_{g}_{k + 1}_{tone}.png"); bpy.ops.render.render(write_still=True)

@@ -28,6 +28,10 @@ namespace Deadeye
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(42)]
         [ModOption("War cries", "Natives cry out as they charge, and the war party raises a cry together when it finds you.", defaultValueIndex = 1)]
         public static bool warCries = true;
+
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(43)]
+        [ModOption("War paint", "Native braves wear war paint over their own skin: dog fighters and war chiefs always, shamans mostly, about half the others.", defaultValueIndex = 1)]
+        public static bool warPaint = true;
     }
 
     internal static class Natives
@@ -98,6 +102,7 @@ namespace Deadeye
 
         internal static void OnSpawn(Creature c)
         {
+            if (c != null) DeadeyeScript.Guard("natives.paint.clear", () => WarPaint.Clear(c));          // pooled bodies come back clean
             if (!On || c == null || c.isPlayer) return;
             pending.Add((c, Time.time + 0.3f));                                        // the container is read once he's fully up
         }
@@ -185,6 +190,17 @@ namespace Deadeye
             c.SetColor(eye, Creature.ColorModifier.EyesIris, false);
             c.SetColor(hair, Creature.ColorModifier.Hair, false);
             c.SetColor(Color.Lerp(hair, Color.black, 0.3f), Creature.ColorModifier.HairSecondary, true);
+            // war paint: always on dog fighters and war chiefs, most shamans, about half the others - each picks his own
+            int paint = 0;
+            switch (role)
+            {
+                case Role.DogFighter: paint = Random.value < 0.5f ? 1 : 2; break;
+                case Role.WarChief: paint = 3; break;
+                case Role.Shaman: paint = Random.value < 0.8f ? 5 : 0; break;
+                case Role.EagleEye: paint = Random.value < 0.6f ? new[] { 1, 4, 5 }[Random.Range(0, 3)] : 0; break;
+                default: paint = Random.value < 0.5f ? new[] { 1, 2, 4 }[Random.Range(0, 3)] : 0; break;
+            }
+            if (paint > 0 && DeadeyeScript.warPaint) DeadeyeScript.Guard("natives.paint", () => WarPaint.Apply(c, paint));
         }
 
         // ------------------------------------------------------------------ shaman poison: a cut or an arrow from him keeps hurting
