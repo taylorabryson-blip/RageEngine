@@ -83,9 +83,9 @@ def body_designs(bx, by, f):
     D.append([("red", arm * band(by, -6, -1.3, 0.05))])                                                                                     # red arms
     D.append([("white", torso * front * (np.clip(1 - np.abs(bx - (by + 2.8) * 0.8) / 0.12, 0, 1) + np.clip(1 - np.abs(bx + (by + 2.8) * 0.8) / 0.12, 0, 1)) * band(by, -4.0, -1.6, 0.05))])   # a white X on the chest
     D.append([("blue", torso * front * lines(by, -4.0, 0.45, 0.14, 5, 0.03) * np.clip((ax - 0.4) / 0.1, 0, 1))])                         # blue ribs
-    D.append([("ochre", torso * band(by, -3.6, -1.5, 0.05) * np.clip((0.9 - ax) / 0.1, 0, 1))])                                           # an ochre stripe down the middle
+    D.append([("ochre", torso * front * band(by, -3.8, -1.5, 0.05) * np.clip((0.22 - ax) / 0.06, 0, 1))])                                           # an ochre stripe down the middle
     D.append([("white", dots(bx, by, 14.0, 0.22) * torso * front * band(by, -4.2, -1.6, 0.05)), ("red", arm * band(by, -2.2, -1.5, 0.05))])  # white spots all over the chest, red shoulders
-    D.append([("black", np.clip(bx / 0.03, 0, 1) * band(by, -4.4, -1.3, 0.05) * torso)])                                                     # half the chest black
+    D.append([("black", np.clip(bx / 0.03, 0, 1) * band(by, -3.2, -1.3, 0.05) * torso * np.clip((2.2 - ax) / 0.4, 0, 1)), ("white", np.clip(-bx / 0.03, 0, 1) * torso * front * lines(by, -3.0, 0.45, 0.12, 4, 0.03) * np.clip((1.6 - ax) / 0.3, 0, 1))])                                                     # half the chest black
     D.append([("green", arm * lines(-by, 1.8, 0.7, 0.18, 5, 0.03)), ("white", torso * front * band(by, -1.9, -1.6, 0.03))])                 # green arm bands, white collar line
     D.append([("red", torso * front * np.clip(1 - np.abs(by + 2.6 + 0.6 * np.sin(bx * 3.0)) / 0.18, 0, 1))])                               # a red zigzag across the chest
     return D
