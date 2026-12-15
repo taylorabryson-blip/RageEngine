@@ -84,6 +84,7 @@ def frame_of(o, arm):
     up = int(np.argmax(hv.max(0) - hv.min(0))); others = [i for i in range(3) if i != up]; c = hv.mean(0)
     asym = [(abs((hv[:, i] - c[i]).max()) - abs((hv[:, i] - c[i]).min()), i) for i in others]
     best = max(asym, key=lambda t: abs(t[0])); fwd_i = best[1]; fwd_s = 1.0 if best[0] > 0 else -1.0
+    if up == 1: fwd_i, fwd_s = 2, 1.0                                             # the rig's own convention: Y up, +Z forward (the back of the skull outreaches the nose)
     side_i = [i for i in others if i != fwd_i][0]
     return dict(up=up, fwd_i=fwd_i, fwd_s=fwd_s, side_i=side_i, c=c, ymin=hv[:, up].min(), ymax=hv[:, up].max(), half=(hv[:, side_i].max() - hv[:, side_i].min()) / 2)
 
