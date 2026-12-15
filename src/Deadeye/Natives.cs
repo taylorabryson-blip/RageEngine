@@ -37,7 +37,7 @@ namespace Deadeye
     internal static class Natives
     {
         internal enum Role { Warrior, EagleEye, Shaman, WarChief, DogFighter }
-        internal sealed class Brave { public Creature c; public Role role; public TextMesh tag; public float nextYell, nextWhisper; }
+        internal sealed class Brave { public Creature c; public Role role; public TextMesh tag; public float nextYell, nextWhisper; public int tier = 1; public float nextDart, nextBlessing, nextSmoke, nextSong, blessedUntil, blessing = 1f; }
         internal static readonly Dictionary<Creature, Brave> braves = new Dictionary<Creature, Brave>();
         static readonly List<(Creature c, float at)> pending = new List<(Creature, float)>();
         static int faction = int.MinValue; static float groupCryAt = -99f, lastYell = -99f; static int spawnedRecently; static float spawnWindow;
@@ -138,6 +138,11 @@ namespace Deadeye
             var me = Player.local != null ? Player.local.creature : null;
             if (me != null && c.factionId == me.factionId) return;
             var b = new Brave { c = c, role = role, nextYell = Time.unscaledTime + Random.Range(2f, 6f), nextWhisper = Time.unscaledTime + Random.Range(3f, 8f) };
+            if (role == Role.Shaman)
+            {
+                float rr = Random.value; b.tier = rr < 0.6f ? 1 : rr < 0.9f ? 2 : 3;          // apprentice, elder, great shaman
+                float n0 = Time.unscaledTime; b.nextDart = n0 + Random.Range(4f, 8f); b.nextBlessing = n0 + Random.Range(6f, 12f); b.nextSmoke = n0 + Random.Range(10f, 16f); b.nextSong = n0 + Random.Range(18f, 28f);
+            }
             braves[c] = b;
             DeadeyeScript.Guard("natives.faction", () => { int f = Faction(); if (f != int.MinValue && c.factionId != f) c.SetFaction(f); });
             DeadeyeScript.Guard("natives.look", () => Look(c, role));
@@ -265,6 +270,7 @@ namespace Deadeye
                 if (poison.stacks >= 2) Sfx.Play2D("DE_Heartbeat", 0.25f + 0.15f * poison.stacks, 1.1f);
             }
             DeadeyeScript.Guard("natives.poison.view", () => ShamanPoison.View(poison.stacks, poison.until, poison.lastTick));
+            DeadeyeScript.Guard("natives.darts", ShamanPoison.TickDarts);
             if (braves.Count == 0) return;
             DeadeyeScript.Guard("natives.venom", () => ShamanPoison.Tick(Shamans()));
             var cam = pl != null && pl.head != null && pl.head.cam != null ? pl.head.cam.transform : null;
@@ -282,6 +288,8 @@ namespace Deadeye
                     b.nextYell = now + Random.Range(10f, 18f); lastYell = now;
                     Sfx.PlayAt("DE_NativeYell", c.transform.position, 0.9f, Random.Range(0.92f, 1.08f));
                 }
+                if (awake && b.role == Role.Shaman) DeadeyeScript.Guard("natives.shaman", () => ShamanPoison.Act(b, d, now, deadeye));
+                if (b.blessedUntil > 0f && now > b.blessedUntil) { b.blessedUntil = 0f; b.blessing = 1f; if (c.animator != null) c.animator.speed = 1f; }
                 // the shaman whispers when you're near him
                 if (awake && b.role == Role.Shaman && d < 9f && now >= b.nextWhisper)
                 {
@@ -309,13 +317,18 @@ namespace Deadeye
         /// The War Chief's braves take less damage while he stands near them.
         internal static float DamageTaken(Creature c)
         {
-            if (!braves.TryGetValue(c, out var b) || b.role == Role.WarChief) return 1f;
+            if (!braves.TryGetValue(c, out var b)) return 1f;
+            float k = b.blessedUntil > Time.unscaledTime ? b.blessing : 1f;                  // a shaman's blessing
+            if (b.role == Role.WarChief) return k;
             foreach (var o in braves.Values)
-                if (o.role == Role.WarChief && o.c != null && !o.c.isKilled && Vector3.Distance(o.c.transform.position, c.transform.position) < 12f) return 0.85f;
-            return 1f;
+                if (o.role == Role.WarChief && o.c != null && !o.c.isKilled && Vector3.Distance(o.c.transform.position, c.transform.position) < 12f) return 0.85f * k;
+            return k;
         }
 
-        internal static string Label(Brave b) => "Native · " + (b.role == Role.EagleEye ? "Eagle Eyed Warrior" : b.role == Role.WarChief ? "War Chief" : b.role == Role.DogFighter ? "Dog Fighter" : b.role.ToString());
+        internal static string Label(Brave b) => "Native · " + (b.role == Role.EagleEye ? "Eagle Eyed Warrior" : b.role == Role.WarChief ? "War Chief" : b.role == Role.DogFighter ? "Dog Fighter"
+            : b.role == Role.Shaman ? (b.tier == 3 ? "Great Shaman" : b.tier == 2 ? "Elder Shaman" : "Shaman") : b.role.ToString());
+        internal static IEnumerable<Brave> All => braves.Values;
+        internal static void AddPoison(int n) { float t = Time.time; poison.stacks = t < poison.until ? Mathf.Min(3, poison.stacks + n) : Mathf.Min(3, n); poison.until = t + 6f; poison.next = t + 1f; }
 
         static Font font;
         static TextMesh Tag(string text, Color col)

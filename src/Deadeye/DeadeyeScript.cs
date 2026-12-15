@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.33.1";
+        public const string Version = "0.33.2";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -310,9 +310,13 @@ namespace Deadeye
             lastSlow = slow;
         }
 
+        /// A shaman's dart: Deadeye won't start again until then.
+        internal static float nerfUntil;
+        internal static void KnockOut() { if (state == State.Active) End(true); }
         static void Begin()
         {
             if (state != State.Idle) return;
+            if (Time.unscaledTime < nerfUntil) { Sfx.Play2D("DE_Paint", 0.6f, 0.55f); Core.showUntil = Time.unscaledTime + 2f; return; }   // the dart's poison still holds it down
             state = State.Active;
             Visuals.Flash(OneMan ? 0.25f : 0.45f);
             Marks.OnBegin();

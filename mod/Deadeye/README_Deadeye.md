@@ -204,3 +204,8 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - War paint: 28 face paints (13 new, after real face paint traditions: red masks with fine black lines on the cheeks, red stripes over the eyes, the messenger's all-red face, winter green, mourning streaks, the hunter's chevron, stickball wings, the seasoned warrior, the fire keeper, the musician, the wartime shaman's blue with a white cross, the chief's white face, coming of age). Each role wears the paints that fit it, and now and then any of them.
 - The shaman's poison, in Rage Engine's toxin look: his knives and the arrows he looses carry a glossy bead of green venom that keeps dripping. Poisoned, your sight swims - green creeps in from the edges and pulses with each burn - and from two stacks your heart pounds.
 - 0.33.1 - The Natives' battle music: a powwow - their drums with war cries and calls over them. The shaman carries his stick (the game's staff - no spells), and works herbs into his blades and arrowheads: a puff of green herb dust as he poisons them.
+- 0.33.2 - Shamans come in three ranks - Shaman, Elder Shaman, Great Shaman - and fight with their spells:
+  - Dart: a blowgun dart that poisons you and fights your Deadeye. A shaman's drains your core; an elder's drains more and holds Deadeye down for 4 s; a great shaman's knocks you out of Deadeye and holds it down for 8 s. Step aside and it misses.
+  - Blessing: he whispers over his braves - for 12 s they take less damage and move faster.
+  - Smoke (elders and great shamans): burning herbs - near it, your sight goes dizzy and sick for 6 s (only the green veil moves, never your view).
+  - War song (great shamans): a war chant - every brave near him fights harder for 15 s.
