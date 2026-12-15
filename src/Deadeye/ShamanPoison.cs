@@ -1,4 +1,5 @@
-// Deadeye - the shaman's poison, in Rage Engine's toxin look (its coated-blade bead and drips, redone here):
+// Deadeye - the shaman's poison, in Rage Engine's toxin look (its coated-blade bead and drips, redone here). He works his herbs into
+// his blades and arrowheads (a puff of herb dust as he does):
 //   - his knives and the arrows he looses carry a glossy bead of green poison at the tip that keeps dripping
 //   - poisoned, your sight swims: a sickly green creeps in from the edges and pulses with each burn, your heart pounds,
 //     and every stack (up to three) makes it worse - until it wears off
@@ -47,6 +48,7 @@ namespace Deadeye
             bead.transform.localScale = new Vector3(0.016f / Mathf.Max(0.01f, ls.x), 0.016f / Mathf.Max(0.01f, ls.y), 0.075f / Mathf.Max(0.01f, ls.z));
             var mr = bead.GetComponent<MeshRenderer>(); mr.sharedMaterial = venomMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             c.bead = bead.transform; coats[it] = c;
+            Herbs(tip);
         }
 
         /// Called every frame from Natives.Tick: coat the shamans' knives and arrows, and let the venom drip.
@@ -100,6 +102,28 @@ namespace Deadeye
                 var rb = drop.AddComponent<Rigidbody>(); rb.mass = 0.001f; rb.velocity = Vector3.down * 0.2f;
                 Object.Destroy(drop, 1.2f);
             }
+        }
+        /// He rubs his herbs into the blade: a little cloud of green-brown herb dust drifts off it.
+        static void Herbs(Vector3 at)
+        {
+            if (Player.local == null || Player.local.head == null || (at - Player.local.head.transform.position).sqrMagnitude > 15f * 15f) return;
+            for (int i = 0; i < 10; i++)
+            {
+                var d = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.Destroy(d.GetComponent<Collider>()); d.name = "Deadeye_Herbs";
+                d.transform.position = at + Random.insideUnitSphere * 0.05f; d.transform.localScale = Vector3.one * Random.Range(0.004f, 0.009f);
+                var mr = d.GetComponent<MeshRenderer>(); mr.sharedMaterial = HerbMat(); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var rb = d.AddComponent<Rigidbody>(); rb.mass = 0.0005f; rb.useGravity = false; rb.drag = 2f;
+                rb.velocity = new Vector3(Random.Range(-0.15f, 0.15f), Random.Range(0.05f, 0.25f), Random.Range(-0.15f, 0.15f));
+                Object.Destroy(d, Random.Range(0.8f, 1.6f));
+            }
+        }
+        static Material herbMat;
+        static Material HerbMat()
+        {
+            if (herbMat != null) return herbMat;
+            var sh = Shader.Find("Universal Render Pipeline/Simple Lit") ?? Shader.Find("Universal Render Pipeline/Unlit");
+            herbMat = new Material(sh) { name = "Deadeye_Herbs" }; var col = new Color(0.32f, 0.42f, 0.16f); herbMat.color = col; herbMat.SetColor("_BaseColor", col);
+            return herbMat;
         }
         static bool Blade(Item it)
         {

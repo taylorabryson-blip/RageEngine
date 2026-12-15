@@ -110,6 +110,23 @@ namespace Deadeye
         {
             if (braves.TryGetValue(c, out var b)) { if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Remove(c); }
         }
+        static string stickId; static bool stickLooked;
+        static string ShamanStick()
+        {
+            if (stickLooked) return stickId; stickLooked = true;
+            var items = Catalog.GetDataList(Category.Item); if (items == null) return null;
+            string spear = null;
+            foreach (var d in items)
+            {
+                if (!(d is ItemData it) || it.id == null || it.type != ItemData.Type.Weapon) continue;
+                var n = it.id.ToLowerInvariant();
+                if (n.Contains("staff") && !n.Contains("npc")) { stickId = it.id; break; }
+                if (spear == null && n.Contains("spear") && !n.Contains("npc")) spear = it.id;
+            }
+            stickId = stickId ?? spear;
+            DeadeyeScript.Log("natives: the shaman's stick is " + (stickId ?? "nothing"));
+            return stickId;
+        }
         static readonly List<Creature> shamanList = new List<Creature>();
         static List<Creature> Shamans() { shamanList.Clear(); foreach (var kv in braves) if (kv.Value.role == Role.Shaman && kv.Key != null && !kv.Key.isKilled) shamanList.Add(kv.Key); return shamanList; }
         internal static void OnLevelUnload() { ShamanPoison.OnLevelUnload(); foreach (var b in braves.Values) if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Clear(); pending.Clear(); spawnedRecently = 0; }
@@ -134,7 +151,12 @@ namespace Deadeye
             float gun = role == Role.DogFighter ? 0.45f : role == Role.EagleEye ? 0.3f : 0f;
             if (gun > 0f && Random.value < gun) NpcGuns.ArmNow(c, false, 1.0f);
             else if (role == Role.Warrior || role == Role.DogFighter) NpcGuns.ArmWithAny(c, role == Role.Warrior ? WarriorWeapons : DogWeapons, 0.8f);
-            if (role == Role.Shaman) Sfx.PlayAt("DE_ShamanSpell", c.transform.position, 0.6f);
+            if (role == Role.Shaman)
+            {
+                Sfx.PlayAt("DE_ShamanSpell", c.transform.position, 0.6f);
+                // his stick: the game's own staff (or a spear if this game has none) - no spells; it's for show and for the fight
+                var stick = ShamanStick(); if (stick != null) NpcGuns.ArmWithAny(c, new[] { stick }, 0.9f);
+            }
             // the war party: a few of them arriving together raise a cry
             float now = Time.unscaledTime;
             if (now - spawnWindow > 10f) { spawnWindow = now; spawnedRecently = 0; }
