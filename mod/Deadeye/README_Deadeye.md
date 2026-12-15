@@ -194,3 +194,7 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Deadeye starting kit: a holstered revolver if your gun pack has a holster (found by name), plus a speed-loader pouch and an ammo pack.
 - Native lands: anyone on the game's Wildfolk side becomes a Native brave, whatever the game names their gear.
 - 0.32.7 - With Maurerlmao's Native Americans mod installed, braves wear its outfits: warriors and eagle eyed warriors its clothes (keeping their own faces, so every brave still looks different), dog fighters the red war paint too.
+
+## 0.32.8
+- Native war paint (Extras > War paint, on): five designs painted over a brave's own skin, so his skin colour stays his own - a red mask across the eyes with a white line, the lower face red, ochre over the eyes with white dots on the shoulders (war chiefs), split black and white, and blue cheek stripes (shamans). Dog fighters and war chiefs always wear it, most shamans, about half the others.
+- Braves' hair and beards are drawn from every hair set the game has, not just the tribal one.
