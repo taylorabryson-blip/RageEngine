@@ -66,6 +66,29 @@ def face_designs(hy, hx, f):
     D.append([("black", np.clip((hy - 0.05 - (ax * 0.55)) / 0.02, 0, 1) * band(hy, 0.0, 0.45))])                          # black chevron chin
     D.append([("green", band(hy, 0.44, 0.56) * band(ax, -1, 0.95)), ("white", band(hx, -0.05, 0.05, 0.01) * band(hy, 0.2, 0.44))])    # green mask, white nose line
     D.append([("red", np.clip(hx / 0.02, 0, 1) * band(hy, 0.05, 0.75)), ("black", np.clip(-hx / 0.02, 0, 1) * lines(hy, 0.25, 0.12, 0.05, 3))])   # red half
+    # ---- 16-28: from the user's references (the face paint chart and the photos)
+    hatch = lambda: (np.mod(hx * 22.0, 1.0) < 0.22).astype(np.float32)                    # fine vertical lines, like the photos' cheeks
+    cheeks = np.clip((ax - 0.28) / 0.04, 0, 1) * np.clip((0.95 - ax) / 0.04, 0, 1) * band(hy, 0.12, 0.40)
+    D.append([("red", band(hy, 0.40, 0.66) * band(ax, -1, 0.92)), ("black", cheeks * hatch()), ("black", band(hx, -0.03, 0.03, 0.008) * band(hy, -0.02, 0.18))])     # 16 red mask, hatched cheeks
+    vstripe = np.clip(1 - np.abs(ax - 0.30) / 0.09, 0, 1) * band(hy, 0.30, 0.95)
+    D.append([("red", np.clip(vstripe * 2, 0, 1)), ("red", band(hy, 0.52, 0.58, 0.01) * band(ax, 0.25, 0.85)), ("black", cheeks * hatch())])                          # 17 red vertical stripes over the eyes
+    D.append([("red", band(hy, -0.02, 0.86) * band(ax, -1, 1.1))])                                                                                                       # 18 messenger: all red
+    D.append([("green", band(hy, -0.02, 0.86) * band(ax, -1, 1.1)), ("black", band(hy, 0.44, 0.57) * band(ax, -1, 1.0))])                                               # 19 winter camouflage
+    D.append([("black", np.clip(1 - np.abs(ax - 0.33) / 0.06, 0, 1) * band(hy, 0.10, 0.50)), ("black", np.clip(1 - np.abs(ax - 0.52) / 0.05, 0, 1) * band(hy, 0.18, 0.48))])   # 20 mourning streaks
+    vee = np.clip(1 - np.abs(hy - (0.70 + ax * 0.45)) / 0.05, 0, 1) * band(ax, -1, 0.45) * band(hy, 0.62, 0.95)
+    D.append([("red", vee), ("red", np.clip((ax - 0.35) / 0.03, 0, 1) * lines(hy, 0.22, 0.08, 0.03, 3)), ("yellow", np.clip((ax - 0.35) / 0.03, 0, 1) * lines(hy, 0.26, 0.08, 0.025, 3))])   # 21 hunter
+    wing = np.clip(1 - np.abs(hy - (0.50 + (ax - 0.25) * 0.55)) / (0.09 - ax * 0.05), 0, 1) * band(ax, 0.15, 1.0)
+    D.append([("black", wing)])                                                                                                                                         # 22 stickball: black wings
+    smile = np.clip(1 - np.abs(hy - (0.10 + hx * hx * 0.25)) / 0.035, 0, 1) * band(ax, -1, 0.55)
+    D.append([("black", band(hy, 0.44, 0.57) * band(ax, -1, 1.0)), ("red", smile)])                                                                                     # 23 seasoned warrior
+    flame = np.clip(1 - np.abs(ax - 0.33 - 0.05 * np.sin(hy * 60)) / 0.08, 0, 1) * band(hy, 0.22, 0.44)
+    D.append([("red", flame), ("yellow", np.clip(1 - np.abs(ax - 0.33) / 0.035, 0, 1) * band(hy, 0.24, 0.40))])                                                         # 24 fire keeper
+    D.append([("black", band(hy, -0.02, 0.28) * 0.55), ("white", band(hy, 0.46, 0.49, 0.006) * band(ax, 0.2, 0.8))])                                                    # 25 musician: grey chin
+    cross = (band(hx, -0.04, 0.04, 0.01) * band(hy, 0.70, 0.90)) + (band(hy, 0.77, 0.81, 0.01) * band(ax, -1, 0.15))
+    D.append([("blue", band(hy, 0.43, 0.60) * band(ax, -1, 1.0)), ("white", np.clip(cross, 0, 1)), ("blue", np.clip((ax - 0.40) / 0.03, 0, 1) * band(hy, 0.18, 0.40))])   # 26 wartime shaman
+    D.append([("white", band(hy, 0.42, 0.86) * band(ax, -1, 1.05)), ("black", band(hy, -0.02, 0.22))])                                                                   # 27 chief: white over, black chin
+    tri = np.clip((0.40 - hy) - np.abs(ax - 0.55) * 0.6, 0, 1) * 8 * band(hy, 0.15, 0.40)
+    D.append([("red", band(hx, -0.03, 0.03, 0.008) * band(hy, 0.30, 0.92)), ("black", band(hx, -0.08, -0.03, 0.008) * band(hy, 0.30, 0.92)), ("red", np.clip(tri, 0, 1))])   # 28 coming of age
     return [[(col, a * fc) for col, a in d] for d in D]
 
 # ------------------------------------------------------------------ BODY decals (chest, shoulders, arms). bx: across, in head-widths (+ his left); by: height in head-widths
@@ -122,7 +145,7 @@ def bake(o, arm, F, kind):
     log(o.name, "up axis", up, "forward axis", fwd_i, fwd_s, "head height", float(ymax - ymin))
     if kind == "face": tris = [lt for lt in me.loop_triangles if max(headw[list(lt.vertices)]) > 0.3]
     else: tris = [lt for lt in me.loop_triangles if max(chestw[list(lt.vertices)]) > 0.2]
-    nD = 15
+    nD = 28 if kind == "face" else 15
     imgs = [np.zeros((TEX, TEX, 4), np.float32) for _ in range(nD)]
     for lt in tris:
         vi = list(lt.vertices); uv = np.array([tuple(uvl[li].uv) for li in lt.loops], np.float32)
@@ -212,7 +235,7 @@ for who in ("HumanMale", "HumanFemale"):
             nt.links.new(im.outputs["Alpha"], mix.inputs[0]); nt.links.new(im.outputs["Color"], mix.inputs[2]); nt.links.new(mix.outputs[0], bsdf.inputs["Base Color"])
             return m
         tones = [(0.80, 0.60, 0.46), (0.62, 0.43, 0.30), (0.52, 0.34, 0.22), (0.38, 0.24, 0.16), (0.24, 0.15, 0.10)]
-        combos = [(k + 1, ((k * 7) % 15) + 1, tones[k % 5]) for k in range(15)] + [(0, 0, tones[2])]
+        combos = [(k + 1, ((k * 7) % 15) + 1, tones[k % 5]) for k in range(28)] + [(0, 0, tones[2])]
         for i, (fk, bk, rgb) in enumerate(combos):
             ft = os.path.join(OUT, f"DE_WP_{g}_F{fk}.png") if fk else None; bt = os.path.join(OUT, f"DE_WP_{g}_B{bk}_Chest.png") if bk else None
             head.data.materials.clear(); head.data.materials.append(skinmat(f"h{i}", rgb, ft))
