@@ -200,6 +200,13 @@ for who in ("HumanMale", "HumanFemale"):
                 cam.location = c + front * hgt * 4.2 - Vector((0, 0, hgt * 0.35)); c2 = c - Vector((0, 0, hgt * 0.4)); cam.rotation_euler = (c2 - cam.location).to_track_quat("-Z", "Y").to_euler()
                 cam.data.lens = 50; cam.data.clip_start = hgt * 0.01; cam.data.clip_end = hgt * 50
                 sc.render.filepath = os.path.join(OUT, f"look_{g}_{k + 1}_{tone}.png"); bpy.ops.render.render(write_still=True)
+        # the same faces with no paint at all (the trailer paints it on over these)
+        for tone, rgb in (("light", (0.80, 0.60, 0.46)), ("medium", (0.52, 0.34, 0.22)), ("dark", (0.24, 0.15, 0.10))):
+            m = bpy.data.materials.new(f"Plain{tone}"); m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*rgb, 1)
+            m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.6
+            for po in (head, body, chest):
+                if po is not None: po.data.materials.clear(); po.data.materials.append(m)
+            sc.render.filepath = os.path.join(OUT, f"look_{g}_0_{tone}.png"); bpy.ops.render.render(write_still=True)
         log(who, "looks rendered")
     except Exception:
         import traceback; log(who, traceback.format_exc())
