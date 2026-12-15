@@ -14,6 +14,7 @@ on:
       - 'tools/deadeye/hat/**'
       - 'tools/deadeye/boots/**'
       - 'tools/deadeye/armor_blender.py'
+      - 'tools/deadeye/warpaint_blender.py'
       - 'tools/deadeye/unity/**'
       - 'tools/deadeye/props/**'
       - '.github/workflows/deadeye-armor.yml'
@@ -55,11 +56,16 @@ jobs:
           EOF
           ls -la out/outfits
           test -f out/outfits/HumanMale_cowboy.json
+      - name: Native war paint (baked into the body's own UVs) and how it looks on three skin tones
+        run: |
+          python tools/deadeye/warpaint_blender.py sdk/Assets/SDK/Examples/Characters/Sources out/warpaint || true
+          cat out/warpaint/warpaint_log.txt || true
+          ls -la out/warpaint || true
       - name: Show the fit (pictures on the deadeye-armor release)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete deadeye-armor --yes --cleanup-tag 2>/dev/null || true
-          gh release create deadeye-armor out/outfits/*.png out/outfits/armor_log.txt --title "Deadeye armor fit" --target ${{ github.sha }} --latest=false --notes "How the cowboy hat and boots sit on the game's bodies."
+          gh release create deadeye-armor out/outfits/*.png out/outfits/armor_log.txt $(ls out/warpaint/* 2>/dev/null) --title "Deadeye armor fit" --target ${{ github.sha }} --latest=false --notes "How the cowboy hat and boots sit on the game's bodies."
       - uses: actions/upload-artifact@v4
         with: { name: outfits, path: out/outfits }
 
