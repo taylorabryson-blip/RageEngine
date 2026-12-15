@@ -79,7 +79,7 @@
       },
       "customDataList": null,
       "mergeKey": "de0c0001",
-      "referenceID": "HairsTribal"
+      "referenceID": "DeadeyeNativeHair"
     },
     {
       "$type": "ThunderRoad.TableContent, ThunderRoad",
@@ -89,7 +89,7 @@
       },
       "customDataList": null,
       "mergeKey": "de0c0002",
-      "referenceID": "BeardsTribal"
+      "referenceID": "DeadeyeNativeBeard"
     }
   ]
 }

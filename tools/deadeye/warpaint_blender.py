@@ -77,7 +77,17 @@ def designs(hy, hx, front, chest, shx, shy, sh_front, noise):
         res.append((rgb, a))
     return res
 
-def bake(o, arm):
+def frame_of(o, arm):
+    gi = {g.index: g.name for g in o.vertex_groups}
+    inv = arm.matrix_world.inverted() @ o.matrix_world
+    hv = np.array([tuple(inv @ v.co) for v in o.data.vertices if any(gi.get(g.group) == "Head" and g.weight > 0.6 for g in v.groups)], np.float32)
+    up = int(np.argmax(hv.max(0) - hv.min(0))); others = [i for i in range(3) if i != up]; c = hv.mean(0)
+    asym = [(abs((hv[:, i] - c[i]).max()) - abs((hv[:, i] - c[i]).min()), i) for i in others]
+    best = max(asym, key=lambda t: abs(t[0])); fwd_i = best[1]; fwd_s = 1.0 if best[0] > 0 else -1.0
+    side_i = [i for i in others if i != fwd_i][0]
+    return dict(up=up, fwd_i=fwd_i, fwd_s=fwd_s, side_i=side_i, c=c, ymin=hv[:, up].min(), ymax=hv[:, up].max(), half=(hv[:, side_i].max() - hv[:, side_i].min()) / 2)
+
+def bake(o, arm, F):
     me = o.data; me.calc_loop_triangles()
     uvl = me.uv_layers.active.data
     gi = {g.index: g.name for g in o.vertex_groups}
@@ -86,16 +96,7 @@ def bake(o, arm):
     def wsum(v, names): return sum(g.weight for g in v.groups if gi.get(g.group) in names)
     headw = np.array([wsum(v, {"Head"}) for v in me.vertices], np.float32)
     chestw = np.array([wsum(v, {"Spine2", "Spine1", "LeftShoulder", "RightShoulder", "Neck", "LeftArm", "RightArm"}) for v in me.vertices], np.float32)
-    # which way is up and which way is forward, measured from the head itself
-    hv = P[headw > 0.6]
-    up = int(np.argmax(hv.max(0) - hv.min(0)))                                    # the head is tallest along up
-    others = [i for i in range(3) if i != up]
-    c = hv.mean(0)
-    # forward: the horizontal axis along which the head sticks out furthest on one side (the nose)
-    asym = [(abs((hv[:, i] - c[i]).max()) - abs((hv[:, i] - c[i]).min()), i) for i in others]
-    fwd_i = max(asym, key=lambda t: abs(t[0]))[1]; fwd_s = 1.0 if max(asym, key=lambda t: abs(t[0]))[0] > 0 else -1.0
-    side_i = [i for i in others if i != fwd_i][0]
-    ymin, ymax = hv[:, up].min(), hv[:, up].max(); half = (hv[:, side_i].max() - hv[:, side_i].min()) / 2
+    up, fwd_i, fwd_s, side_i, c, ymin, ymax, half = F["up"], F["fwd_i"], F["fwd_s"], F["side_i"], F["c"], F["ymin"], F["ymax"], F["half"]
     log(o.name, "up axis", up, "forward axis", fwd_i, fwd_s, "head height", float(ymax - ymin))
     tris = [lt for lt in me.loop_triangles if max(headw[list(lt.vertices)]) > 0.3 or max(chestw[list(lt.vertices)]) > 0.3]
     imgs = [np.zeros((TEX, TEX, 4), np.float32) for _ in range(5)]
@@ -145,16 +146,28 @@ info = {}
 for who in ("HumanMale", "HumanFemale"):
     try:
         arm, lod0 = load_body(who)
-        o = face_mesh(arm, lod0)
-        imgs = bake(o, arm)
         g = "Male" if who == "HumanMale" else "Female"
-        for k, img in enumerate(imgs): save(img, os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}.png"))
-        info[g] = {"mesh": o.name, "vertices": len(o.data.vertices)}
-        log(who, "baked", o.name)
+        head = next((o for n, o in lod0.items() if n.lower().startswith("head")), None) or face_mesh(arm, lod0)
+        body = next((o for n, o in lod0.items() if "unified" in n.lower() or n.lower().startswith("body")), None)
+        for n_, o_ in lod0.items(): log(who, "mesh", n_, len(o_.data.vertices))
+        F = frame_of(head, arm)
+        info[g] = {}
+        for part, o_ in (("Head", head), ("Body", body)):
+            if o_ is None: continue
+            imgs = bake(o_, arm, F)
+            for k, img in enumerate(imgs): save(img, os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_{part}.png"))
+            info[g][part] = {"mesh": o_.name, "vertices": len(o_.data.vertices)}
+        log(who, "baked", info[g])
+        o = head
         # ---- a look: the face, painted, on light, medium and dark skin
         sc = bpy.context.scene
+        keep = {head, body}
+        hairm = bpy.data.materials.new("Hair"); hairm.use_nodes = True; hairm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.015, 0.012, 1)
         for ob in sc.objects:
-            if ob.type == "MESH": ob.hide_render = ob != o
+            if ob.type != "MESH": continue
+            hairy = "hair" in ob.name.lower() or "eyelash" in ob.name.lower() or "brow" in ob.name.lower()
+            ob.hide_render = not (ob in keep or (hairy and "LOD0" in ob.name and ("hair_04" not in ob.name and "hair_05" not in ob.name)))
+            if hairy: ob.data.materials.clear(); ob.data.materials.append(hairm)
         cam = bpy.data.objects.new("C", bpy.data.cameras.new("C")); sc.collection.objects.link(cam); sc.camera = cam
         sun = bpy.data.objects.new("S", bpy.data.lights.new("S", "SUN")); sc.collection.objects.link(sun); sun.rotation_euler = (1.0, 0.0, 0.4); sun.data.energy = 3.5
         w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
@@ -168,12 +181,16 @@ for who in ("HumanMale", "HumanFemale"):
         for k in range(5):
             for tone, rgb in (("light", (0.80, 0.60, 0.46)), ("medium", (0.52, 0.34, 0.22)), ("dark", (0.24, 0.15, 0.10))):
                 m = bpy.data.materials.new(f"P{k}{tone}"); m.use_nodes = True; nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
-                im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}.png"))
+                im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_Head.png"))
                 mix = nt.nodes.new("ShaderNodeMixRGB"); mix.inputs[1].default_value = (*rgb, 1)
                 nt.links.new(im.outputs["Alpha"], mix.inputs[0]); nt.links.new(im.outputs["Color"], mix.inputs[2]); nt.links.new(mix.outputs[0], bsdf.inputs["Base Color"])
                 bsdf.inputs["Roughness"].default_value = 0.6
                 o.data.materials.clear(); o.data.materials.append(m)
-                cam.location = c + front * hgt * 3.2 + Vector((0, 0, hgt * 0.05)); cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+                if body is not None:
+                    mb = m.copy(); bi = [nd for nd in mb.node_tree.nodes if nd.type == "TEX_IMAGE"][0]
+                    bi.image = bpy.data.images.load(os.path.join(OUT, f"DE_WarPaint_{g}_{k + 1}_Body.png"))
+                    body.data.materials.clear(); body.data.materials.append(mb)
+                cam.location = c + front * hgt * 4.2 - Vector((0, 0, hgt * 0.35)); c2 = c - Vector((0, 0, hgt * 0.4)); cam.rotation_euler = (c2 - cam.location).to_track_quat("-Z", "Y").to_euler()
                 cam.data.lens = 50; cam.data.clip_start = hgt * 0.01; cam.data.clip_end = hgt * 50
                 sc.render.filepath = os.path.join(OUT, f"look_{g}_{k + 1}_{tone}.png"); bpy.ops.render.render(write_still=True)
         log(who, "looks rendered")

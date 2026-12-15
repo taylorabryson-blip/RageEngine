@@ -128,12 +128,43 @@ namespace Deadeye
                                    : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
             if (!pack) try { PirateMix(cons); } catch (Exception e) { DeadeyeScript.Log("frontier outfits: " + e.Message); }
             HuntingKnife(cons);
+            try { NativeHair(); } catch (Exception e) { DeadeyeScript.Log("natives hair: " + e.Message); }
             try { NativeWear(cons); } catch (Exception e) { DeadeyeScript.Log("natives wear: " + e.Message); }
             try { CowboyArmor(cons); } catch (Exception e) { DeadeyeScript.Log("cowboy armor: " + e.Message); }
         }
 
         // The Frontier's men without the Wild West Armor Pack: the game's own pirate hats, boots and bandanas mixed with civilian
         // clothes - found by name in the catalog, so whatever pirate gear this version of the game has gets used.
+        /// The braves' hair and beard tables list every hair set a game might have; keep only the ones this game really has
+        /// (a table pointing at a missing set would leave a brave bald), and add any other "Hairs..." / "Beards..." sets it has.
+        static void NativeHair()
+        {
+            var tables = Catalog.GetDataList(Category.LootTable); if (tables == null) return;
+            var have = new HashSet<string>(); foreach (var t in tables) if (t != null && t.id != null) have.Add(t.id);
+            foreach (var (mine, prefix) in new[] { ("DeadeyeNativeHair", "Hairs"), ("DeadeyeNativeBeard", "Beards") })
+            {
+                var tb = Catalog.GetData<LootTable>(mine, false); if (tb == null) continue;
+                var levels = tb.GetType().GetField("levelledDrops", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(tb) as IList; if (levels == null) continue;
+                foreach (var lvl in levels)
+                {
+                    var drops = lvl.GetType().GetField("drops", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(lvl) as IList; if (drops == null || drops.Count == 0) continue;
+                    var dt = drops[0].GetType(); var f = dt.GetField("referenceID"); var proto = drops[0];
+                    var listed = new HashSet<string>();
+                    for (int i = drops.Count - 1; i >= 0; i--) { var r = f?.GetValue(drops[i]) as string; if (r == null || !have.Contains(r)) drops.RemoveAt(i); else listed.Add(r); }
+                    foreach (var id in have)
+                        if (id.StartsWith(prefix) && !listed.Contains(id) && id.IndexOf("Female", StringComparison.OrdinalIgnoreCase) < 0 && id.IndexOf("Bald", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            var c = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(proto, null);
+                            f?.SetValue(c, id); dt.GetField("probabilityWeight")?.SetValue(c, 1f); drops.Add(c); listed.Add(id);
+                        }
+                    if (drops.Count == 0) { var c = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(proto, null); f?.SetValue(c, prefix + "Tribal"); drops.Add(c); }
+                    DeadeyeScript.Log($"natives: {mine} draws from {string.Join(", ", listed)}");
+                }
+                foreach (var mn in new[] { "OnCatalogRefresh", "CalculateWeight", "CalculateWeights" })
+                { var m = tb.GetType().GetMethod(mn, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null); if (m != null) try { m.Invoke(tb, null); } catch { } }
+            }
+        }
+
         /// With Maurerlmao's Native Americans mod installed, the braves wear its outfits: warriors its first, eagle eyed warriors the
         /// second, dog fighters the third with the red war paint. Shamans and war chiefs keep their own dress. Without the mod, nothing changes.
         static void NativeWear(List<CatalogData> cons)

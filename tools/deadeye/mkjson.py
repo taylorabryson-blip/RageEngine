@@ -162,7 +162,14 @@ def loot(tid, ids):
 loot("DeadeyeNativeMelee", ["AxeShortHatchet", "AxeShortCommon", "DaggerSkinning", "DaggerCommon", "AxeShortHatchet"])
 loot("DeadeyeNativeKnife", ["DaggerSkinning", "DaggerCommon"])
 loot("DeadeyeNativeSpear", ["SpearArrowhead", "SpearJavelin", "SpearBoar"])
-hair = [wornT("HairsTribal", "de0c0001"), wornT("BeardsTribal", "de0c0002")]
+# every brave's hair and beard drawn from all of the game's hair sets (the runtime keeps only the sets this game has)
+def hairtbl(tid, refs):
+    save('LootTables/LootTable_%s.json' % tid, {"$type": "ThunderRoad.LootTable, ThunderRoad", "id": tid, "sensitiveContent": "None", "sensitiveFilterBehaviour": "Discard",
+         "version": 1, "groupPath": "Deadeye/Natives", "levelledDrops": [{"$type": "ThunderRoad.LootTable+DropLevel, ThunderRoad", "dropLevel": 0, "drops": [
+            {"$type": "ThunderRoad.LootTable+Drop, ThunderRoad", "referenceID": r, "reference": "Table", "randMode": "ItemCount", "minMaxRand": {"x": 1.0, "y": 1.0}, "probabilityWeight": w} for r, w in refs]}]})
+hairtbl("DeadeyeNativeHair", [("HairsTribal", 3.0), ("HairsScavenger", 1.0), ("HairsSoldier", 1.0), ("HairsMercenary", 1.0), ("HairsCivilian", 1.0), ("HairsEradian", 1.0), ("HairsOutlaw", 1.0), ("HairsBandit", 1.0)])
+hairtbl("DeadeyeNativeBeard", [("BeardsTribal", 3.0), ("BeardsScavenger", 1.0), ("BeardsSoldier", 1.0), ("BeardsMercenary", 1.0), ("BeardsCivilian", 1.0), ("BeardsOutlaw", 1.0)])
+hair = [wornT("DeadeyeNativeHair", "de0c0001"), wornT("DeadeyeNativeBeard", "de0c0002")]
 warrior_wear = [worn("ApparelGladiatorHeadband", "de0c0010"), worn("ApparelGladiatorJacket", "de0c0011"), worn("ApparelGladiatorBoots", "de0c0012")]
 native = {
     "DeadeyeNativeWarrior":   [tbl("DeadeyeNativeMelee", "de0c0100", "HipsRight"), tbl("DeadeyeNativeKnife", "de0c0101", "HipsLeft")] + warrior_wear + hair,
