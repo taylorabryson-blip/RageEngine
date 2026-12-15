@@ -97,6 +97,17 @@ def compose(layers, shape, noise):
         al = np.clip(al * ragged, 0, 1); rgb = rgb * (1 - al[..., None]) + C(col) * al[..., None]; a = np.maximum(a, al)
     return rgb, a
 
+def frame_of(o, arm):
+    gi = {g.index: g.name for g in o.vertex_groups}
+    inv = arm.matrix_world.inverted() @ o.matrix_world
+    hv = np.array([tuple(inv @ v.co) for v in o.data.vertices if any(gi.get(g.group) == "Head" and g.weight > 0.6 for g in v.groups)], np.float32)
+    up = int(np.argmax(hv.max(0) - hv.min(0))); others = [i for i in range(3) if i != up]; c = hv.mean(0)
+    asym = [(abs((hv[:, i] - c[i]).max()) - abs((hv[:, i] - c[i]).min()), i) for i in others]
+    best = max(asym, key=lambda t: abs(t[0])); fwd_i = best[1]; fwd_s = 1.0 if best[0] > 0 else -1.0
+    if up == 1: fwd_i, fwd_s = 2, 1.0                                             # the rig's own convention: Y up, +Z forward (the back of the skull outreaches the nose)
+    side_i = [i for i in others if i != fwd_i][0]
+    return dict(up=up, fwd_i=fwd_i, fwd_s=fwd_s, side_i=side_i, c=c, ymin=hv[:, up].min(), ymax=hv[:, up].max(), half=(hv[:, side_i].max() - hv[:, side_i].min()) / 2)
+
 def bake(o, arm, F, kind):
     me = o.data; me.calc_loop_triangles()
     uvl = me.uv_layers[0].data                                                    # the first UV set: the one the game's materials use

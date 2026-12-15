@@ -1,8 +1,6 @@
 // Deadeye - Native war paint. The paint is baked into the UV layout of the game's own body meshes (tools/deadeye/warpaint_blender.py),
 // so here it's simply drawn over a brave's own face and body as a see-through layer: his skin colour, eyes and hair stay his own.
-//   1 red mask across the eyes, a white line under it      2 the lower face red, edged in black
-//   3 ochre over the eyes, white dots down the shoulders   4 split face, black and white
-//   5 blue cheek stripes under a black brow (shamans)
+// 15 face decals and 15 body decals (chest, shoulders, arms), mixed at random: every brave gets his own combination.
 using System.Collections.Generic;
 using ThunderRoad;
 using UnityEngine;
@@ -45,9 +43,10 @@ namespace Deadeye
             foreach (var t in c.GetComponentsInChildren<Transform>(true)) if (t != null && t.name == Name) Object.Destroy(t.gameObject);
         }
 
-        internal static void Apply(Creature c, int design)
+        internal const int FaceCount = 15, BodyCount = 15;
+        internal static void Apply(Creature c, int face, int body)
         {
-            if (c == null || design < 1) return;
+            if (c == null || (face < 1 && body < 1)) return;
             Clear(c);
             bool female = c.data != null && c.data.gender == CreatureData.Gender.Female;
             string g = female ? "Female" : "Male";
@@ -62,7 +61,9 @@ namespace Deadeye
                 if (nm.Contains("lod") && !nm.Contains("lod0")) continue;
                 string part = nm.StartsWith("head") ? "Head" : nm.StartsWith("chest") || nm.StartsWith("torso") ? "Chest" : nm.Contains("unified") || nm.StartsWith("body") ? "Body" : null;
                 if (part == null) continue;
-                var mat = Mat($"DE_WarPaint_{g}_{design}_{part}"); if (mat == null) continue;
+                string tex = part == "Head" ? (face > 0 ? $"DE_WP_{g}_F{face}" : null) : (body > 0 ? $"DE_WP_{g}_B{body}_{part}" : null);
+                if (tex == null) continue;
+                var mat = Mat(tex); if (mat == null) continue;
                 var go = new GameObject(Name); var t = go.transform; t.SetParent(src.transform.parent, false);
                 t.localPosition = src.transform.localPosition; t.localRotation = src.transform.localRotation; t.localScale = src.transform.localScale;
                 var r = go.AddComponent<SkinnedMeshRenderer>();

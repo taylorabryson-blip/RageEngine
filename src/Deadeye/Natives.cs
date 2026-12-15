@@ -30,7 +30,7 @@ namespace Deadeye
         public static bool warCries = true;
 
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(43)]
-        [ModOption("War paint", "Native braves wear war paint over their own skin: dog fighters and war chiefs always, shamans mostly, about half the others.", defaultValueIndex = 1)]
+        [ModOption("War paint", "Native braves wear war paint over their own skin - a face design and a body design (chest, shoulders, arms), mixed at random from 15 of each. Dog fighters and war chiefs always, shamans mostly, about half the others.", defaultValueIndex = 1)]
         public static bool warPaint = true;
     }
 
@@ -190,17 +190,14 @@ namespace Deadeye
             c.SetColor(eye, Creature.ColorModifier.EyesIris, false);
             c.SetColor(hair, Creature.ColorModifier.Hair, false);
             c.SetColor(Color.Lerp(hair, Color.black, 0.3f), Creature.ColorModifier.HairSecondary, true);
-            // war paint: always on dog fighters and war chiefs, most shamans, about half the others - each picks his own
-            int paint = 0;
-            switch (role)
-            {
-                case Role.DogFighter: paint = Random.value < 0.5f ? 1 : 2; break;
-                case Role.WarChief: paint = 3; break;
-                case Role.Shaman: paint = Random.value < 0.8f ? 5 : 0; break;
-                case Role.EagleEye: paint = Random.value < 0.6f ? new[] { 1, 4, 5 }[Random.Range(0, 3)] : 0; break;
-                default: paint = Random.value < 0.5f ? new[] { 1, 2, 4 }[Random.Range(0, 3)] : 0; break;
-            }
-            if (paint > 0 && DeadeyeScript.warPaint) DeadeyeScript.Guard("natives.paint", () => WarPaint.Apply(c, paint));
+            // war paint: a face decal and a body decal, each picked at random - dog fighters and war chiefs always paint face and body,
+            // shamans mostly, the others about half the time
+            float pf = role == Role.DogFighter || role == Role.WarChief ? 1f : role == Role.Shaman ? 0.85f : role == Role.EagleEye ? 0.6f : 0.5f;
+            float pb = role == Role.DogFighter || role == Role.WarChief ? 1f : role == Role.Shaman ? 0.6f : 0.45f;
+            int face = Random.value < pf ? Random.Range(1, WarPaint.FaceCount + 1) : 0;
+            int body = Random.value < pb ? Random.Range(1, WarPaint.BodyCount + 1) : 0;
+            if (role == Role.Shaman && face > 0 && Random.value < 0.5f) face = 5;                       // the shaman's own stripes, often
+            if ((face > 0 || body > 0) && DeadeyeScript.warPaint) DeadeyeScript.Guard("natives.paint", () => WarPaint.Apply(c, face, body));
         }
 
         // ------------------------------------------------------------------ shaman poison: a cut or an arrow from him keeps hurting
