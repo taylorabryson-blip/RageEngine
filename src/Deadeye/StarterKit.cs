@@ -128,11 +128,54 @@ namespace Deadeye
                                    : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
             if (!pack) try { PirateMix(cons); } catch (Exception e) { DeadeyeScript.Log("frontier outfits: " + e.Message); }
             HuntingKnife(cons);
+            try { NativeWear(cons); } catch (Exception e) { DeadeyeScript.Log("natives wear: " + e.Message); }
             try { CowboyArmor(cons); } catch (Exception e) { DeadeyeScript.Log("cowboy armor: " + e.Message); }
         }
 
         // The Frontier's men without the Wild West Armor Pack: the game's own pirate hats, boots and bandanas mixed with civilian
         // clothes - found by name in the catalog, so whatever pirate gear this version of the game has gets used.
+        /// With Maurerlmao's Native Americans mod installed, the braves wear its outfits: warriors its first, eagle eyed warriors the
+        /// second, dog fighters the third with the red war paint. Shamans and war chiefs keep their own dress. Without the mod, nothing changes.
+        static void NativeWear(List<CatalogData> cons)
+        {
+            if (Catalog.GetData<ItemData>("NATIVEBODY1", false) == null) { DeadeyeScript.Log("natives: Native Americans mod not installed - braves keep the game's tribal wear"); return; }
+            var wear = new Dictionary<string, string[]>
+            {
+                // the bodies only, so every brave keeps his own face, skin, eyes and hair - except the dog fighters, who wear the red war paint
+                { "DeadeyeNativeWarrior", new[] { "NATIVEBODY1" } }, { "DeadeyeNativeEagle", new[] { "NATIVEBODY2" } },
+                { "DeadeyeNativeEagleSpear", new[] { "NATIVEBODY2" } }, { "DeadeyeNativeDogFighter", new[] { "NATIVEBODY3", "NATIVEHEAD3" } }
+            };
+            var wornType = Type.GetType("ThunderRoad.ContentStateWorn, ThunderRoad"); int n = 0;
+            foreach (var c in cons)
+            {
+                if (c == null || c.id == null || !wear.TryGetValue(c.id, out var ids)) continue;
+                if (!(c.GetType().GetField("containerContents")?.GetValue(c) is IList contents)) continue;
+                object template = null; var drop = new List<object>();
+                foreach (var x in contents)
+                {
+                    if (x == null || x.GetType().Name != "ItemContent") continue;
+                    if (x.GetType().GetField("state")?.GetValue(x)?.GetType().Name != "ContentStateWorn") continue;
+                    template = template ?? x;
+                    var id = x.GetType().GetField("referenceID")?.GetValue(x) as string ?? "";
+                    if (id.StartsWith("NATIVE")) { drop.Clear(); template = null; break; }               // already dressed
+                    if (id.StartsWith("ApparelGladiator")) drop.Add(x);                                   // his outfit takes the game's jacket, headband, boots' place
+                }
+                if (template == null || wornType == null) continue;
+                foreach (var x in drop) contents.Remove(x);
+                foreach (var wid in ids)
+                {
+                    var clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
+                    var t = clone.GetType();
+                    Set(t, clone, "referenceID", wid); Set(t, clone, "mergeKey", "de0e" + (n++).ToString("x4")); Set(t, clone, "state", Activator.CreateInstance(wornType));
+                    for (var bt = t; bt != null && bt != typeof(object); bt = bt.BaseType)
+                        foreach (var fi in bt.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                            if (fi.FieldType.IsAssignableFrom(typeof(ItemData)) && fi.FieldType != typeof(object)) fi.SetValue(clone, Catalog.GetData<ItemData>(wid, false));
+                    contents.Add(clone);
+                }
+            }
+            DeadeyeScript.Log($"natives: dressed in the Native Americans mod's outfits ({n} pieces)");
+        }
+
         static void PirateMix(List<CatalogData> cons)
         {
             var items = Catalog.GetDataList(Category.Item); if (items == null) return;

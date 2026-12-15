@@ -193,3 +193,4 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Snake Oil is in the game now: in the Deadeye starting kit, now and then on the shop racks, and more with high honor. Until its own bottle model is built it uses the game's tonic bottle (so it also heals a little).
 - Deadeye starting kit: a holstered revolver if your gun pack has a holster (found by name), plus a speed-loader pouch and an ammo pack.
 - Native lands: anyone on the game's Wildfolk side becomes a Native brave, whatever the game names their gear.
+- 0.32.7 - With Maurerlmao's Native Americans mod installed, braves wear its outfits: warriors and eagle eyed warriors its clothes (keeping their own faces, so every brave still looks different), dog fighters the red war paint too.
