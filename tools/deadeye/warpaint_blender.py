@@ -56,8 +56,8 @@ def designs(hy, hx, front, chest, shx, shy, sh_front, noise, top_chest=0.0):
     e2 = band(hy, 0.36, 0.395, 0.006) * face
     out.append([(red, a2), (black, e2)])
     # 3 - war chief: an ochre band across the eyes, white dots down the shoulders and chest
-    a3 = band(hy, 0.45, 0.55) * face
-    grid = ((np.sin(shx * 24.0) > 0.86) & (np.sin(shy * 24.0) > 0.86)).astype(np.float32)
+    a3 = band(hy, 0.43, 0.57) * face * band(np.abs(hx), -1, 1.05)
+    grid = ((np.sin(shx * 20.0) > 0.74) & (np.sin(shy * 20.0) > 0.74)).astype(np.float32)
     shoulders = np.clip((np.abs(shx) - 0.9) / 0.4, 0, 1) * np.clip((shy - top_chest) / 0.3 + 1, 0, 1)        # the shoulders and upper arms
     dots = grid * chest * shoulders
     out.append([(ochre, a3), (white, dots)])
@@ -169,7 +169,7 @@ for who in ("HumanMale", "HumanFemale"):
         hairm = bpy.data.materials.new("Hair"); hairm.use_nodes = True; hairm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.015, 0.012, 1)
         for ob in sc.objects:
             if ob.type != "MESH": continue
-            hairy = "hair" in ob.name.lower() or "eyelash" in ob.name.lower() or "brow" in ob.name.lower()
+            hairy = "hair" in ob.name.lower()                                     # (eyebrows and lashes are see-through cards in game: left out here)
             ob.hide_render = not (ob in keep or (hairy and "LOD0" in ob.name and ("hair_04" not in ob.name and "hair_05" not in ob.name)))
             if hairy: ob.data.materials.clear(); ob.data.materials.append(hairm)
         cam = bpy.data.objects.new("C", bpy.data.cameras.new("C")); sc.collection.objects.link(cam); sc.camera = cam
