@@ -39,7 +39,7 @@ def brush(shape):
     """ragged, hand-painted edges"""
     return rng.random(shape).astype(np.float32)
 
-def designs(hy, hx, front, chest, shx, shy, sh_front, noise):
+def designs(hy, hx, front, chest, shx, shy, sh_front, noise, top_chest=0.0):
     red = np.array([150, 18, 12], np.float32); white = np.array([235, 230, 220], np.float32)
     black = np.array([16, 12, 10], np.float32); blue = np.array([35, 70, 140], np.float32); ochre = np.array([190, 120, 40], np.float32)
     def band(v, a, b, soft=0.012): return np.clip((v - a) / soft, 0, 1) * np.clip((b - v) / soft, 0, 1)
@@ -47,26 +47,27 @@ def designs(hy, hx, front, chest, shx, shy, sh_front, noise):
     ragged = 0.85 + 0.3 * (noise - 0.5)
     out = []
     # 1 - the red mask across the eyes with a white line under it (like the user's archer)
-    a1 = band(hy, 0.53, 0.66) * face * band(np.abs(hx), -1, 0.95)
-    a1w = band(hy, 0.495, 0.525, 0.006) * face * band(np.abs(hx), -1, 0.9)
-    chin = band(hy, 0.04, 0.22) * face * (band(hx, -0.16, -0.10, 0.01) + band(hx, 0.10, 0.16, 0.01) + band(hx, -0.03, 0.03, 0.01))
+    a1 = band(hy, 0.44, 0.57) * face * band(np.abs(hx), -1, 0.95)
+    a1w = band(hy, 0.405, 0.435, 0.006) * face * band(np.abs(hx), -1, 0.9)
+    chin = band(hy, -0.02, 0.17) * face * (band(hx, -0.16, -0.10, 0.01) + band(hx, 0.10, 0.16, 0.01) + band(hx, -0.03, 0.03, 0.01))
     out.append([(red, a1), (white, a1w), (black, np.clip(chin, 0, 1) * 0.9)])
     # 2 - the lower face red, edged in black
-    a2 = band(hy, 0.10, 0.42) * face
-    e2 = band(hy, 0.42, 0.455, 0.006) * face
+    a2 = band(hy, -0.02, 0.36) * face
+    e2 = band(hy, 0.36, 0.395, 0.006) * face
     out.append([(red, a2), (black, e2)])
     # 3 - war chief: an ochre band across the eyes, white dots down the shoulders and chest
-    a3 = band(hy, 0.54, 0.64) * face
-    grid = ((np.sin(shx * 38.0) > 0.82) & (np.sin(shy * 38.0) > 0.82)).astype(np.float32)
-    dots = grid * chest * np.clip(sh_front, 0, 1)
+    a3 = band(hy, 0.45, 0.55) * face
+    grid = ((np.sin(shx * 24.0) > 0.86) & (np.sin(shy * 24.0) > 0.86)).astype(np.float32)
+    shoulders = np.clip((np.abs(shx) - 0.9) / 0.4, 0, 1) * np.clip((shy - top_chest) / 0.3 + 1, 0, 1)        # the shoulders and upper arms
+    dots = grid * chest * shoulders
     out.append([(ochre, a3), (white, dots)])
     # 4 - split face: black over his left side, white stripes on the right
-    left = face * band(hy, 0.18, 0.78) * np.clip(hx / 0.02, 0, 1)
-    stripes = face * np.clip(-hx / 0.02, 0, 1) * ((band(hy, 0.30, 0.34, 0.006) + band(hy, 0.40, 0.44, 0.006) + band(hy, 0.50, 0.54, 0.006)))
+    left = face * band(hy, 0.10, 0.70) * np.clip(hx / 0.02, 0, 1)
+    stripes = face * np.clip(-hx / 0.02, 0, 1) * ((band(hy, 0.22, 0.26, 0.006) + band(hy, 0.32, 0.36, 0.006) + band(hy, 0.42, 0.46, 0.006)))
     out.append([(black, left), (white, np.clip(stripes, 0, 1))])
     # 5 - shaman: blue cheek stripes and a black band over the brow
-    cheeks = face * np.clip((np.abs(hx) - 0.32) / 0.03, 0, 1) * (band(hy, 0.36, 0.39, 0.005) + band(hy, 0.42, 0.45, 0.005) + band(hy, 0.48, 0.51, 0.005))
-    brow = face * band(hy, 0.66, 0.73)
+    cheeks = face * np.clip((np.abs(hx) - 0.32) / 0.03, 0, 1) * (band(hy, 0.28, 0.31, 0.005) + band(hy, 0.34, 0.37, 0.005) + band(hy, 0.40, 0.43, 0.005))
+    brow = face * band(hy, 0.57, 0.64)
     out.append([(blue, np.clip(cheeks, 0, 1)), (black, brow)])
     res = []
     for layers in out:
@@ -125,7 +126,7 @@ def bake(o, arm, F):
         chest = np.clip((l1 * chestw[vi[0]] + l2 * chestw[vi[1]] + l3 * chestw[vi[2]]) - (l1 * headw[vi[0]] + l2 * headw[vi[1]] + l3 * headw[vi[2]]), 0, 1)
         headness = l1 * headw[vi[0]] + l2 * headw[vi[1]] + l3 * headw[vi[2]]
         noise = rng.random(hy.shape).astype(np.float32)
-        res = designs(hy, hx, front * (headness > 0.35), chest, p[..., side_i] / max(1e-6, half), p[..., up] / max(1e-6, half), n[fwd_i] * fwd_s, noise)
+        res = designs(hy, hx, front * (headness > 0.35), chest, p[..., side_i] / max(1e-6, half), (p[..., up] - ymin) / max(1e-6, half), n[fwd_i] * fwd_s, noise, top_chest=-1.2)
         ys, xs = np.nonzero(inside)
         for k, (rgb, a) in enumerate(res):
             I = imgs[k]; yy = ys + y0; xx = xs + x0
