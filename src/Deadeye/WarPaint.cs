@@ -1,6 +1,6 @@
 // Deadeye - Native war paint. The paint is baked into the UV layout of the game's own body meshes (tools/deadeye/warpaint_blender.py),
 // so here it's simply drawn over a brave's own face and body as a see-through layer: his skin colour, eyes and hair stay his own.
-// 15 face decals and 15 body decals (chest, shoulders, arms), mixed at random: every brave gets his own combination.
+// 28 face decals and 15 body decals (chest, shoulders, arms), mixed at random: every brave gets his own combination.
 using System.Collections.Generic;
 using ThunderRoad;
 using UnityEngine;
@@ -43,7 +43,7 @@ namespace Deadeye
             foreach (var t in c.GetComponentsInChildren<Transform>(true)) if (t != null && t.name == Name) Object.Destroy(t.gameObject);
         }
 
-        internal const int FaceCount = 15, BodyCount = 15;
+        internal const int FaceCount = 28, BodyCount = 15;
         internal static void Apply(Creature c, int face, int body)
         {
             if (c == null || (face < 1 && body < 1)) return;

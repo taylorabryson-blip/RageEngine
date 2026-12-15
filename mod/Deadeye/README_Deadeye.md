@@ -199,3 +199,7 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Native war paint (Extras > War paint, on): five designs painted over a brave's own skin, so his skin colour stays his own - a red mask across the eyes with a white line, the lower face red, ochre over the eyes with white dots on the shoulders (war chiefs), split black and white, and blue cheek stripes (shamans). Dog fighters and war chiefs always wear it, most shamans, about half the others.
 - Braves' hair and beards are drawn from every hair set the game has, not just the tribal one.
 - 0.32.9 - War paint: 15 face designs and 15 body designs (chest, shoulders and arms), mixed at random, so every brave has his own combination. Dog fighters and war chiefs always paint face and body.
+
+## 0.33.0
+- War paint: 28 face paints (13 new, after real face paint traditions: red masks with fine black lines on the cheeks, red stripes over the eyes, the messenger's all-red face, winter green, mourning streaks, the hunter's chevron, stickball wings, the seasoned warrior, the fire keeper, the musician, the wartime shaman's blue with a white cross, the chief's white face, coming of age). Each role wears the paints that fit it, and now and then any of them.
+- The shaman's poison, in Rage Engine's toxin look: his knives and the arrows he looses carry a glossy bead of green venom that keeps dripping. Poisoned, your sight swims - green creeps in from the edges and pulses with each burn - and from two stacks your heart pounds.

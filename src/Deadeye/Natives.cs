@@ -110,7 +110,9 @@ namespace Deadeye
         {
             if (braves.TryGetValue(c, out var b)) { if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Remove(c); }
         }
-        internal static void OnLevelUnload() { foreach (var b in braves.Values) if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Clear(); pending.Clear(); spawnedRecently = 0; }
+        static readonly List<Creature> shamanList = new List<Creature>();
+        static List<Creature> Shamans() { shamanList.Clear(); foreach (var kv in braves) if (kv.Value.role == Role.Shaman && kv.Key != null && !kv.Key.isKilled) shamanList.Add(kv.Key); return shamanList; }
+        internal static void OnLevelUnload() { ShamanPoison.OnLevelUnload(); foreach (var b in braves.Values) if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Clear(); pending.Clear(); spawnedRecently = 0; }
 
         static void Make(Creature c)
         {
@@ -194,14 +196,16 @@ namespace Deadeye
             // shamans mostly, the others about half the time
             float pf = role == Role.DogFighter || role == Role.WarChief ? 1f : role == Role.Shaman ? 0.85f : role == Role.EagleEye ? 0.6f : 0.5f;
             float pb = role == Role.DogFighter || role == Role.WarChief ? 1f : role == Role.Shaman ? 0.6f : 0.45f;
-            int face = Random.value < pf ? Random.Range(1, WarPaint.FaceCount + 1) : 0;
+            // each role draws from the face paints that fit it (after the user's face paint chart); now and then any of them
+            int[] set = role == Role.Warrior ? new[] { 1, 8, 15, 16, 17, 21 } : role == Role.EagleEye ? new[] { 3, 9, 12, 19, 21, 22 }
+                      : role == Role.Shaman ? new[] { 5, 10, 25, 26, 26 } : role == Role.WarChief ? new[] { 2, 4, 11, 18, 27 } : new[] { 6, 13, 14, 20, 23, 24, 28 };
+            int face = Random.value < pf ? (Random.value < 0.8f ? set[Random.Range(0, set.Length)] : Random.Range(1, WarPaint.FaceCount + 1)) : 0;
             int body = Random.value < pb ? Random.Range(1, WarPaint.BodyCount + 1) : 0;
-            if (role == Role.Shaman && face > 0 && Random.value < 0.5f) face = 5;                       // the shaman's own stripes, often
             if ((face > 0 || body > 0) && DeadeyeScript.warPaint) DeadeyeScript.Guard("natives.paint", () => WarPaint.Apply(c, face, body));
         }
 
         // ------------------------------------------------------------------ shaman poison: a cut or an arrow from him keeps hurting
-        sealed class Poison { public float until, next; public int stacks; }
+        sealed class Poison { public float until, next, lastTick = -9f; public int stacks; }
         static readonly Poison poison = new Poison();
         internal static void OnPlayerHit(CollisionInstance hit)
         {
@@ -235,8 +239,12 @@ namespace Deadeye
             {
                 poison.next = t + 1f;
                 DeadeyeScript.Guard("natives.poison", () => me.Damage(1.5f * poison.stacks));
+                poison.lastTick = t;
+                if (poison.stacks >= 2) Sfx.Play2D("DE_Heartbeat", 0.25f + 0.15f * poison.stacks, 1.1f);
             }
+            DeadeyeScript.Guard("natives.poison.view", () => ShamanPoison.View(poison.stacks, poison.until, poison.lastTick));
             if (braves.Count == 0) return;
+            DeadeyeScript.Guard("natives.venom", () => ShamanPoison.Tick(Shamans()));
             var cam = pl != null && pl.head != null && pl.head.cam != null ? pl.head.cam.transform : null;
             float now = Time.unscaledTime;
             List<Creature> gone = null;
