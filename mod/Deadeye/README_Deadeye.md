@@ -188,3 +188,8 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
 - Clearing a level no longer needs five kills to count.
 - 0.32.5 - Honor in the shop: with high honor the weapon racks also stock rifles, repeaters and carbines (whatever gun mods you have) and Snake Oil; with low honor, extra pistols and revolvers and cigars. The racks change as your honor does.
 - Low honor - Bloodthirst: every man you kill hands back some Deadeye core and a little health (more the lower you go).
+
+## 0.32.6
+- Snake Oil is in the game now: in the Deadeye starting kit, now and then on the shop racks, and more with high honor. Until its own bottle model is built it uses the game's tonic bottle (so it also heals a little).
+- Deadeye starting kit: a holstered revolver if your gun pack has a holster (found by name), plus a speed-loader pouch and an ammo pack.
+- Native lands: anyone on the game's Wildfolk side becomes a Native brave, whatever the game names their gear.

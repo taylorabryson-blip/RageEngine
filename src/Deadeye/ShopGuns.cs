@@ -89,7 +89,7 @@ namespace Deadeye
                 else if (pf == StarterKit.LoaderPrefabPublic || pf == StarterKit.AmmoPrefabPublic) ammo = ammo ?? it.id;
                 foreach (var s in new[] { "CoachGun", "DoubleBarrelShotgun", "SawOffShotgun", "DoubleBarrelShotgun2" }) if (it.id == s) shotguns.Add(s);
             }
-            if (colt != null) baseIds.Add(colt); if (ammo != null) baseIds.Add(ammo); foreach (var sg in shotguns) baseIds.Add(sg);
+            if (colt != null) baseIds.Add(colt); baseIds.Add(DeadeyeScript.SnakeOilId); if (ammo != null) baseIds.Add(ammo); foreach (var sg in shotguns) baseIds.Add(sg);
             if (colt == null && shotguns.Count == 0) { DeadeyeScript.Log("shop: no gun mods installed, nothing to stock"); return; }
             int added = 0;
             for (int tier = 0; tier <= 4; tier++)
@@ -99,6 +99,7 @@ namespace Deadeye
                 var picks = new List<(string id, float share)>();
                 if (colt != null) picks.Add((colt, tier <= 1 ? 0.35f : 0.2f));
                 if (ammo != null) picks.Add((ammo, 0.2f));
+                if (Catalog.GetData<ItemData>(DeadeyeScript.SnakeOilId, false) != null) picks.Add((DeadeyeScript.SnakeOilId, 0.08f));   // a bottle now and then
                 if (tier >= 2) foreach (var s in shotguns) picks.Add((s, 0.25f / Mathf.Max(1, shotguns.Count) * (tier - 1)));
                 added += Add(table, picks);
             }

@@ -60,7 +60,7 @@ namespace Deadeye
 
         static bool AddColt(CatalogData kit)
         {
-            ItemData gun = null, pouch = null, ammo = null;
+            ItemData gun = null, pouch = null, ammo = null, holster = null; int holsterScore = -1;
             var items = Catalog.GetDataList(Category.Item);
             if (items == null) return false;
             foreach (var d in items)
@@ -68,22 +68,32 @@ namespace Deadeye
                 if (!(d is ItemData it)) continue;
                 string a = Prefab(it);
                 if (a == ColtPrefab) gun = it; else if (a == LoaderPrefab) pouch = it; else if (a == AmmoPrefab) ammo = it;
+                // a holster with the gun in it, from the gun pack: found by name so any version of the pack works
+                var n = ((it.id ?? "") + " " + (a ?? "") + " " + (it.displayName ?? "")).ToLowerInvariant();
+                if (n.Contains("holster") && !n.Contains("npc"))
+                {
+                    int sc = (n.Contains("colt") ? 4 : 0) + ((a ?? "").StartsWith("vy.") ? 2 : 0) + (n.Contains("revolver") || n.Contains("pistol") ? 1 : 0);
+                    if (sc > holsterScore) { holsterScore = sc; holster = it; }
+                }
             }
-            if (gun == null) { DeadeyeScript.Log("starter kit: Colt Police .38 not installed, kit stays crystal + slow-mo"); return false; }
+            if (holster != null) DeadeyeScript.Log("starter kit: holster found - " + holster.id + " (" + Prefab(holster) + ")");
+            if (gun == null && holster == null) { DeadeyeScript.Log("starter kit: Colt Police .38 not installed, kit stays crystal + slow-mo"); return false; }
+            var first = holster ?? gun;                                           // the holster comes with its gun in it
             if (!(kit.GetType().GetField("containerContents")?.GetValue(kit) is IList contents)) return false;
             object template = null;
             foreach (var c in contents)
             {
                 if (c == null) continue;
                 var r = c.GetType().GetField("referenceID")?.GetValue(c) as string;
-                if (r == gun.id) return true;                                     // already added
+                if (r == first.id) return true;                                   // already added
                 if (template == null && c.GetType().Name == "ItemContent") template = c;
             }
             if (template == null) return false;
-            Add(contents, template, gun, "de0a0003");
-            if (pouch != null || ammo != null) Add(contents, template, pouch ?? ammo, "de0a0004");
-            var extra = pouch ?? ammo;
-            DeadeyeScript.Log("starter kit: added " + gun.id + (extra == null ? "" : " + " + extra.id));
+            // a gunslinger's kit: the holstered revolver, a speed-loader pouch for fast reloads, and an ammo pack of spare rounds
+            Add(contents, template, first, "de0a0003");
+            if (pouch != null) Add(contents, template, pouch, "de0a0004");
+            if (ammo != null && ammo != pouch) Add(contents, template, ammo, "de0a0005");
+            DeadeyeScript.Log("starter kit: added " + first.id + (pouch != null ? " + " + pouch.id : "") + (ammo != null ? " + " + ammo.id : ""));
             return true;
         }
 

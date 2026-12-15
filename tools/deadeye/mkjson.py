@@ -82,6 +82,7 @@ for x in kit["containerContents"]:
 def inv(ref, q, key): return {"$type": "ThunderRoad.ItemContent, ThunderRoad", "quantity": q, "state": None, "customDataList": None, "mergeKey": key, "referenceID": ref}
 contents.append({"$type": "ThunderRoad.SpellContent, ThunderRoad", "mergeKey": "de0a0010", "referenceID": "SlowTime"})
 contents.append({"$type": "ThunderRoad.SkillContent, ThunderRoad", "mergeKey": "de0a0011", "referenceID": "DeadeyeCore"})   # you start with Deadeye
+contents.append(inv("DeadeyeSnakeOil", 1, "de0a0012"))                                     # and a bottle of Snake Oil
 kit["containerContents"] = contents
 save('Containers/Container_CrystalHuntStartingEquipmentDeadeye.json', kit)
 print("kit ok")
@@ -287,6 +288,11 @@ so.update({"id": "DeadeyeSnakeOil", "localizationId": None, "displayName": "Snak
            "author": "Deadeye", "groupPath": "Deadeye", "value": 50.0, "tier": 1, "prefabAddress": "Deadeye.Item.SnakeOil", "iconAddress": None, "closeUpIconAddress": ""})
 so["modules"] = [m for m in so["modules"] if "ItemModulePotion" not in m["$type"]]
 p = os.path.join(here, 'props', 'Item_DeadeyeSnakeOil.json'); json.dump(so, open(p, 'w', encoding='utf-8'), indent=2)
+# Until the bundle is built, Snake Oil ships in the game's own tonic bottle (its potion still works), so it's in the game now.
+# When the bundle is built, the workflow copies the props/ version over this one and the bottle becomes Deadeye's own.
+standin = load('base/Item_Potion_PotionHealth.json')
+standin.update({k: so[k] for k in ("id", "localizationId", "displayName", "description", "author", "groupPath", "value", "tier")})
+save('Items/Item_DeadeyeSnakeOil.json', standin)
 print("snake oil json ok (held in tools/deadeye/props until the bundle is built)")
 
 # ------------------------------------------------------------------ western clothes for the gunslingers (Wild West Armor Pack, by Skele / Drags & foltz)

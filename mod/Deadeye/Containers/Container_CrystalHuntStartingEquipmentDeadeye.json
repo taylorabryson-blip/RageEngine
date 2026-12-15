@@ -116,6 +116,14 @@
       "$type": "ThunderRoad.SkillContent, ThunderRoad",
       "mergeKey": "de0a0011",
       "referenceID": "DeadeyeCore"
+    },
+    {
+      "$type": "ThunderRoad.ItemContent, ThunderRoad",
+      "quantity": 1,
+      "state": null,
+      "customDataList": null,
+      "mergeKey": "de0a0012",
+      "referenceID": "DeadeyeSnakeOil"
     }
   ]
 }

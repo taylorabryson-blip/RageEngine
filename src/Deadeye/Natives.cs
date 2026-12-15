@@ -79,6 +79,23 @@ namespace Deadeye
             return true;
         }
 
+        /// Native lands, whatever the game names its containers: anyone on the game's Wildfolk / tribal side is a brave.
+        static bool WildfolkByFaction(Creature c, string cid, out Role r)
+        {
+            r = Role.Warrior;
+            if (!DeadeyeScript.nativeLands) return false;
+            var gd = Catalog.gameData; if (gd == null || gd.factions == null) return false;
+            string fname = null; foreach (var f in gd.factions) if (f.id == c.factionId) { fname = (f.name ?? "").ToLowerInvariant(); break; }
+            if (fname == null || !(fname.Contains("wild") || fname.Contains("tribal") || fname.Contains("native"))) return false;
+            var k = (cid ?? "").ToLowerInvariant();
+            if (k.Contains("druid") || k.Contains("shaman") || k.Contains("mage") || k.Contains("caster")) r = Role.Shaman;
+            else if (k.Contains("archer") || k.Contains("bow") || k.Contains("ranged") || k.Contains("hunter") || k.Contains("stalker")) r = Role.EagleEye;
+            else if (k.Contains("chief") || k.Contains("champion") || k.Contains("elite") || k.Contains("boss")) r = Role.WarChief;
+            else if (k.Contains("berserk") || k.Contains("raider") || k.Contains("heavy")) r = Role.DogFighter;
+            else { float v = Random.value; r = v < 0.55f ? Role.Warrior : v < 0.8f ? Role.EagleEye : v < 0.93f ? Role.DogFighter : Role.Shaman; }
+            return true;
+        }
+
         internal static void OnSpawn(Creature c)
         {
             if (!On || c == null || c.isPlayer) return;
@@ -92,7 +109,8 @@ namespace Deadeye
 
         static void Make(Creature c)
         {
-            if (!RoleOf(ContainerOf(c), out var role)) return;
+            var cid = ContainerOf(c);
+            if (!RoleOf(cid, out var role) && !WildfolkByFaction(c, cid, out role)) return;
             var me = Player.local != null ? Player.local.creature : null;
             if (me != null && c.factionId == me.factionId) return;
             var b = new Brave { c = c, role = role, nextYell = Time.unscaledTime + Random.Range(2f, 6f), nextWhisper = Time.unscaledTime + Random.Range(3f, 8f) };
