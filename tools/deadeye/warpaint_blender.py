@@ -177,7 +177,7 @@ for who in ("HumanMale", "HumanFemale"):
         hp = [o.matrix_world @ v.co for v in o.data.vertices if any(gi.get(gg.group) == "Head" and gg.weight > 0.6 for gg in v.groups)]
         c = sum(hp, Vector()) / len(hp); hgt = max(p.z for p in hp) - min(p.z for p in hp)
         # front: the world direction the face points (the nose side)
-        ys = [p.y for p in hp]; front = Vector((0, -1, 0)) if abs(min(ys) - c.y) > abs(max(ys) - c.y) else Vector((0, 1, 0))
+        front = Vector((0, -1, 0))                                                 # the bodies face -Y once imported (as in the armor renders)
         for k in range(5):
             for tone, rgb in (("light", (0.80, 0.60, 0.46)), ("medium", (0.52, 0.34, 0.22)), ("dark", (0.24, 0.15, 0.10))):
                 m = bpy.data.materials.new(f"P{k}{tone}"); m.use_nodes = True; nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
