@@ -190,7 +190,29 @@ for who in ("HumanMale", "HumanFemale"):
             o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
             m = bpy.data.materials.new(name); m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.32, 0.18, 0.08, 1); me.materials.append(m)
             return o
-        add("DE_Hat", hat, hatT); add("DE_Boots", P, T)
+        ho = add("DE_Hat", hat, hatT); bo = add("DE_Boots", P, T)
+        # the look the game gives: the armor's own textures, plain skin on the body, and the bare feet hidden under the boots
+        # (the game hides them the same way: the boots copy the vanilla boots' occlusion)
+        def textured(o, uv, tex):
+            me = o.data; lay = me.uv_layers.new(name="UV")
+            for poly in me.polygons:
+                for li in poly.loop_indices: lay.data[li].uv = uv[me.loops[li].vertex_index]
+            m = o.data.materials[0]; nt = m.node_tree; im = nt.nodes.new("ShaderNodeTexImage")
+            try: im.image = bpy.data.images.load(os.path.join(HERE, tex)); nt.links.new(im.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+            except Exception as e: log("texture", tex, e)
+        try: textured(ho, hatUV, "hat/textures/cowboy_hat_cowboy_hat_BaseColor.png"); textured(bo, UV, "boots/textures/Boot_Albedo.png")
+        except Exception as e: log("preview textures", e)
+        skin = bpy.data.materials.new("Skin"); skin.use_nodes = True; skin.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.55, 0.38, 0.28, 1)
+        import bmesh
+        for o in list(bpy.context.scene.objects):
+            if o.type != "MESH" or "LOD0" not in o.name: continue
+            o.data.materials.clear(); o.data.materials.append(skin)
+            gi = {g.index: g.name for g in o.vertex_groups}
+            feetg = {i for i, n in gi.items() if ("Foot" in n or "Toe" in n)}
+            bm = bmesh.new(); bm.from_mesh(o.data); dl = bm.verts.layers.deform.active
+            if dl is None: bm.free(); continue
+            gone = [v for v in bm.verts if sum(w for g, w in v[dl].items() if g in feetg) > 0.5]
+            bmesh.ops.delete(bm, geom=gone, context="VERTS"); bm.to_mesh(o.data); bm.free()
         sc = bpy.context.scene
         cam = bpy.data.objects.new("C", bpy.data.cameras.new("C")); sc.collection.objects.link(cam); sc.camera = cam
         sun = bpy.data.objects.new("S", bpy.data.lights.new("S", "SUN")); sc.collection.objects.link(sun); sun.rotation_euler = (0.9, 0.2, 0.6); sun.data.energy = 4
