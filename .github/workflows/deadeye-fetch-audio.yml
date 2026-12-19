@@ -1,0 +1,22 @@
+name: Deadeye fetch native audio
+on:
+  push:
+    branches: [deadeye]
+    paths: ['tools/deadeye/fetch_native_audio.py', '.github/workflows/deadeye-fetch-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: python3 tools/deadeye/fetch_native_audio.py 2>&1 | tee fetch.log
+      - name: Pack
+        run: cd out && zip -qr ../native_audio.zip audio && cd .. && ls -la native_audio.zip && cp fetch.log out/
+      - name: Release
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          gh release delete deadeye-audio-src -y --cleanup-tag 2>/dev/null || true
+          gh release create deadeye-audio-src native_audio.zip fetch.log --title "Deadeye native audio sources" --notes "Raw recordings fetched for Deadeye's Native lands (see manifest.json)." --prerelease --target ${{ github.sha }}
