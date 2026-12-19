@@ -1,0 +1,11 @@
+# Native Lands - Deadeye runtime map (made by tools/deadeye/map_native.py)
+START -35.00 10.46 -5.00 81.9
+MESH Canyon 0 0 0 0 1 Canyon_col
+MESH Ground 0 146.72 0 0 1 Ground_col
+MESH Mountains 380.0 -32.3 658.2 120.0 1 -
+MESH Mountains 457.4 -32.3 -607.0 233.0 1 -
+MESH Mountains -446.7 -32.3 -614.9 306.0 1 -
+MESH Mountains -391.4 -32.3 651.4 419.0 1 -
+KILL -62.1
+AREA 0 0 110
+RING 96

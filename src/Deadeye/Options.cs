@@ -43,10 +43,10 @@ namespace Deadeye
         public static bool resetHonor = false;
         internal static void TickHonorReset() { if (resetHonor) { resetHonor = false; Honor.Reset(); } }
 
-        public static ModOptionString[] frontierValues = { new ModOptionString("Everywhere", null, "everywhere"), new ModOptionString("Western levels only", null, "western"), new ModOptionString("Off", null, "off") };
+        public static ModOptionString[] frontierValues = { new ModOptionString("On", null, "on"), new ModOptionString("Off", null, "off") };
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(5)]
-        [ModOption("The Frontier", "Human enemies become men of the West: outlaws, lawmen and bounty hunters, with ranks and specialties (Quickdraw, Fast Hands, Veteran, Hardcase, Gang Leader, the rare Deadeye Resistant) and now and then a notorious man by name. The fight builds as you kill.", valueSourceName = nameof(frontierValues), defaultValueIndex = 0)]
-        public static string frontier = "everywhere";
+        [ModOption("The Frontier", "Men of the West: outlaws, lawmen and bounty hunters, with ranks and specialties (Quickdraw, Fast Hands, Veteran, Hardcase, Gang Leader, the rare Deadeye Resistant) and now and then a notorious man by name. The fight builds as you kill. Where they show up: see 'Where the West shows up'.", valueSourceName = nameof(frontierValues), defaultValueIndex = 0)]
+        public static string frontier = "on";
 
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(7)]
         [ModOption("Guns in the shop", "Once you have Deadeye, the shop's weapon racks stock a revolver and rounds from the first tier, shotguns from tier 2.", defaultValueIndex = 1)]
@@ -118,10 +118,10 @@ namespace Deadeye
         [ModOption("Injury spots", "Yellow: arms, legs and feet - hits here cripple and disarm.", valueSourceName = nameof(injuryValues), defaultValueIndex = 0)]
         public static string injuryColor = "yellow";
 
-        public static ModOptionString[] zoneStyleValues = { new ModOptionString("Glow", null, "glow"), new ModOptionString("Solid", null, "solid") };
+        public static ModOptionString[] zoneStyleValues = { new ModOptionString("Solid", null, "solid"), new ModOptionString("Glow", null, "glow") };
         [ModOptionCategory(CatLook, 0), ModOptionOrder(6)]
-        [ModOption("Zone look", "Glow: a soft glow over each body part. Solid: the zones are painted right onto the body.", valueSourceName = nameof(zoneStyleValues), defaultValueIndex = 0)]
-        public static string zoneStyle = "glow";
+        [ModOption("Zone look", "Solid: the zones are painted right onto the body. Glow: a soft glow over each body part.", valueSourceName = nameof(zoneStyleValues), defaultValueIndex = 0)]
+        public static string zoneStyle = "solid";
         internal static bool ZoneSolid => zoneStyle == "solid";
 
         public static ModOptionString[] markValues = {

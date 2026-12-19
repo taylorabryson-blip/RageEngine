@@ -54,7 +54,7 @@ namespace Deadeye
         static void Reactions(Creature me, float now)
         {
             if (!FasterReactions || state != State.Idle || now < nextReact || now < reactReady) return;
-            nextReact = now + 0.05f;
+            nextReact = now + 0.1f;
             var all = Item.allActive; if (all == null || Player.local.head == null) return;
             Vector3 head = Player.local.head.transform.position;
             foreach (var it in all)

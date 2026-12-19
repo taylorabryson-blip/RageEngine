@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.33.2";
+        public const string Version = "0.34.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -130,6 +130,7 @@ namespace Deadeye
             try { modFolder = modData.fullPath; } catch { }
             myModData = modData;
             Guard("sounds", () => Sfx.LoadAll(modFolder));
+            Guard("loadscreen.boot", LoadScreen.Boot);                              // 0.34: the western screen from the very first load
         }
 
         public override void ScriptEnable()
@@ -219,7 +220,10 @@ namespace Deadeye
         {
             Guard("skills", TickSkills);
             Guard("playerhook", HookPlayer);
-            if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); }
+            if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); Guard("regions", Regions.TryAdd); Guard("treeicon", TreeIcon.Tick); }
+            Guard("loadscreen.probe", LoadScreen.Probe);
+            Guard("dress", Dress.Tick);
+            Guard("westmap", WestMap.Tick);
             Guard("settings", Settings.Tick);
             Guard("imbue", GunImbue.Tick);
             Guard("honor", Honor.Tick);

@@ -72,16 +72,51 @@ namespace Deadeye
             r.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", c); mpb.SetColor("_Color", c); r.SetPropertyBlock(mpb);
         }
 
-        internal static Texture2D LoadTexture(string file) => LoadPng(file);
-        static Texture2D LoadPng(string file)
+        /// A picture from mod/Deadeye/Textures. Every picture ships ready for the Quest's graphics chip (ASTC, made by
+        /// tools/deadeye/astc.py), so it loads straight to the GPU: no decoding on the headset and a quarter of the memory or less.
+        /// A plain .png/.jpg (dropped in by hand) still works, and is not kept a second time in normal memory.
+        internal static Texture2D LoadTexture(string file) => LoadTexture(file, TextureWrapMode.Clamp);
+        internal static Texture2D LoadTexture(string file, TextureWrapMode wrap)
+        {
+            var t = LoadAstc(file, wrap) ?? LoadPng(file, wrap);
+            return t;
+        }
+        static readonly Dictionary<string, Texture2D> loadedTex = new Dictionary<string, Texture2D>();
+        static Texture2D LoadAstc(string file, TextureWrapMode wrap)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(DeadeyeScript.modFolder)) return null;
+                string p = System.IO.Path.Combine(DeadeyeScript.modFolder, "Textures", System.IO.Path.ChangeExtension(file, ".astc"));
+                if (!System.IO.File.Exists(p)) return null;
+                if (loadedTex.TryGetValue(p, out var had) && had != null) return had;
+                var b = System.IO.File.ReadAllBytes(p);
+                // header (24 bytes): "DEA1", width, height, block size (4/5/6/8), mip count, flags (1 = linear data)
+                if (b.Length < 24 || b[0] != 'D' || b[1] != 'E' || b[2] != 'A' || b[3] != '1') return null;
+                int w = System.BitConverter.ToInt32(b, 4), h = System.BitConverter.ToInt32(b, 8), bs = System.BitConverter.ToInt32(b, 12), mips = System.BitConverter.ToInt32(b, 16), flags = System.BitConverter.ToInt32(b, 20);
+                TextureFormat f = bs == 4 ? TextureFormat.ASTC_4x4 : bs == 5 ? TextureFormat.ASTC_5x5 : bs == 6 ? TextureFormat.ASTC_6x6 : TextureFormat.ASTC_8x8;
+                if (!SystemInfo.SupportsTextureFormat(f)) return null;                            // PC: fall back to the picture file
+                var t = new Texture2D(w, h, f, mips > 1, (flags & 1) != 0) { wrapMode = wrap, filterMode = mips > 1 ? FilterMode.Trilinear : FilterMode.Bilinear, anisoLevel = 2, name = "Deadeye_" + file };
+                var raw = new byte[b.Length - 24]; System.Buffer.BlockCopy(b, 24, raw, 0, raw.Length);
+                t.LoadRawTextureData(raw);
+                t.Apply(false, true);                                                             // to the GPU, and let go of the copy
+                loadedTex[p] = t;
+                return t;
+            }
+            catch (System.Exception e) { DeadeyeScript.Log("texture " + file + " (astc): " + e.Message); return null; }
+        }
+        static Texture2D LoadPng(string file, TextureWrapMode wrap)
         {
             try
             {
                 if (string.IsNullOrEmpty(DeadeyeScript.modFolder)) return null;
                 string p = System.IO.Path.Combine(DeadeyeScript.modFolder, "Textures", file);
                 if (!System.IO.File.Exists(p)) return null;
-                var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, name = "Deadeye_" + file };
-                return ImageConversion.LoadImage(t, System.IO.File.ReadAllBytes(p)) ? t : null;
+                if (loadedTex.TryGetValue(p, out var had) && had != null) return had;
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = wrap, filterMode = FilterMode.Trilinear, name = "Deadeye_" + file };
+                if (!ImageConversion.LoadImage(t, System.IO.File.ReadAllBytes(p), true)) return null;   // true: no second copy kept in memory
+                loadedTex[p] = t;
+                return t;
             }
             catch (System.Exception e) { DeadeyeScript.Log("texture " + file + ": " + e.Message); return null; }
         }
@@ -201,18 +236,18 @@ namespace Deadeye
                 float r = Mathf.Sqrt(u * u + v * v);
                 return 1f - Smooth(0.48f, 0.56f, r);
             });
-            var eye = LoadPng("DE_CoreEye.png");
+            var eye = LoadTexture("DE_CoreEye.png");
             centreMat = MakeOnTop("CoreCentre", 4021, eye != null ? eye : centreTex);
             organMat = MakeOnTop("Organ", 4014, glowTex);
             // real organ art (mod/Deadeye/Textures/DE_Organ_*.png), layered back to front: the heart sits over the lungs
             string[] organOrder = { "Guts", "Kidney", "Spleen", "Liver", "Stomach", "Lung", "Heart", "Brain", "Throat", "Eye" };
             for (int i = 0; i < organOrder.Length; i++)
             {
-                var t = LoadPng("DE_Organ_" + organOrder[i] + ".png");
+                var t = LoadTexture("DE_Organ_" + organOrder[i] + ".png");
                 organMats[organOrder[i]] = t != null ? MakeOnTop("Organ_" + organOrder[i], 4006 + i, t) : organMat;
             }
             // the core meter looks like the Deadeye icon: an eye with an X, ringed by 10 brushed segments
-            var iconEye = LoadPng("DE_Core_Eye.png"); var iconSeg = LoadPng("DE_Core_Seg.png");
+            var iconEye = LoadTexture("DE_Core_Eye.png"); var iconSeg = LoadTexture("DE_Core_Seg.png");
             if (iconEye != null) centreMat.mainTexture = iconEye;
             segMat = MakeOnTop("Segment", 4021, iconSeg != null ? iconSeg : segTex);
             screenMat = MakeOnTop("Screen", 4000, null);              // the World look: a plain overlay (works on every renderer)

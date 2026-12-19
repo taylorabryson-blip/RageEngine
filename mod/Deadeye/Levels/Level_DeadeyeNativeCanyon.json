@@ -1,0 +1,106 @@
+{
+  "$type": "ThunderRoad.LevelData, ThunderRoad",
+  "id": "DeadeyeNativeCanyon",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 3,
+  "groupPath": "Deadeye",
+  "name": "Native Canyon",
+  "descriptionLocalizationId": null,
+  "description": "Native land: a canyon the braves hold, with a river far below. Warriors, eagle eyed warriors, dog fighters, shamans and their war chief fight here. Deadeye mod.",
+  "showInLevelSelection": true,
+  "showOnlyDevMode": false,
+  "sceneAddress": "Bas.Level.Canyon",
+  "sceneVariants": [],
+  "worldMapId": "DeadeyeNatives",
+  "worldMapTravelAudioContainerAddress": "Bas.AudioGroup.Dungeon.Start",
+  "mapLocationIndex": 96,
+  "showOnMap": true,
+  "mapLocationIconAddress": "Bas.Icon.Location.Arena",
+  "mapLocationIconHoverAddress": "Bas.Icon.Location.Arena_Highlight",
+  "mapPreviewImageAddress": "Bas.Image.Preview.Canyon",
+  "modes": [
+    {
+      "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
+      "name": "Sandbox",
+      "displayName": "Sandbox",
+      "description": "SandboxDescription",
+      "allowGameModes": [
+        "Sandbox"
+      ],
+      "mapOrder": 0,
+      "playerDeathAction": "AskReload",
+      "modules": [
+        {
+          "$type": "ThunderRoad.LevelModuleCleaner, ThunderRoad",
+          "cleanerRate": 5.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleMusic, ThunderRoad",
+          "dynamicMusic": "MusicArenaCanyon"
+        },
+        {
+          "$type": "LevelModuleResetSpawners, ThunderRoad"
+        }
+      ],
+      "availableOptions": []
+    },
+    {
+      "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
+      "name": "WaveAssault",
+      "displayName": "WaveAssault",
+      "description": "WaveAssaultDescription",
+      "allowGameModes": [
+        "CrystalHunt"
+      ],
+      "mapOrder": 1,
+      "playerDeathAction": "AskReload",
+      "modules": [
+        {
+          "$type": "ThunderRoad.LevelModuleCleaner, ThunderRoad",
+          "cleanerRate": 5.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleWaveAssault, ThunderRoad",
+          "rewardPillarAddress": "Bas.LevelModule.RewardPillar",
+          "defaultLength": 3,
+          "textFightGroupId": "Survival",
+          "textFightId": "GetReady",
+          "textWaveId": "Wave",
+          "textReturnHomeGroupId": "Survival",
+          "textReturnHomeId": "RewardHome",
+          "raiseSoundAudioContainerAddress": "Bas.AudioGroup.Survival.Pillar.Raise.Stone",
+          "lowerSoundAudioContainerAddress": "Bas.AudioGroup.Survival.Pillar.Lower.Stone",
+          "useCustomTeleportPoint": false,
+          "customTeleportPoint": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "pillarZone": {
+            "center": {
+              "x": -8.66,
+              "y": -12.280201,
+              "z": 0.419998169
+            },
+            "size": {
+              "x": 100.0,
+              "y": 19.0,
+              "z": 76.0
+            }
+          },
+          "returnHomeFadeInDuration": 2.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleMusic, ThunderRoad",
+          "dynamicMusic": "MusicArenaCanyon"
+        }
+      ],
+      "availableOptions": []
+    }
+  ],
+  "customCameras": [],
+  "throwableRefType": "Item",
+  "improvisedThrowableID": "",
+  "HasSceneVariants": false
+}

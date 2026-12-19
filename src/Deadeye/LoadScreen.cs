@@ -206,6 +206,41 @@ namespace Deadeye
         }
 
         internal static void Hide() { if (root != null && hideAt < 0f) hideAt = Time.unscaledTime + 0.6f; }
+
+        // ------------------------------------------------------------------ 0.34: up from the very first screen
+        /// Deadeye loads while the game is still starting up: our screen goes up right then, not after the game's own.
+        internal static void Boot()
+        {
+            if (Player.local == null || Player.local.creature == null) { Show(); Music.LoadingStarted(); DeadeyeScript.Log("loading screen: up from the start"); }
+        }
+        /// The game's own "a level is loading" flags, read every frame (found once by name), so our screen goes up the moment the
+        /// game starts a load - before the old level even unloads.
+        static System.Collections.Generic.List<System.Reflection.MemberInfo> loadFlags; static bool flagsLooked; static bool wasLoading;
+        internal static void Probe()
+        {
+            if (!flagsLooked)
+            {
+                flagsLooked = true; loadFlags = new System.Collections.Generic.List<System.Reflection.MemberInfo>();
+                var names = new System.Text.StringBuilder();
+                foreach (var tn in new[] { "ThunderRoad.LevelManager", "ThunderRoad.GameManager" })
+                {
+                    System.Type ty = null; foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { try { ty = a.GetType(tn, false); } catch { } if (ty != null) break; }
+                    if (ty == null) continue;
+                    const System.Reflection.BindingFlags S = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                    foreach (var f in ty.GetFields(S)) if (f.FieldType == typeof(bool) && f.Name.ToLowerInvariant().Contains("loading")) { loadFlags.Add(f); names.Append(tn).Append('.').Append(f.Name).Append(' '); }
+                    foreach (var p in ty.GetProperties(S)) if (p.PropertyType == typeof(bool) && p.CanRead && p.Name.ToLowerInvariant().Contains("loading")) { loadFlags.Add(p); names.Append(tn).Append('.').Append(p.Name).Append(' '); }
+                }
+                DeadeyeScript.Log("loading screen: watching " + (names.Length > 0 ? names.ToString() : "nothing (game events only)"));
+            }
+            if (loadFlags.Count == 0) return;
+            bool loading = false;
+            foreach (var m in loadFlags)
+            {
+                try { var v = m is System.Reflection.FieldInfo fi ? fi.GetValue(null) : ((System.Reflection.PropertyInfo)m).GetValue(null); if (v is bool b && b) { loading = true; break; } } catch { }
+            }
+            if (loading && !wasLoading) { Show(); Music.LoadingStarted(); }
+            wasLoading = loading;
+        }
         static float nextSearch;
 
         static void Fit(Transform q, Material m, Texture2D t, float zoom)

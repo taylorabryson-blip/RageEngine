@@ -49,9 +49,30 @@ namespace Deadeye
             Call(me, pl.head.transform, n);
         }
 
+        /// The game's own male/female mix for NPCs (its setting), read by name; about a third if it can't be read.
+        static float femaleShare = -1f;
+        internal static float FemaleShare()
+        {
+            if (femaleShare >= 0f) return femaleShare;
+            femaleShare = 0.35f;
+            try
+            {
+                foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    var ty = a.GetType("ThunderRoad.GameManager", false) ?? a.GetType("ThunderRoad.Options", false); if (ty == null) continue;
+                    const System.Reflection.BindingFlags S = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                    foreach (var f in ty.GetFields(S))
+                        if (f.FieldType == typeof(float) && f.Name.ToLowerInvariant().Contains("female")) { femaleShare = Mathf.Clamp01((float)f.GetValue(null)); DeadeyeScript.Log($"female share {femaleShare} ({ty.Name}.{f.Name})"); return femaleShare; }
+                }
+            }
+            catch { }
+            return femaleShare;
+        }
+
         static void Call(Creature me, Transform head, int n)
         {
-            var data = Catalog.GetData<CreatureData>("HumanMale", false); if (data == null) return;
+            var male = Catalog.GetData<CreatureData>("HumanMale", false); if (male == null) return;
+            var female = Catalog.GetData<CreatureData>("HumanFemale", false);
             int placed = 0;
             for (int tries = 0; tries < 30 && placed < n; tries++)
             {
@@ -66,6 +87,7 @@ namespace Deadeye
                 if (!NavMesh.CalculatePath(p, me.transform.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                 float yaw = Quaternion.LookRotation(me.transform.position - p).eulerAngles.y;
                 placed++;
+                var data = female != null && Random.value < FemaleShare() ? female : male;      // women ride for bounties too
                 DeadeyeScript.Guard("bounty.spawn", () => data.SpawnAsync(p, yaw, null, true, null, c =>
                 {
                     if (c == null) return;

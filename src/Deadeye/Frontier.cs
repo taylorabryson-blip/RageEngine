@@ -35,10 +35,20 @@ namespace Deadeye
 
         internal static bool On => DeadeyeScript.frontier != "off";
         static bool InWestern { get { var id = Level.current != null && Level.current.data != null ? Level.current.data.id : null; return id != null && id.IndexOf("Western", System.StringComparison.OrdinalIgnoreCase) >= 0; } }
-        static bool Applies => DeadeyeScript.frontier == "everywhere" || (DeadeyeScript.frontier == "western" && InWestern);
+        /// 0.34: whether this man is one of the Frontier. Deadeye's own gunslinger waves always; in their own town always;
+        /// in the game's dungeons only now and then, and only the bandits (see Lands).
+        static bool AppliesTo(Creature c)
+        {
+            if (BountyHunters.called.Contains(c)) return true;
+            var cid = Natives.Container(c) ?? "";
+            if (cid.StartsWith("DeadeyeGunslinger")) return true;
+            if (Lands.InFrontierLand) return true;
+            return Lands.IsBandit(c) && Lands.BanditsAreFrontier;
+        }
 
         internal static void OnSpawn(Creature c)
         {
+            if (c != null) DeadeyeScript.Guard("frontier.gear.clear", () => Gear.Clear(c));
             if (!On || c == null || c.isPlayer || c.data == null || c.data.id == null) return;
             if (c.data.id.IndexOf("Human", System.StringComparison.OrdinalIgnoreCase) < 0) return;
             pending.Add((c, Time.time + 0.6f));
@@ -130,6 +140,8 @@ namespace Deadeye
             if (m.name != null) hp *= 1.5f;
             if (hp > 1.01f) DeadeyeScript.Guard("frontier.hp", () => { float k = c.maxHealth > 0f ? c.currentHealth / c.maxHealth : 1f; c.maxHealth *= hp; c.currentHealth = c.maxHealth * k; });
             if ((m.traits & Trait.DeadeyeResistant) != 0) m.resist = m.name != null || m.rank == Rank.Elite ? 1f : 0.7f;
+            // 0.34: the user's cowboy hat and boots - unless the Wild West Armor Pack already dresses him
+            if (!StarterKit.WildWestPack) DeadeyeScript.Guard("frontier.gear", () => { if (Random.value < 0.85f) Gear.Wear(c, "CowboyHat"); Gear.Wear(c, "CowboyBoots"); });
             // lawmen, bounty hunters and quickdraws always carry iron - and quickdraws have it in hand right away
             if (m.role != Role.Outlaw || (m.traits & Trait.Quickdraw) != 0) NpcGuns.ArmNow(c, m.role == Role.BountyHunter && Random.value < 0.5f, (m.traits & Trait.Quickdraw) != 0 ? 0.1f : 1.2f);
         }
@@ -165,7 +177,7 @@ namespace Deadeye
                     if (pending[i].c == null || pending[i].c.isKilled) { pending.RemoveAt(i); continue; }
                     if (now < pending[i].at) continue;
                     var c = pending[i].c; pending.RemoveAt(i);
-                    if (!Applies && !BountyHunters.called.Contains(c)) continue;      // western-only: bounty hunters still come
+                    if (!AppliesTo(c)) continue;
                     if (!men.ContainsKey(c)) DeadeyeScript.Guard("frontier.make", () => Make(c));
                 }
             }

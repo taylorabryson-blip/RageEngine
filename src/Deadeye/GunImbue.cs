@@ -20,11 +20,25 @@ namespace Deadeye
         internal static void Tick()
         {
             if (!DeadeyeScript.imbueGuns || Time.unscaledTime < next) return;
-            next = Time.unscaledTime + 1f;
+            next = Time.unscaledTime + 0.25f;
             var pc = Player.local != null ? Player.local.creature : null; if (pc == null) return;
             var g = Guns.HeldGun(pc);
-            if (g != null && !done.Contains(g)) { done.Add(g); MakeImbuable(g); }
+            // 0.34: only when a hand with a spell ready comes to the gun - setting a gun up for spells rebuilds its colliders, which
+            // is a hitch, so it no longer happens the moment you pick a gun up
+            if (g != null && !done.Contains(g) && SpellHandNear(pc, g)) { done.Add(g); MakeImbuable(g); }
             if (done.Count > 64) done.RemoveWhere(i => i == null);
+        }
+
+        static bool SpellHandNear(Creature pc, Item gun)
+        {
+            foreach (var h in new[] { pc.handLeft, pc.handRight })
+            {
+                if (h == null || (h.grabbedHandle != null && h.grabbedHandle.item == gun)) continue;
+                var caster = Get(h, "caster"); if (caster == null) continue;
+                var spell = Get(caster, "spellInstance"); if (spell == null) continue;
+                if ((h.transform.position - gun.transform.position).sqrMagnitude < 0.35f * 0.35f) return true;
+            }
+            return false;
         }
 
         static IList Groups(Item item) => item == null ? null : item.GetType().GetField("colliderGroups", F)?.GetValue(item) as IList;

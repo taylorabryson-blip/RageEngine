@@ -77,6 +77,7 @@ namespace ThunderRoad
         public ItemModuleAI moduleAI;
         public void SpawnAsync(Action<Item> callback, Vector3? position = null, Quaternion? rotation = null, Transform parent = null, bool pooled = true, List<ContentCustomData> customDataList = null, Item.Owner owner = Item.Owner.None) { }
     }
+    public class SkillTreeData : CatalogData { }
     public class LevelData : CatalogData { public class Mode { } public string name; }
     public class Module
     {

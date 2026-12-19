@@ -114,6 +114,8 @@ namespace Deadeye
             bool fighting = !wantLoad && !inMenu && DeadeyeScript.battleMusic && (fight.Count > 0 || native.Count > 0) && DeadeyeScript.musicVolume > 0f && InFight();
             var pc0 = Player.local != null ? Player.local.creature : null;
             bool nativeFight = fighting && native.Count > 0 && pc0 != null && Natives.Near(pc0.transform.position, 30f);
+            // 0.34: in Native Canyon the drum groups play the whole time you're there, fight or not
+            if (!wantLoad && !inMenu && native.Count > 0 && DeadeyeScript.battleMusic && Lands.InNativeLand && pc0 != null) { fighting = true; nativeFight = true; }
             if (fighting && !nativeFight && fight.Count == 0) fighting = false;
             bool want = (loading || fighting) && DeadeyeScript.musicVolume > 0f;
             // finish a load
@@ -122,7 +124,7 @@ namespace Deadeye
                 if (req.result == UnityWebRequest.Result.Success)
                 {
                     var clip = DownloadHandlerAudioClip.GetContent(req);
-                    if (clip != null) { src.clip = clip; src.time = 0f; src.Play(); }
+                    if (clip != null) { var old = src.clip; src.clip = clip; src.time = 0f; src.Play(); if (old != null && old != clip) Object.Destroy(old); }   // 0.34: the last song lets go of its memory
                 }
                 else DeadeyeScript.Log("music: couldn't load " + Path.GetFileName(reqFor) + " - " + req.error);
                 req.Dispose(); req = null;

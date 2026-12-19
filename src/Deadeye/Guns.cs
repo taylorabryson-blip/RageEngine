@@ -383,7 +383,7 @@ namespace Deadeye
                     bool grip = (it.mainHandleRight == null && it.mainHandleLeft == null) || h.grabbedHandle == it.mainHandleRight || h.grabbedHandle == it.mainHandleLeft;
                     down = grip && h.playerHand.controlHand.usePressed;
                 }
-                if (down && !was[s]) { lastPlayerShot = Time.unscaledTime; shotAt[h.grabbedHandle.item] = Time.unscaledTime; Marks.GunTrigger(h.grabbedHandle.item); }
+                if (down && !was[s]) { lastPlayerShot = Time.unscaledTime; shotAt[h.grabbedHandle.item] = Time.unscaledTime; Marks.GunTrigger(h.grabbedHandle.item); RoundCount.NoteShot(h.grabbedHandle.item); }
                 was[s] = down;
             }
         }

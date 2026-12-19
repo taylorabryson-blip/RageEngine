@@ -1,0 +1,125 @@
+{
+  "$type": "ThunderRoad.LevelData, ThunderRoad",
+  "id": "DeadeyeFrontierTown",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 3,
+  "groupPath": "Deadeye",
+  "name": "Frontier Town",
+  "descriptionLocalizationId": null,
+  "description": "A frontier town's square, run by outlaws. Gunslingers, shotguns, lawmen and bounty hunters. Deadeye mod.",
+  "showInLevelSelection": true,
+  "showOnlyDevMode": false,
+  "sceneAddress": "",
+  "sceneVariants": [
+    {
+      "$type": "ThunderRoad.LevelData+SceneVariant, ThunderRoad",
+      "id": "Night",
+      "nameLocalizationId": null,
+      "name": "Night",
+      "descriptionLocalizationId": null,
+      "description": "A marketplace at the heart of an Eradian town. In the dead of night it isn’t quite as bustling.",
+      "sceneAddress": "Bas.Level.Market"
+    },
+    {
+      "$type": "ThunderRoad.LevelData+SceneVariant, ThunderRoad",
+      "id": "Day",
+      "nameLocalizationId": null,
+      "name": "Day",
+      "descriptionLocalizationId": null,
+      "description": "A marketplace at the heart of an Eradian town on a clear and sunny day.",
+      "sceneAddress": "Bas.Level.Market_Day"
+    }
+  ],
+  "worldMapId": "DeadeyeFrontier",
+  "worldMapTravelAudioContainerAddress": "Bas.AudioGroup.Dungeon.Start",
+  "mapLocationIndex": 16,
+  "showOnMap": true,
+  "mapLocationIconAddress": "Bas.Icon.Location.Arena",
+  "mapLocationIconHoverAddress": "Bas.Icon.Location.Arena_Highlight",
+  "mapPreviewImageAddress": "Bas.Image.Preview.Market",
+  "modes": [
+    {
+      "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
+      "name": "Sandbox",
+      "displayName": "Sandbox",
+      "description": "DungeonSandboxDescription",
+      "allowGameModes": [
+        "Sandbox"
+      ],
+      "mapOrder": 0,
+      "playerDeathAction": "AskReload",
+      "modules": [
+        {
+          "$type": "ThunderRoad.LevelModuleCleaner, ThunderRoad",
+          "cleanerRate": 5.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleMusic, ThunderRoad",
+          "dynamicMusic": "MusicArenaKharTib"
+        },
+        {
+          "$type": "LevelModuleResetSpawners, ThunderRoad"
+        }
+      ],
+      "availableOptions": []
+    },
+    {
+      "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
+      "name": "WaveAssault",
+      "displayName": "WaveAssault",
+      "description": "WaveAssaultDescription",
+      "allowGameModes": [
+        "CrystalHunt"
+      ],
+      "mapOrder": 1,
+      "playerDeathAction": "AskReload",
+      "modules": [
+        {
+          "$type": "ThunderRoad.LevelModuleCleaner, ThunderRoad",
+          "cleanerRate": 5.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleWaveAssault, ThunderRoad",
+          "rewardPillarAddress": "Bas.LevelModule.RewardPillar",
+          "defaultLength": 3,
+          "textFightGroupId": "Survival",
+          "textFightId": "GetReady",
+          "textWaveId": "Wave",
+          "textReturnHomeGroupId": "Survival",
+          "textReturnHomeId": "RewardHome",
+          "raiseSoundAudioContainerAddress": "Bas.AudioGroup.Survival.Pillar.Raise.Stone",
+          "lowerSoundAudioContainerAddress": "Bas.AudioGroup.Survival.Pillar.Lower.Stone",
+          "useCustomTeleportPoint": false,
+          "customTeleportPoint": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "pillarZone": {
+            "center": {
+              "x": -2.20000076,
+              "y": 2.0,
+              "z": 3.5
+            },
+            "size": {
+              "x": 64.0,
+              "y": 16.0,
+              "z": 60.0
+            }
+          },
+          "returnHomeFadeInDuration": 2.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleMusic, ThunderRoad",
+          "dynamicMusic": "MusicArenaKharTib"
+        }
+      ],
+      "availableOptions": []
+    }
+  ],
+  "customCameras": [],
+  "throwableRefType": "Item",
+  "improvisedThrowableID": "",
+  "HasSceneVariants": true
+}

@@ -28,6 +28,7 @@ namespace Deadeye
         static readonly Dictionary<Item, float> homingSince = new Dictionary<Item, float>();
         static readonly HashSet<Item> seen = new HashSet<Item>();
         static readonly Dictionary<Item, float> held = new Dictionary<Item, float>();
+        static readonly List<Item> recent = new List<Item>();
         static float lastSeenHeld(Item it) => held.TryGetValue(it, out var t) ? t : -10f;
         static void NoteHeld(Player pl)
         {
@@ -537,7 +538,10 @@ namespace Deadeye
         // ------------------------------------------------------------------ lock-on: what you throw or shoot goes to the next mark
         static void FindThrows()
         {
-            var all = Item.allActive; if (all == null) return;
+            // 0.34: only what you held a moment ago can be a throw - not every item in the level (sandbox has hundreds)
+            recent.Clear(); float rn = Time.unscaledTime; foreach (var kv in held) if (kv.Key != null && rn - kv.Value < 1.5f) recent.Add(kv.Key);
+            if (recent.Count == 0) return;
+            var all = recent;
             bool havePaints = false; foreach (var s in paints) if (!s.consumed && s.homing == null) { havePaints = true; break; }
             var camPos = Player.local != null && Player.local.head != null ? Player.local.head.transform.position : Vector3.zero;
             foreach (var it in all)

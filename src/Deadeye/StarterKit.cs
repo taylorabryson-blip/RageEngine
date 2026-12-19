@@ -10,6 +10,7 @@ namespace Deadeye
 {
     internal static class StarterKit
     {
+        internal static bool WildWestPack;
         internal const string ContainerId = "CrystalHuntStartingEquipmentDeadeye";
         static bool done;
 
@@ -109,6 +110,7 @@ namespace Deadeye
         static void Western()
         {
             bool pack = Catalog.GetData<ItemData>("ApparelCattlemanHat.Black", false) != null && Catalog.GetData<ItemData>("ApparelCattlemanShirt.Brown", false) != null;
+            WildWestPack = pack;
             var cons = Catalog.GetDataList(Category.Container); if (cons == null) return;
             int changed = 0;
             foreach (var c in cons)

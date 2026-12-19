@@ -209,3 +209,21 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
   - Blessing: he whispers over his braves - for 12 s they take less damage and move faster.
   - Smoke (elders and great shamans): burning herbs - near it, your sight goes dizzy and sick for 6 s (only the green veil moves, never your view).
   - War song (great shamans): a war chant - every brave near him fights harder for 15 s.
+
+## 0.34.0 - Native Lands
+- **The West has its own places on the Crystal Hunt map.** Native Canyon (the Natives' land, its own map tab) and Frontier Town (the outlaws' town square, its own map tab) are added to Crystal Hunt's arenas, like the Rakta dojo or the Khar-Tib desert, with their own finite arena waves. Both are in the sandbox level list too (group "Deadeye").
+- **They no longer take over the game's enemies.** Out in the normal dungeons the Natives show up only now and then, and only where the Wildfolk are; outlaws only where the bandits are (about one dungeon in five). Extras > "Where the West shows up": their lands + sometimes in dungeons (default), their lands only, or every dungeon. Deadeye's own waves are always theirs.
+- **Real Native music.** Native Canyon and the Natives' fights play real powwow songs by Omaha drum groups (Library of Congress, Omaha Powwow Project). The made-up powwow mix and the game-style war march are gone.
+- **Gear made from your models, worn by the NPCs themselves** (no Unity build needed): shamans wear the deer skull headdress, strands of beads with bone pendants, brass bangles and the ceremonial pipe at the hip; war chiefs wear the eagle feather warbonnet; the Frontier's men wear the cowboy hat and boots (when the Wild West Armor Pack isn't dressing them already). Fitted to the game's own male and female bodies. Extras > Western gear.
+- **Less lag and memory**, especially in sandbox:
+  - Picking up a gun no longer hitches: the gun is only set up for spells when a hand with a spell ready touches it.
+  - Every picture ships ready for the Quest's graphics chip (ASTC): loads straight to the GPU, a quarter of the memory or less, no decoding on the headset.
+  - No more scanning every item in the level each frame for throws - only what you just let go of.
+  - Songs free their memory when the next one starts.
+- **Infinite ammo shows the infinity sign** (Count Your Rounds): a gun with nothing to count, or whose count never goes down when it fires.
+- **The western loading screen and menu from the very first load**, and up the moment the game starts loading a level (not after the game's own screen).
+- **Crystal Hunt: the Deadeye tree's icon is the Deadeye core** - the ten segments around the eye.
+- **Zone look starts on Solid.**
+- **Women too**: bounty hunters follow the game's male/female mix; the gear and war paint are fitted to both bodies.
+- **Native Lands - a new map made from your terrain scans**, built by the mod itself when you go there (no Unity build): the real Canyonlands scan (rock fins, slickrock, brush and a trail, ~220 m across) standing like a mesa over a desert of mesas and canyons (the west landscape scan), mountains around the horizon. Solid ground and a navmesh, so NPCs walk and fight on it; Native war parties keep coming (about four at a time, a war chief now and then); skull stakes mark the land; real powwow songs play. Get there from the sandbox level list ("Native Lands", group Deadeye) or from any level: Deadeye - Native Lands > Go there (Leave takes you back).
+- **Dog fighters have their own war whoops** (real recordings), and cry out more often.

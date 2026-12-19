@@ -1,0 +1,53 @@
+{
+  "$type": "ThunderRoad.LevelData, ThunderRoad",
+  "id": "DeadeyeNativeLands",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 3,
+  "groupPath": "Deadeye",
+  "name": "Native Lands",
+  "descriptionLocalizationId": null,
+  "description": "Deadeye map made from real terrain scans: a desert basin of mesas and canyons, the Canyonlands rock arches, mountains on the horizon. Native war parties keep coming; real Omaha powwow songs play.",
+  "showInLevelSelection": true,
+  "showOnlyDevMode": false,
+  "sceneAddress": "Bas.Level.Arena",
+  "sceneVariants": null,
+  "worldMapId": "Eraden",
+  "worldMapTravelAudioContainerAddress": "Bas.AudioGroup.Dungeon.Start",
+  "mapLocationIndex": 1,
+  "showOnMap": false,
+  "mapLocationIconAddress": "Bas.Icon.Location.Arena",
+  "mapLocationIconHoverAddress": "Bas.Icon.Location.Arena_Highlight",
+  "mapPreviewImageAddress": "Bas.Image.Preview.Arena",
+  "modes": [
+    {
+      "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
+      "name": "Sandbox",
+      "displayName": "Sandbox",
+      "description": "SandboxDescription",
+      "allowGameModes": [
+        "Sandbox"
+      ],
+      "mapOrder": 0,
+      "playerDeathAction": "AskReload",
+      "modules": [
+        {
+          "$type": "ThunderRoad.LevelModuleCleaner, ThunderRoad",
+          "cleanerRate": 5.0
+        },
+        {
+          "$type": "ThunderRoad.LevelModuleMusic, ThunderRoad",
+          "dynamicMusic": "MusicArena"
+        },
+        {
+          "$type": "LevelModuleResetSpawners, ThunderRoad"
+        }
+      ],
+      "availableOptions": []
+    }
+  ],
+  "customCameras": [],
+  "throwableRefType": "Item",
+  "improvisedThrowableID": "",
+  "HasSceneVariants": false
+}

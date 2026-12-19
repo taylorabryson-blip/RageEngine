@@ -180,18 +180,8 @@ jobs:
           k=1; for f in /tmp/au/spell_*.mp3; do [ -f "$f" ] || continue; cutcry "$f" $S/DE_ShamanSpell_$k.wav 2.0; k=$((k+1)); done
           sed -i 's/^spell_\([0-9]\)/DE_ShamanSpell_\1/' /tmp/au/credits.txt
           ls $S | grep -E "Native|Shaman" | tee -a build.log || true
-          # their battle music (CC0, OpenGameArt): Eldritch Grim's war march and William Hector's war drums
-          M=mod/Deadeye/Music; mkdir -p $M
-          oga() { u=$(ogafile "$1" "$3"); echo "music link: $u" | tee -a build.log
-                  [ -n "$u" ] && curl -fsSL --max-time 300 --retry 2 -A "Mozilla/5.0" -o "$2" "$u"; }
-          if oga https://opengameart.org/content/march-of-manganda /tmp/au/manganda.wav 'manganda.*\.(wav|mp3|ogg)$' || oga https://opengameart.org/node/160893 /tmp/au/manganda.wav 'manganda'; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/manganda.wav -af "loudnorm=I=-18:TP=-1.5" -c:a libvorbis -q:a 4 $M/Native_MarchOfManganda.ogg && vol $M/Native_MarchOfManganda.ogg
-            echo "Music/Native_MarchOfManganda: \"March of Manganda\" by Eldritch Grim, OpenGameArt.org https://opengameart.org/node/160893 - CC0" >> /tmp/au/credits.txt
-          else echo "MISSING music: March of Manganda" | tee -a build.log; fi
-          if oga https://opengameart.org/content/horde-war-drums-loop /tmp/au/horde.wav 'horde.*\.(wav|mp3|ogg)$' || oga https://opengameart.org/node/176112 /tmp/au/horde.wav 'horde'; then
-            ffmpeg -nostdin -loglevel error -y -stream_loop 3 -i /tmp/au/horde.wav -af "loudnorm=I=-18:TP=-1.5,afade=t=out:st=100:d=6" -t 106 -c:a libvorbis -q:a 4 $M/Native_HordeWarDrums.ogg && vol $M/Native_HordeWarDrums.ogg
-            echo "Music/Native_HordeWarDrums: \"Horde War Drums loop\" by William Hector, OpenGameArt.org https://opengameart.org/node/176112 - CC0 (looped)" >> /tmp/au/credits.txt
-          else echo "MISSING music: Horde War Drums" | tee -a build.log; fi
+          # 0.34: their music is real now - Omaha drum groups recorded at the 1983 Omaha powwow (Library of Congress), in mod/Deadeye/Music
+          # (Native_*.ogg, committed) - so the game-style war march and drum loop are no longer fetched
           ls -la $S | tee -a build.log
           { echo; echo "# Downloaded at build time"; sed 's/^/- /' /tmp/au/credits.txt; } >> mod/Deadeye/SOUND_CREDITS.md
       - name: Package

@@ -1,0 +1,25 @@
+{
+  "$type": "ThunderRoad.MapData, ThunderRoad",
+  "id": "DeadeyeFrontier",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 0,
+  "groupPath": null,
+  "worldmapPrefabAddress": "Bas.Image.Map.Default",
+  "worldmapTextureAddress": "Bas.Worldmap.KharTib",
+  "worldmapLocalisationId": "The Frontier",
+  "bookmarkIconAddress": "Bas.Icon.Location.KharTib",
+  "bookmarkColor": {
+    "r": 0.55,
+    "g": 0.42,
+    "b": 0.24,
+    "a": 1.0
+  },
+  "iconColor": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+  },
+  "order": 8
+}

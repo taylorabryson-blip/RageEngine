@@ -1,0 +1,25 @@
+{
+  "$type": "ThunderRoad.MapData, ThunderRoad",
+  "id": "DeadeyeNatives",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 0,
+  "groupPath": null,
+  "worldmapPrefabAddress": "Bas.Image.Map.Default",
+  "worldmapTextureAddress": "Bas.Worldmap.Madlu",
+  "worldmapLocalisationId": "Native Lands",
+  "bookmarkIconAddress": "Bas.Icon.Location.Madlu",
+  "bookmarkColor": {
+    "r": 0.62,
+    "g": 0.24,
+    "b": 0.12,
+    "a": 1.0
+  },
+  "iconColor": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+  },
+  "order": 7
+}

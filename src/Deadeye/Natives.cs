@@ -22,7 +22,7 @@ namespace Deadeye
         public static bool natives = true;
 
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(41)]
-        [ModOption("Native lands", "In Crystal Hunt, the Wildfolk camps and dungeons become Native lands: every tribesman there is a Native brave.", defaultValueIndex = 1)]
+        [ModOption("Native braves among the Wildfolk", "The Natives live in Native Canyon on the Crystal Hunt map. With this on, a dungeon's Wildfolk are now and then Native braves too (how often: 'Where the West shows up').", defaultValueIndex = 1)]
         public static bool nativeLands = true;
 
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(42)]
@@ -54,6 +54,7 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ who is a brave
+        internal static string Container(Creature c) => ContainerOf(c);
         static string ContainerOf(Creature c)
         {
             try
@@ -74,7 +75,7 @@ namespace Deadeye
                 else if (cid.Contains("Dog")) r = Role.DogFighter; else r = Role.Warrior;
                 return true;
             }
-            if (!DeadeyeScript.nativeLands || !cid.StartsWith("Tribal")) return false;
+            if (!DeadeyeScript.nativeLands || !cid.StartsWith("Tribal") || !Lands.WildfolkAreNatives) return false;
             if (cid.Contains("Druid")) r = Role.Shaman;
             else if (cid.Contains("Stalker") || cid.Contains("Tracker")) r = Role.EagleEye;
             else if (cid.Contains("Champion")) r = Role.WarChief;
@@ -87,10 +88,7 @@ namespace Deadeye
         static bool WildfolkByFaction(Creature c, string cid, out Role r)
         {
             r = Role.Warrior;
-            if (!DeadeyeScript.nativeLands) return false;
-            var gd = Catalog.gameData; if (gd == null || gd.factions == null) return false;
-            string fname = null; foreach (var f in gd.factions) if (f.id == c.factionId) { fname = (f.name ?? "").ToLowerInvariant(); break; }
-            if (fname == null || !(fname.Contains("wild") || fname.Contains("tribal") || fname.Contains("native"))) return false;
+            if (!DeadeyeScript.nativeLands || !Lands.IsWildfolk(c) || !Lands.WildfolkAreNatives) return false;
             var k = (cid ?? "").ToLowerInvariant();
             if (k.Contains("druid") || k.Contains("shaman") || k.Contains("mage") || k.Contains("caster")) r = Role.Shaman;
             else if (k.Contains("archer") || k.Contains("bow") || k.Contains("ranged") || k.Contains("hunter") || k.Contains("stalker")) r = Role.EagleEye;
@@ -102,7 +100,7 @@ namespace Deadeye
 
         internal static void OnSpawn(Creature c)
         {
-            if (c != null) DeadeyeScript.Guard("natives.paint.clear", () => WarPaint.Clear(c));          // pooled bodies come back clean
+            if (c != null) DeadeyeScript.Guard("natives.paint.clear", () => { WarPaint.Clear(c); Gear.Clear(c); });          // pooled bodies come back clean
             if (!On || c == null || c.isPlayer) return;
             pending.Add((c, Time.time + 0.3f));                                        // the container is read once he's fully up
         }
@@ -146,6 +144,13 @@ namespace Deadeye
             braves[c] = b;
             DeadeyeScript.Guard("natives.faction", () => { int f = Faction(); if (f != int.MinValue && c.factionId != f) c.SetFaction(f); });
             DeadeyeScript.Guard("natives.look", () => Look(c, role));
+            DeadeyeScript.Guard("natives.gear", () =>                                 // 0.34: gear from the user's own models
+            {
+                if (role == Role.Shaman) { Gear.Wear(c, "DeerSkull"); Gear.Wear(c, "Beads"); Gear.Wear(c, "Bangles"); Gear.Wear(c, "Pipe"); }
+                else if (role == Role.WarChief) { Gear.Wear(c, "Warbonnet"); Gear.Wear(c, "Bangles"); }
+                else if (role == Role.DogFighter) { if (Random.value < 0.6f) Gear.Wear(c, "Bangles"); }
+                else if (Random.value < 0.3f) Gear.Wear(c, "Beads");
+            });
             DeadeyeScript.Guard("natives.hp", () =>
             {
                 float hp = role == Role.WarChief ? 1.8f : role == Role.DogFighter ? 1.25f : role == Role.Shaman ? 0.9f : 1f;
@@ -286,7 +291,9 @@ namespace Deadeye
                 if (awake && DeadeyeScript.warCries && d < 14f && now >= b.nextYell && now - lastYell > 3.5f && !deadeye)
                 {
                     b.nextYell = now + Random.Range(10f, 18f); lastYell = now;
-                    Sfx.PlayAt("DE_NativeYell", c.transform.position, 0.9f, Random.Range(0.92f, 1.08f));
+                    bool dog = b.role == Role.DogFighter && Sfx.Has("DE_NativeDogCry");          // 0.34: dog fighters' own war whoops, more often
+                    if (dog) b.nextYell = now + Random.Range(6f, 11f);
+                    Sfx.PlayAt(dog ? "DE_NativeDogCry" : "DE_NativeYell", c.transform.position, dog ? 1f : 0.9f, Random.Range(0.94f, 1.06f));
                 }
                 if (awake && b.role == Role.Shaman) DeadeyeScript.Guard("natives.shaman", () => ShamanPoison.Act(b, d, now, deadeye));
                 if (b.blessedUntil > 0f && now > b.blessedUntil) { b.blessedUntil = 0f; b.blessing = 1f; if (c.animator != null) c.animator.speed = 1f; }
