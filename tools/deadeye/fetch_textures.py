@@ -18,16 +18,20 @@ for k, v in assets.items():
     if any(any(w in t for w in want) for t in tags) or any(w in k for w in want): pick.append(k)
 open(os.path.join(OUT, "list.txt"), "w").write("\n".join(sorted(lines)))
 print(len(pick), "picked")
+ONLY = [x for x in os.environ.get("TEX_IDS", "").split(",") if x]
+RES = "2k" if ONLY else "1k"
+MAPS = (("Diffuse", "diff"), ("nor_gl", "nor_gl"), ("Rough", "rough")) if ONLY else (("Diffuse", "diff"),)
+if ONLY: pick = ONLY
 for k in sorted(pick):
     try:
         f = json.loads(get(f"https://api.polyhaven.com/files/{k}"))
-        for mp, key in (("Diffuse", "diff"), ("nor_gl", "nor_gl"), ("Rough", "rough"), ("Displacement", "disp")):
+        for mp, key in MAPS:
             m = f.get(mp) or {}
-            res = m.get("2k") or m.get("1k")
+            res = m.get(RES)
             if not res: continue
             ent = res.get("jpg") or res.get("png")
             if not ent: continue
             url = ent["url"]; ext = url.rsplit(".", 1)[1]
-            open(os.path.join(OUT, f"{k}_{key}_2k.{ext}"), "wb").write(get(url))
+            open(os.path.join(OUT, f"{k}_{key}_{RES}.{ext}"), "wb").write(get(url))
         print("ok", k)
     except Exception as e: print("skip", k, e)

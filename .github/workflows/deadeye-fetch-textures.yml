@@ -4,6 +4,8 @@ on:
     branches: [deadeye]
     paths: ['tools/deadeye/fetch_textures.py', '.github/workflows/deadeye-fetch-textures.yml']
   workflow_dispatch:
+    inputs:
+      ids: { description: 'Poly Haven ids (comma separated) for full 2k sets', required: false, default: '' }
 permissions:
   contents: write
 jobs:
@@ -13,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch
+        env: { TEX_IDS: '${{ github.event.inputs.ids }}' }
         run: python3 tools/deadeye/fetch_textures.py 2>&1 | tee fetch.log
       - name: Pack
         run: cd out && zip -qr ../textures.zip tex && cd .. && ls -la textures.zip
