@@ -32,6 +32,9 @@ namespace Deadeye
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(43)]
         [ModOption("War paint", "Native braves wear war paint over their own skin - a face design and a body design (chest, shoulders, arms), mixed at random from 15 of each. Dog fighters and war chiefs always, shamans mostly, about half the others.", defaultValueIndex = 1)]
         public static bool warPaint = true;
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(45)]
+        [ModOption("Native outfits", "Male braves wear Deadeye's own Native outfit: painted skin and face, long hair with a feather, headband, necklace, breechcloth, leggings and moccasins. Off: they keep the game's own body and clothes.", defaultValueIndex = 1)]
+        public static bool nativeOutfit = true;
     }
 
     internal static class Natives
@@ -143,6 +146,7 @@ namespace Deadeye
             }
             braves[c] = b;
             DeadeyeScript.Guard("natives.faction", () => { int f = Faction(); if (f != int.MinValue && c.factionId != f) c.SetFaction(f); });
+            DeadeyeScript.Guard("natives.outfit", () => Outfit(c, role));             // 0.35: the brave's own body, face paint and dress
             DeadeyeScript.Guard("natives.look", () => Look(c, role));
             DeadeyeScript.Guard("natives.gear", () =>                                 // 0.34: gear from the user's own models
             {
@@ -174,6 +178,30 @@ namespace Deadeye
             if (spawnedRecently >= 3 && now - groupCryAt > 25f && DeadeyeScript.warCries) { groupCryAt = now; Sfx.PlayAt("DE_NativeWarCry", c.transform.position, 1f); }
             DeadeyeScript.Log($"natives: {Label(b)}");
         }
+        // ------------------------------------------------------------------ the brave's outfit (built in - no other mod needed)
+        // A whole Native body: painted skin, face (blue or red paint), eyes, long hair with a feather, headband, necklace, breechcloth,
+        // leggings and moccasins - from the Native Americans models the user gave, rebuilt as Deadeye runtime garments (male rig).
+        // The NPC's own body and clothes are hidden under it. Women keep their own body with war paint and Deadeye's gear.
+        static readonly Color[] SkinTint =
+        {
+            new Color(0.86f, 0.70f, 0.58f), new Color(0.80f, 0.63f, 0.50f), new Color(0.74f, 0.56f, 0.44f), new Color(0.68f, 0.50f, 0.38f), new Color(0.62f, 0.45f, 0.34f)
+        };
+        static void Outfit(Creature c, Role role)
+        {
+            if (!DeadeyeScript.gearOn || !DeadeyeScript.nativeOutfit) return;
+            if (c.data != null && c.data.gender == CreatureData.Gender.Female) return;
+            var skin = SkinTint[Random.Range(0, SkinTint.Length)];
+            if (!Gear.Wear(c, "NativeBody", skin)) return;                                   // no body, no outfit: leave him as he is
+            bool red = role == Role.DogFighter || role == Role.WarChief ? Random.value < 0.7f : Random.value < 0.35f;
+            Gear.Wear(c, "NativeHead", skin, red ? "DE_Gear_NativeHeadRed.png" : null);
+            Gear.Wear(c, "NativeEyes");
+            Gear.Wear(c, "NativeClothes");
+            if (role != Role.WarChief && role != Role.Shaman) { Gear.Wear(c, "NativeHair"); Gear.Wear(c, "NativeFeather"); Gear.Wear(c, "NativeHeadband"); }
+            else Gear.Wear(c, "NativeHair");                                                    // the warbonnet / skull sits on the hair
+            if (role != Role.Shaman) Gear.Wear(c, "NativeNecklace");
+            Gear.HideBody(c);
+        }
+
         // Maurerlmao's Native Americans items first (if installed), then the game's own
         static readonly string[] WarriorWeapons = { "TOMOHAWK", "NativeDagger", "BoneClaw" };
         static readonly string[] DogWeapons = { "TOMOHAWK", "BoneClaw" };
@@ -233,7 +261,7 @@ namespace Deadeye
                       : role == Role.Shaman ? new[] { 5, 10, 25, 26, 26 } : role == Role.WarChief ? new[] { 2, 4, 11, 18, 27 } : new[] { 6, 13, 14, 20, 23, 24, 28 };
             int face = Random.value < pf ? (Random.value < 0.8f ? set[Random.Range(0, set.Length)] : Random.Range(1, WarPaint.FaceCount + 1)) : 0;
             int body = Random.value < pb ? Random.Range(1, WarPaint.BodyCount + 1) : 0;
-            if ((face > 0 || body > 0) && DeadeyeScript.warPaint) DeadeyeScript.Guard("natives.paint", () => WarPaint.Apply(c, face, body));
+            if ((face > 0 || body > 0) && DeadeyeScript.warPaint && !Gear.BodyHidden(c)) DeadeyeScript.Guard("natives.paint", () => WarPaint.Apply(c, face, body));
         }
 
         // ------------------------------------------------------------------ shaman poison: a cut or an arrow from him keeps hurting

@@ -82,6 +82,7 @@ namespace Deadeye
             return t;
         }
         static readonly Dictionary<string, Texture2D> loadedTex = new Dictionary<string, Texture2D>();
+        static bool astcWarned, astcLogged;
         static Texture2D LoadAstc(string file, TextureWrapMode wrap)
         {
             try
@@ -95,15 +96,16 @@ namespace Deadeye
                 if (b.Length < 24 || b[0] != 'D' || b[1] != 'E' || b[2] != 'A' || b[3] != '1') return null;
                 int w = System.BitConverter.ToInt32(b, 4), h = System.BitConverter.ToInt32(b, 8), bs = System.BitConverter.ToInt32(b, 12), mips = System.BitConverter.ToInt32(b, 16), flags = System.BitConverter.ToInt32(b, 20);
                 TextureFormat f = bs == 4 ? TextureFormat.ASTC_4x4 : bs == 5 ? TextureFormat.ASTC_5x5 : bs == 6 ? TextureFormat.ASTC_6x6 : TextureFormat.ASTC_8x8;
-                if (!SystemInfo.SupportsTextureFormat(f)) return null;                            // PC: fall back to the picture file
+                if (!SystemInfo.SupportsTextureFormat(f)) { if (!astcWarned) { astcWarned = true; DeadeyeScript.Log("textures: this device can't take " + f + " - using the plain pictures"); } return null; }
                 var t = new Texture2D(w, h, f, mips > 1, (flags & 1) != 0) { wrapMode = wrap, filterMode = mips > 1 ? FilterMode.Trilinear : FilterMode.Bilinear, anisoLevel = 2, name = "Deadeye_" + file };
                 var raw = new byte[b.Length - 24]; System.Buffer.BlockCopy(b, 24, raw, 0, raw.Length);
                 t.LoadRawTextureData(raw);
                 t.Apply(false, true);                                                             // to the GPU, and let go of the copy
                 loadedTex[p] = t;
+                if (!astcLogged) { astcLogged = true; DeadeyeScript.Log($"textures: ASTC working ({file} {w}x{h} {f}, {mips} mips)"); }
                 return t;
             }
-            catch (System.Exception e) { DeadeyeScript.Log("texture " + file + " (astc): " + e.Message); return null; }
+            catch (System.Exception e) { DeadeyeScript.Log("texture " + file + " (astc): " + e.Message + " - using the plain picture"); return null; }
         }
         static Texture2D LoadPng(string file, TextureWrapMode wrap)
         {
@@ -111,7 +113,13 @@ namespace Deadeye
             {
                 if (string.IsNullOrEmpty(DeadeyeScript.modFolder)) return null;
                 string p = System.IO.Path.Combine(DeadeyeScript.modFolder, "Textures", file);
-                if (!System.IO.File.Exists(p)) return null;
+                if (!System.IO.File.Exists(p))
+                {
+                    // 0.35: the plain picture kept next to the GPU-ready one, in case the headset won't take the ASTC file
+                    string fb = System.IO.Path.Combine(DeadeyeScript.modFolder, "Textures", "Fallback", System.IO.Path.GetFileNameWithoutExtension(file));
+                    p = System.IO.File.Exists(fb + ".png") ? fb + ".png" : System.IO.File.Exists(fb + ".jpg") ? fb + ".jpg" : null;
+                    if (p == null) return null;
+                }
                 if (loadedTex.TryGetValue(p, out var had) && had != null) return had;
                 var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = wrap, filterMode = FilterMode.Trilinear, name = "Deadeye_" + file };
                 if (!ImageConversion.LoadImage(t, System.IO.File.ReadAllBytes(p), true)) return null;   // true: no second copy kept in memory

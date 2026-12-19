@@ -20,6 +20,7 @@ namespace Deadeye
         {
             public string[] refNames; public Vector3[] refPos; public string[] bones; public string albedo, normal; public float rough, metal; public bool cutout;
             public Vector3[] v, n; public Vector2[] uv; public byte[] bi; public float[] bw; public int[] tris;
+            public Matrix4x4[] bind;                       // 0.35: the garment's own bind pose per bone (garments taken from rigged clothes)
         }
         static readonly Dictionary<string, Garment> files = new Dictionary<string, Garment>();
         static readonly Dictionary<(string, Mesh), Mesh> meshes = new Dictionary<(string, Mesh), Mesh>();
@@ -53,6 +54,11 @@ namespace Deadeye
                 for (int i = 0; i < nv; i++) g.uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle());
                 for (int i = 0; i < nv; i++) { for (int k = 0; k < 4; k++) g.bi[i * 4 + k] = r.ReadByte(); for (int k = 0; k < 4; k++) g.bw[i * 4 + k] = r.ReadSingle(); }
                 for (int i = 0; i < nt * 3; i++) g.tris[i] = r.ReadInt32();
+                if (r.BaseStream.Position + 8 <= r.BaseStream.Length && new string(r.ReadChars(4)) == "BIND")
+                {
+                    int nbp = r.ReadInt32(); g.bind = new Matrix4x4[nbp];
+                    for (int i = 0; i < nbp; i++) { var m = new Matrix4x4(); for (int k = 0; k < 16; k++) m[k / 4, k % 4] = r.ReadSingle(); g.bind[i] = m; }
+                }
             }
             return g;
         }
@@ -117,13 +123,34 @@ namespace Deadeye
             for (int i = 0; i < g.bones.Length; i++) { idx[i] = IndexOf(bones, g.bones[i]); if (idx[i] < 0) { why = "the body has no bone " + g.bones[i]; return null; } }
             boneList = new Transform[g.bones.Length]; for (int i = 0; i < idx.Length; i++) boneList[i] = bones[idx[i]];
             if (meshes.TryGetValue((file, body.sharedMesh), out var have)) return have;
-            if (!Fit(g, body, out var A)) { why = "not enough of the rig's bones to place it"; return null; }
+            Matrix4x4 A = Matrix4x4.identity;
+            Matrix4x4[] via = null, viaN = null;
+            if (g.bind != null && g.bind.Length == g.bones.Length)
+            {
+                // 0.35: carried over bone by bone - each part of the garment sits on its own bone exactly as it sat on the body it was
+                // made for, so it follows this body's proportions and rest pose (feet in the boots, arms in the sleeves)
+                via = new Matrix4x4[g.bones.Length];
+                for (int i = 0; i < via.Length; i++) via[i] = bp[idx[i]].inverse * g.bind[i];
+                viaN = new Matrix4x4[via.Length]; for (int i = 0; i < via.Length; i++) viaN[i] = via[i].inverse.transpose;
+                int hips = System.Array.IndexOf(g.bones, "Hips"); A = via[hips >= 0 ? hips : 0];
+            }
+            else if (!Fit(g, body, out A)) { why = "not enough of the rig's bones to place it"; return null; }
             var L = (Matrix4x4)A; var N = L.inverse.transpose;
             int nv = g.v.Length;
             var v = new Vector3[nv]; var n = new Vector3[nv]; var bw = new BoneWeight[nv];
             for (int i = 0; i < nv; i++)
             {
-                v[i] = A.MultiplyPoint3x4(g.v[i]); n[i] = N.MultiplyVector(g.n[i]).normalized;
+                if (via != null)
+                {
+                    Vector3 p = Vector3.zero, q = Vector3.zero;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float w = g.bw[i * 4 + k]; if (w <= 0f) continue; var M = via[g.bi[i * 4 + k]];
+                        p += w * M.MultiplyPoint3x4(g.v[i]); q += w * viaN[g.bi[i * 4 + k]].MultiplyVector(g.n[i]);
+                    }
+                    v[i] = p; n[i] = q.normalized;
+                }
+                else { v[i] = A.MultiplyPoint3x4(g.v[i]); n[i] = N.MultiplyVector(g.n[i]).normalized; }
                 bw[i] = new BoneWeight { boneIndex0 = g.bi[i * 4], weight0 = g.bw[i * 4], boneIndex1 = g.bi[i * 4 + 1], weight1 = g.bw[i * 4 + 1],
                                          boneIndex2 = g.bi[i * 4 + 2], weight2 = g.bw[i * 4 + 2], boneIndex3 = g.bi[i * 4 + 3], weight3 = g.bw[i * 4 + 3] };
             }
@@ -166,7 +193,7 @@ namespace Deadeye
                 meshes[(key, null)] = mesh;
             }
             if (!wantMat) return true;
-            mat = Mat(g);
+            mat = Mat(g, Color.white, null);
             return mat != null;
         }
 
@@ -189,9 +216,10 @@ namespace Deadeye
                 }
             }
         }
-        static Material Mat(Garment g)
+        static Material Mat(Garment g, Color tint, string albedo)
         {
-            string key = g.albedo + "|" + g.normal + "|" + (donor != null ? donor.shader.name : "urp");
+            albedo = albedo ?? g.albedo;
+            string key = albedo + "|" + g.normal + "|" + ColorUtility.ToHtmlStringRGB(tint) + "|" + (donor != null ? donor.shader.name : "urp");
             if (mats.TryGetValue(key, out var m)) return m;
             if (donor != null) m = new Material(donor);
             else
@@ -201,14 +229,14 @@ namespace Deadeye
                 if (sh == null) return null;
                 m = new Material(sh);
             }
-            m.name = "Deadeye_Gear_" + g.albedo;
-            var tex = Visuals.LoadTexture(g.albedo, TextureWrapMode.Repeat);
+            m.name = "Deadeye_Gear_" + albedo;
+            var tex = Visuals.LoadTexture(albedo, TextureWrapMode.Repeat);
             if (tex != null) { m.mainTexture = tex; foreach (var t in new[] { "_BaseMap", "_MainTex", "_BaseColorMap", "_Albedo" }) if (m.HasProperty(t)) { m.SetTexture(t, tex); m.SetTextureScale(t, Vector2.one); m.SetTextureOffset(t, Vector2.zero); } }
             var nt = string.IsNullOrEmpty(g.normal) ? null : Visuals.LoadTexture(g.normal, TextureWrapMode.Repeat);
             foreach (var t in new[] { "_BumpMap", "_NormalMap" }) if (m.HasProperty(t)) m.SetTexture(t, nt);
             if (nt != null) m.EnableKeyword("_NORMALMAP"); else m.DisableKeyword("_NORMALMAP");
             foreach (var t in new[] { "_MetallicGlossMap", "_MaskMap", "_OcclusionMap", "_DetailAlbedoMap", "_DetailNormalMap", "_EmissionMap" }) if (m.HasProperty(t)) m.SetTexture(t, null);
-            m.color = Color.white; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+            m.color = tint; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 1f - g.rough);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 1f - g.rough);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", g.metal);
@@ -231,7 +259,8 @@ namespace Deadeye
         }
 
         /// Put a garment on an NPC (once). False if it couldn't be.
-        internal static bool Wear(Creature c, string name)
+        internal static bool Wear(Creature c, string name) => Wear(c, name, Color.white, null);
+        internal static bool Wear(Creature c, string name, Color tint, string albedo = null)
         {
             if (c == null || !DeadeyeScript.gearOn) return false;
             string who = c.data != null && c.data.gender == CreatureData.Gender.Female ? "HumanFemale" : "HumanMale";
@@ -242,7 +271,7 @@ namespace Deadeye
             var mesh = Build(file, g, body, out var boneList, out var why);
             if (mesh == null) { if (missing.Add(file + "|" + why)) DeadeyeScript.Log($"gear: {file} - {why}"); return false; }
             NoteDonor(c);
-            var mat = Mat(g); if (mat == null) return false;
+            var mat = Mat(g, tint, albedo); if (mat == null) return false;
             var go = new GameObject(Prefix + name);
             var tr = go.transform; tr.SetParent(body.transform.parent, false);
             tr.localPosition = body.transform.localPosition; tr.localRotation = body.transform.localRotation; tr.localScale = body.transform.localScale;
@@ -253,11 +282,60 @@ namespace Deadeye
             return true;
         }
 
-        /// A pooled body comes back without anything we gave it last time.
+        /// A pooled body comes back without anything we gave it last time (and with its own body showing again).
         internal static void Clear(Creature c)
         {
             if (c == null) return;
             foreach (var t in c.GetComponentsInChildren<Transform>(true)) if (t != null && t.name.StartsWith(Prefix)) Object.Destroy(t.gameObject);
+            ShowBody(c);
+        }
+
+        // ---- a whole outfit that is a body of its own (the Natives' braves): the NPC's own skin and clothes are hidden under it
+        static readonly Dictionary<Creature, List<Renderer>> hidden = new Dictionary<Creature, List<Renderer>>();
+        internal static bool BodyHidden(Creature c) => c != null && hidden.ContainsKey(c);
+        /// Hide only the NPC's own worn pieces whose names say they're in the way (a helmet under a cowboy hat, say).
+        internal static void HideWorn(Creature c, params string[] words)
+        {
+            if (c == null) return;
+            if (!hidden.TryGetValue(c, out var list)) hidden[c] = list = new List<Renderer>();
+            foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r == null || r.name.StartsWith(Prefix) || !r.enabled || r.GetComponentInParent<Item>() != null) continue;
+                string n = (r.name + " " + (r.sharedMaterial != null ? r.sharedMaterial.name : "")).ToLowerInvariant();
+                foreach (var w in words) if (n.Contains(w)) { r.enabled = false; list.Add(r); break; }
+            }
+            if (list.Count == 0) hidden.Remove(c); else wornOnly.Add(c);
+        }
+        static readonly HashSet<Creature> wornOnly = new HashSet<Creature>();
+        internal static void HideBody(Creature c)
+        {
+            if (c == null) return;
+            wornOnly.Remove(c);
+            if (!hidden.TryGetValue(c, out var list)) hidden[c] = list = new List<Renderer>();
+            foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r == null || r.name.StartsWith(Prefix) || !r.enabled) continue;
+                if (r.GetComponentInParent<Item>() != null) continue;                           // a held or holstered weapon stays
+                r.enabled = false; list.Add(r);
+            }
+        }
+        internal static void ShowBody(Creature c)
+        {
+            if (c == null || !hidden.TryGetValue(c, out var list)) return;
+            foreach (var r in list) if (r != null) r.enabled = true;
+            hidden.Remove(c); wornOnly.Remove(c);
+        }
+        /// The game turns body parts back on now and then (wardrobe, LOD); keep them off while the outfit is worn.
+        internal static void KeepHidden()
+        {
+            List<Creature> gone = null;
+            foreach (var kv in hidden)
+            {
+                if (kv.Key == null) { (gone ??= new List<Creature>()).Add(kv.Key); continue; }
+                if (wornOnly.Contains(kv.Key)) { foreach (var r in kv.Value) if (r != null && r.enabled) r.enabled = false; continue; }
+                HideBody(kv.Key);
+            }
+            if (gone != null) foreach (var c in gone) { hidden.Remove(c); wornOnly.Remove(c); }
         }
     }
 

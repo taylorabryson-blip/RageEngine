@@ -122,6 +122,7 @@ namespace Deadeye
         static float mouthSince = -1f; static Item mouthItem; static float nextPuff;
         static void Consumables(Creature me, float now)
         {
+            SnakeOilDrink.Watch();
             var head = Player.local.head; if (head == null) return;
             Vector3 mouth = head.transform.position - head.transform.up * 0.08f + head.transform.forward * 0.06f;
             Item near = null;
@@ -133,13 +134,25 @@ namespace Deadeye
             }
             if (near != mouthItem) { mouthItem = near; mouthSince = near != null ? now : -1f; }
             if (near == null) return;
-            if (near.data.id == SnakeOilId && now - mouthSince > 0.6f)
+            if (near.data.id == SnakeOilId)
             {
-                Core.SnakeOil();
-                Sfx.Play2D("DE_Paint", 0.6f, 0.8f);
-                mouthItem = null; mouthSince = -1f;
-                Guard("snakeoil.despawn", () => near.Despawn());
-                Log("Snake Oil");
+                // 0.35: a real bottle - pop the cork, tip it to your lips and drink what pours out (put the cork back to save
+                // the rest). Deadeye reads how much has left the bottle while it's at your mouth.
+                float lvl = SnakeOilDrink.Level(near);
+                if (lvl < 0f)
+                {
+                    if (now - mouthSince > 0.6f)                                              // no liquid found: the old sip
+                    {
+                        Core.SnakeOil(); mouthItem = null; mouthSince = -1f;
+                        Guard("snakeoil.despawn", () => near.Despawn()); Log("Snake Oil (sip)");
+                    }
+                    return;
+                }
+                if (SnakeOilDrink.Drank(near, lvl) >= 1.5f && !SnakeOilDrink.used.Contains(near))
+                {
+                    SnakeOilDrink.used.Add(near);
+                    Core.SnakeOil(); Sfx.Play2D("DE_Paint", 0.6f, 0.8f); Log("Snake Oil (drunk)");
+                }
             }
             else if (near.data.id == CigarId && now - mouthSince > 0.8f && now > nextPuff)
             {

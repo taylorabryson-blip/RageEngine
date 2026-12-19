@@ -121,14 +121,14 @@ namespace Deadeye
                 {
                     var x = contents[i]; if (x == null) continue;
                     var id = x.GetType().GetField("referenceID")?.GetValue(x) as string ?? "";
+                    // 0.35: Deadeye dresses them itself (hat, bandana, boots, vest or duster, gun belt) - they keep only a plain shirt
+                    // and trousers from the game, and never point at another mod's items
                     bool west = id.StartsWith("DeadeyeWest") || id.StartsWith("ApparelCattleman");
-                    bool plain = Array.IndexOf(PlainClothes, id) >= 0;
-                    if (pack ? plain : west) { contents.RemoveAt(i); changed++; }
+                    bool covered = id.IndexOf("Boots", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("Bandana", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("Hat", StringComparison.OrdinalIgnoreCase) >= 0 || id.StartsWith("Beards");
+                    if (west || covered) { contents.RemoveAt(i); changed++; }
                 }
             }
-            DeadeyeScript.Log(pack ? $"Wild West Armor Pack found: gunslingers dress western ({changed} plain pieces swapped out)"
-                                   : $"Wild West Armor Pack not installed: gunslingers keep their plain clothes");
-            if (!pack) try { PirateMix(cons); } catch (Exception e) { DeadeyeScript.Log("frontier outfits: " + e.Message); }
+            DeadeyeScript.Log($"gunslingers: {changed} pieces left to Deadeye's own cowboy armor" + (pack ? " (the Wild West Armor Pack is installed but not used - it isn't needed)" : ""));
             HuntingKnife(cons);
             try { NativeHair(); } catch (Exception e) { DeadeyeScript.Log("natives hair: " + e.Message); }
             try { NativeWear(cons); } catch (Exception e) { DeadeyeScript.Log("natives wear: " + e.Message); }

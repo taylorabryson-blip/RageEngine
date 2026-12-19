@@ -13,6 +13,9 @@ namespace Deadeye
         [ModOptionCategory(CatExtras, 1), ModOptionOrder(8)]
         [ModOption("Bounty hunters", "Now and then armed bounty hunters turn up in a level and come for you - more often, and more of them, the lower your honor.", defaultValueIndex = 1)]
         public static bool bountyHunters = true;
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(9)]
+        [ModOption("Bounty hunters in sandbox", "Off: bounty hunters only come for you in Crystal Hunt. On: in sandbox too.", defaultValueIndex = 0)]
+        public static bool bountyInSandbox = false;
     }
 
     internal static class BountyHunters
@@ -32,6 +35,7 @@ namespace Deadeye
         internal static void Tick()
         {
             if (!DeadeyeScript.bountyHunters || DeadeyeScript.frontier == "off") return;
+            if (!DeadeyeScript.bountyInSandbox && Lands.InSandbox) return;
             var pl = Player.local; var me = pl != null ? pl.creature : null;
             if (me == null || me.isKilled || pl.head == null) return;
             string id = Level.current != null && Level.current.data != null ? Level.current.data.id : null;

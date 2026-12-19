@@ -1,0 +1,269 @@
+{
+ "garments": [
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyHat.Black__prim0.001",
+   "sub": 1,
+   "name": "WestHat",
+   "tex": "DE_Gear_WestHat",
+   "albedo_from": "leather_texture2",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "rough": 0.85,
+   "lift": 0.022
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyHat.Black__prim0.001",
+   "sub": 0,
+   "name": "WestHatBand",
+   "tex": "DE_Gear_White",
+   "albedo_from": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "rough": 0.6,
+   "lift": 0.022
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyShirt.Black__task_001_u_high",
+   "name": "WestVest",
+   "tex": "DE_Gear_VestLeather",
+   "rough": 0.6,
+   "bodies": [
+    "HumanMale"
+   ],
+   "push": 0.01
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyCoat.DarkBrown__Coat_1",
+   "sub": 0,
+   "name": "WestCoat",
+   "tex": "DE_Gear_Duster",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "rough": 0.85,
+   "bodies": [
+    "HumanMale"
+   ],
+   "push": 0.012
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyCoat.DarkBrown__Coat_1",
+   "sub": 1,
+   "name": "WestCoatInner",
+   "tex": "DE_Gear_Duster",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "rough": 0.85,
+   "bodies": [
+    "HumanMale"
+   ],
+   "push": 0.01
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyShoes__logan_shoes_part1_low",
+   "name": "WestBoots",
+   "tex": "DE_Gear_WestBoots",
+   "rough": 0.6,
+   "push": 0.006
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyBelt__holster",
+   "sub": 0,
+   "name": "WestBelt",
+   "tex": "DE_Gear_BeltLeather",
+   "rough": 0.55,
+   "bodies": [
+    "HumanMale"
+   ],
+   "push": 0.008
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyBelt__holster",
+   "sub": 1,
+   "name": "WestBuckle",
+   "tex": "DE_Gear_Brass",
+   "albedo_from": null,
+   "color": [
+    0.72,
+    0.58,
+    0.32,
+    1
+   ],
+   "rough": 0.35,
+   "metal": 0.9,
+   "bodies": [
+    "HumanMale"
+   ],
+   "push": 0.008
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyBandana.White__Bandana",
+   "name": "WestBandana",
+   "tex": "DE_Gear_Cotton",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "target": 4500,
+   "rough": 0.9,
+   "push": 0.006
+  },
+  {
+   "src": "/tmp/cowboy",
+   "key": "Armor.CowboyBandolier.Right__bandolier",
+   "name": "WestBandolier",
+   "tex": "DE_Gear_BandolierSteel",
+   "target": 5000,
+   "rough": 0.45,
+   "metal": 0.6,
+   "bodies": [
+    "HumanMale"
+   ],
+   "push": 0.012
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "Nativeone__cep1_low.002",
+   "name": "NativeBody",
+   "tex": "DE_Gear_NativeBody",
+   "size": 2048,
+   "rough": 0.8,
+   "normal_name": "DE_Gear_NativeBody_normal",
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "Nativeone__cep1_low.003",
+   "name": "NativeClothes",
+   "tex": "DE_Gear_NativeClothes",
+   "size": 2048,
+   "rough": 0.8,
+   "cutout": true,
+   "normal_name": "DE_Gear_NativeClothes_normal",
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "Nativeone__cep1_low.001",
+   "sub": 0,
+   "name": "NativeNecklace",
+   "tex": "DE_Gear_NativeClothes",
+   "size": 2048,
+   "rough": 0.8,
+   "cutout": true,
+   "normal_name": "DE_Gear_NativeClothes_normal",
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "NativeHeadone__cep1_low.005",
+   "name": "NativeHead",
+   "tex": "DE_Gear_NativeHeadBlue",
+   "size": 2048,
+   "rough": 0.7,
+   "normal_name": "DE_Gear_NativeHead_normal",
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "NativeHeadone__cep1_low.006",
+   "name": "NativeEyes",
+   "tex": "DE_Gear_NativeEyes",
+   "size": 512,
+   "rough": 0.2,
+   "normal": false,
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "NativeHeadone__cep1_low.007",
+   "name": "NativeFeather",
+   "tex": "DE_Gear_NativeFeather",
+   "size": 1024,
+   "rough": 0.8,
+   "cutout": true,
+   "normal": false,
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "NativeHeadone__cep1_low.008",
+   "name": "NativeHair",
+   "tex": "DE_Gear_NativeHair",
+   "albedo_from": "T_Hair_BaseColor",
+   "color": [
+    0.09,
+    0.07,
+    0.06,
+    1
+   ],
+   "size": 1024,
+   "target": 6000,
+   "rough": 0.6,
+   "cutout": true,
+   "normal": false,
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  },
+  {
+   "src": "/tmp/natives",
+   "key": "NativeHeadone__cep1_low.009",
+   "name": "NativeHeadband",
+   "tex": "DE_Gear_NativeClothes",
+   "size": 2048,
+   "rough": 0.8,
+   "cutout": true,
+   "normal_name": "DE_Gear_NativeClothes_normal",
+   "bodies": [
+    "HumanMale"
+   ],
+   "bind": false
+  }
+ ]
+}

@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.34.0";
+        public const string Version = "0.35.0";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -216,11 +216,24 @@ namespace Deadeye
 
         static float nextKitTry;
         // ------------------------------------------------------------------ main loop
+        static bool zoneMigrated; static float nextHideCheck;
+        /// 0.35: the zones start Solid - once, for players who had Glow saved from before; their choice after that stands.
+        static void MigrateZone()
+        {
+            if (Time.unscaledTime < 8f || string.IsNullOrEmpty(modFolder)) return;
+            zoneMigrated = true;
+            var dir = System.IO.Path.GetDirectoryName(modFolder.TrimEnd('/', '\\')); if (string.IsNullOrEmpty(dir)) return;
+            var flag = System.IO.Path.Combine(dir, "Deadeye_zone_solid.flag");
+            if (System.IO.File.Exists(flag)) return;
+            try { System.IO.File.WriteAllText(flag, "0.35"); } catch { }
+            if (zoneStyle != "solid") { zoneStyle = "solid"; Log("zones: set to Solid (0.35 default)"); }
+        }
         public override void ScriptUpdate()
         {
             Guard("skills", TickSkills);
             Guard("playerhook", HookPlayer);
-            if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); Guard("regions", Regions.TryAdd); Guard("treeicon", TreeIcon.Tick); }
+            if (!zoneMigrated) Guard("zone.migrate", MigrateZone);
+            if (Time.unscaledTime >= nextKitTry) { nextKitTry = Time.unscaledTime + 3f; Guard("starterkit", StarterKit.TryAdd); Guard("regions", Regions.TryAdd); Guard("treeicon", TreeIcon.Tick); Guard("mapicons", MapIcons.Tick); }
             Guard("loadscreen.probe", LoadScreen.Probe);
             Guard("dress", Dress.Tick);
             Guard("westmap", WestMap.Tick);
@@ -231,6 +244,8 @@ namespace Deadeye
             Guard("shop", ShopGuns.Tick);
             Guard("frontier", () => Frontier.Tick(state == State.Active, Time.timeScale));
             Guard("natives", () => Natives.Tick(state == State.Active));
+            Guard("snakeoil", SnakeOilLook.Tick);
+            if (Time.unscaledTime >= nextHideCheck) { nextHideCheck = Time.unscaledTime + 1.5f; Guard("gear.hidden", Gear.KeepHidden); }
             Guard("honor.reset", TickHonorReset);
             Guard("core", () => Core.Tick(state == State.Active));
             Guard("state", TickState);

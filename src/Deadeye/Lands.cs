@@ -23,6 +23,40 @@ namespace Deadeye
         internal static bool InFrontierLand { get { var id = LevelId; return id != null && (id.StartsWith("DeadeyeFrontier") || id.IndexOf("Western", System.StringComparison.OrdinalIgnoreCase) >= 0); } }
         internal static bool InDungeon { get { var id = LevelId; return id != null && id.StartsWith("Dungeon") && id != "DungeonTutorial"; } }
 
+        static float modeAt = -99f; static string modeId;
+        /// The game mode being played ("Sandbox", "CrystalHunt"...), read from the game by name; null if it can't be read.
+        internal static string GameMode
+        {
+            get
+            {
+                if (Time.unscaledTime - modeAt < 5f) return modeId;
+                modeAt = Time.unscaledTime; modeId = null;
+                const System.Reflection.BindingFlags A = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                try
+                {
+                    foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        var ty = a.GetType("ThunderRoad.GameModeManager", false); if (ty == null) continue;
+                        object inst = ty.GetField("instance", A)?.GetValue(null) ?? ty.GetProperty("instance", A)?.GetValue(null);
+                        if (inst == null) break;
+                        object gm = ty.GetField("currentGameMode", A)?.GetValue(inst) ?? ty.GetProperty("currentGameMode", A)?.GetValue(inst);
+                        if (gm == null) break;
+                        modeId = (gm.GetType().GetField("id", A)?.GetValue(gm) ?? gm.GetType().GetProperty("id", A)?.GetValue(gm)) as string;
+                        break;
+                    }
+                    if (modeId == null && Level.current != null)
+                    {
+                        object m = Level.current.GetType().GetField("mode", A)?.GetValue(Level.current) ?? Level.current.GetType().GetProperty("mode", A)?.GetValue(Level.current);
+                        var n = m?.GetType().GetField("name", A)?.GetValue(m) as string;
+                        if (n == "Sandbox") modeId = "Sandbox";
+                    }
+                }
+                catch { }
+                return modeId;
+            }
+        }
+        internal static bool InSandbox => GameMode != null && GameMode.IndexOf("Sandbox", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
         static void Roll()
         {
             var id = LevelId ?? "";

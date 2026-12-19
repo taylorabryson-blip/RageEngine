@@ -58,6 +58,7 @@ namespace Deadeye
         {
             if (!On || d == 0f) return;
             Load();
+            d *= 2f;                                                                   // 0.35: every deed moves the bar twice as far
             Value = Mathf.Clamp(Value + d, -1f, 1f); Save();
             DeadeyeScript.Log($"honor {(d > 0 ? "+" : "")}{d:0.00} ({why}) = {Value:0.00}");
             Show(d);
@@ -71,6 +72,8 @@ namespace Deadeye
             if (!On || c == null) return;
             bool o = false; try { o = c.brain != null && c.brain.isUnconscious; } catch { }
             wasOut[c] = o;
+            if (o) { if (!downAt.ContainsKey(c)) downAt[c] = Time.unscaledTime; } else downAt.Remove(c);
+            if (downAt.Count > 128) downAt.Clear();
             if (wasOut.Count > 128) wasOut.Clear();
         }
         internal static void OnPlayerHit(Creature c)
@@ -87,6 +90,7 @@ namespace Deadeye
         static readonly Dictionary<Item, Creature> ownerOf = new Dictionary<Item, Creature>();
         static int levelKills, levelDishonor, levelSpared; static float levelStart;
         static readonly HashSet<Creature> levelFoes = new HashSet<Creature>(); static bool levelNoticed; static int levelBrutal;
+        static readonly Dictionary<Creature, float> downAt = new Dictionary<Creature, float>();
         static readonly List<float> killTimes = new List<float>(); static float lastBloodbath = -99f;
         static readonly List<(Creature c, float at)> brutalCheck = new List<(Creature, float)>();
         static void Dishonor(float d, string why) { levelDishonor++; Change(d, why); }
@@ -173,11 +177,12 @@ namespace Deadeye
             {
                 brutalCheck.Add((c, Time.unscaledTime + 0.5f));                     // a moment later: did he lose his head, or a limb?
                 float now = Time.unscaledTime; killTimes.Add(now); killTimes.RemoveAll(k => now - k > 15f);
-                if (killTimes.Count >= 6 && now - lastBloodbath > 30f) { lastBloodbath = now; killTimes.Clear(); Dishonor(-0.04f, "a bloodbath: six men in fifteen seconds"); }
+                if (killTimes.Count >= 9 && now - lastBloodbath > 30f) { lastBloodbath = now; killTimes.Clear(); Dishonor(-0.04f, "a bloodbath: nine men in fifteen seconds"); }
             }
             if (spared.Remove(c)) { Dishonor(-0.06f, "killed a man you had spared"); return; }   // takes the mercy back, and then some
             if (me != null && c.factionId == me.factionId) { Dishonor(-0.08f, "killed an ally"); return; }
-            if (wasOut.TryGetValue(c, out var o) && o) { Dishonor(-0.04f, "killed a man who couldn't fight back"); }
+            // 0.35: only a man who'd been lying out cold a while - a shot that lands as he drops is a clean kill
+            if (wasOut.TryGetValue(c, out var o) && o && downAt.TryGetValue(c, out var t0) && Time.unscaledTime - t0 > 3f) { Dishonor(-0.04f, "killed a man who couldn't fight back"); }
         }
         /// Every few seconds: who's lying knocked out right now.
         static float nextScan;
@@ -227,8 +232,9 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ the honor bar
         static GameObject root; static Transform bar, marker, sign; static Material barMat, hiMat, loMat, plusMat, minusMat, markMat, signMat;
+        static float shown = -9f;
         static float showUntil, fade, signUntil; static float lastDelta; static Vector3 fwd = Vector3.forward;
-        static void Show(float d) { showUntil = Time.unscaledTime + 4.5f; if (d != 0f) { lastDelta = d; signUntil = Time.unscaledTime + 2.5f; } }
+        static void Show(float d) { showUntil = Time.unscaledTime + 6f; if (d != 0f) { lastDelta = d; signUntil = Time.unscaledTime + 2.5f; } }
 
         static Material Mat(string tex, int queue)
         {
@@ -282,8 +288,12 @@ namespace Deadeye
             root.transform.SetPositionAndRotation(c, rot);
             bar.localPosition = Vector3.zero; bar.localRotation = Quaternion.identity; bar.localScale = new Vector3(W, H, 1f);
             // the line runs from 5% to 94% of the stroke
-            float t = (Value + 1f) * 0.5f, x = Mathf.Lerp(0.0496f, 0.9398f, t) - 0.5f;
-            marker.localPosition = new Vector3(x * W, 0f, -0.002f); marker.localRotation = Quaternion.identity; marker.localScale = Vector3.one * H * 1.25f;
+            // 0.35: the mark slides to its new place and swells as it goes, so every change is easy to see
+            if (shown < -2f) shown = Value;
+            shown = Mathf.MoveTowards(shown, Value, Time.unscaledDeltaTime * 0.25f);
+            float pulse = 1f + 0.45f * Mathf.Clamp01((signUntil - Time.unscaledTime) / 2.5f) * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 9f));
+            float t = (shown + 1f) * 0.5f, x = Mathf.Lerp(0.0496f, 0.9398f, t) - 0.5f;
+            marker.localPosition = new Vector3(x * W, 0f, -0.002f); marker.localRotation = Quaternion.identity; marker.localScale = Vector3.one * H * 1.25f * pulse;
             markMat.mainTexture = (Value >= 0f ? hiMat : loMat).mainTexture;
             bool signOn = Time.unscaledTime < signUntil;
             sign.gameObject.SetActive(signOn);
