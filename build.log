@@ -1,0 +1,253 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/ThunderRoad.csproj (in 709 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  Deadeye -> /home/runner/work/RageEngine/RageEngine/out/Deadeye.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.71
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+DE_Heartbeat.wav mean_volume: -21.8 dB
+paint click at 0.913469387755102 s
+DE_Paint.wav mean_volume: -33.9 dB
+DE_Enter.wav mean_volume: -19.5 dB
+DE_Exit.wav mean_volume: -20.4 dB
+DE_Hawk_1.wav mean_volume: -28.3 dB
+DE_Hawk_2.wav mean_volume: -28.6 dB
+DE_Hawk_3.wav mean_volume: -28.4 dB
+DE_Hawk_4.wav mean_volume: -28.1 dB
+DE_Bell.wav mean_volume: -23.0 dB
+Load_Desert.ogg mean_volume: -22.6 dB
+Load_Guitar.ogg mean_volume: -22.8 dB
+DE_Gunshot_1.wav mean_volume: -15.6 dB
+DE_Gunshot_2.wav mean_volume: -15.5 dB
+DE_Gunshot_3.wav mean_volume: -15.4 dB
+DE_NativeWarCry_1.wav mean_volume: -12.9 dB
+DE_NativeWarCry_2.wav mean_volume: -18.7 dB
+yells zip: https://opengameart.org/sites/default/files/yelling%20sounds.zip
+DE_NativeYell_1.wav mean_volume: -19.5 dB
+DE_NativeYell_2.wav mean_volume: -20.4 dB
+DE_NativeYell_3.wav mean_volume: -20.0 dB
+DE_NativeYell_4.wav mean_volume: -18.6 dB
+DE_NativeYell_5.wav mean_volume: -19.4 dB
+DE_NativeYell_6.wav mean_volume: -18.0 dB
+whisper 193809: Creative Commons 0
+DE_ShamanWhisper_1.wav mean_volume: -23.9 dB
+whisper 143902: Creative Commons 0
+DE_ShamanWhisper_2.wav mean_volume: -23.7 dB
+DE_ShamanSpell_1.wav mean_volume: -16.5 dB
+DE_ShamanSpell_2.wav mean_volume: -20.3 dB
+DE_NativeWarCry_1.wav
+DE_NativeWarCry_2.wav
+DE_NativeYell_1.wav
+DE_NativeYell_2.wav
+DE_NativeYell_3.wav
+DE_NativeYell_4.wav
+DE_NativeYell_5.wav
+DE_NativeYell_6.wav
+DE_ShamanSpell_1.wav
+DE_ShamanSpell_2.wav
+DE_ShamanWhisper_1.wav
+DE_ShamanWhisper_2.wav
+music link: https://opengameart.org/sites/default/files/march_of_manganda.wav
+Native_MarchOfManganda.ogg mean_volume: -18.6 dB
+music link: https://opengameart.org/sites/default/files/horde_war_drums_by_william_hector.wav
+Native_HordeWarDrums.ogg mean_volume: -18.2 dB
+total 16244
+drwxr-xr-x  2 runner runner    4096 Dec 19 17:26 .
+drwxr-xr-x 11 runner runner    4096 Dec 19 17:21 ..
+-rw-r--r--  1 runner runner  583974 Dec 19 17:22 DE_Bell.wav
+-rw-r--r--  1 runner runner   32374 Dec 19 17:21 DE_Crit_1.wav
+-rw-r--r--  1 runner runner   54240 Dec 19 17:21 DE_Crit_2.wav
+-rw-r--r--  1 runner runner   36140 Dec 19 17:21 DE_Crit_3.wav
+-rw-r--r--  1 runner runner  783462 Dec 19 17:22 DE_Enter.wav
+-rw-r--r--  1 runner runner 1232124 Dec 19 17:22 DE_Exit.wav
+-rw-r--r--  1 runner runner  422502 Dec 19 17:25 DE_Gunshot_1.wav
+-rw-r--r--  1 runner runner  422502 Dec 19 17:25 DE_Gunshot_2.wav
+-rw-r--r--  1 runner runner  422502 Dec 19 17:25 DE_Gunshot_3.wav
+-rw-r--r--  1 runner runner 1036902 Dec 19 17:22 DE_Hawk_1.wav
+-rw-r--r--  1 runner runner 1036902 Dec 19 17:22 DE_Hawk_2.wav
+-rw-r--r--  1 runner runner 1036902 Dec 19 17:22 DE_Hawk_3.wav
+-rw-r--r--  1 runner runner 1036902 Dec 19 17:22 DE_Hawk_4.wav
+-rw-r--r--  1 runner runner  705678 Dec 19 17:22 DE_Heartbeat.wav
+-rw-r--r--  1 runner runner  282426 Dec 19 17:21 DE_HonorDown.wav
+-rw-r--r--  1 runner runner  194300 Dec 19 17:21 DE_HonorUp.wav
+-rw-r--r--  1 runner runner  485178 Dec 19 17:25 DE_NativeWarCry_1.wav
+-rw-r--r--  1 runner runner  336440 Dec 19 17:25 DE_NativeWarCry_2.wav
+-rw-r--r--  1 runner runner  176516 Dec 19 17:25 DE_NativeYell_1.wav
+-rw-r--r--  1 runner runner  117500 Dec 19 17:25 DE_NativeYell_2.wav
+-rw-r--r--  1 runner runner  120688 Dec 19 17:25 DE_NativeYell_3.wav
+-rw-r--r--  1 runner runner  100468 Dec 19 17:25 DE_NativeYell_4.wav
+-rw-r--r--  1 runner runner   58962 Dec 19 17:25 DE_NativeYell_5.wav
+-rw-r--r--  1 runner runner   78744 Dec 19 17:25 DE_NativeYell_6.wav
+-rw-r--r--  1 runner runner  234342 Dec 19 17:22 DE_Paint.wav
+-rw-r--r--  1 runner runner  534536 Dec 19 17:21 DE_RdrEnter.wav
+-rw-r--r--  1 runner runner  247000 Dec 19 17:21 DE_RdrExit.wav
+-rw-r--r--  1 runner runner 1305404 Dec 19 17:21 DE_RdrLoop.wav
+-rw-r--r--  1 runner runner  105036 Dec 19 17:26 DE_ShamanSpell_1.wav
+-rw-r--r--  1 runner runner  176478 Dec 19 17:26 DE_ShamanSpell_2.wav
+-rw-r--r--  1 runner runner  469528 Dec 19 17:26 DE_ShamanWhisper_1.wav
+-rw-r--r--  1 runner runner  469528 Dec 19 17:26 DE_ShamanWhisper_2.wav
+-rw-r--r--  1 runner runner  123576 Dec 19 17:21 DE_ShotPistol_1.wav
+-rw-r--r--  1 runner runner  123576 Dec 19 17:21 DE_ShotPistol_2.wav
+-rw-r--r--  1 runner runner  107890 Dec 19 17:21 DE_ShotPistol_3.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotRevolver_1.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotRevolver_2.wav
+-rw-r--r--  1 runner runner  127722 Dec 19 17:21 DE_ShotRevolver_3.wav
+-rw-r--r--  1 runner runner  111638 Dec 19 17:21 DE_ShotRevolver_4.wav
+-rw-r--r--  1 runner runner   88278 Dec 19 17:21 DE_ShotRifle_1.wav
+-rw-r--r--  1 runner runner  143404 Dec 19 17:21 DE_ShotRifle_2.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotRifle_3.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotRifle_4.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotShotgun_1.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotShotgun_2.wav
+-rw-r--r--  1 runner runner  158838 Dec 19 17:21 DE_ShotShotgun_3.wav
+-rw-r--r--  1 runner runner   38078 Dec 19 17:21 DE_Strike_1.wav
+-rw-r--r--  1 runner runner   32752 Dec 19 17:21 DE_Strike_2.wav
+-rw-r--r--  1 runner runner   44854 Dec 19 17:21 DE_Strike_3.wav
+-rw-r--r--  1 runner runner   24652 Dec 19 17:21 DE_Strike_4.wav
+-rw-r--r--  1 runner runner   37118 Dec 19 17:21 DE_Strike_5.wav
+-rw-r--r--  1 runner runner   25220 Dec 19 17:21 DE_Whoosh_1.wav
+-rw-r--r--  1 runner runner   27868 Dec 19 17:21 DE_Whoosh_2.wav
+-rw-r--r-- 1 runner runner 40345183 Dec 19 17:26 Deadeye-0.33.2.zip
+Archive:  Deadeye-0.33.2.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-19 17:26   Deadeye/
+     2961  2026-12-19 17:26   Deadeye/SOUND_CREDITS.md
+        0  2026-12-19 17:26   Deadeye/Sounds/
+    54240  2026-12-19 17:26   Deadeye/Sounds/DE_Crit_2.wav
+    88278  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRifle_1.wav
+   107890  2026-12-19 17:26   Deadeye/Sounds/DE_ShotPistol_3.wav
+   100468  2026-12-19 17:26   Deadeye/Sounds/DE_NativeYell_4.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRifle_4.wav
+  1036902  2026-12-19 17:26   Deadeye/Sounds/DE_Hawk_3.wav
+    32374  2026-12-19 17:26   Deadeye/Sounds/DE_Crit_1.wav
+    24652  2026-12-19 17:26   Deadeye/Sounds/DE_Strike_4.wav
+   176478  2026-12-19 17:26   Deadeye/Sounds/DE_ShamanSpell_2.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRifle_3.wav
+   422502  2026-12-19 17:26   Deadeye/Sounds/DE_Gunshot_1.wav
+   485178  2026-12-19 17:26   Deadeye/Sounds/DE_NativeWarCry_1.wav
+   194300  2026-12-19 17:26   Deadeye/Sounds/DE_HonorUp.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRevolver_2.wav
+   534536  2026-12-19 17:26   Deadeye/Sounds/DE_RdrEnter.wav
+    38078  2026-12-19 17:26   Deadeye/Sounds/DE_Strike_1.wav
+   422502  2026-12-19 17:26   Deadeye/Sounds/DE_Gunshot_2.wav
+   705678  2026-12-19 17:26   Deadeye/Sounds/DE_Heartbeat.wav
+    25220  2026-12-19 17:26   Deadeye/Sounds/DE_Whoosh_1.wav
+    27868  2026-12-19 17:26   Deadeye/Sounds/DE_Whoosh_2.wav
+   282426  2026-12-19 17:26   Deadeye/Sounds/DE_HonorDown.wav
+   336440  2026-12-19 17:26   Deadeye/Sounds/DE_NativeWarCry_2.wav
+   143404  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRifle_2.wav
+    58962  2026-12-19 17:26   Deadeye/Sounds/DE_NativeYell_5.wav
+  1232124  2026-12-19 17:26   Deadeye/Sounds/DE_Exit.wav
+   127722  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRevolver_3.wav
+    37118  2026-12-19 17:26   Deadeye/Sounds/DE_Strike_5.wav
+   234342  2026-12-19 17:26   Deadeye/Sounds/DE_Paint.wav
+   783462  2026-12-19 17:26   Deadeye/Sounds/DE_Enter.wav
+   583974  2026-12-19 17:26   Deadeye/Sounds/DE_Bell.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotShotgun_2.wav
+   120688  2026-12-19 17:26   Deadeye/Sounds/DE_NativeYell_3.wav
+    44854  2026-12-19 17:26   Deadeye/Sounds/DE_Strike_3.wav
+   105036  2026-12-19 17:26   Deadeye/Sounds/DE_ShamanSpell_1.wav
+    36140  2026-12-19 17:26   Deadeye/Sounds/DE_Crit_3.wav
+  1036902  2026-12-19 17:26   Deadeye/Sounds/DE_Hawk_1.wav
+   123576  2026-12-19 17:26   Deadeye/Sounds/DE_ShotPistol_2.wav
+   123576  2026-12-19 17:26   Deadeye/Sounds/DE_ShotPistol_1.wav
+   469528  2026-12-19 17:26   Deadeye/Sounds/DE_ShamanWhisper_2.wav
+   469528  2026-12-19 17:26   Deadeye/Sounds/DE_ShamanWhisper_1.wav
+    78744  2026-12-19 17:26   Deadeye/Sounds/DE_NativeYell_6.wav
+   247000  2026-12-19 17:26   Deadeye/Sounds/DE_RdrExit.wav
+  1036902  2026-12-19 17:26   Deadeye/Sounds/DE_Hawk_4.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotShotgun_1.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotShotgun_3.wav
+   117500  2026-12-19 17:26   Deadeye/Sounds/DE_NativeYell_2.wav
+    32752  2026-12-19 17:26   Deadeye/Sounds/DE_Strike_2.wav
+   158838  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRevolver_1.wav
+  1036902  2026-12-19 17:26   Deadeye/Sounds/DE_Hawk_2.wav
+   176516  2026-12-19 17:26   Deadeye/Sounds/DE_NativeYell_1.wav
+   111638  2026-12-19 17:26   Deadeye/Sounds/DE_ShotRevolver_4.wav
+   422502  2026-12-19 17:26   Deadeye/Sounds/DE_Gunshot_3.wav
+  1305404  2026-12-19 17:26   Deadeye/Sounds/DE_RdrLoop.wav
+      860  2026-12-19 17:26   Deadeye/manifest.json
+        0  2026-12-19 17:26   Deadeye/Music/
+  1147868  2026-12-19 17:26   Deadeye/Music/Native_HordeWarDrums.ogg
+  3256052  2026-12-19 17:26   Deadeye/Music/Fight_FleetingJoy.ogg
+  4057040  2026-12-19 17:26   Deadeye/Music/Menu_Housebuilding.ogg
+   660431  2026-12-19 17:26   Deadeye/Music/Native_MarchOfManganda.ogg
+  4408040  2026-12-19 17:26   Deadeye/Music/Load_OutlawsFromTheWest.ogg
+      133  2026-12-19 17:26   Deadeye/Music/README.txt
+  1272869  2026-12-19 17:26   Deadeye/Music/Native_Powwow.ogg
+  2753494  2026-12-19 17:26   Deadeye/Music/Load_Guitar.ogg
+  6800696  2026-12-19 17:26   Deadeye/Music/Fight_BloodFeuds.ogg
+  3915356  2026-12-19 17:26   Deadeye/Music/Load_Desert.ogg
+        0  2026-12-19 17:26   Deadeye/Items/
+     6630  2026-12-19 17:26   Deadeye/Items/Item_Crystal_CrystalDeadeyeT3.json
+     8372  2026-12-19 17:26   Deadeye/Items/Item_DeadeyeSnakeOil.json
+     6646  2026-12-19 17:26   Deadeye/Items/Item_Crystal_CrystalDeadeyeT1.json
+     6634  2026-12-19 17:26   Deadeye/Items/Item_Crystal_CrystalDeadeyeT2.json
+        0  2026-12-19 17:26   Deadeye/Containers/
+     4767  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeGunslingerDouble.json
+     3807  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeNativeChief.json
+     4765  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeGunslingerCoach.json
+     4068  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeNativeShaman.json
+     2973  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeNativeEagle.json
+     4767  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeGunslingerSawOff.json
+     4048  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeGunslingerOfficer.json
+     2676  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeNativeEagleSpear.json
+     3412  2026-12-19 17:26   Deadeye/Containers/Container_CrystalHuntStartingEquipmentDeadeye.json
+     2354  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeNativeWarrior.json
+     4751  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeGunslinger.json
+     3550  2026-12-19 17:26   Deadeye/Containers/Container_DeadeyeNativeDogFighter.json
+        0  2026-12-19 17:26   Deadeye/SkillTrees/
+     1249  2026-12-19 17:26   Deadeye/SkillTrees/SkillTree_Deadeye.json
+        0  2026-12-19 17:26   Deadeye/Skills/
+     1177  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeColdBlood.json
+     1197  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeCountRounds.json
+     1524  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeMastery.json
+     1285  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeEagleEyes.json
+     1300  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeHuntersSight.json
+     1150  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeIronNerves.json
+     1270  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyePerfectTiming.json
+     1219  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeDirtAndGrit.json
+     1290  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeOneManStandDown.json
+     1147  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeSteadyHand.json
+     1173  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeSlowAndSteady.json
+     1181  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeEyeForAnEye.json
+     1372  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeCore.json
+     1344  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeGunslingerSkill.json
+     1283  2026-12-19 17:26   Deadeye/Skills/Skill_DeadeyeFasterReactions.json
+   268891  2026-12-19 17:26   Deadeye/thumbnail.png
+    21672  2026-12-19 17:26   Deadeye/README_Deadeye.md
+        0  2026-12-19 17:26   Deadeye/Brains/
+    31711  2026-12-19 17:26   Deadeye/Brains/Brain_DeadeyeShotgunner.json
+    31712  2026-12-19 17:26   Deadeye/Brains/Brain_DeadeyeGunslinger.json
+        0  2026-12-19 17:26   Deadeye/Waves/
+     3261  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_Outlaws.json
+     1357  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_Showdown.json
+     2621  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_Scattergun.json
+     1990  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_Sheriff.json
+     5067  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_FrontierVsNatives.json
+     2627  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_Posse.json
+     4427  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_NativeWarParty.json
+     2598  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_NativeDogSoldiers.json
+     3934  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_Frontier.json
+     2589  2026-12-19 17:26   Deadeye/Waves/Wave_Deadeye_NativeRaid.json
+   238080  2026-12-19 17:26   Deadeye/Deadeye.dll
+        0  2026-12-19 17:26   Deadeye/LootTables/
+     1130  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestBandolier.json
+     3464  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestOuter.json
+     3753  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestFace.json
+     2676  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestBandanas.json
+     2814  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeNativeHair.json
+     4616  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestHats.json
+     2206  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeNativeBeard.json
+     1884  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestPants.json
+     1894  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeNativeMelee.json
+     4618  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeWestShirts.json
+      965  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeNativeKnife.json
+     1269  2026-12-19 17:26   Deadeye/LootTables/LootTable_DeadeyeNativeSpear.json
+---------                     -------
+ 45528679                     134 files
