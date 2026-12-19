@@ -1,0 +1,41 @@
+# Deadeye gear: fits the Natives' gear (the user's deer skull, warbonnet, pipe; beads and bangles) and the Frontier's cowboy hat and
+# boots onto the game's own male and female bodies, and writes them as skinned garments (.deg) that Deadeye puts on NPCs at runtime -
+# no Unity build needed. Renders each body wearing them. Everything goes to the "deadeye-gear" release.
+name: Deadeye gear
+on:
+  workflow_dispatch:
+  push:
+    branches: [deadeye]
+    paths: ['tools/deadeye/gear_blender.py', 'tools/deadeye/gear/**', '.github/workflows/deadeye-gear.yml']
+permissions:
+  contents: write
+concurrency: { group: deadeye-gear, cancel-in-progress: true }
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The game's body models (official SDK)
+        run: |
+          git lfs install
+          git clone --depth 1 --filter=blob:none --no-checkout https://github.com/KospY/BasSDK sdk
+          cd sdk
+          git sparse-checkout init --no-cone
+          git sparse-checkout set '/Assets/SDK/Examples/Characters/Sources/HumanMale_Complete_Model.fbx' '/Assets/SDK/Examples/Characters/Sources/HumanFemale_Complete_Model.fbx'
+          git checkout
+          git lfs pull --include 'Assets/SDK/Examples/Characters/Sources/*_Complete_Model.fbx'
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Blender
+        run: pip install bpy==4.2.0 pillow numpy
+      - name: Cowboy hat and boots (armature-space garments)
+        run: python tools/deadeye/armor_blender.py sdk/Assets/SDK/Examples/Characters/Sources out/armor > /dev/null 2>&1 || true; ls out/armor
+      - name: Natives' gear
+        run: |
+          python tools/deadeye/gear_blender.py sdk/Assets/SDK/Examples/Characters/Sources tools/deadeye/gear/src out/armor out/gear
+          cat out/gear/gear_log.txt
+      - name: Release
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          gh release delete deadeye-gear -y --cleanup-tag 2>/dev/null || true
+          gh release create deadeye-gear out/gear/* --title "Deadeye gear (fitted)" --notes "Runtime garments and fit renders." --prerelease --target ${{ github.sha }}
