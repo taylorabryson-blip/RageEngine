@@ -37,5 +37,5 @@ jobs:
       - name: Release
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: |
-          gh release delete deadeye-gear -y --cleanup-tag 2>/dev/null || true
-          gh release create deadeye-gear out/gear/* --title "Deadeye gear (fitted)" --notes "Runtime garments and fit renders." --prerelease --target ${{ github.sha }}
+          T=deadeye-gear-${{ github.run_number }}-${{ github.run_attempt }}
+          gh release create $T out/gear/* --title "Deadeye gear (fitted)" --notes "Runtime garments and fit renders." --prerelease --target ${{ github.sha }}
