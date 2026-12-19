@@ -362,8 +362,9 @@ for who in ("HumanMale", "HumanFemale"):
         def shoot(tag, names, focus, d, span):
             objs = [add(n + tag, *made[n][:3], tex.get(n)) for n in names]
             c = arm.matrix_world @ focus
-            cam.location = c + d.normalized() * span * 2.2; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 50
-            cam.data.clip_start = 0.01; cam.data.clip_end = 100
+            ws = arm.matrix_world.to_scale().x                                        # the body may come in centimetres
+            cam.location = c + d.normalized() * span * 2.2 * ws; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 50
+            cam.data.clip_start = 0.01 * ws; cam.data.clip_end = 100 * ws
             sc.render.filepath = os.path.join(OUT, f"{who}_{tag}.png"); bpy.ops.render.render(write_still=True)
             for o in objs: bpy.data.objects.remove(o, do_unlink=True)
         H = Vector((head.cx, head.top - 0.1, head.cz))
