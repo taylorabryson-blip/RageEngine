@@ -1,0 +1,22 @@
+name: Deadeye fetch textures
+on:
+  push:
+    branches: [deadeye]
+    paths: ['tools/deadeye/fetch_textures.py', '.github/workflows/deadeye-fetch-textures.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: python3 tools/deadeye/fetch_textures.py 2>&1 | tee fetch.log
+      - name: Pack
+        run: cd out && zip -qr ../textures.zip tex && cd .. && ls -la textures.zip
+      - name: Release
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          gh release create deadeye-tex-${{ github.run_number }}-${{ github.run_attempt }} textures.zip fetch.log --title "Deadeye map textures (Poly Haven CC0)" --notes "Source textures for Deadeye maps." --prerelease --target ${{ github.sha }}
