@@ -154,7 +154,7 @@ def deer_skull(head):
     # over the head: the part of the skull above the crown of the head, from just behind the brow back
     span = [p for p in skull if snout - 0.16 < p.z < snout - 0.05]
     low = min(p.y for p in span) if span else min(p.y for p in skull)
-    at = Vector((head.cx, head.top - 0.006 - low, head.front + 0.075 - snout))
+    at = Vector((head.cx, head.top - 0.042 - low, head.front + 0.045 - snout))   # sunk onto the crown, the cranium over the head
     P = [p + at for p in P]
     log("deer skull: tris", len(T))
     return P, UV, T
@@ -220,9 +220,9 @@ def necklaces(kd, bodyV):
     def surface(x, y, z_hint):
         """the front of the body at (x, y): the farthest-forward skin near there, plus a bead's clearance"""
         best = None
-        for co, i, d in kd.find_range(Vector((x, y, z_hint)), 0.06):
-            if best is None or co.z > best: best = co.z
-        return (best if best is not None else z_hint) + 0.009
+        for co, i, d in kd.find_range(Vector((x, y, z_hint + 0.05)), 0.22):
+            if abs(co.x - x) < 0.025 and abs(co.y - y) < 0.025 and (best is None or co.z > best): best = co.z
+        return (best if best is not None else z_hint) + 0.010
     neck = [v for v in bodyV]
     strands = [(0.13, 0.135, 0.006, [0, 3, 0, 1, 0, 3]), (0.22, 0.13, 0.007, [5, 2, 5, 4, 5]), (0.31, 0.125, 0.0075, [3, 0, 1, 0, 3, 6])]
     for si, (drop, half, rad, pattern) in enumerate(strands):
