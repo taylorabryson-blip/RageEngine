@@ -129,16 +129,13 @@ def warbonnet(head):
     # raw: millimetres, Z up, the front (beaded browband) toward +Y  ->  armature: (-x, z, y)
     A = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))
     P = [A @ p * 0.001 for p in P]
-    # where the head goes: the top of the stand's rod was the inside of the crown
-    crown = A @ Vector((-30, 0, 640)) * 0.001
-    band = [p for p, uv in zip(P, UV) if p.y > crown.y + 0.0 and p.z > 0.05]
-    bmn, bmx = bbox(band) if band else bbox(P)
-    width = bmx.x - bmn.x
-    s = (head.w * 1.18) / max(1e-4, width) if band else 1.0
-    s = min(max(s, 0.8), 1.25)
-    tilt = rot("X", 12)                                       # the band sits on the brow, the crown tips back a little
-    P = [tilt @ ((p - crown) * s) for p in P]
-    at = Vector((head.cx, head.top + 0.012, head.cz - 0.004))
+    # where the head goes: measured off the scan - the beaded browband rides about 10 cm under the inside of the crown, and the
+    # inside of the crown sits at (0.03, 0.80, 0.04) in these coordinates
+    crown = Vector((0.03, 0.80, 0.04))
+    s = min(max(head.w / 0.169, 0.92), 1.1)                    # sized for the body's own skull (the scan fits a real head)
+    width = 0.0
+    P = [(p - crown) * s for p in P]
+    at = Vector((head.cx, head.top + 0.004, head.cz))
     P = [p + at for p in P]
     log("warbonnet: scale", round(s, 3), "band width", round(width, 3), "tris", len(T))
     return P, UV, T
@@ -150,13 +147,14 @@ def deer_skull(head):
     # raw: millimetres, Z up, the snout toward -Y (antlers back)  ->  armature: (x, z, -y)
     A = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
     P = [A @ p * 0.001 for p in P]
-    skull = [p for p in P if abs(p.x) < 0.055]                       # the skull itself, not the antlers
-    smn, smx = bbox(skull)
-    c = Vector(((smn.x + smx.x) / 2, smn.y, (smn.z + smx.z) / 2))     # the underside, middle
-    s = 1.05
-    R = rot("X", 28)                                                  # snout tipped down over the brow
-    P = [R @ ((p - c) * s) for p in P]
-    at = Vector((head.cx, head.top - 0.012, head.cz + 0.01))
+    R = rot("X", 28)                                                  # snout tipped down over the brow, antlers swept up
+    P = [R @ p * 1.05 for p in P]
+    skull = [p for p in P if abs(p.x) < 0.05]                        # the skull itself, not the antlers
+    snout = max(p.z for p in skull)
+    # over the head: the part of the skull above the crown of the head, from just behind the brow back
+    span = [p for p in skull if snout - 0.16 < p.z < snout - 0.05]
+    low = min(p.y for p in span) if span else min(p.y for p in skull)
+    at = Vector((head.cx, head.top - 0.006 - low, head.front + 0.075 - snout))
     P = [p + at for p in P]
     log("deer skull: tris", len(T))
     return P, UV, T
@@ -226,7 +224,7 @@ def necklaces(kd, bodyV):
             if best is None or co.z > best: best = co.z
         return (best if best is not None else z_hint) + 0.009
     neck = [v for v in bodyV]
-    strands = [(0.10, 0.13, 0.0055, [0, 3, 0, 1, 0, 3]), (0.17, 0.12, 0.0065, [5, 2, 5, 4, 5]), (0.25, 0.115, 0.007, [3, 0, 1, 0, 3, 6])]
+    strands = [(0.13, 0.135, 0.006, [0, 3, 0, 1, 0, 3]), (0.22, 0.13, 0.007, [5, 2, 5, 4, 5]), (0.31, 0.125, 0.0075, [3, 0, 1, 0, 3, 6])]
     for si, (drop, half, rad, pattern) in enumerate(strands):
         y0 = NECK_Y; zb = NECK_Z
         pts = []
@@ -371,10 +369,10 @@ for who in ("HumanMale", "HumanFemale"):
         fw = arm.matrix_world.to_3x3() @ Vector((0, 0, 1)); sd = arm.matrix_world.to_3x3() @ Vector((1, 0, 0)); up = arm.matrix_world.to_3x3() @ Vector((0, 1, 0))
         shoot("shaman_front", ["DeerSkull", "Beads", "Bangles", "Pipe"], Vector((0, 1.35, 0)), fw * 1 + up * 0.1, 0.55)
         shoot("shaman_side", ["DeerSkull", "Beads", "Bangles", "Pipe"], Vector((0, 1.35, 0)), sd * 1 + fw * 0.4 + up * 0.1, 0.55)
-        shoot("shaman_head", ["DeerSkull", "Beads"], H, fw * 1 + sd * 0.6 + up * 0.25, 0.22)
-        shoot("chief_front", ["Warbonnet"], H, fw * 1 + sd * 0.3 + up * 0.1, 0.35)
+        shoot("shaman_head", ["DeerSkull", "Beads"], H + Vector((0, 0.08, 0)), fw * 1 + sd * 0.7 + up * 0.2, 0.3)
+        shoot("chief_front", ["Warbonnet"], H, fw * 1 + sd * 0.3 + up * 0.1, 0.45)
         shoot("chief_side", ["Warbonnet"], H - Vector((0, 0.2, 0)), sd * 1 - fw * 0.3 + up * 0.1, 0.5)
-        if "CowboyHat" in made: shoot("frontier", ["CowboyHat", "CowboyBoots"], Vector((0, 1.0, 0)), fw * 1 + sd * 0.4, 1.0)
+        if "CowboyHat" in made: shoot("frontier", ["CowboyHat", "CowboyBoots"], Vector((0, 1.05, 0)), fw * 1 + sd * 0.4, 1.25)
         log(who, "rendered")
     except Exception:
         import traceback; log(who, traceback.format_exc())
