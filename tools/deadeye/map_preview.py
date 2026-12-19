@@ -53,7 +53,7 @@ for line in open(os.path.join(MAP, name + ".txt")):
     x, y, z, yaw, s = map(float, p[2:7])
     ob.location = (x, z, y); ob.rotation_euler = (0, 0, -math.radians(yaw)); ob.scale = (s, s, s)
 # sun + sky
-sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 4.2; sun.angle = math.radians(1.2)
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 3.2; sun.angle = math.radians(1.2)
 so = bpy.data.objects.new("sun", sun); so.rotation_euler = (math.radians(52), 0, math.radians(-38)); sc.collection.objects.link(so)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 sky = w.node_tree.nodes.new("ShaderNodeTexSky")
@@ -61,9 +61,9 @@ try: sky.sky_type = "NISHITA"
 except Exception: pass
 try: sky.sun_elevation = math.radians(38); sky.sun_rotation = math.radians(-38 + 180)
 except Exception: pass
-w.node_tree.links.new(sky.outputs[0], w.node_tree.nodes["Background"].inputs[0]); w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+w.node_tree.links.new(sky.outputs[0], w.node_tree.nodes["Background"].inputs[0]); w.node_tree.nodes["Background"].inputs[1].default_value = 0.35
 sc.render.engine = "CYCLES"; sc.cycles.samples = 20; sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = 1600, 900; sc.view_settings.view_transform = "AgX"
+sc.render.resolution_x, sc.render.resolution_y = 1600, 900; sc.view_settings.view_transform = "AgX"; sc.view_settings.exposure = -0.6
 cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 5000
 k = 0
 while k + 7 <= len(cams):

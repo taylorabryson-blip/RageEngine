@@ -1,11 +1,28 @@
-# Native Lands - Deadeye runtime map (made by tools/deadeye/map_native.py)
-START -35.00 10.46 -5.00 81.9
-MESH Canyon 0 0 0 0 1 Canyon_col
-MESH Ground 0 146.72 0 0 1 Ground_col
-MESH Mountains 380.0 -32.3 658.2 120.0 1 -
-MESH Mountains 457.4 -32.3 -607.0 233.0 1 -
-MESH Mountains -446.7 -32.3 -614.9 306.0 1 -
-MESH Mountains -391.4 -32.3 651.4 419.0 1 -
-KILL -62.1
-AREA 0 0 110
-RING 96
+# Native Lands - Deadeye runtime map (made by tools/deadeye/canyon_terrain.py)
+START -20.00 0.24 10.00 60.0
+MESH Land_Sand 0 0 0 0 1 Land_col
+MESH Land_Dirt 0 0 0 0 1 -
+MESH Land_Scree 0 0 0 0 1 -
+MESH Land_Cliff 0 0 0 0 1 -
+MESH Land_Rim 0 0 0 0 1 -
+MESH Land_Far 0 0 0 0 1 -
+MESH Mountains 494 -10 856 120 1.25 -
+MESH Mountains 595 -10 -789 233 1.25 -
+MESH Mountains -581 -10 -799 306 1.25 -
+MESH Mountains -509 -10 847 419 1.25 -
+MESH Fire_Stones 22.0 -0.03 30.0 0 1 -
+MESH Fire_Logs 22.0 -0.03 30.0 0 1 -
+MESH Tipi0_Cover 29.99 0.07 32.91 70 1 Tipi0_col
+MESH Tipi0_Poles 29.99 0.07 32.91 70 1 -
+MESH Tipi1_Cover 21.22 -0.06 38.97 355 1 Tipi1_col
+MESH Tipi1_Poles 21.22 -0.06 38.97 355 1 -
+MESH Tipi2_Cover 14.27 -0.09 32.07 285 1 Tipi2_col
+MESH Tipi2_Poles 14.27 -0.09 32.07 285 1 -
+MESH Tipi0_Cover 17.25 -0.10 21.77 210 1 Tipi0_col
+MESH Tipi0_Poles 17.25 -0.10 21.77 210 1 -
+MESH Tipi1_Cover 27.66 -0.15 23.26 140 1 Tipi1_col
+MESH Tipi1_Poles 27.66 -0.15 23.26 140 1 -
+MESH Rack 19.00 -0.21 18.00 30 1 -
+KILL -40
+AREA 0 0 140
+RING 150

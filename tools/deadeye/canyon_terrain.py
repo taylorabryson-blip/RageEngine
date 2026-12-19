@@ -47,13 +47,14 @@ def spine_dist(x, z):
 RIM = 46.0
 def terrace(t):
     """0..1 across the wall -> 0..1 of its height: scree foot, a tall cliff, a ledge, a second cliff, a lip."""
-    steps = [(0.00, 0.00), (0.10, 0.06), (0.16, 0.10), (0.22, 0.52), (0.40, 0.56), (0.47, 0.90), (0.70, 0.94), (0.74, 1.0), (1.0, 1.02)]
+    steps = [(0.00, 0.00), (0.10, 0.05), (0.17, 0.10), (0.29, 0.52), (0.42, 0.565), (0.54, 0.90), (0.72, 0.935), (0.78, 1.0), (1.0, 1.02)]
     xs, ys = zip(*steps); return np.interp(t, xs, ys)
 def height(x, z):
     d = spine_dist(x, z)
     bowl = np.hypot(x * 0.85, z) - 85.0                            # the open bowl in the middle
     half = 34 + 10 * fbm(x, z, 120, 3, 11)                         # canyon half-width along the spine
     edge = np.minimum(d - half, bowl + 8 * fbm(x, z, 70, 3, 12))  # <0 inside the canyon floor
+    edge = edge + 5.0 * fbm(x, z, 26, 3, 21) + 1.6 * fbm(x, z, 7, 2, 22)   # alcoves, fins and fluted gullies in the walls
     wallw = 30 + 8 * fbm(x, z, 90, 3, 13)
     t = np.clip(edge / wallw, 0, 1)
     rim = RIM + 6 * fbm(x, z, 260, 4, 14) + 3 * smooth(0.6, 1, t)
@@ -61,7 +62,7 @@ def height(x, z):
     floor = 1.6 * fbm(x, z, 60, 4, 15) + 0.5 * fbm(x, z, 12, 3, 16)
     wash = 1.4 * (1 - smooth(1.5, 6.0, d + 2.5 * fbm(x, z, 30, 3, 17)))
     floor = floor - wash
-    h = floor + (rim - floor) * terrace(t + 0.03 * fbm(x, z, 18, 3, 18))
+    h = floor + (rim - floor) * terrace(t + 0.025 * fbm(x, z, 18, 3, 18)) + 1.2 * fbm(x, z, 5, 2, 23) * smooth(0.05, 0.2, t)
     # the rock faces wander a little in and out (but keep their level layers)
     h += np.where((t > 0.15) & (t < 0.8), 0.0, 0.0)
     # the plateau above: broken by shallow side gullies
@@ -114,10 +115,10 @@ def split(V, T, cls, ncls):
     return out
 
 TEX = {  # set by the chosen Poly Haven textures (see pick in main)
-    "Sand": ("Terrain_Sand.png", "Terrain_Sand_normal.png", 4.0),
+    "Sand": ("Terrain_Sand.png", "Terrain_Sand_normal.png", 5.0),
     "Dirt": ("Terrain_Dirt.png", "Terrain_Dirt_normal.png", 4.0),
     "Scree": ("Terrain_Scree.png", "Terrain_Scree_normal.png", 3.5),
-    "Cliff": ("Terrain_Cliff.png", "Terrain_Cliff_normal.png", 8.0),
+    "Cliff": ("Terrain_Cliff.png", "Terrain_Cliff_normal.png", 14.0),
     "Rim": ("Terrain_Rim.png", "Terrain_Rim_normal.png", 6.0),
 }
 CLS = ["Sand", "Dirt", "Scree", "Cliff", "Rim"]
@@ -128,14 +129,18 @@ def build():
     H, Tw, D = height(X, Z)
     V = np.stack([X, H, Z], -1).reshape(-1, 3); T = tris_of(n)
     N = normals(V, T)
-    tc = V[T].mean(1); tn = N[T].mean(1); slope = np.degrees(np.arccos(np.clip(tn[:, 1], -1, 1)))
+    # classify by smoothed per-vertex slope so material edges follow the land, not the triangles
+    vs = np.degrees(np.arccos(np.clip(N[:, 1], -1, 1))).reshape(n, n)
+    k = np.ones((5, 5)) / 25.0
+    pad = np.pad(vs, 2, mode="edge"); sm = sum(pad[i:i + n, j:j + n] * k[i, j] for i in range(5) for j in range(5)).reshape(-1)
+    slope = sm[T].mean(1); tc = V[T].mean(1)
     tw = Tw.reshape(-1)[T].mean(1); dsp = D.reshape(-1)[T].mean(1)
-    noise = fbm(tc[:, 0], tc[:, 2], 9, 3, 30)
-    cls = np.full(len(T), 1)                                                     # dirt
-    cls[(slope < 13 + 5 * noise) & (tc[:, 1] < 4.0)] = 0                         # sand on the floor and in the wash
-    cls[(slope >= 24 + 4 * noise)] = 2                                           # scree
-    cls[slope >= 46] = 3                                                         # rock faces
-    cls[(tw > 0.97) & (slope < 46)] = 4                                          # the plateau top
+    wn = fbm(tc[:, 0], tc[:, 2], 20, 2, 31)
+    cls = np.zeros(len(T), int)                                                   # sand: the canyon floor
+    cls[(dsp < 4.2 + 1.5 * wn) & (tw < 0.05)] = 1                                 # the dry wash: stony ground
+    cls[slope >= 26] = 2                                                          # scree and broken slopes
+    cls[slope >= 42] = 3                                                          # rock faces
+    cls[(tw > 0.97) & (slope < 42)] = 4                                           # the plateau top
     meshes = split(V, T, cls, 5)
     for c, (u, t) in enumerate(meshes):
         if len(t) == 0: continue
@@ -143,20 +148,23 @@ def build():
         if name == "Cliff":
             # textured on the wall: around it (along its run) and up it, so the rock layers stay level
             ax = np.abs(nn[:, 0]) > np.abs(nn[:, 2])
-            uu = np.where(ax, v[:, 2], v[:, 0]); uv = np.stack([uu / tile, v[:, 1] / tile], 1)
+            uu = np.where(ax, v[:, 2], v[:, 0]) + 4.0 * fbm(v[:, 0], v[:, 2], 45, 2, 40)
+            vv = v[:, 1] + 1.5 * fbm(v[:, 0], v[:, 2], 30, 2, 41)
+            uv = np.stack([uu / tile, vv / (tile * 0.8)], 1)
         else:
-            uv = np.stack([v[:, 0] / tile, v[:, 2] / tile], 1)
+            wx = v[:, 0] + 3.0 * fbm(v[:, 0], v[:, 2], 37, 2, 42); wz = v[:, 2] + 3.0 * fbm(v[:, 0], v[:, 2], 37, 2, 43)
+            uv = np.stack([wx / tile, wz / tile], 1)
         write("Land_" + name, v, nn, uv, t, alb, nor, 0.95 if name != "Cliff" else 0.85)
     # colliders + navmesh: the same land at 2.5 m
     Xc, Zc, nc = grid(0, 0, 160, 2.5); Hc, _, _ = height(Xc, Zc)
     Vc = np.stack([Xc, Hc, Zc], -1).reshape(-1, 3); Tc = tris_of(nc); Nc = normals(Vc, Tc)
     write("Land_col", Vc, Nc, np.zeros((len(Vc), 2)), Tc, "", "", 1)
     # far land to the horizon (no collider): the plateau and canyon running on
-    Xo, Zo, no = grid(0, 0, 1200, 12.0); Ho, _, _ = height(Xo, Zo)
+    Xo, Zo, no = grid(0, 0, 1200, 16.0); Ho, _, _ = height(Xo, Zo)
     inside = (np.abs(Xo) < 154) & (np.abs(Zo) < 154)
     Ho = np.where(inside, Ho - 3, Ho)
     Vo = np.stack([Xo, Ho, Zo], -1).reshape(-1, 3)
-    keep = ~((np.abs(Xo) < 148) & (np.abs(Zo) < 148)).reshape(-1)
+    keep = ~((np.abs(Xo) < 144) & (np.abs(Zo) < 144)).reshape(-1)
     To = tris_of(no, keep); No = normals(Vo, To)
     alb, nor, tile = TEX["Rim"]
     write("Land_Far", Vo, No, np.stack([Vo[:, 0], Vo[:, 2]], 1) / 24.0, To, alb, nor, 0.95)
@@ -166,12 +174,23 @@ def place_txt(H):
     # start: the middle of the bowl, on the floor
     lines = ["# Native Lands - Deadeye runtime map (made by tools/deadeye/canyon_terrain.py)"]
     hx, hy = height(np.array([[-20.0]]), np.array([[10.0]]))[0][0, 0], 0
-    lines.append(f"START -20.00 {hx + 0.3:.2f} 10.00 90.0")
+    lines.append(f"START -20.00 {hx + 0.3:.2f} 10.00 60.0")
     for nm in ("Sand", "Dirt", "Scree", "Cliff", "Rim"):
         lines.append(f"MESH Land_{nm} 0 0 0 0 1 " + ("Land_col" if nm == "Sand" else "-"))
     lines.append("MESH Land_Far 0 0 0 0 1 -")
     for x, z, yaw in ((494, 856, 120), (595, -789, 233), (-581, -799, 306), (-509, 847, 419)):
         lines.append(f"MESH Mountains {x} -10 {z} {yaw} 1.25 -")
+    # the camp: tipis round a fire pit in the bowl, a drying rack
+    def gy(x, z): return float(height(np.array([[x]]), np.array([[z]]))[0][0, 0])
+    cx, cz = 22.0, 30.0
+    lines.append(f"MESH Fire_Stones {cx} {gy(cx, cz):.2f} {cz} 0 1 -"); lines.append(f"MESH Fire_Logs {cx} {gy(cx, cz):.2f} {cz} 0 1 -")
+    for k, (a, rr) in enumerate(((20, 8.5), (95, 9.0), (165, 8.0), (240, 9.5), (310, 8.8))):
+        x = cx + rr * math.cos(math.radians(a)); z = cz + rr * math.sin(math.radians(a)); i = k % 3
+        yaw = (-a + 90) % 360                                       # doors face the fire
+        y = min(gy(x + dx, z + dz) for dx in (-2, 0, 2) for dz in (-2, 0, 2)) - 0.05
+        lines.append(f"MESH Tipi{i}_Cover {x:.2f} {y:.2f} {z:.2f} {yaw:.0f} 1 Tipi{i}_col")
+        lines.append(f"MESH Tipi{i}_Poles {x:.2f} {y:.2f} {z:.2f} {yaw:.0f} 1 -")
+    lines.append(f"MESH Rack {cx - 3:.2f} {gy(cx - 3, cz - 12):.2f} {cz - 12:.2f} 30 1 -")
     lines.append("KILL -40")
     lines.append("AREA 0 0 140")
     lines.append("RING 150")

@@ -210,6 +210,22 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
   - Smoke (elders and great shamans): burning herbs - near it, your sight goes dizzy and sick for 6 s (only the green veil moves, never your view).
   - War song (great shamans): a war chant - every brave near him fights harder for 15 s.
 
+## 0.35.0 - The canyon, the camp, the clothes
+
+- Native Lands rebuilt from scratch: a red-rock canyon with layered sandstone cliffs 40-55 m high, two buttes, a dry wash and a
+  plateau running to the horizon, with photo-scanned sand, stony ground, scree, cliff and slickrock textures (Poly Haven, CC0)
+  that stay sharp up close. A Native camp of five tipis round a fire pit, and a drying rack. On the sandbox map under the Native
+  lands tab.
+- Braves wear Deadeye's own Native outfit (body and face paint, long hair, feather, headband, necklace, breechcloth, leggings,
+  moccasins) - no other mod needed.
+- Outlaws wear Deadeye's own cowboy armor: hat, bandana, vest or duster, gun belt with holster, bandolier, boots, in many colours,
+  fitted bone by bone to the body. The Wild West Armor Pack is no longer used.
+- Quick draw: guns start holstered and come out when the fight starts.
+- Snake Oil is a real bottle: pop the cork, drink what pours out, cork it again.
+- Honor moves twice as far and the mark slides; clean kills no longer cost honor.
+- Bounty hunters stay out of sandbox unless you turn them on. Zones start Solid.
+- Map symbols for the Native lands (a feather) and the Frontier (a star) in Crystal Hunt.
+
 ## 0.34.0 - Native Lands
 - **The West has its own places on the Crystal Hunt map.** Native Canyon (the Natives' land, its own map tab) and Frontier Town (the outlaws' town square, its own map tab) are added to Crystal Hunt's arenas, like the Rakta dojo or the Khar-Tib desert, with their own finite arena waves. Both are in the sandbox level list too (group "Deadeye").
 - **They no longer take over the game's enemies.** Out in the normal dungeons the Natives show up only now and then, and only where the Wildfolk are; outlaws only where the bandits are (about one dungeon in five). Extras > "Where the West shows up": their lands + sometimes in dungeons (default), their lands only, or every dungeon. Deadeye's own waves are always theirs.

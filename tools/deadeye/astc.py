@@ -9,7 +9,7 @@ import astc_encoder as A
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), 'textures_src')
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', '..', 'mod', 'Deadeye', 'Textures')
-PHOTO = ('DE_Load_', 'Map_', 'Terrain_', 'Thumb', 'DE_Gear_Native', 'DE_Gear_Duster', 'DE_Gear_Vest', 'DE_Gear_Belt', 'DE_Gear_WestBoots', 'DE_Gear_Bandolier', 'DE_Gear_Cotton')
+PHOTO = ('DE_Load_', 'Map_', 'Terrain_', 'Camp_', 'Thumb', 'DE_Gear_Native', 'DE_Gear_Duster', 'DE_Gear_Vest', 'DE_Gear_Belt', 'DE_Gear_WestBoots', 'DE_Gear_Bandolier', 'DE_Gear_Cotton')
 ctxs = {}
 def ctx(bs, linear):
     k = (bs, linear)
