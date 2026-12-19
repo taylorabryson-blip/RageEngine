@@ -3,14 +3,17 @@
     sung by Omaha drum groups - the music of Native Canyon and the Natives' fights
   - freesound.org: recordings of war cries / whoops for the Dog Fighters (candidates; picked by hand afterwards)
 Everything lands in out/audio/ with manifest.json (title, source page, licence/rights line, file)."""
-import json, os, re, sys, time, urllib.request, urllib.parse
+import json, os, re, sys, time, urllib.request, urllib.parse, functools
+print = functools.partial(print, flush=True)
+T0 = time.time(); BUDGET = 18 * 60
 OUT = 'out/audio'; os.makedirs(OUT, exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0 (Deadeye mod build; contact via github.com/taylorabryson-blip/RageEngine)'}
 man = []
-def get(url, binary=False, tries=3):
+def get(url, binary=False, tries=2):
+    if time.time() - T0 > BUDGET: return None
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
                 b = r.read(); return b if binary else b.decode('utf-8', 'replace')
         except Exception as e:
             print('  fail', url, e); time.sleep(3 + 4 * i)
@@ -28,7 +31,7 @@ def loc():
     for q in ['https://www.loc.gov/collections/omaha-indian-music/?fo=json&c=100&q=song&fa=online-format:audio',
               'https://www.loc.gov/search/?fo=json&c=100&q=omaha+powwow+song&fa=online-format:audio']:
         url = q
-        for page in range(6):
+        for page in range(3):
             t = get(url)
             if not t: break
             try: d = json.loads(t)
@@ -45,7 +48,7 @@ def loc():
     # prefer the 1983 powwow recordings (full drum groups), then everything else (the 1890s cylinders are very noisy)
     items.sort(key=lambda x: (0 if '1983' in x[2] else 1, x[1]))
     for rid, title, date in items:
-        if seen >= 40: break
+        if seen >= 24 or time.time() - T0 > BUDGET * 0.6: break
         if not ('1983' in date or 'powwow' in title.lower() or 'dance' in title.lower() or 'song' in title.lower()): continue
         u = rid if rid.startswith('http') else 'https://www.loc.gov' + rid
         u = u.split('?')[0].rstrip('/') + '/?fo=json'
