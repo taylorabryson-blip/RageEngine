@@ -5,7 +5,7 @@
 Everything lands in out/audio/ with manifest.json (title, source page, licence/rights line, file)."""
 import json, os, re, sys, time, urllib.request, urllib.parse, functools
 print = functools.partial(print, flush=True)
-T0 = time.time(); BUDGET = 18 * 60
+T0 = time.time(); BUDGET = 24 * 60
 OUT = 'out/audio'; os.makedirs(OUT, exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0 (Deadeye mod build; contact via github.com/taylorabryson-blip/RageEngine)'}
 man = []
@@ -49,11 +49,15 @@ def loc():
     items.sort(key=lambda x: (0 if '1983' in x[2] else 1, x[1]))
     for rid, title, date in items:
         if seen >= 24 or time.time() - T0 > BUDGET * 0.6: break
-        if not ('1983' in date or 'powwow' in title.lower() or 'dance' in title.lower() or 'song' in title.lower()): continue
+        tl = title.lower()
+        if 'commentary' in tl or 'interview' in tl or 'speech' in tl or 'talk' in tl: continue   # songs only, not people talking about them
+        if not (date.startswith('1983-08') or 'powwow' in tl): continue                      # the Omaha powwow itself (August 1983)
+        if not ('song' in tl or 'dance' in tl): continue
         u = rid if rid.startswith('http') else 'https://www.loc.gov' + rid
         u = u.split('?')[0].rstrip('/') + '/?fo=json'
+        time.sleep(4)                                                                         # the LoC allows only a few requests a minute
         t = get(u)
-        if not t: continue
+        if not t: time.sleep(30); continue
         try: d = json.loads(t)
         except Exception: continue
         found = []; mp3s(d.get('resources', d), found)

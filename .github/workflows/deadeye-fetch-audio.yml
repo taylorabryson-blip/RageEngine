@@ -9,7 +9,7 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Fetch
@@ -19,5 +19,4 @@ jobs:
       - name: Release
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: |
-          gh release delete deadeye-audio-src -y --cleanup-tag 2>/dev/null || true
-          gh release create deadeye-audio-src native_audio.zip fetch.log --title "Deadeye native audio sources" --notes "Raw recordings fetched for Deadeye's Native lands (see manifest.json)." --prerelease --target ${{ github.sha }}
+          gh release create deadeye-audio-${{ github.run_number }}-${{ github.run_attempt }} native_audio.zip fetch.log --title "Deadeye native audio sources" --notes "Raw recordings fetched for Deadeye's Native lands (see manifest.json)." --prerelease --target ${{ github.sha }}
