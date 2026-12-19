@@ -131,15 +131,15 @@ def build():
     N = normals(V, T)
     # classify by smoothed per-vertex slope so material edges follow the land, not the triangles
     vs = np.degrees(np.arccos(np.clip(N[:, 1], -1, 1))).reshape(n, n)
-    k = np.ones((5, 5)) / 25.0
-    pad = np.pad(vs, 2, mode="edge"); sm = sum(pad[i:i + n, j:j + n] * k[i, j] for i in range(5) for j in range(5)).reshape(-1)
+    K = 9; k = np.ones((K, K)) / (K * K)
+    pad = np.pad(vs, K // 2, mode="edge"); sm = sum(pad[i:i + n, j:j + n] * k[i, j] for i in range(K) for j in range(K)).reshape(-1)
     slope = sm[T].mean(1); tc = V[T].mean(1)
     tw = Tw.reshape(-1)[T].mean(1); dsp = D.reshape(-1)[T].mean(1)
     wn = fbm(tc[:, 0], tc[:, 2], 20, 2, 31)
     cls = np.zeros(len(T), int)                                                   # sand: the canyon floor
     cls[(dsp < 4.2 + 1.5 * wn) & (tw < 0.05)] = 1                                 # the dry wash: stony ground
-    cls[slope >= 26] = 2                                                          # scree and broken slopes
-    cls[slope >= 42] = 3                                                          # rock faces
+    cls[slope >= 22] = 2                                                          # scree and broken slopes
+    cls[slope >= 34] = 3                                                          # rock faces
     cls[(tw > 0.97) & (slope < 42)] = 4                                           # the plateau top
     meshes = split(V, T, cls, 5)
     for c, (u, t) in enumerate(meshes):
