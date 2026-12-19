@@ -14,7 +14,7 @@ namespace Deadeye
 
     public sealed partial class DeadeyeScript : ThunderScript
     {
-        public const string Version = "0.35.0";
+        public const string Version = "0.35.1";
         internal static DeadeyeScript instance;
         internal static string modFolder;
         internal static bool MusicDip => state == State.Active;
@@ -245,6 +245,7 @@ namespace Deadeye
             Guard("frontier", () => Frontier.Tick(state == State.Active, Time.timeScale));
             Guard("natives", () => Natives.Tick(state == State.Active));
             Guard("snakeoil", SnakeOilLook.Tick);
+            Guard("gear.retries", Gear.TickRetries);
             if (Time.unscaledTime >= nextHideCheck) { nextHideCheck = Time.unscaledTime + 1.5f; Guard("gear.hidden", Gear.KeepHidden); }
             Guard("honor.reset", TickHonorReset);
             Guard("core", () => Core.Tick(state == State.Active));

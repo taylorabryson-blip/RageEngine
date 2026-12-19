@@ -199,7 +199,7 @@ namespace Deadeye
 
         /// The game's own lit material (from what NPCs wear), copied and given our textures - the surest way to get a shader the
         /// game really has on the Quest; Unity's URP Lit if there's none to copy.
-        static Material donor; static bool donorLooked;
+        static Material donor; static bool donorLooked, noShaderLogged;
         internal static void NoteDonor(Creature c)
         {
             if (donor != null || c == null) return;
@@ -215,6 +215,18 @@ namespace Deadeye
                     donor = m; DeadeyeScript.Log($"gear: drawn with {m.shader.name} (from {m.name})"); return;
                 }
             }
+            foreach (var r in c.GetComponentsInChildren<Renderer>(false))                      // second pass: any opaque textured material
+            {
+                if (r == null || r.name.StartsWith("Deadeye")) continue;
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || m.shader == null || m.renderQueue > 2450) continue;
+                    var sn = (m.shader.name + " " + m.name).ToLowerInvariant();
+                    if (sn.Contains("eye") || sn.Contains("hair") || sn.Contains("unlit") || sn.Contains("particle")) continue;
+                    if (!(m.HasProperty("_BaseMap") || m.HasProperty("_MainTex"))) continue;
+                    donor = m; DeadeyeScript.Log($"gear: drawn with {m.shader.name} (from {m.name}, second pass)"); return;
+                }
+            }
         }
         static Material Mat(Garment g, Color tint, string albedo)
         {
@@ -225,8 +237,10 @@ namespace Deadeye
             else
             {
                 if (!donorLooked) { donorLooked = true; DeadeyeScript.Log("gear: no game material to copy yet - URP Lit"); }
-                var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
-                if (sh == null) return null;
+                Shader sh = null;
+                foreach (var sn in new[] { "ThunderRoad/Lit", "Universal Render Pipeline/Lit", "Universal Render Pipeline/Simple Lit", "Universal Render Pipeline/Baked Lit", "Standard" })
+                    if ((sh = Shader.Find(sn)) != null) break;
+                if (sh == null) { if (!noShaderLogged) { noShaderLogged = true; DeadeyeScript.Log("gear: no shader to draw with yet - will retry"); } return null; }
                 m = new Material(sh);
             }
             m.name = "Deadeye_Gear_" + albedo;
@@ -280,6 +294,27 @@ namespace Deadeye
             r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = false; r.localBounds = body.localBounds;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;                // like the game's NPC clothes on Quest
             return true;
+        }
+
+        // ---- try again: an NPC's body may not be fully built the moment he spawns
+        static readonly List<(Creature c, System.Func<bool> act, int left, float at)> retries = new List<(Creature, System.Func<bool>, int, float)>();
+        /// Run `act` now; if it fails, again every 0.75 s up to 8 times (while he lives).
+        internal static void Try(Creature c, System.Func<bool> act)
+        {
+            bool ok = false; DeadeyeScript.Guard("gear.try", () => ok = act());
+            if (!ok) retries.Add((c, act, 8, Time.time + 0.75f));
+        }
+        internal static void TickRetries()
+        {
+            for (int i = retries.Count - 1; i >= 0; i--)
+            {
+                var r = retries[i];
+                if (r.c == null || r.c.isKilled) { retries.RemoveAt(i); continue; }
+                if (Time.time < r.at) continue;
+                bool ok = false; DeadeyeScript.Guard("gear.retry", () => ok = r.act());
+                if (ok || r.left <= 1) { retries.RemoveAt(i); if (!ok) DeadeyeScript.Log($"gear: gave up dressing {r.c.data?.id}"); continue; }
+                retries[i] = (r.c, r.act, r.left - 1, Time.time + 0.75f);
+            }
         }
 
         /// A pooled body comes back without anything we gave it last time (and with its own body showing again).

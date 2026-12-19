@@ -3,7 +3,7 @@
   "id": "DeadeyeNativeCanyon",
   "sensitiveContent": "None",
   "sensitiveFilterBehaviour": "Discard",
-  "version": 3,
+  "version": 4,
   "groupPath": "Deadeye",
   "name": "Native Canyon",
   "descriptionLocalizationId": null,
@@ -20,31 +20,6 @@
   "mapLocationIconHoverAddress": "Bas.Icon.Location.Arena_Highlight",
   "mapPreviewImageAddress": "Bas.Image.Preview.Canyon",
   "modes": [
-    {
-      "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
-      "name": "Sandbox",
-      "displayName": "Sandbox",
-      "description": "SandboxDescription",
-      "allowGameModes": [
-        "Sandbox"
-      ],
-      "mapOrder": 0,
-      "playerDeathAction": "AskReload",
-      "modules": [
-        {
-          "$type": "ThunderRoad.LevelModuleCleaner, ThunderRoad",
-          "cleanerRate": 5.0
-        },
-        {
-          "$type": "ThunderRoad.LevelModuleMusic, ThunderRoad",
-          "dynamicMusic": "MusicArenaCanyon"
-        },
-        {
-          "$type": "LevelModuleResetSpawners, ThunderRoad"
-        }
-      ],
-      "availableOptions": []
-    },
     {
       "$type": "ThunderRoad.LevelData+Mode, ThunderRoad",
       "name": "WaveAssault",

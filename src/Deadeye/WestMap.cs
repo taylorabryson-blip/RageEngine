@@ -16,16 +16,7 @@ namespace Deadeye
 {
     public sealed partial class DeadeyeScript
     {
-        const string CatMap = "Deadeye - Native Lands";
-        public static ModOptionString[] goValues = { new ModOptionString("Go there", null, "go") };
-        public static ModOptionString[] leaveValues = { new ModOptionString("Leave", null, "leave") };
-        [ModOptionButton, ModOptionCategory(CatMap, 2), ModOptionOrder(1)]
-        [ModOption("Native Lands", "A map made from real terrain scans: a desert basin of mesas and canyons, the Canyonlands arches, mountains all around. Native war parties keep coming; real powwow songs play.", valueSourceName = nameof(goValues), saveValue = false)]
-        public static void GoNativeLands(string _) { Guard("westmap.go", () => WestMap.Go("NativeLands")); }
-        [ModOptionButton, ModOptionCategory(CatMap, 2), ModOptionOrder(2)]
-        [ModOption("Leave the map", "Back to where you were.", valueSourceName = nameof(leaveValues), saveValue = false)]
-        public static void LeaveNativeLands(string _) { Guard("westmap.leave", WestMap.Leave); }
-        [ModOptionCategory(CatMap, 2), ModOptionOrder(3)]
+        [ModOptionCategory(CatExtras, 1), ModOptionOrder(60)]
         [ModOption("War parties", "Native braves keep coming while you're on the map (about four at a time; a war chief now and then).", defaultValueIndex = 1)]
         public static bool mapWarParties = true;
     }
@@ -141,14 +132,17 @@ namespace Deadeye
             }
             // the navmesh, around where the fighting is
             int ok = 0;
-            var bounds = new Bounds(origin + new Vector3(areaC.x, start.y, areaC.z), new Vector3(areaR * 2f, 120f, areaR * 2f));
+            var bounds = new Bounds(origin + new Vector3(areaC.x, start.y, areaC.z), new Vector3(areaR * 2f, 70f, areaR * 2f));
             int count = 1; try { count = Mathf.Max(1, NavMesh.GetSettingsCount()); } catch { }
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < Mathf.Min(count, 3); i++)
             {
                 int idx = i;
                 DeadeyeScript.Guard("westmap.navbuild", () =>
                 {
                     var st = NavMesh.GetSettingsByIndex(idx);
+                    // coarse enough to build in a moment on the headset (the default 1/3 of the agent radius is far too fine here)
+                    st.overrideVoxelSize = true; st.voxelSize = Mathf.Max(0.2f, st.agentRadius * 0.66f);
+                    st.overrideTileSize = true; st.tileSize = 128;
                     var data = NavMeshBuilder.BuildNavMeshData(st, sources, bounds, Vector3.zero, Quaternion.identity);
                     if (data == null) return;
                     var inst = NavMesh.AddNavMeshData(data);
@@ -213,10 +207,11 @@ namespace Deadeye
             string old = containerField.GetValue(data) as string;
             containerField.SetValue(data, cont); spawning = true;
             float rot = Quaternion.LookRotation(me.transform.position - pos).eulerAngles.y;
-            DeadeyeScript.Guard("westmap.spawn", () => data.SpawnAsync(pos, rot, null, true, null, c =>
+            // not from the pool: a pooled body keeps the container it was made with, and would come back a plain bandit
+            DeadeyeScript.Guard("westmap.spawn", () => data.SpawnAsync(pos, rot, null, false, null, c =>
             {
                 containerField.SetValue(data, old); spawning = false;
-                if (c != null) party.Add(c);
+                if (c != null) { party.Add(c); Natives.forced[c] = cont; }
             }));
             spawnStarted = Time.time; spawnData = data; spawnOld = old;
         }

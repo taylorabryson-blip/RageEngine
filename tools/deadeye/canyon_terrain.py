@@ -192,7 +192,7 @@ def place_txt(H):
         lines.append(f"MESH Tipi{i}_Poles {x:.2f} {y:.2f} {z:.2f} {yaw:.0f} 1 -")
     lines.append(f"MESH Rack {cx - 3:.2f} {gy(cx - 3, cz - 12):.2f} {cz - 12:.2f} 30 1 -")
     lines.append("KILL -40")
-    lines.append("AREA 0 0 140")
+    lines.append("AREA 0 0 110")
     lines.append("RING 150")
     return lines
 

@@ -210,6 +210,16 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
   - Smoke (elders and great shamans): burning herbs - near it, your sight goes dizzy and sick for 6 s (only the green veil moves, never your view).
   - War song (great shamans): a war chant - every brave near him fights harder for 15 s.
 
+## 0.35.1 - Fixes
+
+- The Native lands pin on the sandbox map takes you straight to Native Lands (the game's canyon is Crystal Hunt only now). No more
+  map buttons in the mod settings.
+- War-party braves are always real Natives (war paint, outfit, gear, cries, shamans with their staff and skull): they were coming
+  out of the game's pool as plain bandits.
+- Clothes and gear try again if an NPC's body isn't ready the moment he spawns; more shader fallbacks.
+- Lighter navmesh build on the map (it could stall or crash the headset).
+- Map tab symbols: a feather for the Native lands, a cowboy hat for the Frontier, set on the map screen itself.
+
 ## 0.35.0 - The canyon, the camp, the clothes
 
 - Native Lands rebuilt from scratch: a red-rock canyon with layered sandstone cliffs 40-55 m high, two buttes, a dry wash and a

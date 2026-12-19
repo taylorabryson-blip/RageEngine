@@ -30,5 +30,15 @@ def star(c):
     for i in range(6):                                                        # ball tips
         a = math.radians(-90 + i * 60); c.arc(R * math.cos(a), R * math.sin(a), 13, 0, 2 * math.pi); c.fill()
     c.set_operator(cairo.OPERATOR_CLEAR); c.set_line_width(6); c.arc(0, 0, 34, 0, 2 * math.pi); c.stroke()
-save("DE_MapNatives.png", feather); save("DE_MapFrontier.png", star)
+def hat(c):
+    c.translate(S / 2, S / 2 + 18)
+    # brim: a wide curved sweep, up at both ends
+    c.move_to(-118, -22); c.curve_to(-96, 18, -40, 30, 0, 30); c.curve_to(40, 30, 96, 18, 118, -22)
+    c.curve_to(92, 2, 50, 8, 0, 8); c.curve_to(-50, 8, -92, 2, -118, -22); c.close_path(); c.fill()
+    # crown: tall, pinched at the top with a crease
+    c.move_to(-52, 6); c.curve_to(-60, -40, -54, -82, -34, -96); c.curve_to(-16, -84, -8, -78, 0, -80)
+    c.curve_to(8, -78, 16, -84, 34, -96); c.curve_to(54, -82, 60, -40, 52, 6); c.close_path(); c.fill()
+    # hatband cut out of the crown
+    c.set_operator(cairo.OPERATOR_CLEAR); c.set_line_width(9); c.move_to(-55, -12); c.curve_to(-20, -4, 20, -4, 55, -12); c.stroke()
+save("DE_MapNatives.png", feather); save("DE_MapFrontier.png", hat)
 print("ok")

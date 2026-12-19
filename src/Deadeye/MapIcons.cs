@@ -36,6 +36,54 @@ namespace Deadeye
                     }
             }
             if (sb != null) { logged = true; DeadeyeScript.Log("map icons: " + (sb.Length > 0 ? sb.ToString() : "no sprite fields on the map data")); }
+            ScanUI();
+        }
+
+        // ---- the map screen itself: its tab images are found and given our symbols (the game loads them straight into the UI)
+        static System.Type imgT; static PropertyInfo spriteP; static float nextScan; static bool uiLogged;
+        static readonly System.Collections.Generic.Dictionary<System.Type, FieldInfo[]> dataFields = new System.Collections.Generic.Dictionary<System.Type, FieldInfo[]>();
+        static void ScanUI()
+        {
+            if (Time.unscaledTime < nextScan) return; nextScan = Time.unscaledTime + 1.5f;
+            if (imgT == null)
+            {
+                foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies()) { imgT = a.GetType("UnityEngine.UI.Image", false); if (imgT != null) break; }
+                if (imgT == null) return; spriteP = imgT.GetProperty("sprite");
+            }
+            var all = Object.FindObjectsOfType(imgT);
+            foreach (var o in all)
+            {
+                var img = o as Component; if (img == null) continue;
+                var sp = spriteP.GetValue(img) as Sprite; if (sp == null || sp == natives || sp == frontier) continue;
+                var sn = sp.name ?? "";
+                if (sn.IndexOf("Madlu", System.StringComparison.OrdinalIgnoreCase) < 0 && sn.IndexOf("KharTib", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                string id = OwnerId(img.transform);
+                if (!uiLogged) { uiLogged = true; DeadeyeScript.Log($"map icons: tab image {sn} on {img.name} belongs to {id ?? "(no map data found)"}"); }
+                if (id == "DeadeyeNatives") spriteP.SetValue(img, natives);
+                else if (id == "DeadeyeFrontier") spriteP.SetValue(img, frontier);
+            }
+        }
+        /// The map data a UI element shows: a field holding catalog data on it or on one of its parents.
+        static string OwnerId(Transform t)
+        {
+            for (int up = 0; t != null && up < 6; up++, t = t.parent)
+                foreach (var comp in t.GetComponents<Component>())
+                {
+                    if (comp == null) continue; var ty = comp.GetType();
+                    if (!dataFields.TryGetValue(ty, out var fs))
+                    {
+                        var list = new System.Collections.Generic.List<FieldInfo>();
+                        for (var b = ty; b != null && b != typeof(MonoBehaviour); b = b.BaseType)
+                            foreach (var f in b.GetFields(F | BindingFlags.DeclaredOnly)) if (typeof(CatalogData).IsAssignableFrom(f.FieldType) || f.FieldType == typeof(string)) list.Add(f);
+                        dataFields[ty] = fs = list.ToArray();
+                    }
+                    foreach (var f in fs)
+                    {
+                        var v = f.GetValue(comp); var id = v is CatalogData d ? d.id : v as string;
+                        if (id == "DeadeyeNatives" || id == "DeadeyeFrontier") return id;
+                    }
+                }
+            return null;
         }
     }
 }

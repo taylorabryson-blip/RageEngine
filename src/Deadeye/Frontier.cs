@@ -141,7 +141,7 @@ namespace Deadeye
             if (hp > 1.01f) DeadeyeScript.Guard("frontier.hp", () => { float k = c.maxHealth > 0f ? c.currentHealth / c.maxHealth : 1f; c.maxHealth *= hp; c.currentHealth = c.maxHealth * k; });
             if ((m.traits & Trait.DeadeyeResistant) != 0) m.resist = m.name != null || m.rank == Rank.Elite ? 1f : 0.7f;
             // 0.35: Deadeye's own cowboy armor, every time - no other mod needed
-            DeadeyeScript.Guard("frontier.gear", () => Outfit(m));
+            Gear.Try(c, () => Outfit(m));
             // lawmen, bounty hunters and quickdraws always carry iron, holstered: quickdraws clear leather in a blink
             NpcGuns.drawSpeed[c] = (m.traits & Trait.Quickdraw) != 0 ? Random.Range(0.12f, 0.25f) : m.role == Role.BountyHunter ? Random.Range(0.4f, 0.7f) : Random.Range(0.7f, 1.3f);
             if (m.role != Role.Outlaw || (m.traits & Trait.Quickdraw) != 0) NpcGuns.ArmNow(c, m.role == Role.BountyHunter && Random.value < 0.5f, (m.traits & Trait.Quickdraw) != 0 ? 0.1f : 1.2f);
@@ -154,24 +154,23 @@ namespace Deadeye
         static readonly Color[] VestTints = { new Color(1f, 1f, 1f), new Color(0.7f, 0.5f, 0.36f), new Color(0.45f, 0.35f, 0.28f), new Color(0.6f, 0.6f, 0.62f) };
         static readonly Color[] BootTints = { new Color(0.62f, 0.42f, 0.27f), new Color(0.42f, 0.3f, 0.22f), new Color(0.25f, 0.21f, 0.19f), new Color(0.7f, 0.55f, 0.4f) };
         static Color Pick(Color[] p) => p[Random.Range(0, p.Length)];
-        static void Outfit(Man m)
+        static bool Outfit(Man m)
         {
-            var c = m.c; if (!DeadeyeScript.gearOn) return;
+            var c = m.c; if (!DeadeyeScript.gearOn) return true;
+            if (!Gear.Wear(c, "WestHat", Pick(HatTints))) return false;                     // not dressed yet (body still building): again in a moment
             Gear.HideWorn(c, "helm", "hat", "hood", "cap", "mask", "bandana", "scarf", "boot", "shoe", "sandal");   // what our pieces replace
             bool female = c.data != null && c.data.gender == CreatureData.Gender.Female;
             // hat: one of two cowboy hats, a hatband in a darker colour
-            if (Random.value < 0.92f)
-            {
-                Gear.Wear(c, "WestHat", Pick(HatTints)); Gear.Wear(c, "WestHatBand", Pick(BandTints));
-            }
+            Gear.Wear(c, "WestHatBand", Pick(BandTints));
             if (Random.value < (m.role == Role.Outlaw ? 0.65f : 0.3f)) Gear.Wear(c, "WestBandana", Pick(BandanaTints));
             Gear.Wear(c, "WestBoots", Pick(BootTints));
-            if (female) return;                                                               // the rest is cut for the male body
+            if (female) return true;                                                          // the rest is cut for the male body
             Gear.Wear(c, "WestBelt"); Gear.Wear(c, "WestBuckle");
             bool duster = m.role != Role.Outlaw || m.rank == Rank.Leader || m.rank == Rank.Elite || Random.value < 0.25f;
             if (duster) { var t = Pick(CoatTints); Gear.Wear(c, "WestCoat", t); Gear.Wear(c, "WestCoatInner", t); }
             else if (Random.value < 0.8f) Gear.Wear(c, "WestVest", Pick(VestTints));
             if (m.role == Role.BountyHunter || (m.role == Role.Outlaw && Random.value < 0.25f)) Gear.Wear(c, "WestBandolier");
+            return true;
         }
 
         internal static string Label(Man m)

@@ -57,9 +57,12 @@ namespace Deadeye
         }
 
         // ------------------------------------------------------------------ who is a brave
+        /// Braves Deadeye spawned itself: the container it asked for, in case the game hands back a body made with another.
+        internal static readonly Dictionary<Creature, string> forced = new Dictionary<Creature, string>();
         internal static string Container(Creature c) => ContainerOf(c);
         static string ContainerOf(Creature c)
         {
+            if (c != null && forced.TryGetValue(c, out var fc)) return fc;
             try
             {
                 var cont = c.GetType().GetField("container", F)?.GetValue(c) ?? c.GetType().GetProperty("container", F)?.GetValue(c);
@@ -130,7 +133,7 @@ namespace Deadeye
         }
         static readonly List<Creature> shamanList = new List<Creature>();
         static List<Creature> Shamans() { shamanList.Clear(); foreach (var kv in braves) if (kv.Value.role == Role.Shaman && kv.Key != null && !kv.Key.isKilled) shamanList.Add(kv.Key); return shamanList; }
-        internal static void OnLevelUnload() { ShamanPoison.OnLevelUnload(); foreach (var b in braves.Values) if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Clear(); pending.Clear(); spawnedRecently = 0; }
+        internal static void OnLevelUnload() { forced.Clear(); ShamanPoison.OnLevelUnload(); foreach (var b in braves.Values) if (b.tag != null) Object.Destroy(b.tag.gameObject); braves.Clear(); pending.Clear(); spawnedRecently = 0; }
 
         static void Make(Creature c)
         {
@@ -146,14 +149,15 @@ namespace Deadeye
             }
             braves[c] = b;
             DeadeyeScript.Guard("natives.faction", () => { int f = Faction(); if (f != int.MinValue && c.factionId != f) c.SetFaction(f); });
-            DeadeyeScript.Guard("natives.outfit", () => Outfit(c, role));             // 0.35: the brave's own body, face paint and dress
+            Gear.Try(c, () => Outfit(c, role));                                       // 0.35: the brave's own body, face paint and dress
             DeadeyeScript.Guard("natives.look", () => Look(c, role));
-            DeadeyeScript.Guard("natives.gear", () =>                                 // 0.34: gear from the user's own models
+            bool gearRoll = Random.value < (role == Role.DogFighter ? 0.6f : 0.3f);
+            Gear.Try(c, () =>                                                         // 0.34: gear from the user's own models
             {
-                if (role == Role.Shaman) { Gear.Wear(c, "DeerSkull"); Gear.Wear(c, "Beads"); Gear.Wear(c, "Bangles"); Gear.Wear(c, "Pipe"); }
-                else if (role == Role.WarChief) { Gear.Wear(c, "Warbonnet"); Gear.Wear(c, "Bangles"); }
-                else if (role == Role.DogFighter) { if (Random.value < 0.6f) Gear.Wear(c, "Bangles"); }
-                else if (Random.value < 0.3f) Gear.Wear(c, "Beads");
+                if (role == Role.Shaman) { bool ok = Gear.Wear(c, "DeerSkull"); Gear.Wear(c, "Beads"); Gear.Wear(c, "Bangles"); Gear.Wear(c, "Pipe"); return ok; }
+                if (role == Role.WarChief) { bool ok = Gear.Wear(c, "Warbonnet"); Gear.Wear(c, "Bangles"); return ok; }
+                if (role == Role.DogFighter) return !gearRoll || Gear.Wear(c, "Bangles");
+                return !gearRoll || Gear.Wear(c, "Beads");
             });
             DeadeyeScript.Guard("natives.hp", () =>
             {
@@ -186,12 +190,12 @@ namespace Deadeye
         {
             new Color(0.86f, 0.70f, 0.58f), new Color(0.80f, 0.63f, 0.50f), new Color(0.74f, 0.56f, 0.44f), new Color(0.68f, 0.50f, 0.38f), new Color(0.62f, 0.45f, 0.34f)
         };
-        static void Outfit(Creature c, Role role)
+        static bool Outfit(Creature c, Role role)
         {
-            if (!DeadeyeScript.gearOn || !DeadeyeScript.nativeOutfit) return;
-            if (c.data != null && c.data.gender == CreatureData.Gender.Female) return;
+            if (!DeadeyeScript.gearOn || !DeadeyeScript.nativeOutfit) return true;
+            if (c.data != null && c.data.gender == CreatureData.Gender.Female) return true;
             var skin = SkinTint[Random.Range(0, SkinTint.Length)];
-            if (!Gear.Wear(c, "NativeBody", skin)) return;                                   // no body, no outfit: leave him as he is
+            if (!Gear.Wear(c, "NativeBody", skin)) return false;                             // not yet: try again in a moment
             bool red = role == Role.DogFighter || role == Role.WarChief ? Random.value < 0.7f : Random.value < 0.35f;
             Gear.Wear(c, "NativeHead", skin, red ? "DE_Gear_NativeHeadRed.png" : null);
             Gear.Wear(c, "NativeEyes");
@@ -200,6 +204,7 @@ namespace Deadeye
             else Gear.Wear(c, "NativeHair");                                                    // the warbonnet / skull sits on the hair
             if (role != Role.Shaman) Gear.Wear(c, "NativeNecklace");
             Gear.HideBody(c);
+            return true;
         }
 
         // Maurerlmao's Native Americans items first (if installed), then the game's own
