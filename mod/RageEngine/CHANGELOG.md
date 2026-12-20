@@ -1,5 +1,11 @@
 # Rage Engine changelog
 
+## 0.91
+- **Syringe and Toxins are real item-book categories:** they're registered with the game the same way the game's own categories are (Rage Engine's Game.json), so each gets its own tab with its own item count, alongside the vanilla ones.
+- **Category icons:** a syringe on the Syringe tab and a vial on the Toxins tab.
+- **Never lost:** if the game ever doesn't pick a category up, Rage Engine adds it itself; if that fails too, those items show under Potions instead of vanishing. The log says which happened.
+- Item icons now go on the book's own icon slot.
+
 ## 0.90 - the rework
 - **Much lighter:** NPCs far from you and bodies that have been dead a while are updated less often. Whole systems are gone (see Removed), so there's far less running every frame.
 - **Syringe and Toxins tabs:** every syringe, injector, serum vial and custom serum is in its own **Syringe** category in the item book. The toxin oils and toxin daggers are under **Toxins**.

@@ -147,6 +147,9 @@ namespace ThunderRoad
     {
         public class Faction { public enum AttackBehaviour { Default, Ignored, Passive, Agressive } public int id; public string name; public AttackBehaviour attackBehaviour; }
         public List<Faction> factions;
+        // 1.4 SDK GameData.cs: item book categories (Game.json "categories", merged with mods' Game.json overriders)
+        public class Category { public string name = "Unknown"; public string group; public string iconAddress; public int itemsCount; }
+        public List<Category> categories;
     }
     public static class Catalog
     {
