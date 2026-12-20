@@ -148,7 +148,7 @@ namespace RageEngine
                 if (c.allEyes != null) foreach (var e in c.allEyes) if (e != null) { e.closeAmount = 0f; e.SetClose(); }
             });
             // what the mod remembered about him
-            gutted47.Remove(c); chestOpen47.Remove(c); takenFrom49.Remove(c); superDone50.Remove(c); deaths51.Remove(c); deadSince29.Remove(c);
+            gutted47.Remove(c); chestOpen47.Remove(c); takenFrom49.Remove(c); deadSince29.Remove(c);
             wave29.Remove(c);
             RemoveCorpse(c);
             if (corpseBlocks.TryGetValue(c, out var cb)) { if (cb.go != null) UnityEngine.Object.Destroy(cb.go); corpseBlocks.Remove(c); }
