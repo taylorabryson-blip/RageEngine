@@ -1,6 +1,7 @@
 // Rage Engine 0.90 - small shared helpers that used to live in files that were cut in the 0.90 rework.
 using System;
 using ThunderRoad;
+using UnityEngine;
 
 namespace RageEngine
 {
