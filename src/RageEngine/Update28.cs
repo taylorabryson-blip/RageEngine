@@ -130,44 +130,13 @@ namespace RageEngine
             }
         }
 
-        [ModOptionCategory("Gore", 1), ModOptionOrder(31)]
-        [ModOption("Vomiting", "NPCs throw up from gut punches, poisons, drink and some serums. Off: they never do.", defaultValueIndex = 1)]
-        public static bool vomit67 = true;
-
-        void Vomit(NpcState s)
-        {
-            if (!vomit67) return;                                                                        // 0.67
-            var c = s.creature;
-            if (s.gutsOut44 || s.gutImpaled || c == null || c.isKilled || s.knockedOut || s.passedOut) return;   // 0.57: not with his guts out, not out cold
-            s.gutShots = 1.5f; s.nextVomit = Time.time + 12f;
-            s.vomitUntil = Time.time + 2.2f; s.nextVomitSpurt = 0f;
-            s.daze = Mathf.Max(s.daze, 0.7f);
-            var m0 = Mouth(c); if (m0 != null) Sfx.Play("NRE_Retch", m0, 1f, FemaleLift56(c));
-            s.vomitUntil = Time.time + 2.8f; s.nextVomitSpurt = Time.time + 0.6f;               // 0.41: retch first, then it comes up
-            VomitHoldOn44(s);                                                                   // 0.44: he stops and bends over
-            Log($"{WhoIs(s)}: gut shots - he throws up");
-        }
+        void Vomit(NpcState s) { }                                                                  // 0.90: vomiting cut
 
         // ------------------------------------------------------------------ 0.1 s tick
         void Tick28(NpcState s, float now)
         {
             var c = s.creature;
             if (c.isKilled) return;
-            // ---- throwing up
-            if (now < s.vomitUntil && now >= s.nextVomitSpurt)
-            {
-                s.nextVomitSpurt = now + 0.35f;
-                var mouth = Mouth(c);
-                if (mouth != null)
-                {
-                    bool first = s.nextVomitSpurt - now > 0f && s.vomitUntil - now > 1.9f;
-                    { if (On("vomit.lean")) try { VomitLean44(s, now); } catch (System.Exception __ge) { Fail42("vomit.lean", __ge); } }
-                    Vector3 fw = c.centerEyes != null ? c.centerEyes.forward : c.transform.forward;
-                    Vector3 vdir = (Vector3.ProjectOnPlane(fw, Vector3.up).normalized * 0.6f + Vector3.down).normalized;     // down toward the floor
-                    { if (On("vomit")) try { Spurt41(mouth.position, vdir, c, first); } catch (System.Exception __ge) { Fail42("vomit", __ge); } }
-                    if (first) Sfx.Play("NRE_Vomit", mouth, 1f, FemaleLift56(c));
-                }
-            }
             if (now >= s.vomitUntil && s.vomitHold44) VomitHoldOff44(s);
             // ---- choking on his own blood: airway full while he's flat out
             bool flat = c.ragdoll.state != Ragdoll.State.Standing;
@@ -285,66 +254,11 @@ namespace RageEngine
             }, hand.transform.position, hand.transform.rotation, null, false);
         }
 
-        // ------------------------------------------------------------------ mixed-toughness waves
-        static readonly float[] MixedHp = { 60f, 100f, 150f, 250f, 400f, 650f, 1000f, 1500f };
-        sealed class PendingBuild { public Creature c; public float at, hp, size; }
-        static readonly List<PendingBuild> pendingBuilds = new List<PendingBuild>();
 
-        /// Called by the wave spawners for "Mixed toughness": queue an HP and a size for this fresh spawn.
-        static void QueueMixed(Creature cr)
-        {
-            pendingBuilds.Add(new PendingBuild { c = cr, at = Time.time + 1f, hp = MixedHp[Random.Range(0, MixedHp.Length)], size = Random.Range(0.93f, 1.08f) });
-        }
 
-        void TickMixed28()
-        {
-            if (pendingBuilds.Count == 0) return;
-            float now = Time.time;
-            for (int i = pendingBuilds.Count - 1; i >= 0; i--)
-            {
-                var p = pendingBuilds[i];
-                if (p.c == null || p.c.isKilled || now > p.at + 15f) { pendingBuilds.RemoveAt(i); continue; }
-                if (now < p.at || !TryGet(p.c, out var s)) continue;
-                pendingBuilds.RemoveAt(i);
-                s.hpOverride = p.hp; s.healthApplied = false; s.healthCheckAt = 0f;
-                { if (On("mixed.size")) try { p.c.SetHeight(p.c.GetHeight() * p.size); } catch (System.Exception __ge) { Fail42("mixed.size", __ge); } }
-                Debug.Log($"[RageEngine] mixed wave: {p.c.name} -> {p.hp:0} HP, size x{p.size:0.00}");
-            }
-        }
 
-        public static ModOptionString[] mixedSizes = { new ModOptionString("5", null, "5"), new ModOptionString("3", null, "3"), new ModOptionString("8", null, "8") };
-        public static string mixedSize = "5";
-        public static void MixedWaveButton(string _) { if (On("mixedwave")) try { instance?.SpawnMixedWave(); } catch (System.Exception __ge) { Fail42("mixedwave", __ge); } }
 
-        void SpawnMixedWave()
-        {
-            var pc = Player.local != null ? Player.local.creature : null;
-            if (pc == null) return;
-            int n = 5; int.TryParse(mixedSize, out n); n = Mathf.Clamp(n, 1, 8);
-            n = SpawnRoom42(n); if (n <= 0) { Notify($"Max NPCs at once is {MaxNpcs42} - finish these first."); return; }
-            LogFactions();
-            int hostile = HostileFaction();
-            NoteWave29("mixed");
-            Notify($"Mixed wave: {n} enemies (faction {FactionName28(hostile)})");
-            Vector3 fwd = Vector3.ProjectOnPlane(Player.local.head != null ? Player.local.head.transform.forward : pc.transform.forward, Vector3.up).normalized;
-            Vector3 right = Vector3.Cross(Vector3.up, fwd);
-            for (int i = 0; i < n; i++)
-            {
-                var data = PickSoldier(out int tableFaction);
-                if (data == null) { Notify("Rage Engine: couldn't find any enemy type to spawn."); return; }
-                Vector3 pos = pc.transform.position + fwd * (6f + (i % 2) * 1.5f) + right * ((i - (n - 1) * 0.5f) * 1.7f);
-                if (Physics.Raycast(pos + Vector3.up * 3f, Vector3.down, out var hg, 8f, ~0, QueryTriggerInteraction.Ignore)) pos = hg.point + Vector3.up * 0.05f;
-                int faction = hostile >= 0 ? hostile : tableFaction >= 0 && tableFaction != 2 ? tableFaction : data.factionId != 2 && data.factionId >= 0 ? data.factionId : -1;      // 0.28.2: always an aggressive faction first
-                Vector3 look = pc.transform.position - pos; look.y = 0f;
-                data.SpawnAsync(pos, Quaternion.LookRotation(look.sqrMagnitude > 0.01f ? look : -fwd).eulerAngles.y, null, false, null, cr =>
-                {
-                    if (cr == null) return;
-                    Guard("mixed.faction", () => { if (faction >= 0 && faction != 2) cr.SetFaction(faction); });
-                    MakeHostile28(cr, faction);
-                    QueueMixed(cr);
-                });
-            }
-        }
+
 
         // ------------------------------------------------------------------ cheats remembered
         static float nextCheatCheck; static bool cheatsApplied; static string cheatSnap; static Creature cheatBody;

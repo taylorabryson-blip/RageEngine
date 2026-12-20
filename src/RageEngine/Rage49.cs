@@ -35,14 +35,6 @@ namespace RageEngine
         public static bool ripOrgans49 = true;
         public static bool punchThrough49 = false;   // 0.57: removed
 
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(10)]
-        [ModOption("Taunts", "Cocky NPCs square up, beckon you in and taunt (voice packs' taunt lines play too).", defaultValueIndex = 1)]
-        public static bool taunts49 = true;
-
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(11)]
-        [ModOption("Fear & surrender voices", "Begging, fleeing and surrendering NPCs use the surrender / beg / panic lines of whatever voice pack they have.", defaultValueIndex = 1)]
-        public static bool fearVoices49 = true;
-
         // ================================================================== organs: where they sit
         /// 0 chest, 1 belly, 2 back
         static int Region49(Creature c, RagdollPart chest, Vector3 p)
@@ -532,60 +524,10 @@ namespace RageEngine
             }
         }
 
-        // ================================================================== taunts
-        void Taunt49(NpcState s, float now)
-        {
-            var c = s.creature;
-            if (!taunts49 || now < s.nextTaunt49 || s.fleeing || s.surrendered || s.ally || s.knockedOut || s.impaled49 || s.clutching
-                || c.ragdoll.state != Ragdoll.State.Standing || HpFrac(c) < 0.5f || now - s.seenAt > 2f) return;
-            var pc = Player.local != null ? Player.local.creature : null; if (pc == null) return;
-            float d = Vector3.Distance(pc.transform.position, c.transform.position);
-            if (d < 1.8f || d > 6.5f) return;
-            var type = s.personality.type;
-            float chance = type == PersonalityType.Aggressive ? 0.55f : type == PersonalityType.Confident ? 0.45f : type == PersonalityType.Unpredictable ? 0.35f : s.brawler ? 0.4f : 0.12f;
-            s.nextTaunt49 = now + Random.Range(7f, 16f);
-            if (Random.value > chance) return;
-            Speak(s, "taunt");
-            bool armed = HasRealWeapon42(s);
-            int pose = armed ? 7 : (Random.value < 0.5f ? 4 : 5);           // 4 = "come on" beckon, 5 = arms out "hit me", 7 = 0.59 weapon raised + beckon
-            SetMelee(s, false, now + 1.8f);
-            Gesture43(s, pose, Random.Range(1.6f, 2.4f));
-            { if (On("face")) try { c.brain.instance?.GetModule<BrainModuleExpression>(false)?.SetFaceExpression(FaceAnimator.Expression.Angry, 0, null); } catch (System.Exception __ge) { Fail42("face", __ge); } }
-            AddTag(s, Tag.Anger, 6f, 0.5f);
-            Log($"{WhoIs(s)}: taunts you ({(pose == 4 ? "come on" : pose == 7 ? "brandishes" : "hit me")})");
-        }
 
-        // ================================================================== fear / surrender voices (voice-pack aware)
-        static readonly Regex fearRx49 = new Regex("surrender|beg|mercy|plead|please|spare|yield|panic|fear|scared|afraid|flee|cower|terror|scream", RegexOptions.IgnoreCase);
-        static readonly Dictionary<VoiceData, string[]> fearIds49 = new Dictionary<VoiceData, string[]>();
+        // ================================================================== fear: 0.90 - a real scream (voice-pack lines cut)
+        internal static void FearVoice49(NpcState s, bool force = false) => Scream(s, force);
 
-        internal static void FearVoice49(NpcState s, bool force = false)
-        {
-            if (!fearVoices49) { Scream(s, force); return; }
-            if (!force && Time.time < s.nextFearVoice49) return;
-            s.nextFearVoice49 = Time.time + Random.Range(2.5f, 5f);
-            bool played = false;
-            Guard("fearvoice", () =>
-            {
-                var speak = s.creature.brain.instance?.GetModule<BrainModuleSpeak>(false);
-                var vd = speak != null ? speak.voiceData : null;
-                if (vd != null && vd.dialogs != null)
-                {
-                    if (!fearIds49.TryGetValue(vd, out var ids))
-                    {
-                        var l = new List<string>();
-                        foreach (var dl in vd.dialogs) if (dl != null && !string.IsNullOrEmpty(dl.id) && fearRx49.IsMatch(dl.id)) l.Add(dl.id);
-                        ids = l.ToArray();
-                        if (vd.dialogs.Count > 0) fearIds49[vd] = ids;                                  // 0.59: voices load lazily now - look again later
-                        if (ids.Length > 0) Debug.Log($"[RageEngine] voice '{vd.id}': fear/surrender lines -> {string.Join(", ", ids)}");
-                    }
-                    if (ids.Length > 0) { speak.Play(ids[Random.Range(0, ids.Length)], true, false); played = true; return; }
-                }
-                var fear = s.creature.brain.instance?.GetModule<BrainModuleFear>(false);
-                if (speak != null && fear != null && !string.IsNullOrEmpty(fear.panicScreamDialogID)) { speak.Play(fear.panicScreamDialogID, true, false); played = true; }
-            });
-            if (!played) Scream(s, force);
-        }
 
         // ================================================================== per-NPC (from Tick43) and per-frame
         void Tick49(NpcState s, float now)
@@ -593,9 +535,7 @@ namespace RageEngine
             var c = s.creature;
             { if (On("artery62")) try { Artery62(s, now); } catch (System.Exception __ge) { Fail42("artery62", __ge); } }                                           // 0.62: pumps on a few seconds after death
             if (c.isKilled) return;
-            Taunt49(s, now);
             DodgeCheck59(s, now);
-            MapReach49(s, now);
             if ((s.fleeing || s.surrendered) && !s.knockedOut && now >= s.nextFearVoice49) FearVoice49(s);
         }
 
@@ -604,12 +544,10 @@ namespace RageEngine
             if (impales49.Count > 0) { if (On("impale")) try { TickImpale49(); } catch (System.Exception __ge) { Fail42("impale", __ge); } }
             { if (On("rip")) try { TickRip49(); } catch (System.Exception __ge) { Fail42("rip", __ge); } }
             if (pendingKill49.Count > 0) TickPendingKill49();
-            { if (On("music50")) try { TickWaveMusic50(); } catch (System.Exception __ge) { Fail42("music50", __ge); } }
             { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
             if (HeadDeform.CapWall == null) { if (On("caps84")) try { HeadDeform.CapWall = organMat44("RE_FleshChunk"); HeadDeform.CapBottom = organMat44("RE_MuscleStrip"); HeadDeform.CapSkull = SkullMat(); HeadDeform.CapBrain = BrainMat(); } catch (System.Exception __ge) { Fail42("caps84", __ge); } }
             if ((Time.frameCount % 3) == 0 && Time.timeSinceLevelLoad > 8f) { if (On("trickle87")) try { BoneModels.Trickle(); Sfx.Trickle(); } catch (System.Exception __ge) { Fail42("trickle87", __ge); } }   // 0.87: load the rest quietly
-            { if (On("lens82")) try { TickLens82(); } catch (System.Exception __ge) { Fail42("lens82", __ge); } }
             { if (On("holster82")) try { TickHolster82(); } catch (System.Exception __ge) { Fail42("holster82", __ge); } }
             { if (On("safety79")) try { TickSafety79(); } catch (System.Exception __ge) { Fail42("safety79", __ge); } }
             { if (On("mist79")) try { TickMist79(); } catch (System.Exception __ge) { Fail42("mist79", __ge); } }
@@ -620,53 +558,6 @@ namespace RageEngine
             { if (On("guncalm60")) try { GunCalm60(); } catch (System.Exception __ge) { Fail42("guncalm60", __ge); } }
             { if (On("gunaim60")) try { GunAim60(); } catch (System.Exception __ge) { Fail42("gunaim60", __ge); } }
             Frame51();
-        }
-    }
-}
-
-namespace RageEngine
-{
-    public sealed partial class RageEngineScript
-    {
-        // ================================================================== maps: NPCs that can't reach you
-        /// On a Rage Engine map: an NPC on another floor with no walkable path to you for ~6 s is moved to a spawn
-        /// point on your floor, out of your face. Stops NPCs being stranded up top or down below.
-        static readonly UnityEngine.AI.NavMeshPath path49 = new UnityEngine.AI.NavMeshPath();
-        void MapReach49(NpcState s, float now)
-        {
-            if (!mapRescue51 || map26Root == null || map26Spawns.Count == 0 || now < s.nextReach49) return;
-            s.nextReach49 = now + 2f;
-            var c = s.creature;
-            if (c.isKilled || s.knockedOut || s.ally || s.impaled49 || c.ragdoll.state != Ragdoll.State.Standing) { s.stuckReach49 = 0; return; }
-            var pc = Player.local != null ? Player.local.creature : null; if (pc == null) return;
-            Vector3 me = c.transform.position, you = pc.transform.position;
-            if (me.y < map26Origin.y - 20f) return;                                         // not on the map
-            float dy = Mathf.Abs(me.y - you.y);
-            if (dy < 2f) { s.stuckReach49 = 0; return; }
-            bool ok = false;
-            try
-            {
-                if (UnityEngine.AI.NavMesh.SamplePosition(me, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas) && UnityEngine.AI.NavMesh.SamplePosition(you, out var b, 2f, UnityEngine.AI.NavMesh.AllAreas))
-                    ok = UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, path49) && path49.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
-            }
-            catch { ok = true; }
-            if (ok) { s.stuckReach49 = 0; return; }
-            if (++s.stuckReach49 < 3) return;
-            s.stuckReach49 = 0;
-            Vector3 best = Vector3.zero; float bd = float.MaxValue;
-            foreach (var sp in map26Spawns)
-            {
-                Vector3 w = map26Origin + sp;
-                if (Mathf.Abs(w.y - you.y) > 1.6f) continue;
-                float d = Vector3.Distance(w, you);
-                if (d < 6f) continue;
-                float score = Mathf.Abs(d - 10f) + Random.value * 3f;
-                if (score < bd) { bd = score; best = w; }
-            }
-            if (bd == float.MaxValue) return;
-            var dest = best + Vector3.up * 0.1f; var rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(you - best, Vector3.up).normalized + Vector3.forward * 1e-4f);
-            { if (On("reach.tp")) try { AllowMove79(s); c.Teleport(dest, rot); } catch (System.Exception __ge) { Fail42("reach.tp", __ge); } }
-            Log($"{WhoIs(s)}: no way to reach you - moved to your floor");
         }
     }
 }

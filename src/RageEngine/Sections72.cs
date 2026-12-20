@@ -31,10 +31,10 @@ namespace RageEngine
                 { nameof(npcHealth), 0f }, { nameof(modVoices), false }, { nameof(npcWeapons), "0" }, { nameof(npcGuns60), "0" }, { nameof(brawl63), false },
                 { nameof(knockouts), false }, { nameof(stayOnFeet), 1f }, { nameof(keepStanding51), false }, { nameof(putOutFire50), false }, { nameof(brain50), false } } },
             new Section72 { name = "player moves", on = () => youOn72, off = new Dictionary<string, object> {
-                { nameof(ripOrgans49), false }, { nameof(chokes51), false }, { nameof(throatPunch51), false }, { nameof(slams51), false } } },
+                { nameof(ripOrgans49), false }, { nameof(chokes51), false } } },
             new Section72 { name = "gore", on = () => !ExternalGore, off = new Dictionary<string, object> {
                 { nameof(headPop65), false }, { nameof(gunLimbs68), false }, { nameof(holes69), false }, { nameof(bonesOutOpt), false }, { nameof(faceCaveOpt), false },
-                { nameof(bruiseMarks), false }, { nameof(lightningScars50), false }, { nameof(burnToAsh50), false }, { nameof(vomit67), false }, { nameof(hangJaws51), false },
+                { nameof(bruiseMarks), false }, { nameof(hangJaws51), false },
                 { nameof(headCrush), false }, { nameof(ownBlood), false }, { nameof(ripOrgans49), false } } },
         };
 

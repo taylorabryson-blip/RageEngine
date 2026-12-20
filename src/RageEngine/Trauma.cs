@@ -155,7 +155,6 @@ namespace RageEngine
                 c.Resurrect(health, null);
                 if (c.brain.instance == null || !c.brain.instance.isActive) c.brain.Load(c.data.brainId);
             });
-            { if (On("wave.rejoin")) try { RejoinWave42(s); } catch (System.Exception __ge) { Fail42("wave.rejoin", __ge); } }                         // 0.42: no replacement spawned on top of him
             // 0.15: the body is wherever it fell - get up from there. Leaving it "standing" straight from a dead ragdoll is
             // what made revived NPCs float.
             AllowFallAlways(s, 3f);

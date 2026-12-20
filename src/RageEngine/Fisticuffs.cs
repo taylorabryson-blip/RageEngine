@@ -319,7 +319,6 @@ namespace RageEngine
                            : t == ItemData.Type.Weapon || t == ItemData.Type.Shield || t == ItemData.Type.Body || t == ItemData.Type.Wardrobe
                              || t == ItemData.Type.Spell || t == ItemData.Type.Quiver) continue;
                 if (!weapon && (it.physicBody == null || it.physicBody.rigidBody == null || it.physicBody.rigidBody.mass > 2.5f)) continue;
-                if (tools.ContainsKey(it)) continue;                               // not our test pistol/dynamite
                 Vector3 p = it.transform.position;
                 if (Mathf.Abs(p.y - c.transform.position.y) > 1.6f) continue;
                 float d = (p - at).sqrMagnitude;

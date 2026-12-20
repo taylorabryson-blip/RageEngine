@@ -291,14 +291,5 @@ namespace RageEngine
             Log($"{WhoIs(s)}: GUTTED - his insides come out");
         }
 
-        /// Fill lights get a lamp you can see (a fitting on the ceiling above them, lit by its own light).
-        static void FillFixture44(Transform root, Vector3 at)
-        {
-            if (!Physics.Raycast(at, Vector3.up, out var up, 3f, ~0, QueryTriggerInteraction.Ignore)) return;
-            var go = new GameObject("FillLamp"); go.transform.SetParent(root, true);
-            go.transform.position = up.point - Vector3.up * 0.03f; go.transform.localScale = new Vector3(0.5f, 0.05f, 0.5f);
-            go.AddComponent<MeshFilter>().sharedMesh = Cube26();
-            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = MapMat26("light_panel", 0); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
     }
 }

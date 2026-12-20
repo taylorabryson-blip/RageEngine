@@ -464,7 +464,6 @@ namespace RageEngine
             }
             { if (On("tick49")) try { Tick49(s, now); } catch (System.Exception __ge) { Fail42("tick49", __ge); } }
             { if (On("tick50")) try { Tick50(s, now); } catch (System.Exception __ge) { Fail42("tick50", __ge); } }
-            if (aiOn70) { if (On("tick51")) try { Tick51(s, now); } catch (System.Exception __ge) { Fail42("tick51", __ge); } }
             if (aiOn70) { if (On("prof")) try { ProfTick43(s); } catch (System.Exception __ge) { Fail42("prof", __ge); } }
             { if (On("desp")) try { Desperation43(s, now); } catch (System.Exception __ge) { Fail42("desp", __ge); } }
         }

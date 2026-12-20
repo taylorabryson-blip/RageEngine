@@ -30,8 +30,7 @@ namespace RageEngine
 
         public static ModOptionString[] quickValues = {
             new ModOptionString("Heal me", null, "heal"), new ModOptionString("Remove all enemies", null, "clear"),
-            new ModOptionString("Clear dead bodies", null, "bodies"), new ModOptionString("Clean up blood & gore", null, "gore"),
-            new ModOptionString("Unstuck (back to map start)", null, "unstuck"), new ModOptionString("Injury leak test", null, "leaktest") };
+            new ModOptionString("Clear dead bodies", null, "bodies"), new ModOptionString("Clean up blood & gore", null, "gore") };
         [ModOptionCategory("Rage", 0), ModOptionOrder(20)]
         [ModOption("Quick action", "Pick one, then press Do it.", valueSourceName = nameof(quickValues), defaultValueIndex = 0)]
         public static string quickAction = "heal";
@@ -42,14 +41,12 @@ namespace RageEngine
 
         internal static float Tough33(NpcState s) => Mathf.Max(0.25f, stayOnFeet) * (s != null ? Mathf.Max(0.6f, s.hpT) : 1f);
 
-        static string lastWave29;            // "map", "mixed", "soldiers"
         static string styleSeen29;
         static bool welcomed29;
         static float nextQol29, loadedAt29 = -1f;
         static readonly Dictionary<Creature, float> deadSince29 = new Dictionary<Creature, float>();
         static readonly List<Creature> wave29 = new List<Creature>();
 
-        internal static void NoteWave29(string kind) { lastWave29 = kind; wave29.Clear(); }
         internal static void NoteEnemy29(Creature c) { if (c != null && !wave29.Contains(c)) wave29.Add(c); }
 
         void Quick29(string a)
@@ -57,7 +54,6 @@ namespace RageEngine
             var pc = Player.local != null ? Player.local.creature : null;
             switch (a)
             {
-                case "leaktest": StartTest54(); break;                                   // 0.54: spawn, injure, kill, respawn, check (3 rounds)
                 case "heal":
                     if (pc == null) return;
                     pc.Heal(pc.maxHealth); Notify("Healed"); break;
@@ -82,17 +78,6 @@ namespace RageEngine
                     chunks.Clear(); bloodDecals.Clear(); goreModels.Clear();
                     Notify($"Cleaned up {n} bits of blood and gore"); break;
                 }
-                case "unstuck":
-                    if (!map26In || Player.local == null) { Notify("Unstuck only works inside a Rage Engine map."); return; }
-                    Player.local.Teleport(map26Origin + map26Start + Vector3.up * 0.3f, Quaternion.Euler(0f, map26Yaw, 0f), false, true);
-                    break;
-                case "again":
-                    if (lastWave29 == "map") MapWave();
-                    else if (lastWave29 == "mixed") SpawnMixedWave();
-                    else if (lastWave29 == "soldiers") SpawnDuel();
-                    else Notify("No wave yet - spawn one first.");
-                    break;
-                case "mixed": SpawnMixedWave(); break;
             }
         }
 

@@ -1,5 +1,5 @@
 // Rage Engine 0.70 - "Rage Engine AI" master switch. Off = Rage Engine stops touching how NPCs think, move and fight,
-// so another AI mod can drive them: gore, wounds, bleeding, injuries, serums, toxins, items, maps and waves all stay.
+// so another AI mod can drive them: gore, wounds, bleeding, injuries, serums, toxins and items all stay.
 // Every AI setting goes back to the game's own while it's off, and to what you had when it comes back on
 // (your choices in the menu aren't changed or saved over).
 using System.Collections.Generic;
@@ -20,12 +20,11 @@ namespace RageEngine
         static readonly HashSet<string> AiSystems70 = new HashSet<string> { "rnas", "adapt", "awareness", "defense", "groundfight", "invite", "steady" };
         internal static bool AiBlocked70(string feature) => !aiOn70 && AiSystems70.Contains(feature);
 
-        static readonly string[] AiFields70 = { nameof(defense54), nameof(exhaustion54), nameof(dodge57), nameof(patrols54), nameof(noises54), nameof(fov54), nameof(hear54),
-            nameof(desperation), nameof(taunts49), nameof(fearVoices49), nameof(smart51), nameof(knives51), nameof(vary55), nameof(npcGuns60), nameof(npcWeapons), nameof(brawl63), nameof(keepStanding51) };
+        static readonly string[] AiFields70 = { nameof(defense54), nameof(exhaustion54), nameof(dodge57),
+            nameof(desperation), nameof(smart51), nameof(knives51), nameof(vary55), nameof(npcGuns60), nameof(npcWeapons), nameof(brawl63), nameof(keepStanding51) };
         static readonly Dictionary<string, object> AiOff70 = new Dictionary<string, object> {
-            { nameof(defense54), false }, { nameof(exhaustion54), false }, { nameof(dodge57), false }, { nameof(patrols54), false }, { nameof(noises54), false },
-            { nameof(fov54), "game" }, { nameof(hear54), "game" }, { nameof(desperation), "0" }, { nameof(taunts49), false }, { nameof(fearVoices49), false },
-            { nameof(smart51), false }, { nameof(knives51), false }, { nameof(vary55), "off" }, { nameof(npcGuns60), "0" }, { nameof(npcWeapons), "0" },
+            { nameof(defense54), false }, { nameof(exhaustion54), false }, { nameof(dodge57), false },
+            { nameof(desperation), "0" }, { nameof(smart51), false }, { nameof(knives51), false }, { nameof(vary55), "off" }, { nameof(npcGuns60), "0" }, { nameof(npcWeapons), "0" },
             { nameof(brawl63), false }, { nameof(keepStanding51), false } };
 
         static readonly Dictionary<string, System.Reflection.FieldInfo> fields70 = new Dictionary<string, System.Reflection.FieldInfo>();

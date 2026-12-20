@@ -7,9 +7,6 @@
 //                 fighting - so it never fights with fist-fighting mods).
 //   BONE BREAKS   more reactions: cradling the arm, staring at it, grabbing the leg, gritting it out, pain vomiting,
 //                 passing out from the pain.
-//   WAVES         an NPC Rage Engine keeps alive after the game counted him dead goes back into the wave's count,
-//                 so breaking bones / dying moments / adrenaline no longer pull extra enemies in.
-//                 "Max NPCs at once": game default, or your own number.
 //   SFX           mod sound effects are gore only now (bones, flesh, blood, teeth, eyes, glass) - no more punch,
 //                 body-hit, whoosh or thud sounds over the game's own.
 //   STABILITY     a feature that keeps throwing errors is switched off for a while instead of erroring every frame.
@@ -81,16 +78,6 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         // ------------------------------------------------------------------ settings
-        public static ModOptionString[] maxNpcValues =
-        {
-            new ModOptionString("Game default", null, "0"), new ModOptionString("1", null, "1"), new ModOptionString("2", null, "2"), new ModOptionString("3", null, "3"),
-            new ModOptionString("4", null, "4"), new ModOptionString("5", null, "5"), new ModOptionString("6", null, "6"), new ModOptionString("8", null, "8"),
-            new ModOptionString("10", null, "10"), new ModOptionString("12", null, "12"), new ModOptionString("15", null, "15"),
-        };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(9)]
-        [ModOption("Max NPCs at once", "How many wave enemies can be alive at the same time. Game default = what the wave says. NPCs Rage Engine keeps alive (dying moments, adrenaline, passing out) always count toward it.", valueSourceName = nameof(maxNpcValues), defaultValueIndex = 0)]
-        public static string maxNpcs = "0";
-        internal static int MaxNpcs42 { get { int.TryParse(maxNpcs, out int n); return Mathf.Clamp(n, 0, 30); } }
 
         // ------------------------------------------------------------------ gore-only sounds
         static readonly HashSet<string> nonGore42 = new HashSet<string> { "NRE_Punch", "NRE_BodyHit", "NRE_ThrowHit", "NRE_HeavyImpact", "NRE_Swoosh", "NRE_BodyFall", "NRE_MetalBang" };
@@ -306,79 +293,10 @@ namespace RageEngine
             if (!Silent(s) && Random.value < 0.5f) Speak(s, "choke");
         }
 
-        // ------------------------------------------------------------------ waves: revived NPCs count, max at once
-        static readonly Dictionary<WaveData, int> waveMaxOrig42 = new Dictionary<WaveData, int>();
-        static readonly Dictionary<WaveData.WaveFaction, int> facMaxOrig42 = new Dictionary<WaveData.WaveFaction, int>();
-        static float nextWave42;
 
-        void TickWaves42()
-        {
-            float now = Time.time;
-            if (now < nextWave42) return;
-            nextWave42 = now + 0.5f;
-            var list = WaveSpawner.instances;
-            if (list == null) return;
-            int cap = MaxNpcs42;
-            for (int w = 0; w < list.Count; w++)
-            {
-                var ws = list[w];
-                if (ws == null) continue;
-                // remember which spawner each of our NPCs belongs to
-                if (ws.spawnedCreatures != null)
-                    for (int k = 0; k < ws.spawnedCreatures.Count; k++)
-                    {
-                        var cr = ws.spawnedCreatures[k];
-                        if (cr != null && !cr.isKilled && TryGet(cr, out var st)) st.wave42 = ws;
-                    }
-                var data = ws.currentLoadedData;
-                if (data == null) continue;
-                if (!waveMaxOrig42.ContainsKey(data)) waveMaxOrig42[data] = data.totalMaxAlive;
-                int want = cap > 0 ? cap : waveMaxOrig42[data];
-                if (data.totalMaxAlive != want) data.totalMaxAlive = want;
-                if (data.factions != null)
-                    foreach (var f in data.factions)
-                    {
-                        if (f == null) continue;
-                        if (!facMaxOrig42.ContainsKey(f)) facMaxOrig42[f] = f.factionMaxAlive;
-                        int fw = cap > 0 ? cap : facMaxOrig42[f];
-                        if (f.factionMaxAlive != fw) f.factionMaxAlive = fw;
-                    }
-            }
-        }
 
-        /// The game counted this NPC dead and Rage Engine is bringing him back: put him back in his wave's count so the
-        /// wave doesn't send a replacement on top of him.
-        static void RejoinWave42(NpcState s)
-        {
-            var c = s.creature; var ws = s.wave42;
-            if (c == null || ws == null || !ws.isRunning || ws.spawnedCreatures == null) return;
-            if (ws.spawnedCreatures.Contains(c)) return;
-            ws.spawnedCreatures.Add(c);
-            var g = c.spawnGroup;
-            if (g != null && ws.groupAliveCounts != null)
-            {
-                ws.groupAliveCounts.TryGetValue(g, out int n);
-                ws.groupAliveCounts[g] = n + 1;
-            }
-            Log($"{WhoIs(s)}: back in the wave count");
-        }
 
-        /// How many enemies (not you, not allies) are alive right now.
-        static int AliveEnemies42()
-        {
-            int n = 0; var all = Creature.allActive;
-            if (all == null) return 0;
-            for (int i = 0; i < all.Count; i++) { var c = all[i]; if (c != null && !c.isPlayer && !c.isKilled && c.factionId != 2) n++; }
-            return n;
-        }
 
-        /// For Rage Engine's own spawn buttons: how many more may come in.
-        internal static int SpawnRoom42(int asked)
-        {
-            int cap = MaxNpcs42;
-            if (cap <= 0) return asked;
-            return Mathf.Clamp(cap - AliveEnemies42(), 0, asked);
-        }
     }
 }
 
@@ -399,7 +317,6 @@ namespace RageEngine
             if (On("director")) try { TickDirector(s, dt); } catch (System.Exception e) { Fail42("director", e); }
             if (On("rnas")) try { TickRnas(s, dt); } catch (System.Exception e) { Fail42("rnas", e); }
             if (On("adapt")) try { TickAdapt(s, dt); } catch (System.Exception e) { Fail42("adapt", e); }
-            if (On("awareness")) try { TickAwareness(s, dt); } catch (System.Exception e) { Fail42("awareness", e); }
             if (On("vanilla")) try { TickVanilla(s, tn); } catch (System.Exception e) { Fail42("vanilla", e); }
             if (s.creature == null) return;
             if (On("drunk")) try { TickDrunk(s, tn); } catch (System.Exception e) { Fail42("drunk", e); }
@@ -416,7 +333,6 @@ namespace RageEngine
             if (On("bio")) try { TickBio(s, tn); } catch (System.Exception e) { Fail42("bio", e); }
             if (On("serum25")) try { TickSerum25(s, tn); } catch (System.Exception e) { Fail42("serum25", e); }
             if (On("groundfight")) try { TickGroundFight(s, tn); } catch (System.Exception e) { Fail42("groundfight", e); }
-            if (On("salts")) try { TickSalts(s, tn); } catch (System.Exception e) { Fail42("salts", e); }
             if (On("tick28")) try { Tick28(s, tn); } catch (System.Exception e) { Fail42("tick28", e); }
             if (On("tick42")) try { Tick42(s, tn); } catch (System.Exception e) { Fail42("tick42", e); }
             if (On("tick43")) try { Tick43(s, tn); } catch (System.Exception e) { Fail42("tick43", e); }

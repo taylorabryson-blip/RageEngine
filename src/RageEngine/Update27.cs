@@ -17,77 +17,12 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        const string CW = "Rage Engine: Weapons";
-        public static ModOptionString[] weaponNames =
-        {
-            new ModOptionString("Baseball bat", null, "Bat"), new ModOptionString("Nail bat", null, "NailBat"), new ModOptionString("Lead pipe", null, "Pipe"),
-            new ModOptionString("Crowbar", null, "Crowbar"), new ModOptionString("Pool cue", null, "PoolCue"), new ModOptionString("Whiskey bottle", null, "Bottle"),
-            new ModOptionString("Broken bottle", null, "BottleBroken"), new ModOptionString("Smelling salts", null, "Salts"),
-        };
-        public static string weaponPick = "Bat";
-        public static void SpawnWeaponButton(string _) => Guard("weapon", () => { if (System.Enum.TryParse<ToolKind>(weaponPick, out var k)) SpawnTool(k, null, null); });
 
         public static bool passOut = true;
         public static bool knots3d = false;                                 // 0.28.3: removed (players hated the welts)
 
         // ------------------------------------------------------------------ weapons hitting NPCs
-        /// From HandleHit: special weapons.
-        void ToolHit27(NpcState s, CollisionInstance hit, RagdollPart part, float severity)
-        {
-            if (!PlayerSource(hit, out _, out var item, out float speed) || item == null) return;
-            if (!tools.TryGetValue(item, out var kind)) return;
-            var c = s.creature;
-            Vector3 p = hit.contactPoint;
-            if (kind == ToolKind.Bottle && speed > 3.2f)
-            {
-                // smash
-                Sfx.PlayAt("NRE_GlassBreak", p, 0.9f);
-                { if (On("shards")) try { Puff(p, new Color(0.55f, 0.85f, 0.6f), 16, 1.6f); } catch (System.Exception __ge) { Fail42("shards", __ge); } }
-                Stamp(c, p, 0.035f, "laceration", 0.9f); Blood(part.transform);
-                s.bleedRate += 0.12f * bleedingRate;
-                if (Has(part.type, RagdollPart.Type.Head)) { s.daze = Mathf.Max(s.daze, 1f); if (!c.isKilled && Random.value < 0.35f) Knockout(s, hit.impactVelocity, true); }
-                var holder = item.mainHandler;
-                Vector3 at = item.transform.position; Quaternion rot = item.transform.rotation;
-                tools.Remove(item);
-                if (holder != null) { if (On("ungrab")) try { holder.UnGrab(false); } catch (System.Exception __ge) { Fail42("ungrab", __ge); } }
-                { if (On("despawn")) try { item.Despawn(); } catch (System.Exception __ge) { Fail42("despawn", __ge); } }
-                SpawnTool(ToolKind.BottleBroken, at, ni =>
-                {
-                    if (holder == null || ni == null) return;
-                    var h = ni.GetMainHandle(holder.side);
-                    if (h != null) holder.Grab(h, true, false);
-                });
-                Log($"{WhoIs(s)}: bottle smashed over his {part.type}");
-            }
-            else if (kind == ToolKind.NailBat && speed > 2.5f)
-            {
-                Stamp(c, p, 0.03f, "laceration", 0.9f); Stamp(c, p + Random.onUnitSphere * 0.02f, 0.02f, "blood_drip", 0.85f);
-                Blood(part.transform);
-                s.bleedRate += 0.1f * bleedingRate; s.pain = Mathf.Min(1f, s.pain + 0.2f);
-            }
-            else if (kind == ToolKind.BottleBroken && speed > 1.5f)
-            {
-                Stamp(c, p, 0.04f, "laceration", 0.95f); s.bleedRate += 0.18f * bleedingRate;
-            }
-        }
 
-        /// 0.1 s tick: smelling salts under a knocked-out nose.
-        void TickSalts(NpcState s, float now)
-        {
-            if (!s.knockedOut || s.creature.isKilled || tools.Count == 0) return;
-            var ce = s.creature.centerEyes; if (ce == null) return;
-            Vector3 nose = ce.position - ce.up * 0.045f + ce.forward * 0.07f;
-            bool near = false;
-            foreach (var kv in tools) if (kv.Value == ToolKind.Salts && kv.Key != null && kv.Key.mainHandler != null && (kv.Key.transform.position - nose).sqrMagnitude < 0.2f * 0.2f) { near = true; break; }
-            if (!near) { s.saltsT = 0f; return; }
-            s.saltsT += 0.1f;
-            if (s.saltsT < 0.9f) return;
-            s.saltsT = 0f;
-            s.koDeathAt = 0f; s.finalKill = false; s.noGasp = false;
-            s.koWakeAt = now;                                                   // TickKnockout brings him round
-            Sfx.PlayAt("NRE_BreathCritical", nose, 0.9f);
-            Log($"{WhoIs(s)}: smelling salts - he comes round");
-        }
 
         // ------------------------------------------------------------------ passing out
         void PassOut(NpcState s, Vector3 dir, string why)

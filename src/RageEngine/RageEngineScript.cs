@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.87";
+        public const string Version = "0.90";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -211,10 +211,8 @@ namespace RageEngine
             { if (On("events.spawn54")) try { EventManager.onCreatureSpawn += OnSpawn54; } catch (System.Exception __ge) { Fail42("events.spawn54", __ge); } }
             { if (On("events.despawn54")) try { EventManager.onCreatureDespawn += OnDespawn54; } catch (System.Exception __ge) { Fail42("events.despawn54", __ge); } }
             { if (On("events.parry54")) try { EventManager.onCreatureAttackParry += OnParry54; } catch (System.Exception __ge) { Fail42("events.parry54", __ge); } }
-            { if (On("events.broken54")) try { EventManager.OnItemBrokenStart += OnBroken54; } catch (System.Exception __ge) { Fail42("events.broken54", __ge); } }
             { if (On("audit54")) try { StartupAudit54(); } catch (System.Exception __ge) { Fail42("audit54", __ge); } }
             { if (On("dupes56")) try { CheckDuplicates56(); } catch (System.Exception __ge) { Fail42("dupes56", __ge); } }
-            { if (On("loot55")) try { InjectLoot55(); } catch (System.Exception __ge) { Fail42("loot55", __ge); } }
             Debug.Log("[RageEngine] Rage Engine " + Version + " enabled (grounded=" + groundedReactions + ", deaths by other mod=" + DeathsHandledElsewhere + ")");
         }
 
@@ -226,7 +224,6 @@ namespace RageEngine
             { if (On("events.spawn54")) try { EventManager.onCreatureSpawn -= OnSpawn54; } catch (System.Exception __ge) { Fail42("events.spawn54", __ge); } }
             { if (On("events.despawn54")) try { EventManager.onCreatureDespawn -= OnDespawn54; } catch (System.Exception __ge) { Fail42("events.despawn54", __ge); } }
             { if (On("events.parry54")) try { EventManager.onCreatureAttackParry -= OnParry54; } catch (System.Exception __ge) { Fail42("events.parry54", __ge); } }
-            { if (On("events.broken54")) try { EventManager.OnItemBrokenStart -= OnBroken54; } catch (System.Exception __ge) { Fail42("events.broken54", __ge); } }
             ReleaseAll();
             { if (On("steal")) try { RestoreStealFlags(); } catch (System.Exception __ge) { Fail42("steal", __ge); } }
             Guard("slowmo", () => { if (TimeManager.slowMotionState != TimeManager.SlowMotionState.Disabled) TimeManager.StopSlowMotion(); });
@@ -255,30 +252,19 @@ namespace RageEngine
             }
             { if (On("ikwatch")) try { IkWatchdog(); } catch (System.Exception __ge) { Fail42("ikwatch", __ge); } }                                                  // 0.22: map-centre fix
             { if (On("rage")) try { TickRageMoment(); } catch (System.Exception __ge) { Fail42("rage", __ge); } }
-            if (now >= nextScan) { nextScan = now + ScanInterval; { if (On("scan")) try { ScanForNpcs(); } catch (System.Exception __ge) { Fail42("scan", __ge); } } { if (On("roster")) try { SaveRosterIfDirty(); } catch (System.Exception __ge) { Fail42("roster", __ge); } } { if (On("heat")) try { TickHeat(); } catch (System.Exception __ge) { Fail42("heat", __ge); } } }
-            { if (On("tools")) try { TickTools(); } catch (System.Exception __ge) { Fail42("tools", __ge); } }
+            if (now >= nextScan) { nextScan = now + ScanInterval; { if (On("scan")) try { ScanForNpcs(); } catch (System.Exception __ge) { Fail42("scan", __ge); } } { if (On("roster")) try { SaveRosterIfDirty(); } catch (System.Exception __ge) { Fail42("roster", __ge); } } }
             { if (On("coats")) try { TickCoats(); } catch (System.Exception __ge) { Fail42("coats", __ge); } }
             { if (On("devices")) try { TickDevices(); } catch (System.Exception __ge) { Fail42("devices", __ge); } }
             { if (On("corpses")) try { TickCorpses(); } catch (System.Exception __ge) { Fail42("corpses", __ge); } }
-            { if (On("mapfix")) try { TickMapFix(); } catch (System.Exception __ge) { Fail42("mapfix", __ge); } }
             { if (On("castinput")) try { PollCastInput(); } catch (System.Exception __ge) { Fail42("castinput", __ge); } }
             { if (On("self")) try { TickSelf(); } catch (System.Exception __ge) { Fail42("self", __ge); } }
-            { if (On("mixed")) try { TickMixed28(); } catch (System.Exception __ge) { Fail42("mixed", __ge); } }
             { if (On("cheats")) try { TickCheats28(); } catch (System.Exception __ge) { Fail42("cheats", __ge); } }
-            { if (On("map26")) try { TickMap26(); } catch (System.Exception __ge) { Fail42("map26", __ge); } }
-            { if (On("waves42")) try { TickWaves42(); } catch (System.Exception __ge) { Fail42("waves42", __ge); } }
             { if (On("settings")) try { TickSettingsSave(); } catch (System.Exception __ge) { Fail42("settings", __ge); } }
-            { if (On("duelspawn")) try { TickDuelSpawns(); } catch (System.Exception __ge) { Fail42("duelspawn", __ge); } }
             { if (On("pending")) try { TickPending(); } catch (System.Exception __ge) { Fail42("pending", __ge); } }
-            if (test54 != null) { if (On("test54")) try { TickTest54(); } catch (System.Exception __ge) { Fail42("test54", __ge); } }
             { if (On("combat54")) try { TickCombat54(); } catch (System.Exception __ge) { Fail42("combat54", __ge); } }
-            { if (On("patrol54")) try { TickPatrol54(); } catch (System.Exception __ge) { Fail42("patrol54", __ge); } }
-            { if (On("items54")) try { TickItems54(); } catch (System.Exception __ge) { Fail42("items54", __ge); } }
             { if (On("arsenal55")) try { TickArsenal55(); } catch (System.Exception __ge) { Fail42("arsenal55", __ge); } }
-            { if (On("senses56")) try { TickSenses56(); } catch (System.Exception __ge) { Fail42("senses56", __ge); } }
             { if (On("later56")) try { TickLater56(); } catch (System.Exception __ge) { Fail42("later56", __ge); } }
             { if (On("paint56")) try { SkinPaint.Flush(); } catch (System.Exception __ge) { Fail42("paint56", __ge); } }
-            { if (On("shop54")) try { TickShop54(); } catch (System.Exception __ge) { Fail42("shop54", __ge); } }
             if (now >= nextTick)
             {
                 float dt = TickInterval;
@@ -302,7 +288,6 @@ namespace RageEngine
             if (!OrgansOnly) { if (On("life54")) try { Flush54(); } catch (System.Exception __ge) { Fail42("life54", __ge); } }
             { if (On("jaw")) try { LateUpdateJaws(); } catch (System.Exception __ge) { Fail42("jaw", __ge); } }
             { if (On("eyes")) try { LateUpdateCorpses(); } catch (System.Exception __ge) { Fail42("eyes", __ge); } }
-            { if (On("gaze")) try { LateUpdateGaze(); } catch (System.Exception __ge) { Fail42("gaze", __ge); } }
             { if (On("faces")) try { LateUpdateFaces(); } catch (System.Exception __ge) { Fail42("faces", __ge); } }
             { if (On("eyes2")) try { LateUpdateLivingEyes(); } catch (System.Exception __ge) { Fail42("eyes2", __ge); } }
             { if (On("gore")) try { LateUpdateCrushedHeads(); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
@@ -531,7 +516,6 @@ namespace RageEngine
                 ToughenLimbs(s, false);
                 { if (On("muscles")) try { RestoreMuscles(s); } catch (System.Exception __ge) { Fail42("muscles", __ge); } }
                 { if (On("vary55")) try { VaryRelease55(s); } catch (System.Exception __ge) { Fail42("vary55", __ge); } }                               // 0.55: after the serum's own size reset
-                { if (On("patrol57")) try { PatrolRelease57(s); } catch (System.Exception __ge) { Fail42("patrol57", __ge); } }
                 Guard("unc57", () => { if (s.unc57 && c.brain != null) c.brain.isUnconscious = false; s.unc57 = false; });
                 byCreature.Remove(c);
             }
@@ -618,7 +602,6 @@ namespace RageEngine
             if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("drunk")) try { AddDrunk(s, t, severity); } catch (System.Exception __ge) { Fail42("drunk", __ge); } }
             if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("bruises")) try { AddBruise(s, part, hit.contactPoint, hit.contactNormal, severity); } catch (System.Exception __ge) { Fail42("bruises", __ge); } }
             if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head)) { if (On("face")) try { FaceInjury(s, part, hit.contactPoint, severity); } catch (System.Exception __ge) { Fail42("face", __ge); } }
-            { if (On("tool27")) try { ToolHit27(s, hit, part, severity); } catch (System.Exception __ge) { Fail42("tool27", __ge); } }
             if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("vitals28")) try { Vitals28(s, hit, part, severity); } catch (System.Exception __ge) { Fail42("vitals28", __ge); } }
             if (hit.damageStruct.damageType == DamageType.Blunt) { { if (On("swell27")) try { Swell27(s, part, hit.contactPoint, severity); } catch (System.Exception __ge) { Fail42("swell27", __ge); } } { if (On("passout")) try { MaybePassOut(s, hit, severity); } catch (System.Exception __ge) { Fail42("passout", __ge); } } }
             if (hit.damageStruct.damageType == DamageType.Blunt && Has(t, RagdollPart.Type.Head)) { if (On("facecave")) try { FaceCave(s, part, hit.contactPoint, severity, hit); } catch (System.Exception __ge) { Fail42("facecave", __ge); } }
@@ -652,7 +635,6 @@ namespace RageEngine
 
         void OnCreatureKill(Creature victim, Player player, CollisionInstance hit, EventTime time)
         {
-            if (time == EventTime.OnEnd) { if (On("death51")) try { NoteDeath51(victim); } catch (System.Exception __ge) { Fail42("death51", __ge); } }
             if (!modEnabled || OrgansOnly || victim == null || victim.isPlayer) return;
             if (time == EventTime.OnEnd) { if (On("death")) try { HandleKill(victim, hit); } catch (System.Exception __ge) { Fail42("death", __ge); } }
         }
@@ -706,7 +688,7 @@ namespace RageEngine
 
         void OnLevelUnload(LevelData data, LevelData.Mode mode, EventTime time)
         {
-            if (time == EventTime.OnStart) { { if (On("unload")) try { ReleaseAll(); } catch (System.Exception __ge) { Fail42("unload", __ge); } } { if (On("roster")) try { SaveRosterIfDirty(true); } catch (System.Exception __ge) { Fail42("roster", __ge); } } test54 = null; { if (On("unload54")) try { Unload54(); } catch (System.Exception __ge) { Fail42("unload54", __ge); } } { if (On("unload55")) try { Unload55(); } catch (System.Exception __ge) { Fail42("unload55", __ge); } } }
+            if (time == EventTime.OnStart) { { if (On("unload")) try { ReleaseAll(); } catch (System.Exception __ge) { Fail42("unload", __ge); } } { if (On("roster")) try { SaveRosterIfDirty(true); } catch (System.Exception __ge) { Fail42("roster", __ge); } } { if (On("unload54")) try { Unload54(); } catch (System.Exception __ge) { Fail42("unload54", __ge); } } }
         }
 
         // ---------------- shared helpers ----------------
