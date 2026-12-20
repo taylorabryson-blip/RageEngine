@@ -40,6 +40,8 @@ namespace Deadeye
         static bool AppliesTo(Creature c)
         {
             if (BountyHunters.called.Contains(c)) return true;
+            if (c.data != null && c.data.id != null && (c.data.id.StartsWith("DeadeyeOutlaw") || c.data.id.StartsWith("DeadeyeLawman"))) return true;
+            if (c.data != null && c.data.id != null && c.data.id.StartsWith("DeadeyeNative")) return false;
             var cid = Natives.Container(c) ?? "";
             if (cid.StartsWith("DeadeyeGunslinger")) return true;
             if (Lands.InFrontierLand) return true;
@@ -50,7 +52,7 @@ namespace Deadeye
         {
             if (c != null) DeadeyeScript.Guard("frontier.gear.clear", () => Gear.Clear(c));
             if (!On || c == null || c.isPlayer || c.data == null || c.data.id == null) return;
-            if (c.data.id.IndexOf("Human", System.StringComparison.OrdinalIgnoreCase) < 0) return;
+            if (c.data.id.IndexOf("Human", System.StringComparison.OrdinalIgnoreCase) < 0 && !c.data.id.StartsWith("Deadeye")) return;
             pending.Add((c, Time.time + 0.6f));
         }
         internal static void OnKilled(Creature c, bool byPlayer)

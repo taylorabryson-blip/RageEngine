@@ -66,6 +66,11 @@ namespace Deadeye
             if (c == null) return null;
             if (forced.TryGetValue(c, out var fc)) return fc;
             string id = null, src = null;
+            if (c.data != null && c.data.id != null && c.data.id.StartsWith("Deadeye"))     // 0.36: Deadeye's own creatures carry it in their data
+            {
+                id = c.data.GetType().GetField("containerID", F)?.GetValue(c.data) as string;
+                if (!string.IsNullOrEmpty(id)) return id;
+            }
             try
             {
                 // 1) the Container component on him

@@ -72,10 +72,25 @@ namespace Deadeye
             done.RemoveWhere(i => i == null);
             foreach (var it in all)
             {
-                if (it == null || it.data == null || it.data.id != DeadeyeScript.SnakeOilId || done.Contains(it)) continue;
-                done.Add(it);
-                DeadeyeScript.Guard("snakeoil.look", () => Dress(it));
+                if (it == null || it.data == null || done.Contains(it)) continue;
+                if (it.data.id == DeadeyeScript.SnakeOilId) { done.Add(it); DeadeyeScript.Guard("snakeoil.look", () => Dress(it)); }
+                else if (it.data.id == DeadeyeScript.CigarId) { done.Add(it); DeadeyeScript.Guard("cigar.look", () => DressCigar(it)); }
             }
+        }
+        /// The cigar: the apple it is built on is hidden and our cigar drawn where it was, lying along its longest side.
+        static void DressCigar(Item it)
+        {
+            if (!Gear.Prop("Prop_Cigar", out var mesh, out var mat)) { DeadeyeScript.Log("cigar: no model"); return; }
+            Bounds b = default; bool any = false;
+            foreach (var r in it.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null || r.name.StartsWith("Deadeye") || r is ParticleSystemRenderer) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+                r.enabled = false;
+            }
+            var go = new GameObject("Deadeye_Cigar"); var t = go.transform; t.SetParent(it.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+            if (any) t.localPosition = it.transform.InverseTransformPoint(b.center);
         }
         static bool IsCork(Transform t, Transform root)
         {

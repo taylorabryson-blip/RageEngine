@@ -71,9 +71,11 @@ namespace Deadeye
                 if (a == ColtPrefab) gun = it; else if (a == LoaderPrefab) pouch = it; else if (a == AmmoPrefab) ammo = it;
                 // a holster with the gun in it, from the gun pack: found by name so any version of the pack works
                 var n = ((it.id ?? "") + " " + (a ?? "") + " " + (it.displayName ?? "")).ToLowerInvariant();
-                if (n.Contains("holster") && !n.Contains("npc"))
+                // 0.36: only the Colt Police's own holster - any other holster carries a different gun than the ammo we hand out
+                var nn = n.Replace(" ", "").Replace("_", "").Replace(".", "");
+                if (n.Contains("holster") && !n.Contains("npc") && nn.Contains("coltpolice"))
                 {
-                    int sc = (n.Contains("colt") ? 4 : 0) + ((a ?? "").StartsWith("vy.") ? 2 : 0) + (n.Contains("revolver") || n.Contains("pistol") ? 1 : 0);
+                    int sc = ((a ?? "").StartsWith("vy.") ? 2 : 0) + 1;
                     if (sc > holsterScore) { holsterScore = sc; holster = it; }
                 }
             }

@@ -1,131 +1,131 @@
 {
-  "$type": "ThunderRoad.WaveData, ThunderRoad",
-  "id": "Deadeye_Arena_Natives_Mixed",
-  "sensitiveContent": "None",
-  "sensitiveFilterBehaviour": "Discard",
-  "version": 2,
-  "groupPath": "Deadeye",
-  "category": "Dungeon Arena Room",
-  "localizationId": "-",
-  "title": "Native War Party",
-  "description": "",
-  "loopBehavior": "NoLoop",
-  "totalMaxAlive": 4,
-  "alwaysAvailable": false,
-  "waveSelectors": [],
-  "factions": [
-    {
-      "$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad",
-      "factionID": 4,
-      "factionMaxAlive": 8
-    }
-  ],
-  "groups": [
-    {
-      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
-      "reference": "Table",
-      "referenceID": "ScavengerAlertMelee",
-      "overrideFaction": false,
-      "factionID": 0,
-      "overrideContainer": true,
-      "overrideContainerID": "DeadeyeNativeWarrior",
-      "overrideBrain": false,
-      "overrideBrainID": "",
-      "overrideMaxMelee": false,
-      "overrideMaxMeleeCount": 2,
-      "groupHealthMultiplier": 1.0,
-      "minMaxCount": {
-        "x": 3,
-        "y": 3
-      },
-      "spawnPointIndex": -1,
-      "prereqGroupIndex": -1,
-      "prereqMaxRemainingAlive": 0
-    },
-    {
-      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
-      "reference": "Table",
-      "referenceID": "ScavengerAlertMelee",
-      "overrideFaction": false,
-      "factionID": 0,
-      "overrideContainer": true,
-      "overrideContainerID": "DeadeyeNativeEagle",
-      "overrideBrain": false,
-      "overrideBrainID": "",
-      "overrideMaxMelee": false,
-      "overrideMaxMeleeCount": 2,
-      "groupHealthMultiplier": 1.0,
-      "minMaxCount": {
-        "x": 2,
-        "y": 2
-      },
-      "spawnPointIndex": -1,
-      "prereqGroupIndex": -1,
-      "prereqMaxRemainingAlive": 0
-    },
-    {
-      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
-      "reference": "Table",
-      "referenceID": "ScavengerAlertMelee",
-      "overrideFaction": false,
-      "factionID": 0,
-      "overrideContainer": true,
-      "overrideContainerID": "DeadeyeNativeShaman",
-      "overrideBrain": false,
-      "overrideBrainID": "",
-      "overrideMaxMelee": false,
-      "overrideMaxMeleeCount": 2,
-      "groupHealthMultiplier": 1.0,
-      "minMaxCount": {
-        "x": 1,
-        "y": 1
-      },
-      "spawnPointIndex": -1,
-      "prereqGroupIndex": 1,
-      "prereqMaxRemainingAlive": 1
-    },
-    {
-      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
-      "reference": "Table",
-      "referenceID": "ScavengerAlertMelee",
-      "overrideFaction": false,
-      "factionID": 0,
-      "overrideContainer": true,
-      "overrideContainerID": "DeadeyeNativeDogFighter",
-      "overrideBrain": false,
-      "overrideBrainID": "",
-      "overrideMaxMelee": false,
-      "overrideMaxMeleeCount": 2,
-      "groupHealthMultiplier": 1.0,
-      "minMaxCount": {
-        "x": 2,
-        "y": 2
-      },
-      "spawnPointIndex": -1,
-      "prereqGroupIndex": 0,
-      "prereqMaxRemainingAlive": 1
-    },
-    {
-      "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
-      "reference": "Table",
-      "referenceID": "ScavengerAlertMelee",
-      "overrideFaction": false,
-      "factionID": 0,
-      "overrideContainer": true,
-      "overrideContainerID": "DeadeyeNativeChief",
-      "overrideBrain": false,
-      "overrideBrainID": "",
-      "overrideMaxMelee": false,
-      "overrideMaxMeleeCount": 2,
-      "groupHealthMultiplier": 1.3,
-      "minMaxCount": {
-        "x": 1,
-        "y": 1
-      },
-      "spawnPointIndex": -1,
-      "prereqGroupIndex": 3,
-      "prereqMaxRemainingAlive": 1
-    }
-  ],
-  "modules": []
+ "$type": "ThunderRoad.WaveData, ThunderRoad",
+ "id": "Deadeye_Arena_Natives_Mixed",
+ "sensitiveContent": "None",
+ "sensitiveFilterBehaviour": "Discard",
+ "version": 3,
+ "groupPath": "Deadeye",
+ "category": "Dungeon Arena Room",
+ "localizationId": "-",
+ "title": "Native War Party",
+ "description": "",
+ "loopBehavior": "NoLoop",
+ "totalMaxAlive": 4,
+ "alwaysAvailable": false,
+ "waveSelectors": [],
+ "factions": [
+  {
+   "$type": "ThunderRoad.WaveData+WaveFaction, ThunderRoad",
+   "factionID": 7,
+   "factionMaxAlive": 8
+  }
+ ],
+ "groups": [
+  {
+   "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+   "reference": "Creature",
+   "referenceID": "DeadeyeNativeWarrior",
+   "overrideFaction": false,
+   "factionID": 0,
+   "overrideContainer": false,
+   "overrideContainerID": "DeadeyeNativeWarrior",
+   "overrideBrain": false,
+   "overrideBrainID": "",
+   "overrideMaxMelee": false,
+   "overrideMaxMeleeCount": 2,
+   "groupHealthMultiplier": 1.0,
+   "minMaxCount": {
+    "x": 3,
+    "y": 3
+   },
+   "spawnPointIndex": -1,
+   "prereqGroupIndex": -1,
+   "prereqMaxRemainingAlive": 0
+  },
+  {
+   "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+   "reference": "Creature",
+   "referenceID": "DeadeyeNativeEagleEye",
+   "overrideFaction": false,
+   "factionID": 0,
+   "overrideContainer": false,
+   "overrideContainerID": "DeadeyeNativeEagle",
+   "overrideBrain": false,
+   "overrideBrainID": "",
+   "overrideMaxMelee": false,
+   "overrideMaxMeleeCount": 2,
+   "groupHealthMultiplier": 1.0,
+   "minMaxCount": {
+    "x": 2,
+    "y": 2
+   },
+   "spawnPointIndex": -1,
+   "prereqGroupIndex": -1,
+   "prereqMaxRemainingAlive": 0
+  },
+  {
+   "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+   "reference": "Creature",
+   "referenceID": "DeadeyeNativeShaman",
+   "overrideFaction": false,
+   "factionID": 0,
+   "overrideContainer": false,
+   "overrideContainerID": "DeadeyeNativeShaman",
+   "overrideBrain": false,
+   "overrideBrainID": "",
+   "overrideMaxMelee": false,
+   "overrideMaxMeleeCount": 2,
+   "groupHealthMultiplier": 1.0,
+   "minMaxCount": {
+    "x": 1,
+    "y": 1
+   },
+   "spawnPointIndex": -1,
+   "prereqGroupIndex": 1,
+   "prereqMaxRemainingAlive": 1
+  },
+  {
+   "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+   "reference": "Creature",
+   "referenceID": "DeadeyeNativeDogFighter",
+   "overrideFaction": false,
+   "factionID": 0,
+   "overrideContainer": false,
+   "overrideContainerID": "DeadeyeNativeDogFighter",
+   "overrideBrain": false,
+   "overrideBrainID": "",
+   "overrideMaxMelee": false,
+   "overrideMaxMeleeCount": 2,
+   "groupHealthMultiplier": 1.0,
+   "minMaxCount": {
+    "x": 2,
+    "y": 2
+   },
+   "spawnPointIndex": -1,
+   "prereqGroupIndex": 0,
+   "prereqMaxRemainingAlive": 1
+  },
+  {
+   "$type": "ThunderRoad.WaveData+Group, ThunderRoad",
+   "reference": "Creature",
+   "referenceID": "DeadeyeNativeChief",
+   "overrideFaction": false,
+   "factionID": 0,
+   "overrideContainer": false,
+   "overrideContainerID": "DeadeyeNativeChief",
+   "overrideBrain": false,
+   "overrideBrainID": "",
+   "overrideMaxMelee": false,
+   "overrideMaxMeleeCount": 2,
+   "groupHealthMultiplier": 1.3,
+   "minMaxCount": {
+    "x": 1,
+    "y": 1
+   },
+   "spawnPointIndex": -1,
+   "prereqGroupIndex": 3,
+   "prereqMaxRemainingAlive": 1
+  }
+ ],
+ "modules": []
 }

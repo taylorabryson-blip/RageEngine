@@ -40,6 +40,7 @@ namespace Deadeye
             Physics.SyncTransforms();
             pl.Teleport(origin + start + Vector3.up * 0.2f, Quaternion.Euler(0f, yaw, 0f), false, true);
             DeadeyeScript.Log($"westmap: you're in {name}");
+            DeadeyeScript.Guard("westmap.bring", BringLevelPieces);
         }
         internal static void Leave()
         {
@@ -185,14 +186,67 @@ namespace Deadeye
 
         // ------------------------------------------------------------------ the war parties: Deadeye's own Native containers
         static readonly System.Reflection.FieldInfo containerField = typeof(CreatureData).GetField("containerID");
+        // ------------------------------------------------------------------ 0.36: the level's own sandbox pieces come up with you
+        // The map is built above the level it borrows (the Arena): its spawn book stand and its wave spawn points would be left far
+        // below. They're found by their component names and moved onto the map - the book beside you, the spawn points round the
+        // bowl - so the item book, the NPC book and waves all work on the map.
+        static readonly System.Collections.Generic.HashSet<Transform> brought = new System.Collections.Generic.HashSet<Transform>();
+        static void BringLevelPieces()
+        {
+            var sb = new System.Text.StringBuilder(); int books = 0, points = 0;
+            Vector3 home = origin + start; Quaternion face = Quaternion.Euler(0f, yaw, 0f);
+            foreach (var mb in Object.FindObjectsOfType<MonoBehaviour>())
+            {
+                if (mb == null || (root != null && mb.transform.IsChildOf(root.transform))) continue;
+                var tn = mb.GetType().Name;
+                bool book = tn.Contains("ItemSpawner") && tn.StartsWith("UI") || tn.Contains("CreatureSpawner") && tn.StartsWith("UI") || tn.Contains("WaveSelector") || tn == "UIWaveSpawner" || tn.Contains("SpawnerBook") || tn == "Book";
+                if (book)
+                {
+                    var t = mb.transform;                                                    // the stand: climb while it stays a small object
+                    while (t.parent != null && t.parent.GetComponentsInChildren<Renderer>(true).Length < 40 && t.parent.parent != null) t = t.parent;
+                    if (brought.Contains(t)) continue; brought.Add(t);
+                    var at = home + face * new Vector3(1.6f + 0.9f * books, 0f, 1.8f);
+                    if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out var h, 10f, ~0, QueryTriggerInteraction.Ignore)) at = h.point;
+                    t.position = at; t.rotation = Quaternion.LookRotation(home - at, Vector3.up) * Quaternion.Euler(0f, 0f, 0f);
+                    books++; sb.Append(tn).Append(":").Append(t.name).Append(' ');
+                }
+                else if (tn == "WaveSpawner")
+                {
+                    if (brought.Contains(mb.transform)) continue; brought.Add(mb.transform);
+                    mb.transform.position = home;
+                    // its spawn points: any transform list on it
+                    foreach (var f in mb.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+                    {
+                        if (!(f.GetValue(mb) is System.Collections.IList list)) continue;
+                        int k = 0, n = list.Count;
+                        foreach (var o in list)
+                        {
+                            Transform pt = o as Transform ?? (o as Component)?.transform;
+                            if (pt == null) continue;
+                            float a = (k++ + 0.5f) / Mathf.Max(1, n) * 360f;
+                            var want = home + Quaternion.Euler(0f, a, 0f) * Vector3.forward * Random.Range(24f, 34f);
+                            if (NavMesh.SamplePosition(want, out var nh, 8f, NavMesh.AllAreas)) want = nh.position;
+                            else if (Physics.Raycast(want + Vector3.up * 60f, Vector3.down, out var rh, 120f, ~0, QueryTriggerInteraction.Ignore)) want = rh.point;
+                            pt.position = want; pt.rotation = Quaternion.LookRotation(home - want); points++;
+                        }
+                    }
+                    sb.Append("WaveSpawner ");
+                }
+            }
+            DeadeyeScript.Log($"westmap: brought up {books} book piece(s), {points} wave spawn point(s): {sb}");
+        }
+
+        static bool navWarned;
         static void SpawnBrave(Creature me)
         {
             int chiefs = 0; foreach (var c in party) if (c != null && Natives.braves.TryGetValue(c, out var b0) && b0.role == Natives.Role.WarChief) chiefs++;
             float r = Random.value;
             string cont = r < 0.38f ? "DeadeyeNativeWarrior" : r < 0.58f ? "DeadeyeNativeEagle" : r < 0.66f ? "DeadeyeNativeEagleSpear" : r < 0.8f ? "DeadeyeNativeDogFighter" : r < 0.92f ? "DeadeyeNativeShaman" : chiefs == 0 ? "DeadeyeNativeChief" : "DeadeyeNativeWarrior";
-            bool woman = Random.value < BountyHunters.FemaleShare() * 0.5f && cont != "DeadeyeNativeChief";
-            var data = Catalog.GetData<CreatureData>(woman ? "HumanFemale" : "HumanMale", false) ?? Catalog.GetData<CreatureData>("HumanMale", false);
-            if (data == null || containerField == null) return;
+            bool woman = Random.value < BountyHunters.FemaleShare() * 0.5f && cont == "DeadeyeNativeWarrior";
+            // Deadeye's own creature for each kind of brave: the game always makes him with his own container
+            string cid = woman ? "DeadeyeNativeWarriorWoman" : cont == "DeadeyeNativeEagle" ? "DeadeyeNativeEagleEye" : cont;
+            var data = Catalog.GetData<CreatureData>(cid, false);
+            if (data == null) { DeadeyeScript.Log("westmap: no creature " + cid); return; }
             // somewhere 22-40 m away on the navmesh, ideally out of sight
             Vector3 pos = Vector3.zero; bool found = false;
             for (int t = 0; t < 20 && !found; t++)
@@ -203,17 +257,21 @@ namespace Deadeye
                 if (!NavMesh.CalculatePath(hit.position, me.transform.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                 pos = hit.position; found = true;
             }
+            for (int t = 0; t < 12 && !found; t++)                                        // no walkable map found: onto the ground anyway
+            {
+                var want = me.transform.position + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(18f, 32f);
+                if (Physics.Raycast(want + Vector3.up * 60f, Vector3.down, out var rh, 120f, ~0, QueryTriggerInteraction.Ignore) && Vector3.Angle(rh.normal, Vector3.up) < 25f)
+                { pos = rh.point; found = true; if (!navWarned) { navWarned = true; DeadeyeScript.Log("westmap: no navmesh here - braves placed on the ground"); } }
+            }
             if (!found) return;
-            string old = containerField.GetValue(data) as string;
-            containerField.SetValue(data, cont); spawning = true;
+            spawning = true;
             float rot = Quaternion.LookRotation(me.transform.position - pos).eulerAngles.y;
-            // not from the pool: a pooled body keeps the container it was made with, and would come back a plain bandit
             DeadeyeScript.Guard("westmap.spawn", () => data.SpawnAsync(pos, rot, null, false, null, c =>
             {
-                containerField.SetValue(data, old); spawning = false;
+                spawning = false;
                 if (c != null) { party.Add(c); Natives.forced[c] = cont; }
             }));
-            spawnStarted = Time.time; spawnData = data; spawnOld = old;
+            spawnStarted = Time.time; spawnData = null;
         }
     }
 }

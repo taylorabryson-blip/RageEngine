@@ -210,6 +210,17 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
   - Smoke (elders and great shamans): burning herbs - near it, your sight goes dizzy and sick for 6 s (only the green veil moves, never your view).
   - War song (great shamans): a war chant - every brave near him fights harder for 15 s.
 
+## 1.0.0 - The Frontier
+
+- Natives and Outlaws are creatures of their own now (Deadeye/Natives and Deadeye/Outlaws in the spawn book): Native Warrior,
+  Eagle Eye, Eagle Eye (spear), Dog Fighter, Shaman, War Chief, a woman warrior; Outlaw Gunslinger, Shotgunner, Sawed-Off,
+  Coach Gun, Lawman, a woman gunslinger. Every wave and war party uses them, so they always come out dressed: braves in their
+  outfit, paint, hair and feather with their gear (warbonnet, deer skull, beads, bangles, pipe), outlaws in hat, bandana, vest or
+  duster, gun belt, bandolier and boots.
+- Native Lands: the arena's spawn book and wave spawn points come up onto the map with you - spawn items, NPCs and waves there.
+- Snake Oil and the new Cigar are in the item book with the potions.
+- The starter revolver comes in its own holster, with its own ammo.
+
 ## 0.35.2 - Fixes
 
 - No more half-minute wait at the main menu: the western loading screen leaves as soon as the menu is up.
