@@ -24,6 +24,7 @@ for nm, loc, e in (("k", (1, -1, 1.2), 25), ("f", (-1, -0.6, 0.4), 8), ("r", (0,
     L = bpy.data.lights.new(nm, "AREA"); L.energy = e * (size / 0.15) ** 2; L.size = 0.6 * size / 0.15; o = bpy.data.objects.new(nm, L)
     o.location = Vector(loc) * size / 0.15 + Vector((x / 2, 0, 0)); o.rotation_euler = (Vector((x / 2, 0, 0)) - o.location).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o)
 cam = bpy.data.cameras.new("c"); cam.lens = 70; co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co
-co.location = (x / 2 - size * 0.3 + 0.0, -size * 2.6 - x * 0.9, size * 1.1); co.rotation_euler = (Vector((x / 2 - size * 0.3, 0, 0)) - co.location).to_track_quat("-Z", "Y").to_euler()
+cx = (x - size * 1.3) / 2; cam.lens = 50
+co.location = (cx, -(x + size) * 1.25, size * 0.9); co.rotation_euler = (Vector((cx, 0, 0)) - co.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"; sc.cycles.samples = 48; sc.cycles.use_denoising = True; sc.render.resolution_x, sc.render.resolution_y = 1400, 800
 sc.view_settings.view_transform = "AgX"; sc.render.filepath = out; bpy.ops.render.render(write_still=True); print("ok", out)

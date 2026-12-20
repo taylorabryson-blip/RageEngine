@@ -40,7 +40,7 @@ def fit(src, dst):
 def mat_for(g, tint, alb=None):
     if MANNEQUIN and g.get("mannequin"):
         m = bpy.data.materials.new("mq"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = (0.13, 0.125, 0.12, 1); b.inputs["Roughness"].default_value = 0.55; return m
+        b.inputs["Base Color"].default_value = tuple(float(x) for x in os.environ.get("MQ", "0.13 0.125 0.12").split()) + (1,); b.inputs["Roughness"].default_value = 0.55; return m
     m = bpy.data.materials.new(g["alb"] + str(tint)); m.use_nodes = True
     nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
     img = nt.nodes.new("ShaderNodeTexImage"); img.image = bpy.data.images.load(os.path.join(TEX, alb or g["alb"]))
@@ -123,7 +123,7 @@ sc = bpy.context.scene
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 24; sc.cycles.use_denoising = True
 try: sc.cycles.denoiser = "OPENIMAGEDENOISE"
 except Exception: pass
-sc.render.resolution_x, sc.render.resolution_y = int(380 + 560 * len(figures)), 1000
+sc.render.resolution_x, sc.render.resolution_y = int(os.environ.get("RES_X", 380 + 560 * len(figures))), int(os.environ.get("RES_Y", 1000))
 sc.view_settings.view_transform = "AgX"
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.42, 0.38, 0.34, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
 for nm, loc, e in (("key", (2.5, -3, 3.2), 900), ("fill", (-3, -2, 1.5), 300), ("rim", (0, 3.5, 2.5), 500)):
