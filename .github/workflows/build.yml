@@ -32,7 +32,7 @@ jobs:
           sed -i "s/\"ModVersion\": \"[^\"]*\"/\"ModVersion\": \"$VER\"/" dist/RageEngine/manifest.json
           cd dist && zip -qr ../RageEngine-$VER.zip RageEngine && cd ..
           ls -la RageEngine-$VER.zip
-      - name: Music and ambience (real recordings, fetched at build time)
+      - name: Real recordings fetched at build time (tooth cracks, agony voices)
         if: success()
         run: |
           if ! command -v ffmpeg >/dev/null; then
@@ -49,100 +49,21 @@ jobs:
             echo "ffmpeg fallback 3: apt retry"; sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
           fi
           ffmpeg -version | head -1
-          M=dist/RageEngine/Music; A=dist/RageEngine/Ambience; mkdir -p $M $A /tmp/au
-          get() { curl -fsSL --max-time 90 --retry 2 -o "$2" "$1" || curl -fsSL --max-time 90 --retry 2 -o "$2" "$3"; }
-          IC=https://incompetech.com/music/royalty-free/mp3-royaltyfree; AX=http://aux.incompetech.com/music/royalty-free/mp3-royaltyfree
-          i=0
-          for t in "Bossa Antigua" "Lobby Time" "Smooth Lovin" "Jazz Brunch" "Local Forecast - Slower"; do
-            u=$(echo "$t" | sed 's/ /%20/g'); i=$((i+1))
-            if get "$IC/$u.mp3" /tmp/au/l$i.mp3 "$AX/$u.mp3"; then
-              ffmpeg -nostdin -loglevel error -y -i /tmp/au/l$i.mp3 -ac 1 -ar 32000 -af loudnorm=I=-20:TP=-2 -c:a libvorbis -q:a 2 "$M/lounge_$i.ogg" && echo "$t Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/" >> /tmp/au/credits.txt
-            else echo "MISSING music: $t" | tee -a build.log; fi
-          done
-          if get "$IC/Local%20Forecast%20-%20Elevator.mp3" /tmp/au/el.mp3 "$AX/Local%20Forecast%20-%20Elevator.mp3"; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/el.mp3 -ac 1 -ar 32000 -af "loudnorm=I=-20:TP=-2,lowpass=f=4500,highpass=f=180" -c:a libvorbis -q:a 2 "$M/elevator.ogg" && echo "Local Forecast - Elevator Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/" >> /tmp/au/credits.txt
-          else echo "MISSING music: elevator" | tee -a build.log; fi
-          if get https://opengameart.org/sites/default/files/wind-01.ogg /tmp/au/wind.ogg https://opengameart.org/sites/default/files/wind-01_0.ogg; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/wind.ogg -ac 1 -ar 32000 -c:a libvorbis -q:a 3 "$A/wind.ogg" && echo "Wind loop: created by Jonathan Shaw (InspectorJ) https://freesound.org/people/InspectorJ/sounds/376415/ , loop by AntumDeluge https://opengameart.org/node/101110 - CC-BY 3.0" >> /tmp/au/credits.txt
-          else echo "MISSING ambience: wind" | tee -a build.log; fi
-          # vomiting: real CC0 recordings from freesound (preview found on the sound's page)
+          mkdir -p /tmp/au
           S=dist/RageEngine/Sounds
           fs() { # $1 page  $2 out.mp3
             u=$(curl -fsSL --max-time 40 -A "Mozilla/5.0" "$1" | grep -o 'https://cdn.freesound.org/previews/[^"]*-hq.mp3' | head -1)
             [ -n "$u" ] && curl -fsSL --max-time 60 -A "Mozilla/5.0" -o "$2" "$u"; }
-          # squeeze out the silences first, so every cut lands on the actual sound
-          vcut() { [ -f "$1.dense.wav" ] || ffmpeg -nostdin -loglevel error -y -i "$1" -ac 1 -ar 22050 -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_threshold=-40dB:stop_duration=0.25" "$1.dense.wav"
-                   ffmpeg -nostdin -loglevel error -y -i "$1.dense.wav" -ss "$2" -t "$3" -af "loudnorm=I=-18:TP=-2,afade=t=out:st=$(echo "$3 - 0.25" | bc):d=0.25" -ar 22050 -c:a pcm_s16le "$4"
-                   echo "$4 $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$1.dense.wav") $(ffmpeg -nostdin -i "$4" -af volumedetect -f null - 2>&1 | grep mean_volume)" | tee -a build.log; }
-          if fs https://freesound.org/people/arnaump/sounds/232540/ /tmp/au/v1.mp3; then
-            vcut /tmp/au/v1.mp3 0 2.6 $S/NRE_Vomit_1.wav
-            echo "NRE_Vomit_1-2: vomit.wav by arnaump https://freesound.org/s/232540/ - CC0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: vomit" | tee -a build.log; fi
-          if fs https://freesound.org/people/mefrancis13/sounds/117605/ /tmp/au/v2.mp3; then
-            vcut /tmp/au/v2.mp3 0 2.18 $S/NRE_Retch_1.wav
-            echo "NRE_Retch_1: Retching by mefrancis13 https://freesound.org/s/117605/ - CC0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: retch" | tee -a build.log; fi
-          if fs https://freesound.org/people/SpliceSound/sounds/338116/ /tmp/au/v3.mp3; then
-            vcut /tmp/au/v3.mp3 0 1.6 $S/NRE_VomitSplat_1.wav
-            echo "NRE_VomitSplat_1: Vomit, puking spilling water onto grass splat by SpliceSound https://freesound.org/s/338116/ - CC0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: vomit splat" | tee -a build.log; fi
-          # 0.42 maps: the subway train and the saloon doors (real recordings, CC BY 4.0 - credited)
-          if fs https://freesound.org/people/InspectorJ/sounds/346370/ /tmp/au/t1.mp3; then
-            vcut /tmp/au/t1.mp3 5.5 6 $S/NRE_Train_1.wav
-            echo "NRE_Train_1: \"Train Passing, Close\" by InspectorJ (www.jshaw.co.uk) of Freesound.org https://freesound.org/s/346370/ - CC BY 4.0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: train" | tee -a build.log; fi
-          if fs https://freesound.org/people/InspectorJ/sounds/342241/ /tmp/au/d1.mp3; then
-            vcut /tmp/au/d1.mp3 0 1.5 $S/NRE_DoorCreak_1.wav
-            echo "NRE_DoorCreak_1: \"Door Squeak, Normal, A.wav\" by InspectorJ (www.jshaw.co.uk) of Freesound.org https://freesound.org/s/342241/ - CC BY 4.0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: door creak" | tee -a build.log; fi
           # 0.50: teeth knocked out - real crunch recording, three short cuts
           if fs https://freesound.org/people/InspectorJ/sounds/333818/ /tmp/au/tooth.mp3; then
             ffmpeg -nostdin -loglevel error -y -i /tmp/au/tooth.mp3 -ac 1 -ar 22050 -af "silenceremove=start_periods=1:start_threshold=-40dB:stop_periods=-1:stop_threshold=-40dB:stop_duration=0.15" /tmp/au/tooth.dense.wav
             k=0; for st in 0.0 0.9 1.8; do k=$((k+1)); ffmpeg -nostdin -loglevel error -y -i /tmp/au/tooth.dense.wav -ss $st -t 0.4 -af "loudnorm=I=-16:TP=-1.5,afade=t=out:st=0.3:d=0.1" -ar 22050 -c:a pcm_s16le $S/NRE_ToothCrack_$k.wav || echo "tooth cut $k failed" | tee -a build.log; done
             echo "NRE_ToothCrack_1-3: \"Cracking/Crunching, A.wav\" by InspectorJ (www.jshaw.co.uk) of Freesound.org https://freesound.org/s/333818/ - CC BY 4.0" >> /tmp/au/credits.txt
           else echo "MISSING sound: tooth crack" | tee -a build.log; fi
-          # 0.54: faction noisemakers - real recordings (left channel only: a stereo pair can cancel itself folded to mono)
-          cut54() { # $1 src  $2 start  $3 len  $4 out  $5 fade-out length
-            ffmpeg -nostdin -loglevel error -y -ss $2 -t $3 -i "$1" -ar 22050 -af "pan=mono|c0=c0,loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.02,afade=t=out:st=$(echo "$3 - $5" | bc):d=$5" -c:a pcm_s16le "$4" || echo "cut failed: $4" | tee -a build.log
-            ffmpeg -nostdin -hide_banner -i "$4" -af volumedetect -f null - 2>&1 | grep -o "mean_volume: [-0-9.]* dB" | sed "s|^|$(basename $4) |" | tee -a build.log; }
-          if fs https://freesound.org/people/Kyster/sounds/79540/ /tmp/au/bell.mp3; then
-            cut54 /tmp/au/bell.mp3 0.05 4.0 $S/NRE_HandBell_1.wav 0.05
-            echo "NRE_HandBell_1: \"Bell 02.wav\" by Kyster of Freesound.org https://freesound.org/s/79540/ - CC BY 4.0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: hand bell" | tee -a build.log; fi
-          if fs https://freesound.org/people/dvdfu/sounds/565799/ /tmp/au/coins.mp3; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/coins.mp3 -ac 1 -ar 22050 -af "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_threshold=-45dB:stop_duration=0.2" /tmp/au/coins.dense.wav
-            cut54 /tmp/au/coins.dense.wav 0 1.6 /tmp/au/coins.cut.wav 0.25
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/coins.cut.wav -af "volume=8dB,alimiter=limit=0.9" -c:a pcm_s16le $S/NRE_Coins_1.wav && ffmpeg -nostdin -hide_banner -i $S/NRE_Coins_1.wav -af volumedetect -f null - 2>&1 | grep -o "mean_volume: [-0-9.]* dB" | sed 's|^|coins boosted |' | tee -a build.log
-            echo "NRE_Coins_1: \"Coins\" by dvdfu of Freesound.org https://freesound.org/s/565799/ - CC0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: coins" | tee -a build.log; fi
-          if fs https://freesound.org/people/dersuperanton/sounds/434473/ /tmp/au/rattle.mp3; then
-            cut54 /tmp/au/rattle.mp3 0.3 3.0 $S/NRE_Rattle_1.wav 0.05
-            echo "NRE_Rattle_1: \"Sand Rattle\" by dersuperanton freesound.org https://freesound.org/s/434473/ - CC BY 4.0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: rattle" | tee -a build.log; fi
-          if fs https://freesound.org/people/Benboncan/sounds/80578/ /tmp/au/bowl.mp3; then
-            cut54 /tmp/au/bowl.mp3 0 7.0 $S/NRE_Resonance_1.wav 2.5
-            echo "NRE_Resonance_1: \"Nepalese Singing Bowl.wav\" by Benboncan of Freesound.org https://freesound.org/s/80578/ - CC BY 4.0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: singing bowl" | tee -a build.log; fi
-          # 0.55: Rakta conch horn, Sentari bosun's pipe
-          if fs https://freesound.org/people/Ohrwurm/sounds/64830/ /tmp/au/conch.mp3; then
-            ffmpeg -nostdin -loglevel error -y -i /tmp/au/conch.mp3 -ac 1 -ar 22050 -af "silenceremove=start_periods=1:start_threshold=-38dB" /tmp/au/conch.dense.wav
-            cut54 /tmp/au/conch.dense.wav 0 3.6 $S/NRE_Conch_1.wav 0.7
-            echo "NRE_Conch_1: conch shell horn by Ohrwurm of Freesound.org https://freesound.org/s/64830/ - CC0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: conch" | tee -a build.log; fi
-          if fs https://freesound.org/people/designerschoice/sounds/811971/ /tmp/au/pipe.mp3; then
-            cut54 /tmp/au/pipe.mp3 0 3.2 $S/NRE_BosunPipe_1.wav 0.3
-            echo "NRE_BosunPipe_1: bosun's whistle by designerschoice of Freesound.org https://freesound.org/s/811971/ - CC BY 4.0" >> /tmp/au/credits.txt
-          else echo "MISSING sound: bosun pipe" | tee -a build.log; fi
-          # 0.50: wave music - CC0 battle tracks from OpenGameArt
-          OG=https://opengameart.org/sites/default/files
-          wm() { if get "$OG/$1" /tmp/au/$2.src "$OG/$3"; then ffmpeg -nostdin -loglevel error -y -i /tmp/au/$2.src -ac 2 -ar 32000 -af loudnorm=I=-19:TP=-2 -c:a libvorbis -q:a 3 "$M/$2.ogg" && echo "$4 - CC0 (opengameart.org)" >> /tmp/au/credits.txt; else echo "MISSING music: $2" | tee -a build.log; fi; }
-          wm hard_battle_1_bpm170.ogg wave_1 hard_battle_1_bpm170.mp3 "Wave music 1: Hard Battle 1 by MintoDog https://opengameart.org/content/hard-battle-1"
-          wm heavy_battle_2_bpm185.ogg wave_2 heavy_battle_2_bpm185.mp3 "Wave music 2: Heavy Battle 2 by MintoDog https://opengameart.org/node/183145"
-          wm jrpg_battle_loop.mp3 wave_3 jrpg_battle_full.mp3 "Wave music 3: JRPG Epic Rock Battle Theme #1 by HydroGene https://opengameart.org/content/jrpg-epic-rock-battle-theme-1"
-          wm fight.ogg wave_4 fight.wav "Wave music 4: Fast fight / battle music by Ville Nousiainen (Xythe / mutkanto) https://opengameart.org/content/fast-fight-battle-music"
-          ls -la $S | grep -i "vomit\|retch" | tee -a build.log
-          { echo; echo "# Map music, ambience and vomiting sounds (downloaded at build time)"; sed 's/^/- /' /tmp/au/credits.txt; } >> dist/RageEngine/SOUND_CREDITS.md
-          ls -la $M $A | tee -a build.log
+          # 0.90: more agony - real screams, groans, whimpers and moans (men and women)
+          python3 tools/agony90.py $S /tmp/au/credits.txt 2>&1 | tee -a build.log
+          ls $S | grep -c "Scream\|Pain\|Agony" | tee -a build.log
+          { echo; echo "# Sounds downloaded at build time"; sed 's/^/- /' /tmp/au/credits.txt; } >> dist/RageEngine/SOUND_CREDITS.md
           cd dist && rm -f ../RageEngine-$VER.zip && zip -qr ../RageEngine-$VER.zip RageEngine && cd .. && ls -la RageEngine-$VER.zip | tee -a build.log
       - name: Publish release (download this on the Quest)
         if: success() && github.ref == 'refs/heads/main'

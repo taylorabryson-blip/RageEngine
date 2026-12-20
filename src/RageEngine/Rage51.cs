@@ -27,7 +27,7 @@ namespace RageEngine
         public static bool knives51 = true;
 
         [ModOptionCategory("You", 4), ModOptionOrder(20)]
-        [ModOption("Chokes", "Grab the throat to choke (two hands = faster).", defaultValueIndex = 1)]
+        [ModOption("Chokes", "Hold his throat to choke him out (two hands = faster). Press the trigger while holding his neck to snap it.", defaultValueIndex = 1)]
         public static bool chokes51 = true;
 
         [ModOptionCategory("Gore", 1), ModOptionOrder(30)]

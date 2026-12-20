@@ -32,17 +32,53 @@ namespace RageEngine
             }
             else if (arm)
             {
-                var side = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? Side.Left : Side.Right;
-                if (!graze)
-                {
-                    var h = Hand(c, side);
-                    if (h != null && h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll)) { if (On("disarm83")) try { h.UnGrab(false); Log($"{WhoIs(s)}: shot in the {t} - drops what he held"); } catch (System.Exception __ge) { Fail42("disarm83", __ge); } }
-                }
-                if (!graze || Random.value < 0.5f) Scream(s, true);
-                if (!graze) HurtArm84(s, side, Random.Range(30f, 60f));
-                StartClutch(s, part, p, side == Side.Left ? Side.Right : Side.Left, false, false);
+                { if (On("arm90")) try { ArmShot90(s, part, p, graze); } catch (System.Exception __ge) { Fail42("arm90", __ge); } }
             }
         }
+
+        // ------------------------------------------------------------------ 0.90: can he still use that arm?
+        /// A bullet in the arm (or a chunk torn off its edge, or the shoulder) - then the body decides, like a person
+        /// would: most of the time he keeps his grip and flinches; a worse wound makes the hand open and he drops what
+        /// he holds; a shattered shoulder or the arm shot again and again and it's useless - it hangs and he holds it.
+        void ArmShot90(NpcState s, RagdollPart part, Vector3 p, bool graze)
+        {
+            var c = s.creature;
+            var t = part.type;
+            var side = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? Side.Left : Side.Right;
+            bool upper = part.parentPart != null && Has(part.parentPart.type, RagdollPart.Type.Torso);
+            bool shoulder = upper && (p - part.transform.position).sqrMagnitude < 0.09f * 0.09f;
+            bool hand = Has(t, RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand);
+            float hurt = (graze ? 0.3f : 0.6f) + (shoulder ? 0.25f : 0f) + (hand ? 0.15f : 0f) + 0.12f * Mathf.Min(4, s.armChunks90)
+                       + 0.3f * (1f - HpFrac(c)) - (Tank(s) ? 0.6f : 0f) - (s.will44 ? 0.15f : 0f) - (s.onAdrenaline ? 0.3f : 0f);
+            float roll = hurt * 0.8f + Random.value * 0.45f;
+            var h = Hand(c, side);
+            bool holding = h != null && h.grabbedHandle != null && !(h.grabbedHandle is HandleRagdoll);
+            if (roll > 1.0f)
+            {
+                if (holding) { if (On("disarm83")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("disarm83", __ge); } }
+                HurtArm84(s, side, Random.Range(25f, 55f));
+                Scream(s, true);
+                StartClutch(s, part, p, side == Side.Left ? Side.Right : Side.Left, false, false);
+                Log($"{WhoIs(s)}: shot in the {(shoulder ? "shoulder" : t.ToString())} - the arm's done");
+            }
+            else if (roll > 0.62f)
+            {
+                if (holding) { if (On("disarm83")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("disarm83", __ge); } }
+                Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.85f, Random.Range(1.5f, 3f));
+                if (!graze || Random.value < 0.5f) Scream(s, true);
+                StartClutch(s, part, p, side == Side.Left ? Side.Right : Side.Left, false, false);
+                if (s.clutching) s.clutchUntil = Time.time + Random.Range(1f, 2f);
+                Log($"{WhoIs(s)}: shot in the {(shoulder ? "shoulder" : t.ToString())} - the hand opens{(holding ? ", drops it" : "")}");
+            }
+            else
+            {
+                Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.5f, 0.5f);
+                SetMelee(s, false, Time.time + 0.5f);
+                if (Random.value < 0.4f) Speak(s, "pain");
+                Log($"{WhoIs(s)}: shot in the {(shoulder ? "shoulder" : t.ToString())} - keeps his grip");
+            }
+        }
+
         // ------------------------------------------------------------------ 0.84: a useless arm
         /// That arm is done for now: it hangs tucked against his belly, holds nothing, and whenever his other hand is
         /// free it holds the hurt arm. It lasts until it wears off, he's out, or he's dead.

@@ -16,6 +16,21 @@ namespace RageEngine
             return null;
         }
 
+        static float megaAt90 = -1f; static bool mega90;
+        /// 0.90: the player's gun is a monster (rocket / launcher / nuke / minigun / railgun / anti-materiel / .50 BMG).
+        /// The only thing that still pops a super soldier's head or blows his limbs off.
+        internal static bool Mega90()
+        {
+            if (Time.time - megaAt90 < 0.25f) return mega90;
+            megaAt90 = Time.time; mega90 = false;
+            var g = PlayerGunItem65();
+            if (g == null || g.data == null) return false;
+            string n = ((g.data.id ?? "") + " " + (g.data.displayName ?? "")).ToLowerInvariant();
+            foreach (var k in new[] { "nuke", "mega", "rocket", "rpg", "launcher", "bazooka", "grenade", "minigun", "gatling", "railgun", "cannon", "antimateriel", "anti-materiel", "anti materiel", "antimaterial", "barrett", "m82", ".50 bmg", "50bmg", "50 cal", "50cal", "explosive" })
+                if (n.Contains(k)) { mega90 = true; break; }
+            return mega90;
+        }
+
         static readonly System.Collections.Generic.Dictionary<int, int> faction90 = new System.Collections.Generic.Dictionary<int, int>();
         /// Which faction (1 Eraden, 2 Outlaws, 3 Wildfolk, 4 The Eye, 5 Rakta, 6 Sentari, 7 Khar-Tib, 0 other) - from the game's faction name.
         internal static int FactionOf56(Creature c)

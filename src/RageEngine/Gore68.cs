@@ -64,6 +64,7 @@ namespace RageEngine
         bool GunLimb68(NpcState s, RagdollPart part, Vector3 p, Vector3 dir)
         {
             if (!gunLimbs68 || part == null || !part.sliceAllowed || part.isSliced) return false;
+            if (Tank(s) && !Mega90()) return false;                                                   // 0.90: super soldiers keep their limbs
             var t = part.type;
             if (!Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm | RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg | RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot)) return false;
             var g = PlayerGunItem65();

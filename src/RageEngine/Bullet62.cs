@@ -40,8 +40,23 @@ namespace RageEngine
             bool limb = !head && !neck && !torso;
             Vector3 outward = (p - part.transform.position); outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : -dir;
             bool graze = limb && Mathf.Abs(Vector3.Dot(dir, outward)) < 0.22f && Random.value < 0.7f;
-            if (limb && !c.isKilled) { if (On("shotlimb83")) try { ShotLimb83(s, part, p, graze); } catch (System.Exception __ge) { Fail42("shotlimb83", __ge); } }   // 0.83
             // ---- the hole
+            // 0.90: a bullet clipping the edge of an arm or a shoulder tears a chunk out of it
+            bool armPart = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm), chunk90 = false;
+            if (armPart && !ExternalGore && !(Tank(s) && !Mega90()) && (graze || Mathf.Abs(Vector3.Dot(dir, outward)) < 0.45f))
+            {
+                bool took = false;
+                { if (On("arm90.chunk")) try { took = Carve75(s, part, p, outward, (dir + outward * 0.6f).normalized, Random.Range(0.026f, 0.04f), 0.55f, 0.35f); } catch (System.Exception __ge) { Fail42("arm90.chunk", __ge); } }
+                if (took)
+                {
+                    s.armChunks90++; chunk90 = true;
+                    { if (On("arm90.burst")) try { TissueBurst68(p, (dir + outward).normalized, 1f, c, false); } catch (System.Exception __ge) { Fail42("arm90.burst", __ge); } }
+                    AddBleed62(s, part, p, 0.35f, true);
+                    Sfx.Play("NRE_Squelch", part.transform, 0.9f, Random.Range(0.95f, 1.1f));
+                }
+            }
+            if (limb && !c.isKilled) { if (On("shotlimb83")) try { ShotLimb83(s, part, p, graze); } catch (System.Exception __ge) { Fail42("shotlimb83", __ge); } }   // 0.83
+            if (graze && chunk90) { Log($"{WhoIs(s)}: bullet takes a chunk out of his {t}"); return; }
             if (graze)
             {
                 Stamp(c, p, 0.045f, "bullet_graze", 1f);
@@ -61,6 +76,15 @@ namespace RageEngine
 
             // ---- 0.65: a head shot with real force behind it takes the head off
             // ---- 0.73: a head shot blows a chunk out of the head; enough of them and the head goes
+            // ---- 0.90: a super soldier's head holds against ordinary guns - a hole and a hard knock, no chunk, no pop,
+            // no instant kill (the game's own damage still counts). Only a monster of a gun (Mega90) still takes it apart.
+            bool armoured = (head || neck) && Tank(s) && !Mega90();
+            if (armoured)
+            {
+                { if (On("bullet.tank")) try { HeadDeform.Hole(c, p, dir, 0.007f, 0.025f); AddBleed62(s, part, p, 0.15f, false); s.daze = Mathf.Max(s.daze, 0.5f); } catch (System.Exception __ge) { Fail42("bullet.tank", __ge); } }
+                if (Time.time >= s.nextShrugLog) { s.nextShrugLog = Time.time + 2f; Log($"{WhoIs(s)}: head shot - the serum holds"); }
+                return;
+            }
             if (head && headPop65 && !ExternalGore)
             {
                 bool done = false;
@@ -115,8 +139,6 @@ namespace RageEngine
             {
                 Side side = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? Side.Left : Side.Right;
                 Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.8f, 1.2f);
-                var h = Hand(c, side);
-                if (h != null && h.grabbedHandle != null && Random.value < 0.4f) { { if (On("bullet.drop")) try { h.UnGrab(false); } catch (System.Exception __ge) { Fail42("bullet.drop", __ge); } } Log($"{WhoIs(s)}: shot in the arm - drops his weapon"); }
             }
             else if (torso)
             {

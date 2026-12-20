@@ -159,11 +159,9 @@ namespace RageEngine
             if (!s.crumpled76)
             {
                 if (s.gunHitAt76 <= 0f || now - s.gunHitAt76 > 0.6f) return;
-                s.crumpled76 = true; s.crumpleUntil76 = now + Random.Range(1.1f, 1.6f);
-                // the legs give: knees pushed forward a touch, so he folds instead of toppling like a plank
-                foreach (var p in c.ragdoll.parts)
-                    if (p != null && p.physicBody != null && Has(p.type, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg))
-                        p.physicBody.velocity = Vector3.ProjectOnPlane(p.physicBody.velocity, Vector3.up) * 0.2f + c.transform.forward * Random.Range(0.3f, 0.7f) + Vector3.down * 0.4f;
+                if (DeathsHandledElsewhere) { s.crumpled76 = true; s.crumpleUntil76 = 0f; return; }   // 0.90: a death mod (Realistic Deaths...) plays the fall
+                s.crumpled76 = true; s.crumpleUntil76 = now + Random.Range(0.6f, 0.9f);
+                // 0.90: no forced knee fold (it jack-knifed them like a lawn chair) - he just goes, the way he was standing
                 // 0.84: not every man falls the same way
                 int how = Random.Range(0, 4);
                 Vector3 fw = c.transform.forward, rt = c.transform.right;
@@ -188,7 +186,6 @@ namespace RageEngine
                 var v = p.physicBody.velocity;
                 Vector3 h = new Vector3(v.x, 0f, v.z) * k;                                                       // sideways momentum dies away
                 float y = v.y > 0f ? v.y * k : v.y;                                                              // he can't be lifted, only fall
-                if (Has(p.type, RagdollPart.Type.Torso | RagdollPart.Type.Head | RagdollPart.Type.Neck)) y -= 4f * dt;   // dead weight
                 if (h.sqrMagnitude > 0.9f * 0.9f) h = h.normalized * 0.9f;
                 p.physicBody.velocity = new Vector3(h.x, y, h.z);
                 p.physicBody.angularVelocity *= k;

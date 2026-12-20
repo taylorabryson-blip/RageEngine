@@ -198,7 +198,7 @@ namespace RageEngine
                     Log($"{WhoIs(s)}: you SNAP his {limbSnap.type} with your hands");
                 }
             }
-            // ---- neck snap: hold the neck or head, press the spell (cast) button on that hand
+            // ---- neck snap: hold the neck or head (that's the choke), press the trigger or spell button on that hand
             if (neckSnaps && onHead > 0 && snapPress && Tank(s))
             {
                 Sfx.Play("NRE_BoneCrunch", head.transform, 0.35f, 0.7f);
@@ -213,40 +213,11 @@ namespace RageEngine
                 Loosen(s, RagdollPart.Type.Neck | RagdollPart.Type.Head, 1f, 60f);
                 s.neckSnapped = true; s.finalKill = true;
                 { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
-                Log($"{WhoIs(s)}: NECK SNAPPED (spell button while holding his {(onHead > 1 ? "head with both hands" : "neck")})");
+                Log($"{WhoIs(s)}: NECK SNAPPED (button while holding his {(onHead > 1 ? "head with both hands" : "neck")})");
                 RageMoment("neck snap");
                 return;
             }
-            // ---- hand over the mouth
-            if (!covering) { s.mouthT = Mathf.Max(0f, s.mouthT - 0.2f); return; }
-            s.mouthT += 0.1f;
-            if (s.mouthT < 0.15f) { Log($"{WhoIs(s)}: hand over his mouth"); Speak(s, "muffled"); }
-            if (trigger && s.mouthT > 0.3f && !s.jawBroken)
-            {
-                // the existing broken-jaw system: the jaw hangs skewed, the mouth stops moving with speech
-                s.jawBroken = true;
-                if (c.jaw != null) { s.jawSkew = Random.Range(-14f, 14f); s.jawRest = JawRest61(c); s.jawTorn = true; }
-                Guard("jawspeak", () => { var speak = c.brain.instance.GetModule<BrainModuleSpeak>(false); if (speak != null) speak.moveMouth = false; });
-                Sfx.Play("NRE_BoneSnap_Jaw", c.jaw != null ? c.jaw : head.transform, 1f);
-                Sfx.Play("NRE_BoneCrunch", head.transform, 0.8f, 1.1f);
-                s.bleedRate += 0.3f * bleedingRate;
-                SpawnGoreModels(mouth, ce.forward + Vector3.up * 0.2f, "RE_Tooth", Random.Range(1, 3), ToothMat(), 0.8f, c);
-                { if (On("spit")) try { SpitBlood(s, 2); } catch (System.Exception __ge) { Fail42("spit", __ge); } }
-                s.pain = Mathf.Min(1f, s.pain + 0.6f); s.daze = 1f;
-                Scream(s, true);
-                Log($"{WhoIs(s)}: JAW BROKEN (crushed with the hand over his mouth)");
-                if (Random.value < 0.5f + 0.4f * (1f - HpFrac(c))) Knockout(s, -ce.forward, true);
-                return;
-            }
-            if (Random.value < 0.15f) Speak(s, "muffled");
-            if (cover != null && cover.physicBody != null && Random.value < 0.3f) Guard("haptic", () => { });
-            float need2 = Mathf.Lerp(3f, 6f, s.hpK) * (Pumped(s) ? 1.5f : 1f);
-            if (s.mouthT >= need2)
-            {
-                Log($"{WhoIs(s)}: smothered - passes out ({s.mouthT:0.0} s)");
-                s.mouthT = 0f;
-                Knockout(s, -ce.forward, true);
-            }
+            // 0.90: your moves are hold-to-choke (Choke.cs) and press-to-snap (above) - the mouth cover is gone
         }
 
         // ------------------------------------------------------------------ structural integrity
