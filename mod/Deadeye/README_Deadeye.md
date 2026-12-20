@@ -210,6 +210,13 @@ Music/Menu_Housebuilding: The Housebuilding Song from Red Dead Redemption 2 (Roc
   - Smoke (elders and great shamans): burning herbs - near it, your sight goes dizzy and sick for 6 s (only the green veil moves, never your view).
   - War song (great shamans): a war chant - every brave near him fights harder for 15 s.
 
+## 0.35.2 - Fixes
+
+- No more half-minute wait at the main menu: the western loading screen leaves as soon as the menu is up.
+- Natives and outlaws are recognised however the game spawned them (their container is read from every place the game keeps it),
+  so they get their outfits, cowboy armor, paint and gear. Braves no longer get handed revolvers.
+- Native Lands has its own pin on the Native lands tab of the sandbox map (the Crystal Hunt canyon moved to its own spot).
+
 ## 0.35.1 - Fixes
 
 - The Native lands pin on the sandbox map takes you straight to Native Lands (the game's canyon is Crystal Hunt only now). No more

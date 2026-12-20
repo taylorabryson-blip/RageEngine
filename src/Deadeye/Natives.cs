@@ -60,17 +60,33 @@ namespace Deadeye
         /// Braves Deadeye spawned itself: the container it asked for, in case the game hands back a body made with another.
         internal static readonly Dictionary<Creature, string> forced = new Dictionary<Creature, string>();
         internal static string Container(Creature c) => ContainerOf(c);
+        static int unknownLogged; static bool sourceLogged;
         static string ContainerOf(Creature c)
         {
-            if (c != null && forced.TryGetValue(c, out var fc)) return fc;
+            if (c == null) return null;
+            if (forced.TryGetValue(c, out var fc)) return fc;
+            string id = null, src = null;
             try
             {
+                // 1) the Container component on him
                 var cont = c.GetType().GetField("container", F)?.GetValue(c) ?? c.GetType().GetProperty("container", F)?.GetValue(c);
-                if (cont == null) return null;
-                return cont.GetType().GetField("containerID", F)?.GetValue(cont) as string
-                    ?? cont.GetType().GetProperty("containerID", F)?.GetValue(cont) as string;
+                if (cont != null)
+                {
+                    id = (cont.GetType().GetField("containerID", F)?.GetValue(cont) ?? cont.GetType().GetProperty("containerID", F)?.GetValue(cont)) as string; src = "container";
+                    if (string.IsNullOrEmpty(id))                                        // any text on it naming a Deadeye container
+                        foreach (var f in cont.GetType().GetFields(F))
+                            if (f.FieldType == typeof(string) && f.GetValue(cont) is string v && v.StartsWith("Deadeye")) { id = v; src = "container." + f.Name; break; }
+                }
+                // 2) his creature data (a wave's container override is written there)
+                if (string.IsNullOrEmpty(id) && c.data != null)
+                {
+                    id = c.data.GetType().GetField("containerID", F)?.GetValue(c.data) as string; src = "data";
+                }
             }
-            catch { return null; }
+            catch { }
+            if (!string.IsNullOrEmpty(id) && id.StartsWith("Deadeye") && !sourceLogged) { sourceLogged = true; DeadeyeScript.Log($"natives: containers read from {src} ({id})"); }
+            if (string.IsNullOrEmpty(id) && unknownLogged < 3) { unknownLogged++; DeadeyeScript.Log($"natives: no container id on {c.data?.id}"); }
+            return id;
         }
         static bool RoleOf(string cid, out Role r)
         {

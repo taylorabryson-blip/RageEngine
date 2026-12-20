@@ -91,6 +91,7 @@ namespace Deadeye
                 var c = p.c;
                 if (Player.local != null && Player.local.creature != null && c.factionId == Player.local.creature.factionId) continue;   // friends keep theirs
                 if (Guns.HeldGun(c) != null) continue;                                    // already a gunslinger
+                if (!p.force && (Natives.braves.ContainsKey(c) || (Natives.Container(c) ?? "").StartsWith("DeadeyeNative"))) continue;   // braves carry their own weapons
                 if (!p.force && Random.value > Chance) continue;
                 Look();
                 bool shotgun = shotguns.Count > 0 && (colt == null || (p.force ? p.shotgun : Random.value < 0.3f));

@@ -260,7 +260,7 @@ namespace Deadeye
         {
             if (root == null || !root.activeSelf) return;
             float now = Time.unscaledTime;
-            if (now - shownAt > 90f) Hide();                                         // never stuck on
+            if (now - shownAt > (Player.local == null || Player.local.creature == null ? (Music.InMenu() ? 12f : 60f) : 60f)) { Hide(); Music.LoadingEnded(); }   // never stuck on
             // the level is up and you're standing in it: the loading screen and its music go, even if the game never says so
             var pc = Player.local != null ? Player.local.creature : null;
             if (pc != null && !pc.isKilled && hideAt < 0f && Time.timeScale > 0.01f)
@@ -271,7 +271,9 @@ namespace Deadeye
             else if (pc == null) playerSeenAt = -1f;
             // arrived at the main menu (no player there): the menu has to be usable, so the screen goes once the menu level is up
             string lid = Level.current != null && Level.current.data != null ? Level.current.data.id : null;
-            if (hideAt < 0f && lid != shownLevel && Music.InMenu())
+            // 0.35.2: at the menu and the game says nothing is loading -> it goes (the boot screen could sit over the menu for half a minute)
+            bool menuReady = Music.InMenu() && (loadFlags != null && loadFlags.Count > 0 ? !wasLoading : lid != shownLevel);
+            if (hideAt < 0f && pc == null && menuReady)
             {
                 if (menuSeenAt < 0f) menuSeenAt = now;
                 else if (now - menuSeenAt > 1.0f) { Hide(); Music.LoadingEnded(); }
