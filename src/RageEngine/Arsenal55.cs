@@ -33,6 +33,8 @@ namespace RageEngine
                               Bone57 = new Color(0.8f, 0.72f, 0.58f), Carapace57 = new Color(0.12f, 0.07f, 0.04f);
 
 
+        static readonly Def55[] Defs55 =
+        {
             // ---- weapons and relics
             new Def55("RE_Briarhook_Wildfolk", "Wildfolk", Fit55.Blade, 2,
                 new Part55("RE_Briarhook_Wood", "ash.png", new Color(0.58f, 0.5f, 0.4f), 0.3f), new Part55("RE_Briarhook_Head", "iron.png", Steel55, 0.5f, true), new Part55("RE_Briarhook_Wrap", "leather.png", new Color(0.4f, 0.26f, 0.16f), 0.3f, true)),
