@@ -1,5 +1,28 @@
 # Rage Engine changelog
 
+## 0.90 - the rework
+- **Much lighter:** NPCs far from you and bodies that have been dead a while are updated less often. Whole systems are gone (see Removed), so there's far less running every frame.
+- **Syringe and Toxins tabs:** every syringe, injector, serum vial and custom serum is in its own **Syringe** category in the item book. The toxin oils and toxin daggers are under **Toxins**.
+- **Real icons:** each syringe, injector, vial and oil has its own rendered icon in the item book, in the colour of what's inside.
+- **Super soldiers are durable:** anyone on a super serum doesn't lose his head or limbs to ordinary guns. A head shot makes a hole and rocks him, but no chunk, no pop and no instant kill. Only a monster of a gun (rocket, launcher, minigun, railgun, anti-materiel, .50 BMG, anything called "nuke" or "mega") still takes him apart.
+- **Poison you can see:** a toxin or a harmful serum turns the veins dark. They show first around the wound or the needle, then spread part by part over the body, up the neck and into the face. While it works he fits: his head and hands jerk, he seizes and his face twists, harder the further it has spread.
+- **Agony:** more real screams for men and women, plus moans, groans and whimpers. Badly hurt, maimed or poisoned men cry out in agony between fights.
+- **Arm shots:**
+  - A bullet clipping the edge of an arm or a shoulder tears a real chunk out of it.
+  - Then he decides like a person would. Usually he keeps his grip and flinches. A worse wound opens his hand and he drops what he holds. A shattered shoulder, or an arm hit again and again, hangs useless and he holds it.
+- **No more lawn-chair folding:**
+  - The first bullet wounds him without folding him up; each shot after it lands harder.
+  - A man shot dead just goes down the way he was standing, with no forced knee fold.
+  - With Realistic Deaths (or another death mod) installed, that mod plays the fall.
+- **Waves keep spawning:** Rage Engine no longer puts dying or revived men back into a wave's count, so a man in a death animation doesn't hold up the next spawn.
+- **Your moves:** hold his throat to choke him out, and press the trigger (or spell button) while holding his neck to snap it.
+- **Kept weapons and relics:** Khopesh, Sandworm Fang, Veilcutter, Briarhook Axe, Gutter Cleaver, and the Crown, Skull Goblet, Watcher and Clockwork Heart.
+- **Removed:**
+  - The maps (Rage Tower, Rage Yard, Red Room Diner, Skybar) and the Rage waves (Endless, One at a time, Super Soldiers, mixed waves), wave music and "Max NPCs at once".
+  - NPC senses, hearing, patrols, noises, eye tracking, idle life, relationships, surrender, taunts, fear voices and NPC life moments.
+  - The Personality Lens, NPC Spawner, noisemakers, Seer's Mirror, the Crystal Hunt shop stock, the loot drops, the valuables and rare finds, and the other faction weapons and relics.
+  - Vomiting, lightning scars, burning to ash, gravity slams, throat punches, the hand over the mouth, metal heat, bar weapons and smelling salts.
+
 ## 0.87
 - **Loads much faster:** Rage Engine no longer reads its hundreds of models and sounds at start-up. Each one is read the first time it's needed, and the rest load quietly while you play.
 - **Legs aren't the first thing to go:**
