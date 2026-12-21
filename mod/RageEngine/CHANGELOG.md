@@ -1,5 +1,15 @@
 # Rage Engine changelog
 
+## 0.92
+- **They stay on their feet:** a man who still has fight in him takes punches standing - big hits rock him, stagger him and make him stumble, but they don't put him on the floor. Only a badly hurt man can be dropped. Beaten legs make him limp and shake instead of folding. "Stay on their feet" sets how deep into a beating they hang on.
+- **Bullet holes, rebuilt:**
+  - Entry wounds are small, round holes sitting on his skin or shirt: a raised, abraded lip, a wet dark opening, a bruise, sometimes powder burns and a trickle of blood.
+  - Exit wounds and big rounds really open him up, with a torn tunnel of meat inside, a star-shaped tear, strands and spray.
+  - Rounds clipping an arm tear a chunk out of it.
+- **Fixed:** the giant sheet of skin that could hang off a wounded NPC (and the warped faces from the same thing).
+- **Fixed:** NPC health could climb into the tens of thousands with Random stats. Health is now capped at 1000.
+- **New settings layout:** five tabs - Rage Engine, Combat, NPC AI, Gore, Your moves - each with its on/off switch on top, short names and one-line descriptions. Some settings were renamed, so check yours once.
+
 ## 0.91
 - **Syringe and Toxins are real item-book categories:** they're registered with the game the same way the game's own categories are (Rage Engine's Game.json), so each gets its own tab with its own item count, alongside the vanilla ones.
 - **Category icons:** a syringe on the Syringe tab and a vial on the Toxins tab.

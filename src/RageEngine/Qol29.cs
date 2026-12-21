@@ -15,9 +15,10 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(5)]
-        [ModOption("Stay on feet", "How hard NPCs are to knock over. 1 = default, higher = they stay standing more, lower = they drop easier.", defaultValueIndex = 3)]
-        [ModOptionSlider, ModOptionFloatValues(0.25f, 3f, 0.25f)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(1)]
+        [ModOption("Stay on their feet", "How hard NPCs are to put down. A healthy man takes punches standing - higher keeps them up longer into a beating.", defaultValueIndex = 3)]
+        [ModOptionSlider]
+        [ModOptionFloatValues(0.25f, 3f, 0.25f)]
         public static float stayOnFeet = 1f;
 
         public static ModOptionString[] styleValues = { new ModOptionString("Default", null, "default"), new ModOptionString("Brute NPCs", null, "brute"), new ModOptionString("Lightweights", null, "light"), new ModOptionString("Realism", null, "realism"), new ModOptionString("Custom", null, "custom") };
@@ -31,11 +32,11 @@ namespace RageEngine
         public static ModOptionString[] quickValues = {
             new ModOptionString("Heal me", null, "heal"), new ModOptionString("Remove all enemies", null, "clear"),
             new ModOptionString("Clear dead bodies", null, "bodies"), new ModOptionString("Clean up blood & gore", null, "gore") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(20)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(3)]
         [ModOption("Quick action", "Pick one, then press Do it.", valueSourceName = nameof(quickValues), defaultValueIndex = 0)]
         public static string quickAction = "heal";
         public static ModOptionString[] doIt = { new ModOptionString("Do it", null, "go") };
-        [ModOptionButton, ModOptionCategory("Rage", 0), ModOptionOrder(21)]
+        [ModOptionButton, ModOptionCategory("Rage Engine", 0), ModOptionOrder(4)]
         [ModOption("Do it", "Runs the quick action above.", valueSourceName = nameof(doIt), saveValue = false)]
         public static void QuickButton(string _) { if (On("quick")) try { instance?.Quick29(quickAction); } catch (System.Exception __ge) { Fail42("quick", __ge); } }
 

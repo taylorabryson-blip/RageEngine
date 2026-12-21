@@ -248,6 +248,7 @@ namespace RageEngine
         {
             var c = s.creature;
             if (c.ragdoll.state != Ragdoll.State.Standing) return;
+            if (Time.time - s.fistAt90 < 2f && StaysUp90(s)) return;                     // 0.92: beaten legs limp and shake - fists don't drop him
             if (!ppSmooth) { AllowFallAlways(s, 3f); { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } } return; }
             s.ppSinkStart = now; s.ppSinkUntil = now + 0.7f;
             Speak(s, "falling");

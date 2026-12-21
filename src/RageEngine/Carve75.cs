@@ -10,8 +10,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 1), ModOptionOrder(34)]
-        [ModOption("Carved wounds (test)", "Test: bullets and head shots carve the body's model itself. Off = the normal wounds.", defaultValueIndex = 0)]
         public static bool carve75 = false;
 
         static readonly Dictionary<NpcState, float> headGone75 = new Dictionary<NpcState, float>();

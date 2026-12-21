@@ -14,24 +14,22 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         // ================================================================== switches (modular)
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(41)]
-        [ModOption("Keep NPCs standing", "Healthy NPCs stay on their feet (they only drop when dying or very low). Off = the game decides.", defaultValueIndex = 1)]
         public static bool keepStanding51 = true;
 
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(1)]
-        [ModOption("Smart NPCs", "Dodging, picking weapons up off the floor, telling each other where you are.", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 2), ModOptionOrder(1)]
+        [ModOption("Smart NPCs", "They pick up weapons and call out where you are.", defaultValueIndex = 1)]
         public static bool smart51 = true;
 
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(9)]
-        [ModOption("Knife pulls", "Unarmed NPCs getting beaten pull a knife (and say something).", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 2), ModOptionOrder(5)]
+        [ModOption("Knife pulls", "A beaten unarmed man pulls a knife.", defaultValueIndex = 1)]
         public static bool knives51 = true;
 
-        [ModOptionCategory("You", 4), ModOptionOrder(20)]
-        [ModOption("Chokes", "Hold his throat to choke him out (two hands = faster). Press the trigger while holding his neck to snap it.", defaultValueIndex = 1)]
+        [ModOptionCategory("Your moves", 4), ModOptionOrder(1)]
+        [ModOption("Chokes & neck snaps", "Hold his throat to choke him out. Press the trigger while holding to snap his neck.", defaultValueIndex = 1)]
         public static bool chokes51 = true;
 
-        [ModOptionCategory("Gore", 1), ModOptionOrder(30)]
-        [ModOption("Hanging jaws", "Enough damage to the jaw breaks it; more and it tears loose and hangs.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(8)]
+        [ModOption("Broken jaws", "A smashed jaw breaks and hangs.", defaultValueIndex = 1)]
         public static bool hangJaws51 = true;
 
         // ================================================================== voice lines by pattern (voice-pack aware)

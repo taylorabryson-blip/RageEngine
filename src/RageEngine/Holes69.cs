@@ -1,4 +1,4 @@
-// Rage Engine 0.69 (TEST) - real holes. A bullet takes the skin and clothes out along its path, so you can see into
+// Rage Engine 0.69 / 0.92 - real holes (the work is in Wound92.cs). A bullet takes the skin and clothes out along its path, so you can see into
 // (and, through and through, right through) him. Inside the hole is a tunnel of torn flesh so it isn't empty.
 // Gore tab -> "Real bullet holes (test)". Off by default while it's being tested.
 using System.Collections.Generic;
@@ -10,8 +10,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 1), ModOptionOrder(33)]
-        [ModOption("Real bullet holes", "Bullets cut real holes in the body's skin and clothes, with torn flesh inside - a through-and-through shot leaves a hole you can see through. May cost frame rate on big fights.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(1)]
+        [ModOption("Bullet holes", "Real entry and exit wounds you can see into.", defaultValueIndex = 1)]
         public static bool holes69 = true;
 
         static Mesh tunnel69;
@@ -84,34 +84,7 @@ namespace RageEngine
         void Hole69(NpcState s, RagdollPart part, Vector3 entry, Vector3 dir, Vector3 exit, bool through, bool big)
         {
             if (!holes69 || ExternalGore || part == null) return;
-            float radius = big ? Random.Range(0.045f, 0.06f) : Random.Range(0.02f, 0.028f);
-            float len = through ? Vector3.Distance(entry, exit) + 0.06f : 0.1f;
-            // 0.75: carved for real - a small crater going in, and a torn-out crater coming out
-            Vector3 cen = part.transform.position;
-            Vector3 outIn = (entry - cen).sqrMagnitude > 1e-6f ? (entry - cen).normalized : -dir;
-            bool carved = Carve75(s, part, entry, outIn, -dir, big ? Random.Range(0.022f, 0.03f) : Random.Range(0.012f, 0.016f), 0.55f, 0f);
-            if (through)
-            {
-                Vector3 outEx = (exit - cen).sqrMagnitude > 1e-6f ? (exit - cen).normalized : dir;
-                bool carvedEx = Carve75(s, part, exit, outEx, dir, big ? Random.Range(0.04f, 0.055f) : Random.Range(0.022f, 0.032f), 0.4f, big ? 0.5f : 0.25f);
-                carved |= carvedEx;
-            }
-            if (carved) { Log($"{WhoIs(s)}: bullet carved{(through ? " in and out" : "")}"); return; }
-            // 0.78: a neat hole going in, a torn one coming out - and inside, his own meat, organs and bone
-            float rin = big ? Random.Range(0.016f, 0.022f) : Random.Range(0.009f, 0.013f);
-            float rout = big ? Random.Range(0.04f, 0.055f) : Random.Range(0.02f, 0.028f);
-            int n = HeadDeform.Hole(s.creature, entry, dir, rin, len);
-            if (through) n += HeadDeform.Hole(s.creature, exit - dir * 0.035f, dir, rout, 0.09f);
-            if (n == 0) return;
-            { if (On("anatomy.open")) try { Open78(s, entry, rin, dir, through ? Vector3.Distance(entry, exit) : 0.12f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
-            if (through) { if (On("anatomy.open")) try { Open78(s, exit, rout, -dir, 0f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
-            if (through && big && Has(part.type, RagdollPart.Type.Torso))
-            {
-                Vector3 outEx = (exit - cen).sqrMagnitude > 1e-6f ? (exit - cen).normalized : dir;
-                { if (On("anatomy.spill")) try { Spill78(s, exit, rout, outEx); } catch (System.Exception __ge) { Fail42("anatomy.spill", __ge); } }
-            }
-            if (through) { if (On("hole.fibres")) try { for (int i = 0; i < Random.Range(1, 3); i++) Fibre71(part, exit + Random.insideUnitSphere * rout * 0.5f, part, exit + Random.insideUnitSphere * rout * 0.5f, 0.0013f, s, 0.06f); } catch (System.Exception __ge) { Fail42("hole.fibres", __ge); } }
-            Log($"{WhoIs(s)}: real hole cut ({n} mesh{(n == 1 ? "" : "es")}{(through ? ", straight through" : "")})");
+            BulletHole92(s, part, entry, dir, exit, through, big);                               // 0.92: plugs on the skin, cuts only where it really opens
         }
     }
 }

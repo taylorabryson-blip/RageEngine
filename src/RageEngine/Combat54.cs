@@ -28,12 +28,12 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(2)]
-        [ModOption("Smarter defense", "NPCs choose how to defend from what's coming at them: high or low guard, sidestep, back off, or parry and hit back. Uses the game's own blocks, dodges and ripostes.", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 2), ModOptionOrder(2)]
+        [ModOption("Smart defense", "They guard high or low, sidestep and back off depending on your attack.", defaultValueIndex = 1)]
         public static bool defense54 = true;
 
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(3)]
-        [ModOption("Combat exhaustion", "Swinging, blocking, dodging and taking hits tires NPCs: weaker guard, slower swings, gasping between exchanges. Resting brings it back.", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 2), ModOptionOrder(4)]
+        [ModOption("Exhaustion", "Fighting tires them: weaker guard, slower swings.", defaultValueIndex = 1)]
         public static bool exhaustion54 = true;
 
         static readonly string[] Profiles54 = { "steady guard", "high guard", "low wide guard", "evasive", "counter-ready", "backing off" };

@@ -15,8 +15,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 1), ModOptionOrder(12)]
-        [ModOption("Organs and skeleton inside", "Every NPC has every major organ and his whole skeleton inside, in their real places. Wounds show what's behind them; open him up far enough and organs fall out.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(4)]
+        [ModOption("Organs & skeleton", "Real organs and bones inside every NPC.", defaultValueIndex = 1)]
         public static bool anatomy78 = true;
 
         sealed class Bit78

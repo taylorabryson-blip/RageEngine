@@ -12,12 +12,12 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(0)]
-        [ModOption("Rage Engine NPCs", "Off: Rage Engine leaves NPC bodies and gear alone - no extra HP, voices, weapons, guns, fist fighting, knockouts, balance, fire or concussions. Everything else still works.", defaultValueIndex = 1)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(0)]
+        [ModOption("Rage Engine NPCs", "Off: Rage Engine leaves NPC bodies, health and reactions alone.", defaultValueIndex = 1)]
         public static bool npcsOn72 = true;
 
-        [ModOptionCategory("You", 4), ModOptionOrder(0)]
-        [ModOption("Rage Engine player moves", "Off: no organ ripping, chokes, throat punches or gravity slams from Rage Engine - your hands work like the game's own.", defaultValueIndex = 1)]
+        [ModOptionCategory("Your moves", 4), ModOptionOrder(0)]
+        [ModOption("Your moves", "Off: no Rage Engine moves for your hands.", defaultValueIndex = 1)]
         public static bool youOn72 = true;
 
         sealed class Section72
@@ -29,7 +29,7 @@ namespace RageEngine
         static readonly Section72[] sections72 = {
             new Section72 { name = "NPCs", on = () => npcsOn72, off = new Dictionary<string, object> {
                 { nameof(npcHealth), 0f }, { nameof(modVoices), false }, { nameof(npcWeapons), "0" }, { nameof(npcGuns60), "0" }, { nameof(brawl63), false },
-                { nameof(knockouts), false }, { nameof(stayOnFeet), 1f }, { nameof(keepStanding51), false }, { nameof(putOutFire50), false }, { nameof(brain50), false } } },
+                { nameof(knockouts), false }, { nameof(gait85), false }, { nameof(stayOnFeet), 1f }, { nameof(keepStanding51), false }, { nameof(putOutFire50), false }, { nameof(brain50), false } } },
             new Section72 { name = "player moves", on = () => youOn72, off = new Dictionary<string, object> {
                 { nameof(ripOrgans49), false }, { nameof(chokes51), false } } },
             new Section72 { name = "gore", on = () => !ExternalGore, off = new Dictionary<string, object> {

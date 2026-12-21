@@ -19,8 +19,8 @@ namespace RageEngine
     {
         const float BleedCap62 = 1f, ArteryCap62 = 5f;
 
-        [ModOptionCategory("Gore", 1), ModOptionOrder(30)]
-        [ModOption("Head shots blow heads off", "Head shots blow real chunks out of the head - skull and brain showing, bigger bites from shotguns and magnums - and enough of them take the head off. Heavy blows knock chunks out too.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(2)]
+        [ModOption("Head shots", "Head shots blow chunks out of the head.", defaultValueIndex = 1)]
         public static bool headPop65 = true;
 
         // ================================================================== bullets
@@ -46,7 +46,25 @@ namespace RageEngine
             if (armPart && !ExternalGore && !(Tank(s) && !Mega90()) && (graze || Mathf.Abs(Vector3.Dot(dir, outward)) < 0.45f))
             {
                 bool took = false;
-                { if (On("arm90.chunk")) try { took = Carve75(s, part, p, outward, (dir + outward * 0.6f).normalized, Random.Range(0.026f, 0.04f), 0.55f, 0.35f); } catch (System.Exception __ge) { Fail42("arm90.chunk", __ge); } }
+                float cr92 = Random.Range(0.02f, 0.03f);
+                { if (On("arm90.chunk")) try { took = Carve75(s, part, p, outward, (dir + outward * 0.6f).normalized, cr92 * 1.3f, 0.55f, 0.35f); } catch (System.Exception __ge) { Fail42("arm90.chunk", __ge); } }
+                // 0.92: without the carver - his skin really opens there, a torn crater fills it and the chunk flies off
+                if (!took && holes69)
+                {
+                    { if (On("arm92.chunk")) try
+                        {
+                            Vector3 sp = p, sn = outward;
+                            if (!SkinPaint.SurfaceAt(c, p, dir, out sp, out sn, out _)) { sp = p; sn = outward; }
+                            if (HeadDeform.Hole(c, sp, dir, cr92 * 0.8f, 0.05f) > 0)
+                            {
+                                WoundPlug92(s, part, sp, sn, Mathf.Clamp(Mathf.Max(cr92 * 1.5f, HeadDeform.LastHoleReach * 1.15f), 0f, 0.06f), true, cr92 * 1.4f);
+                                Stamp(c, sp, cr92 * 3.2f, "torn_flesh", 1f);
+                                SpawnGoreModels(sp, (dir + sn).normalized, "RE_FleshChunk", 1, organMat44("RE_FleshChunk"), 1f, c);
+                                took = true;
+                            }
+                        }
+                        catch (System.Exception __ge) { Fail42("arm92.chunk", __ge); } }
+                }
                 if (took)
                 {
                     s.armChunks90++; chunk90 = true;
@@ -66,8 +84,7 @@ namespace RageEngine
                 Log($"{WhoIs(s)}: bullet GRAZES his {t}");
                 return;
             }
-            Stamp(c, p, Random.Range(0.016f, 0.022f), "gunshot_entry", 1f);
-            Stamp(c, p, 0.035f, "bullet_cloth", 1f, true);
+            if (!holes69 || ExternalGore) { Stamp(c, p, Random.Range(0.016f, 0.022f), "gunshot_entry", 1f); Stamp(c, p, 0.035f, "bullet_cloth", 1f, true); }   // 0.92: else BulletHole92 marks it
             Stamp(c, p + Random.insideUnitSphere * 0.01f, 0.03f, "blood_splatter", 0.45f);
             Sfx.Play("NRE_BulletHit", part.transform, 1f, Random.Range(0.92f, 1.08f));
             { if (On("bullet.mist")) try { BloodAt62(p, -dir, part.transform); } catch (System.Exception __ge) { Fail42("bullet.mist", __ge); } }                                 // a little back-spatter at the hole
@@ -102,8 +119,7 @@ namespace RageEngine
             if (Random.value < passChance && ExitPoint62(part, p, dir, out exit) && (exit - p).magnitude < 0.45f)
             {
                 through = true;
-                Stamp(c, exit, Random.Range(0.03f, 0.045f), "gunshot_exit", 1f);
-                Stamp(c, exit, 0.055f, "bullet_cloth", 1f, true);
+                if (!holes69 || ExternalGore) { Stamp(c, exit, Random.Range(0.03f, 0.045f), "gunshot_exit", 1f); Stamp(c, exit, 0.055f, "bullet_cloth", 1f, true); }
                 Stamp(c, exit + dir * 0.01f, 0.07f, "blood_splatter", 0.75f, true);
                 Sfx.Play("NRE_Squelch", part.transform, 0.8f, Random.Range(0.95f, 1.15f));
                 Guard("bullet.spray", () => { BloodAt62(exit, dir, part.transform); BloodAt62(exit, dir + Random.insideUnitSphere * 0.3f, part.transform); });
@@ -117,7 +133,7 @@ namespace RageEngine
                 s.woundSpots.Add(new WoundSpot { part = part, local = part.transform.InverseTransformPoint(exit), born = Time.time, heavy = true });
             }
 
-            // ---- 0.69 (test): a real hole in the mesh
+            // ---- 0.69 / 0.92: the bullet hole itself (Wound92)
             { var g69 = PlayerGunItem65(); string gn69 = g69 != null ? (g69.data.id + " " + g69.data.displayName).ToLowerInvariant() : "";
               bool big69 = g69 != null && (GunKind61(g69.data.id, g69.data.displayName) != 0 || gn69.Contains("shotgun"));
               { if (On("hole69")) try { Hole69(s, part, p, dir, exit, through, big69); } catch (System.Exception __ge) { Fail42("hole69", __ge); } } }

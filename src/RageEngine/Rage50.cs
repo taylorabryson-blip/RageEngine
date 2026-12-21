@@ -17,12 +17,12 @@ namespace RageEngine
         // ================================================================== settings
 
 
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(30)]
-        [ModOption("Put out fires", "Burning NPCs try to put themselves out. Most manage it; slow, weak or badly hurt ones don't.", defaultValueIndex = 1)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(9)]
+        [ModOption("Put out fires", "Burning NPCs try to put themselves out.", defaultValueIndex = 1)]
         public static bool putOutFire50 = true;
 
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(31)]
-        [ModOption("Brain damage & concussions", "Head hits add up: a damaged brain fights slower and dumber. One huge blow = a concussion (drunk, dazed).", defaultValueIndex = 1)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(5)]
+        [ModOption("Concussions", "Head blows add up: slower, dumber, dazed fighting.", defaultValueIndex = 1)]
         public static bool brain50 = true;
 
 

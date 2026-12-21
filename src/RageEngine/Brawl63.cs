@@ -12,8 +12,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(12)]
-        [ModOption("NPC fist fighting", "Unarmed NPCs square up and fight with their fists and feet instead of running off to find a weapon. With Maurer's Punching and Kicking mod installed they use its punch and kick animations.", defaultValueIndex = 1)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(7)]
+        [ModOption("Fist fighting", "Unarmed NPCs put their fists up and fight.", defaultValueIndex = 1)]
         public static bool brawl63 = true;
 
         static ItemData fists63;

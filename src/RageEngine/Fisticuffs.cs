@@ -39,6 +39,17 @@ namespace RageEngine
         /// 0.49: falls that must happen whatever his HP (sleep serum, poison, choked out, pressure points, lost leg, spine).
         internal static void AllowFallAlways(NpcState s, float seconds) { if (s != null) { s.allowFallUntil = Mathf.Max(s.allowFallUntil, Time.time + seconds); s.mustFall49 = Mathf.Max(s.mustFall49, Time.time + seconds); } }
         /// 0.49: may a hit knock him down right now? Only when he's very low; the lower he is the less he tanks it.
+        /// 0.92: should a hit leave him standing? Yes while he's above the drop line and nothing has taken his legs.
+        /// "Stay on feet" moves the line: higher = they hang on lower into their health.
+        internal static bool StaysUp90(NpcState s)
+        {
+            var c = s.creature;
+            if (c == null || c.isKilled || s.dying || s.knockedOut || s.passedOut || s.lostLeg || s.spineBroken || s.cantStand) return false;
+            if (!keepStanding51) return false;
+            float line = Mathf.Clamp(DropLine49 / Mathf.Max(0.25f, stayOnFeet), 0.05f, 0.5f);
+            return HpFrac(c) > line;
+        }
+
         internal static bool CanDrop49(NpcState s)
         {
             var c = s.creature; if (c == null) return false;
@@ -91,10 +102,11 @@ namespace RageEngine
                     if (hit) { Speak(s, "attackmelee"); Log($"{WhoIs(s)}: hangs on ({HpFrac(c) * 100f:0}% HP)"); }
                 }
             }
-            else if (s.downSince49 <= 0f || Time.time - s.downSince49 > 0.5f || Time.time < s.lowDrop49) return;
-            if (!Grounded521(c)) return;                                            // 0.52.1: never mid-air; 0.57: try again next frame while the window lasts
+            else if (s.downSince49 <= 0f || Time.time - s.downSince49 > 1.1f || Time.time < s.lowDrop49) return;    // 0.92: a longer window to catch him
+            bool fistFight = Time.time - s.fistAt90 < 2f;
+            if (!Grounded521(c) && !(fistFight && Time.time - s.downSince49 > 0.25f)) return;   // 0.52.1: never mid-air (0.92: a punched man is caught anyway after a beat)
             if (Time.time - s.blockWindowStart > 3f) { s.blockWindowStart = Time.time; s.blockedFalls = 0; }
-            if (++s.blockedFalls > 3) return;
+            if (++s.blockedFalls > (fistFight ? 8 : 4)) return;
             { if (On("antifall")) try { rag.SetState(Ragdoll.State.Standing); } catch (System.Exception __ge) { Fail42("antifall", __ge); } }
             s.prevState = Ragdoll.State.Standing; s.downSince49 = 0f;
             Log($"{c.name}: kept on his feet");

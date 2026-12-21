@@ -13,28 +13,28 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         public static ModOptionString[] barShowValues = { new ModOptionString("Off", null, "off"), new ModOptionString("Only when hurt", null, "hurt"), new ModOptionString("Enemies", null, "enemies"), new ModOptionString("Everyone", null, "all") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(60)]
-        [ModOption("Health bars", "Health bars over NPCs' heads.", valueSourceName = nameof(barShowValues), defaultValueIndex = 0)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(10)]
+        [ModOption("Health bars", "Health bars over NPC heads.", valueSourceName = nameof(barShowValues), defaultValueIndex = 0)]
         public static string barShow52 = "off";
 
         public static ModOptionString[] barStyleValues = { new ModOptionString("Classic", null, "classic"), new ModOptionString("Slim", null, "slim"), new ModOptionString("Segmented", null, "seg"), new ModOptionString("Souls", null, "souls"), new ModOptionString("Warlord", null, "warlord") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(61)]
-        [ModOption("Bar style", "Classic: framed with a damage chip. Slim: a thin line. Segmented: 10 blocks. Souls: wide, with a slow yellow damage trail. Warlord: a heavy gold-trimmed bar that pulses when he's nearly dead.", valueSourceName = nameof(barStyleValues), defaultValueIndex = 0)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(11)]
+        [ModOption("Bar style", "How the bars look.", valueSourceName = nameof(barStyleValues), defaultValueIndex = 0)]
         public static string barStyle52 = "classic";
 
         public static ModOptionString[] barColorValues = { new ModOptionString("By health", null, "hp"), new ModOptionString("Red", null, "red"), new ModOptionString("Orange", null, "orange"), new ModOptionString("Blue", null, "blue"), new ModOptionString("White", null, "white"), new ModOptionString("Green", null, "green"), new ModOptionString("Yellow", null, "yellow"), new ModOptionString("Gold", null, "gold"), new ModOptionString("Purple", null, "purple"), new ModOptionString("Pink", null, "pink"), new ModOptionString("Cyan", null, "cyan"), new ModOptionString("Crimson", null, "crimson"), new ModOptionString("By faction", null, "faction"), new ModOptionString("Rainbow", null, "rainbow") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(62)]
-        [ModOption("Bar color", "By health fades green to red as they get hurt. By faction: each faction's own colour. Rainbow: slowly cycles.", valueSourceName = nameof(barColorValues), defaultValueIndex = 0)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(12)]
+        [ModOption("Bar color", "By health fades green to red; by faction uses each faction's colour.", valueSourceName = nameof(barColorValues), defaultValueIndex = 0)]
         public static string barColor52 = "hp";
 
         public static ModOptionString[] barSizeValues = { new ModOptionString("Small", null, "0.7"), new ModOptionString("Normal", null, "1"), new ModOptionString("Large", null, "1.4") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(63)]
-        [ModOption("Bar size", "", valueSourceName = nameof(barSizeValues), defaultValueIndex = 1)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(13)]
+        [ModOption("Bar size", "How big the bars are.", valueSourceName = nameof(barSizeValues), defaultValueIndex = 1)]
         public static string barSize52 = "1";
 
         public static ModOptionString[] barNumValues56 = { new ModOptionString("Health", null, "hp"), new ModOptionString("Health / max", null, "max"), new ModOptionString("Off", null, "off") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(64)]
-        [ModOption("Bar number", "The NPC's health as a number inside his bar.", valueSourceName = nameof(barNumValues56), defaultValueIndex = 0)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(14)]
+        [ModOption("Bar number", "His health as a number on the bar.", valueSourceName = nameof(barNumValues56), defaultValueIndex = 0)]
         public static string barNum56 = "hp";
 
         sealed class Bar52

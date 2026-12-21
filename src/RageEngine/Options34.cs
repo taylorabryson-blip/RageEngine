@@ -6,31 +6,31 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(3)]
-        [ModOption("Mod voices", "ON: Rage Engine's screams, pain groans and gasps. OFF: only the game's own voices.", defaultValueIndex = 1)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(8)]
+        [ModOption("Pain voices", "Screams, groans and agony from Rage Engine.", defaultValueIndex = 1)]
         public static bool modVoices = true;
 
         public static bool fistFighting = false;                                  // 0.36: fisticuffs removed - unarmed NPCs are the game's again
 
-        [ModOptionCategory("Gore", 1), ModOptionOrder(11)]
-        [ModOption("Bones through skin", "ON: weapons, falls and crushing blows can push broken bones out. Never from punches or kicks.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(5)]
+        [ModOption("Bones through skin", "Broken bones can push out through the skin.", defaultValueIndex = 1)]
         public static bool bonesOutOpt = true;
 
-        [ModOptionCategory("Gore", 1), ModOptionOrder(12)]
-        [ModOption("Face cave-in & skull bits", "ON: repeated blunt blows cave the face in and a crushed skull throws bits. Never from one shot. OFF: none of it, no bits.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(7)]
+        [ModOption("Face cave-in", "Repeated blows cave the face in.", defaultValueIndex = 1)]
         public static bool faceCaveOpt = true;
 
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(13)]
-        [ModOption("Knockouts & passing out", "ON: big head shots can knock them out, and a man beaten half to death may pass out. OFF: never.", defaultValueIndex = 1)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(3)]
+        [ModOption("Knockouts", "A badly beaten man can be knocked out cold or pass out.", defaultValueIndex = 1)]
         public static bool knockouts = true;
 
-        [ModOptionCategory("Gore", 1), ModOptionOrder(14)]
-        [ModOption("Bruise marks", "ON: painted bruises and black eyes on the skin. OFF: no marks (wounds and blood still show).", defaultValueIndex = 0)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(9)]
+        [ModOption("Bruises", "Bruises and black eyes on the skin.", defaultValueIndex = 0)]
         public static bool bruiseMarks = false;
 
         public static ModOptionString[] perfValues = { new ModOptionString("Quality (Quest 3)", null, "q"), new ModOptionString("Balanced", null, "b"), new ModOptionString("Performance (Quest 2 / older)", null, "p") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(15)]
-        [ModOption("Performance", "Performance = fewer NPCs get the full Rage Engine treatment, fewer sounds, gore pieces and blood decals at once, bodies clean up faster. Use it on Quest 2.", valueSourceName = nameof(perfValues), defaultValueIndex = 1)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(1)]
+        [ModOption("Performance", "Fewer extras in big fights for a smoother frame rate.", valueSourceName = nameof(perfValues), defaultValueIndex = 1)]
         public static string perfMode = "b";
 
         internal static int PerfTracked => perfMode == "p" ? 6 : perfMode == "q" ? 20 : 12;

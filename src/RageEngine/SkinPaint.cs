@@ -70,6 +70,40 @@ namespace RageEngine
             return PaintNow(c, point, radius, col, brush, cloth, rot);
         }
 
+        /// 0.92: where the outermost surface (skin, or the clothes over it) is along a bullet's line near `point`, and which
+        /// way it faces - so wounds sit ON him, not on the collider under or over his skin.
+        static readonly List<Vector3> nrm92 = new List<Vector3>();
+        public static bool SurfaceAt(Creature c, Vector3 point, Vector3 dir, out Vector3 pos, out Vector3 normal, out bool cloth)
+        {
+            pos = point; normal = -dir; cloth = false;
+            if (c == null) return false;
+            float best = float.MaxValue; bool found = false;
+            Vector3 a = point - dir * 0.08f;
+            foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.sharedMesh == null) continue;
+                if (!r.bounds.Intersects(new Bounds(point, Vector3.one * 0.2f))) continue;
+                bool isCloth = LooksLikeCloth(r), isSkin = LooksLikeSkin(r);
+                if (!isCloth && !isSkin) continue;
+                if (!bake.TryGetValue(r, out var m) || m == null) { m = new Mesh(); bake[r] = m; }
+                r.BakeMesh(m);
+                m.GetVertices(v); m.GetNormals(nrm92);
+                var tr = r.transform;
+                Vector3 la = tr.InverseTransformPoint(a), ld = tr.InverseTransformDirection(dir);
+                float scale = tr.lossyScale.x > 1e-5f ? 1f / tr.lossyScale.x : 1f;
+                float lim2 = 0.022f * scale; lim2 *= lim2;
+                for (int i = 0; i < v.Count; i++)
+                {
+                    Vector3 w = v[i] - la; float t = Vector3.Dot(w, ld);
+                    if (t < 0f || t > 0.16f * scale) continue;
+                    if ((w - ld * t).sqrMagnitude > lim2) continue;
+                    if (t < best) { best = t; pos = tr.TransformPoint(v[i]); normal = nrm92.Count == v.Count ? tr.TransformDirection(nrm92[i]).normalized : -dir; cloth = isCloth; found = true; }
+                }
+            }
+            if (found && Vector3.Dot(normal, dir) > 0f) normal = -normal;
+            return found;
+        }
+
         static bool PaintNow(Creature c, Vector3 point, float radius, Color col, Texture2D brush, bool cloth, float rot)
         {
             if (c == null || brush == null || Stamp() == null) return false;

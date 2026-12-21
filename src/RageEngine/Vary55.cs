@@ -13,8 +13,8 @@ namespace RageEngine
     public partial class RageEngineScript
     {
         public static ModOptionString[] varyValues55 = { new ModOptionString("Dungeons", null, "dungeons"), new ModOptionString("Everywhere", null, "all"), new ModOptionString("Off", null, "off") };
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(8)]
-        [ModOption("Random NPC stats", "Each NPC rolls Weak, Normal, Tough or Elite: his health (about half to three times), a little of his speed, size and skill. Elites never run. Dungeons: only in Crystal Hunt dungeons.", valueSourceName = nameof(varyValues55), defaultValueIndex = 0)]
+        [ModOptionCategory("NPC AI", 2), ModOptionOrder(7)]
+        [ModOption("Random stats", "Each NPC rolls Weak, Normal, Tough or Elite (health capped at 1000).", valueSourceName = nameof(varyValues55), defaultValueIndex = 0)]
         public static string vary55 = "dungeons";
 
         static readonly object VaryHandler55 = new object();
@@ -40,10 +40,10 @@ namespace RageEngine
             int roll = r < 0.15f ? 1 : r < 0.70f ? 2 : r < 0.92f ? 3 : 4;
             f = roll == 1 ? Random.Range(0.45f, 0.75f) : roll == 2 ? Random.Range(0.8f, 1.25f) : roll == 3 ? Random.Range(1.3f, 1.9f) : Random.Range(2f, 3f);
             float baseHp = npcHealth;
-            if (baseHp <= 0f) Guard("vary.base", () => { c.healthModifier.Remove(HealthHandler); baseHp = c.maxHealth; });
+            if (baseHp <= 0f) Guard("vary.base", () => { c.healthModifier.Remove(HealthHandler); s.hpMult90 = 0f; baseHp = Mathf.Min(c.maxHealth, MaxNpcHp90); });
             if (baseHp <= 1f) return;
             s.vary55 = roll; s.varyHp55 = f;
-            s.hpOverride = Mathf.Clamp(baseHp * f, 5f, 5000f);
+            s.hpOverride = Mathf.Clamp(baseHp * f, 5f, MaxNpcHp90);
             // speed and size: small, so nobody looks or moves wrong
             float sp = roll == 1 ? Random.Range(0.88f, 0.98f) : roll == 2 ? Random.Range(0.95f, 1.05f) : roll == 3 ? Random.Range(0.98f, 1.08f) : Random.Range(1.02f, 1.15f);
             s.varySpeed55 = sp;

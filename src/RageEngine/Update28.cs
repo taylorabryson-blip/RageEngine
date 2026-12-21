@@ -24,11 +24,11 @@ namespace RageEngine
         public static float punchDamage = 0f;                                                    // 0.56: removed - punches do the game's own damage
         public static bool pullKnife = true;
         public static bool occiputVital = true;
-        [ModOptionCategory("Rage", 0), ModOptionOrder(1)]
-        [ModOption("Save cheat settings", "ON: your cheats (infinite focus, invincibility, free climb...) are remembered between sessions.", defaultValueIndex = 1)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(2)]
+        [ModOption("Remember cheats", "Keep your cheats on between sessions.", defaultValueIndex = 1)]
         public static bool rememberCheats = true;
-        [ModOptionCategory("Gore", 1), ModOptionOrder(2)]
-        [ModOption("Mod sound effects", "ON: Rage Engine's bone cracks, crunches and gurgles. OFF: only the game's own sounds.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(11)]
+        [ModOption("Gore sounds", "Bone cracks, crunches and gurgles.", defaultValueIndex = 1)]
         public static bool modSfx = true;
 
         // ------------------------------------------------------------------ your fists

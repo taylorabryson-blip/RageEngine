@@ -31,8 +31,8 @@ namespace RageEngine
         public static float spineBreakForce = 6f;
 
         // ---------------- gore & death ----------------
-        [ModOptionCategory("Gore", 1), ModOptionOrder(29)]
-        [ModOption("Head crushing", "Blunt blows, stomps and slams can crack, cave in and pop the skull. Off: heads never crush (gun head shots are their own option).", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(6)]
+        [ModOption("Head crushing", "Heavy blunt blows crack and cave in the skull.", defaultValueIndex = 1)]
         public static bool headCrush = true;
 
         public static float headCrushForce = 9f;

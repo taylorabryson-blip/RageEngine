@@ -24,14 +24,14 @@ namespace RageEngine
     {
         // ================================================================== settings
         public static ModOptionString[] goreSrcValues = { new ModOptionString("Full gore + organs, game's blood", null, "rage"), new ModOptionString("Off - no gore (AI only / other gore mod)", null, "other"), new ModOptionString("Full gore + organs + blood pools", null, "rageblood"), new ModOptionString("Just gore, no blood", null, "rage_noblood") };
-        [ModOptionCategory("Gore", 1), ModOptionOrder(0)]
-        [ModOption("Gore & blood from", "The switch for this whole tab. Full gore: Rage Engine's wounds, holes, chunks, fibres and organs with the game's own blood (or your blood mod's). Blood pools: the same plus Rage Engine's pools on the floor. Just gore: everything but blood sprays, drips, splatter and pools. Off: no Rage Engine gore at all - keep the AI and the rest, or use another gore mod.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
+        [ModOptionCategory("Gore", 3), ModOptionOrder(0)]
+        [ModOption("Gore", "Whose gore and blood: Rage Engine's, the game's, or another gore mod's.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
         public static string goreSource = "rage";
         internal static bool ExternalGore => goreSource == "other";
         internal static bool NoBlood67 => goreSource == "rage_noblood";                               // 0.67: gore without the blood
 
-        [ModOptionCategory("You", 4), ModOptionOrder(10)]
-        [ModOption("Rip organs out by hand", "Cut him open, put your hand in the wound and grab: chest = heart or lung, belly = liver, stomach, guts, back = spine.", defaultValueIndex = 1)]
+        [ModOptionCategory("Your moves", 4), ModOptionOrder(2)]
+        [ModOption("Rip organs out", "Reach into an open wound and pull out what's inside.", defaultValueIndex = 1)]
         public static bool ripOrgans49 = true;
         public static bool punchThrough49 = false;   // 0.57: removed
 

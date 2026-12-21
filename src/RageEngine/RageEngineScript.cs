@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.91";
+        public const string Version = "0.92";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -20,7 +20,7 @@ namespace RageEngine
         internal sealed class NpcState
         {
             public Creature creature;
-            public float gunHitAt76, crumpleUntil76; public bool crumpled76; public bool headLives78; public int gunHits90; public float lodNext90, lodLast90; public float gunHitDecay90, poison90, poisonShow90; public int armChunks90; public float headShotAt83, floorCheck83; public int armHurt84; public float armHurtUntil84, armNext84; public Transform tuck84; public int gait85, gaitSide85, gaitLast85 = -1; public float gaitNext85, gaitSpeed85 = 1f; public Vector3 gaitHeading85; public float limbRollAt87, limbShotAt87, legHitDecay87; public int legHits87;   // 0.76: shot dead - he drops where he stands
+            public float gunHitAt76, crumpleUntil76; public bool crumpled76; public bool headLives78; public int gunHits90; public float lodNext90, lodLast90, hpMult90, fistAt90, hpCapAt90; public float gunHitDecay90, poison90, poisonShow90; public int armChunks90; public float headShotAt83, floorCheck83; public int armHurt84; public float armHurtUntil84, armNext84; public Transform tuck84; public int gait85, gaitSide85, gaitLast85 = -1; public float gaitNext85, gaitSpeed85 = 1f; public Vector3 gaitHeading85; public float limbRollAt87, limbShotAt87, legHitDecay87; public int legHits87;   // 0.76: shot dead - he drops where he stands
             public int gen54, life54; public bool deadSeen54;   // 0.54: which slot generation / which life of the body this state belongs to
             // 0.54 combat: exhaustion, defense beats, counters, recovery (Combat54.cs)
             public float exert54, lastExertAt54, lastAtk54, lastActive54, nextWinded54, nextGassed54, guardBreakUntil54, counterBoostUntil54, recoverUntil54, nextBeat54, counterAt54, counterHit54, lastCounter54;
@@ -324,6 +324,7 @@ namespace RageEngine
                 if (!InWorld(s.creature)) Release(s);           // despawned / pooled: put the body back first
                 else if (Respawned(s)) { var rc = s.creature; Log($"{rc.name} was re-used by the game: fresh state"); Release(s); Track(rc); }
                 else if (!s.healthApplied && Time.time >= s.healthCheckAt) ApplyHealth(s);
+                else if (s.healthApplied && Time.time >= s.hpCapAt90) { s.hpCapAt90 = Time.time + 2f; CapHealth90(s); }
             }
         }
 
@@ -396,14 +397,43 @@ namespace RageEngine
             if (npcHealth <= 0f || c.isKilled) { s.healthApplied = true; { if (On("hpscale")) try { ScaleByHp(s); } catch (System.Exception __ge) { Fail42("hpscale", __ge); } } return; }
             Guard("health", () =>
             {
-                // 0.20: absolute HP (0-5000) - work out the multiplier from the game's own base health
+                // 0.92: closed loop. The multiplier we put on is corrected from what his max health actually turned out to
+                // be (the game may not recompute it at once, and other modifiers stack with ours), so it can't run away.
+                // Hard cap: 1000 HP.
+                float target = Mathf.Clamp(npcHealth, 1f, MaxNpcHp90);
+                float max = c.maxHealth;
+                if (max <= 1f) return;
+                if (s.hpMult90 <= 0f) { c.healthModifier.Remove(HealthHandler); s.hpMult90 = 1f; max = c.maxHealth; if (max <= 1f) return; }
+                float mult = Mathf.Clamp(s.hpMult90 * target / max, 0.001f, 1000f);
                 c.healthModifier.Remove(HealthHandler);
-                float baseMax = c.maxHealth;
-                if (baseMax <= 1f) return;
-                c.healthModifier.Add(HealthHandler, npcHealth / baseMax);
-                if (c.maxHealth > 1f) { c.currentHealth = c.maxHealth; s.healthApplied = Mathf.Abs(c.maxHealth - npcHealth) < npcHealth * 0.05f + 1f; }
-                Log($"{c.name} health {baseMax:0} -> {c.currentHealth:0}/{c.maxHealth:0} HP");
+                c.healthModifier.Add(HealthHandler, mult);
+                s.hpMult90 = mult;
+                if (c.maxHealth > 1f)
+                {
+                    if (c.currentHealth > c.maxHealth || !s.healthApplied) c.currentHealth = c.maxHealth;
+                    s.healthApplied = Mathf.Abs(c.maxHealth - target) < target * 0.05f + 1f;
+                }
+                Log($"{c.name} health -> {c.currentHealth:0}/{c.maxHealth:0} HP (target {target:0})");
                 if (s.healthApplied) ScaleByHp(s);
+            });
+        }
+
+        /// 0.92: nobody goes over this, whatever stacks on him (random stats, serums, the game's own scaling).
+        internal const float MaxNpcHp90 = 1000f;
+
+        /// 0.92: every couple of seconds - if anything pushed an NPC's max health past the cap, pull it back.
+        static void CapHealth90(NpcState s)
+        {
+            var c = s.creature;
+            if (c == null || c.isKilled || npcHealth <= 0f && s.hpOverride <= 0f) return;
+            if (c.maxHealth <= MaxNpcHp90 * 1.02f) return;
+            Guard("hp.cap", () =>
+            {
+                float m = s.hpMult90 > 0f ? s.hpMult90 : 1f;
+                float mult = Mathf.Clamp(m * MaxNpcHp90 / c.maxHealth, 0.001f, 1000f);
+                c.healthModifier.Remove(HealthHandler); c.healthModifier.Add(HealthHandler, mult); s.hpMult90 = mult;
+                if (c.currentHealth > c.maxHealth) c.currentHealth = c.maxHealth;
+                Log($"{c.name}: health capped to {c.maxHealth:0}");
             });
         }
 
@@ -414,7 +444,7 @@ namespace RageEngine
             s.stealthKilled = s.punchedThrough = s.neckSnapped = s.paralysed = s.ally = s.castPrevL = s.castPrevR = s.neckGrabL = s.neckGrabR = s.spineShrugged = s.regenClean = s.crawlFlip = s.passedOut = s.knifeOut = s.knifePending = false; s.hasKnife = UnityEngine.Random.value < 0.65f; s.nextKnife49 = 0f; s.occiput = s.gutShots = s.nextVomit = s.vomitUntil = s.nextVomitSpurt = s.chokeBloodSince = s.nextChokeCough = s.convulseUntil = s.nextConvulse = s.hpOverride = 0f; s.hpT = 1f; s.eyeDmg[0] = s.eyeDmg[1] = 0f; s.headSaves = 0; s.saltsT = 0f; ClearKnots(s); s.ribsL = s.ribsR = s.bodyShots = s.faceStage = s.fingersOut = s.ribsOut = 0; s.faceDepth = s.nextShrugLog = s.groundSince = s.nextGroundAct = s.groundSwingUntil = s.faceDmg = s.nextFaceCave = 0f; s.comboPlan = s.comboLast = null; s.nextSpineShrug = 0f; s.neckGrabAt = s.neckSnapUsedAt = s.injectFlashUntil = s.nextRegenStep = s.regenGlowUntil = 0f; s.eyeTintKey = -1f; if (s.fxMark != null) UnityEngine.Object.Destroy(s.fxMark); s.fxMark = null; s.mouthT = s.nextIntegrityTrip = 0f; s.integrity = 100f; System.Array.Clear(s.blackEye, 0, s.blackEye.Length);
             s.energyAt50 = s.brain50 = s.concussUntil50 = s.shockEnd50 = s.nextDumb50 = s.fireAt50 = s.burnTime50 = s.nextChar50 = s.fireOutAt50 = s.flingPeak50 = s.flingAt50 = s.nextFloat50 = 0f; s.throatPunchAt50 = -10f; s.energyPart50 = null; s.charMarks50 = 0; s.shockScarred50 = s.ash50 = s.fireDecided50 = s.fireWins50 = s.fireRoll50 = false;
             s.jawDmg51 = s.nextBump51 = s.nextLife51 = s.aimedFor51 = s.nextAim51 = s.nextBody51 = s.nextLick51 = s.nextNod51 = s.lookedAt51 = 0f; s.brutalSeen51 = Time.time; s.morale51 = 1f; s.bumps51 = s.wounds51 = 0; s.lastWoundPart51 = null; s.bodiesSeen51?.Clear();
-            s.impaled49 = false; s.stuckReach49 = 0; s.heldAt49 = -10f; s.nextReach49 = 0f; s.nextTaunt49 = s.nextFearVoice49 = 0f; s.forceFall47 = 0f; s.mustFall49 = 0f; s.downSince49 = 0f; s.lowDrop49 = 0f; s.loadoutDone47 = false; s.gunLoadout60 = s.gunAiming60 = s.gunTriggerDown60 = false; s.gunCalm60 = s.gunCheck60 = 0f; s.gunHitAt76 = s.crumpleUntil76 = 0f; s.crumpled76 = false; s.headLives78 = false; s.gunHits90 = 0; s.lodNext90 = s.lodLast90 = 0f; s.gunHitDecay90 = s.poison90 = s.poisonShow90 = 0f; s.armChunks90 = 0; s.headShotAt83 = s.floorCheck83 = 0f; s.armHurt84 = 0; s.armHurtUntil84 = s.armNext84 = 0f; s.gait85 = 0; s.gaitSide85 = 0; s.gaitLast85 = -1; s.gaitNext85 = 0f; s.gaitSpeed85 = 1f; s.gaitHeading85 = Vector3.zero; s.limbRollAt87 = s.limbShotAt87 = s.legHitDecay87 = 0f; s.legHits87 = 0; s.gunMiss60 = 0; s.pickup61 = null; s.gunslinger61 = s.gunMoveSet61 = false; s.artery62 = false; s.arteryPart62 = null; s.diedAt62 = 0f; s.nextDodge47 = s.nextPickup47 = s.nextShare47 = 0f;
+            s.impaled49 = false; s.stuckReach49 = 0; s.heldAt49 = -10f; s.nextReach49 = 0f; s.nextTaunt49 = s.nextFearVoice49 = 0f; s.forceFall47 = 0f; s.mustFall49 = 0f; s.downSince49 = 0f; s.lowDrop49 = 0f; s.loadoutDone47 = false; s.gunLoadout60 = s.gunAiming60 = s.gunTriggerDown60 = false; s.gunCalm60 = s.gunCheck60 = 0f; s.gunHitAt76 = s.crumpleUntil76 = 0f; s.crumpled76 = false; s.headLives78 = false; s.gunHits90 = 0; s.lodNext90 = s.lodLast90 = s.hpMult90 = s.fistAt90 = s.hpCapAt90 = 0f; s.gunHitDecay90 = s.poison90 = s.poisonShow90 = 0f; s.armChunks90 = 0; s.headShotAt83 = s.floorCheck83 = 0f; s.armHurt84 = 0; s.armHurtUntil84 = s.armNext84 = 0f; s.gait85 = 0; s.gaitSide85 = 0; s.gaitLast85 = -1; s.gaitNext85 = 0f; s.gaitSpeed85 = 1f; s.gaitHeading85 = Vector3.zero; s.limbRollAt87 = s.limbShotAt87 = s.legHitDecay87 = 0f; s.legHits87 = 0; s.gunMiss60 = 0; s.pickup61 = null; s.gunslinger61 = s.gunMoveSet61 = false; s.artery62 = false; s.arteryPart62 = null; s.diedAt62 = 0f; s.nextDodge47 = s.nextPickup47 = s.nextShare47 = 0f;
             s.will44 = s.wearOn44 = s.vomitHold44 = s.gutsOut44 = false; s.nextNeckGrab44 = 0f; s.wear44 = 0f; s.wearSpeed44 = 1f; s.nextWear44 = 0f;
             s.hound43 = s.deepSleep43 = false; s.next43 = s.rage43 = s.burnout43 = s.rageMaxAt43 = s.magnetNext43 = s.despUntil43 = s.despNext43 = 0f; s.despPose43 = 0; s.magnetItem43 = null;
             if (s.despL43 != null) UnityEngine.Object.Destroy(s.despL43.gameObject); if (s.despR43 != null) UnityEngine.Object.Destroy(s.despR43.gameObject); s.despL43 = s.despR43 = null;

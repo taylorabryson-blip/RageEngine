@@ -48,15 +48,13 @@ namespace RageEngine
     {
         // ================================================================== settings
         public static ModOptionString[] modeValues = { new ModOptionString("Rage Engine + dynamic organs", null, "all"), new ModOptionString("Rage Engine (no organs)", null, "noorgans"), new ModOptionString("Dynamic organs only", null, "organs") };
-        [ModOptionCategory("Rage", 0), ModOptionOrder(1)]
-        [ModOption("Mode", "Everything; Rage Engine without the organs falling out; or ONLY the dynamic organs (deep cuts spill guts and organs) with the rest of Rage Engine switched off.", valueSourceName = nameof(modeValues), defaultValueIndex = 0)]
         public static string rageMode = "all";
         internal static bool OrgansOn => rageMode != "noorgans";
         internal static bool OrgansOnly => rageMode == "organs";
 
         public static ModOptionString[] loadoutValues = { new ModOptionString("Game default", null, "0"), new ModOptionString("Mixed (some switch it up)", null, "1"), new ModOptionString("Anything in the game", null, "2") };
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(10)]
-        [ModOption("NPC weapons", "What NPCs carry - in waves, dungeons, anywhere. Game default: their faction's own weapons. Mixed: about 4 in 10 swap their faction's weapon for any melee weapon in the game (mods included). Anything: every NPC does.", valueSourceName = nameof(loadoutValues), defaultValueIndex = 0)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(10)]
+        [ModOption("NPC weapons", "What NPCs carry.", valueSourceName = nameof(loadoutValues), defaultValueIndex = 0)]
         public static string npcWeapons = "0";                                                   // 0.56: faction weapons by default
 
         // ================================================================== dynamic organs (also the whole of "organs only")

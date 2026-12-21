@@ -128,6 +128,8 @@ namespace RageEngine
                 if (torn != null) { if (On("chunk.piece")) try { TornPiece74(s, head, torn, at, outward, throwDir); } catch (System.Exception __ge) { Fail42("chunk.piece", __ge); } }
                 // 0.78: behind it, his real skull - broken open where the bite went - and the brain inside
                 { if (On("anatomy.open")) try { Open78(s, at, radius, -outward, radius * 1.6f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
+                // 0.92: the crater itself - torn scalp at the lip, wet meat going down to the broken skull (no mesh cap)
+                { if (On("chunk.plug")) try { WoundPlug92(s, head, at, outward, radius * 1.05f, true, radius * 1.3f); } catch (System.Exception __ge) { Fail42("chunk.plug", __ge); } }
             }
             s.headCrushed = true;
             // what comes out of it

@@ -12,8 +12,8 @@ namespace RageEngine
                      C6 = "Rage Engine: Choking", CD = "Rage Engine: Deaths";
 
         // ======================= 0. General =======================
-        [ModOptionCategory("Rage", 0), ModOptionOrder(0)]
-        [ModOption("Rage Engine enabled", "Master switch. Off = NPCs behave like vanilla (the JSON stumble tuning still applies).", defaultValueIndex = 1)]
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(0)]
+        [ModOption("Rage Engine", "Master switch. Off: NPCs play like vanilla.", defaultValueIndex = 1)]
         public static bool modEnabled = true;
 
         public static bool personalitiesEnabled = true;
@@ -43,9 +43,10 @@ namespace RageEngine
 
         public static float knockdownForce = 5f;
 
-        [ModOptionCategory("NPCs", 2), ModOptionOrder(4)]
-        [ModOption("NPC HP", "100 = a normal man. Every HP above 100 makes them tougher too: harder to knock over, shrug off pain, slower to go down. 0 = the game's own health.", defaultValueIndex = 6)]
-        [ModOptionSlider, ModOptionFloatValues(0f, 5000f, 50f)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(2)]
+        [ModOption("NPC health", "Health of every NPC (100 = a normal man, 1000 max). 0 = the game's own.", defaultValueIndex = 12)]
+        [ModOptionSlider]
+        [ModOptionFloatValues(0f, 1000f, 25f)]
         public static float npcHealth = 300f;
         static float npcHealthMultiplier = 1f;   // (no longer used: health is absolute now)
 

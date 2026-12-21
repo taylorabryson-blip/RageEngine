@@ -11,8 +11,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPC AI", 3), ModOptionOrder(4)]
-        [ModOption("Dodging (Update 5)", "Fighters who see your weapon coming duck under high swings, lean or step out of the way, or jump back - with the game's own dodge animations. Skilled men dodge more, tired and hurt men less.", defaultValueIndex = 1)]
+        [ModOptionCategory("NPC AI", 2), ModOptionOrder(3)]
+        [ModOption("Dodging", "They duck, lean or step away from swings they see coming.", defaultValueIndex = 1)]
         public static bool dodge57 = true;
 
         /// 10x a second for NPCs fighting you, from Smart47.

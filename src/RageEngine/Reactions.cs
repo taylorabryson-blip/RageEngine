@@ -106,6 +106,7 @@ namespace RageEngine
             //   - they only go down from the punch-drunk meter or a genuinely huge single force
             var c = s.creature;
             if (s.shocked || s.knockedOut) return;                                    // 0.20: the game's electrocution owns the body
+            if (fist) s.fistAt90 = Time.time;                                          // 0.92: fists never floor a man who still has fight in him
             severity *= s.bioFlinch;                                                   // 0.24: serums blunt the reaction
             s.lastHitDir = dir;
             s.lastHitTime = Time.time;
@@ -214,6 +215,16 @@ namespace RageEngine
         void Fall(NpcState s, Vector3 flat, float eff)
         {
             var c = s.creature;
+            // 0.92: Rage Engine's first job - a man who's still healthy takes the hit on his feet: a big stagger, a stumble,
+            // the punch-drunk wobble, never the floor. Only a hurt man (below the drop line) can be put down by a blow.
+            if (StaysUp90(s))
+            {
+                s.daze = Mathf.Min(s.daze, 0.7f);
+                Stagger(s, flat, Effect.StaggerFull, RagdollPart.Type.Torso);
+                MaybeStumble(s, flat, 2f);
+                Log($"{WhoIs(s)}: rocked, stays up (eff {eff:0.00}, {HpFrac(c) * 100f:0}% HP)");
+                return;
+            }
             bool ok = false;
             AllowFallHurt(s, 1f);
             Guard("fall", () => { c.ragdoll.SetState(Ragdoll.State.Destabilized); ok = true; });
@@ -245,6 +256,7 @@ namespace RageEngine
         {
             var c = s.creature;
             bool ok = false;
+            if (effect == Effect.Destabilize && StaysUp90(s)) effect = Effect.StaggerFull;      // 0.92
             if (effect == Effect.Destabilize) AllowFallHurt(s, 1f);
             Guard("stagger", () => { c.ForceStagger(dir, effect, part); ok = true; });
             if (!ok && effect == Effect.Destabilize) { if (On("fall")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("fall", __ge); } }

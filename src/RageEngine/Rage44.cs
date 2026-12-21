@@ -58,8 +58,8 @@ namespace RageEngine
     {
         // ------------------------------------------------------------------ settings
         public static ModOptionString[] wearValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Light", null, "1"), new ModOptionString("Medium", null, "2"), new ModOptionString("Heavy", null, "3") };
-        [ModOptionCategory("Gore", 1), ModOptionOrder(7)]
-        [ModOption("Injury effects", "How much getting hurt slows them down - movement, attacks and blocking get worse gradually as they lose HP, break bones and bleed.", valueSourceName = nameof(wearValues), defaultValueIndex = 2)]
+        [ModOptionCategory("Combat", 1), ModOptionOrder(6)]
+        [ModOption("Injuries slow them", "How much wounds slow their movement, swings and guard.", valueSourceName = nameof(wearValues), defaultValueIndex = 2)]
         public static string injuryEffects = "2";
         static float WearK => injuryEffects == "0" ? 0f : injuryEffects == "1" ? 0.5f : injuryEffects == "3" ? 1.6f : 1f;
         static readonly object WearHandler = new object(), VomitHold = new object();
@@ -95,13 +95,8 @@ namespace RageEngine
                 var c = s.creature;
                 float frac = HpFrac(c);
                 if (s.hpScaled && s.hpT > 0f) { float r = Mathf.Sqrt(s.hpT); s.toughness /= r; s.painSensitivity *= r; s.balanceStability /= r; s.hpScaled = false; s.hpT = 1f; }
-                Guard("restyle", () =>
-                {
-                    c.healthModifier.Remove(HealthHandler);
-                    if (npcHealth > 0f && c.maxHealth > 1f) c.healthModifier.Add(HealthHandler, npcHealth / c.maxHealth);
-                    c.currentHealth = Mathf.Max(1f, c.maxHealth * frac);
-                });
-                s.healthApplied = true;
+                s.healthApplied = true;                                                  // 0.92: the closed loop sets it (no stale-max multiply)
+                Guard("restyle", () => { ApplyHealth(s); c.currentHealth = Mathf.Max(1f, c.maxHealth * frac); });
                 { if (On("hpscale")) try { ScaleByHp(s); } catch (System.Exception __ge) { Fail42("hpscale", __ge); } }
                 n++;
             }
