@@ -1,5 +1,8 @@
 # Rage Engine changelog
 
+## 0.92.1
+- **Fixed:** the "JSON - Catalog version incompatible" errors in the mod menu. They came from the old serum vial files, which had been switched off since 0.27 in a way the game now reports as an error. Those files are gone; every remaining item loads cleanly.
+
 ## 0.92
 - **They stay on their feet:** a man who still has fight in him takes punches standing - big hits rock him, stagger him and make him stumble, but they don't put him on the floor. Only a badly hurt man can be dropped. Beaten legs make him limp and shake instead of folding. "Stay on their feet" sets how deep into a beating they hang on.
 - **Bullet holes, rebuilt:**
