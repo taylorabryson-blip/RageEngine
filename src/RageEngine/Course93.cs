@@ -14,54 +14,54 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         enum Cost93 { None, Nosebleed, EyeBleed, Twitch, Stagger, Frost, Steam, CoughBlood, Seize, Gasp, Roar }
-        enum Crash93 { None, Collapse, Heart, Exhausted }
+        enum Crash93Kind { None, Collapse, Heart, Exhausted }
 
         /// compound -> (running cost, seconds between, crash)
-        static (Cost93 cost, float every, Crash93 crash) CourseOf93(Comp c)
+        static (Cost93 cost, float every, Crash93Kind crash) CourseOf93(Comp c)
         {
             switch (c)
             {
-                case Comp.Neurostatic: return (Cost93.Twitch, 5f, Crash93.None);
-                case Comp.Verdant: return (Cost93.CoughBlood, 11f, Crash93.None);
-                case Comp.CryoSleep: return (Cost93.Frost, 2.5f, Crash93.None);
-                case Comp.AdrenalSurge: return (Cost93.Nosebleed, 9f, Crash93.Exhausted);
-                case Comp.Hallucinatory: return (Cost93.Gasp, 7f, Crash93.None);
-                case Comp.MotorShutdown: return (Cost93.Stagger, 6f, Crash93.None);
-                case Comp.NightSoldier: return (Cost93.EyeBleed, 14f, Crash93.Collapse);
-                case Comp.HeroX: return (Cost93.None, 0f, Crash93.None);
-                case Comp.AdrenalOverload: return (Cost93.Nosebleed, 8f, Crash93.Heart);
-                case Comp.Titan: return (Cost93.Stagger, 16f, Crash93.Heart);
-                case Comp.Phantom: return (Cost93.Nosebleed, 12f, Crash93.Exhausted);
-                case Comp.Phoenix: return (Cost93.Steam, 5f, Crash93.None);
-                case Comp.Ravager: return (Cost93.CoughBlood, 12f, Crash93.Exhausted);
-                case Comp.Overmind: return (Cost93.EyeBleed, 10f, Crash93.Collapse);
-                case Comp.Colossus: return (Cost93.Stagger, 18f, Crash93.Heart);
-                case Comp.IronSkin: return (Cost93.None, 0f, Crash93.None);
-                case Comp.Bloodhound: return (Cost93.Nosebleed, 20f, Crash93.None);
-                case Comp.Painless: return (Cost93.None, 0f, Crash93.None);
-                case Comp.StaticCharge: return (Cost93.Twitch, 6f, Crash93.None);
-                case Comp.Featherweight: return (Cost93.Stagger, 14f, Crash93.None);
-                case Comp.Rot: return (Cost93.CoughBlood, 9f, Crash93.None);
-                case Comp.DeepSleep: return (Cost93.None, 0f, Crash93.None);
-                case Comp.Juggernaut: return (Cost93.Stagger, 15f, Crash93.Heart);
-                case Comp.BerserkerKing: return (Cost93.Roar, 10f, Crash93.Exhausted);
-                case Comp.Wraith: return (Cost93.Twitch, 9f, Crash93.Collapse);
-                case Comp.Hivemind: return (Cost93.EyeBleed, 12f, Crash93.Collapse);
-                case Comp.BoneLord: return (Cost93.Seize, 14f, Crash93.None);
-                case Comp.Magnet: return (Cost93.Twitch, 10f, Crash93.None);
-                case Comp.Lazarus: return (Cost93.CoughBlood, 13f, Crash93.Collapse);
-                case Comp.GravityWell: return (Cost93.Nosebleed, 10f, Crash93.Exhausted);
-                case Comp.Mirror: return (Cost93.EyeBleed, 15f, Crash93.None);
-                case Comp.Vampire: return (Cost93.Gasp, 11f, Crash93.Collapse);
-                case Comp.Shockwave: return (Cost93.None, 0f, Crash93.Exhausted);      // pays per blast (ShockCost93)
-                case Comp.SecondHeart93: return (Cost93.Stagger, 20f, Crash93.None);   // arrhythmia
-                case Comp.Hemophage93: return (Cost93.None, 0f, Crash93.None);         // pays in clots (below)
-                case Comp.Feral93: return (Cost93.Roar, 9f, Crash93.Exhausted);
-                case Comp.GlassTitan93: return (Cost93.None, 0f, Crash93.Heart);       // pays in bones (BrittleHit93)
-                case Comp.BloodBoil93: return (Cost93.Steam, 2f, Crash93.Collapse);
-                case Comp.Marionette93: return (Cost93.Twitch, 1.6f, Crash93.None);
+                case Comp.Neurostatic: return (Cost93.Twitch, 5f, Crash93Kind.None);
+                case Comp.Verdant: return (Cost93.CoughBlood, 11f, Crash93Kind.None);
+                case Comp.CryoSleep: return (Cost93.Frost, 2.5f, Crash93Kind.None);
+                case Comp.AdrenalSurge: return (Cost93.Nosebleed, 9f, Crash93Kind.Exhausted);
+                case Comp.Hallucinatory: return (Cost93.Gasp, 7f, Crash93Kind.None);
+                case Comp.MotorShutdown: return (Cost93.Stagger, 6f, Crash93Kind.None);
+                case Comp.NightSoldier: return (Cost93.EyeBleed, 14f, Crash93Kind.Collapse);
+                case Comp.HeroX: return (Cost93.None, 0f, Crash93Kind.None);
+                case Comp.AdrenalOverload: return (Cost93.Nosebleed, 8f, Crash93Kind.Heart);
+                case Comp.Titan: return (Cost93.Stagger, 16f, Crash93Kind.Heart);
+                case Comp.Phantom: return (Cost93.Nosebleed, 12f, Crash93Kind.Exhausted);
+                case Comp.Phoenix: return (Cost93.Steam, 5f, Crash93Kind.None);
+                case Comp.Ravager: return (Cost93.CoughBlood, 12f, Crash93Kind.Exhausted);
+                case Comp.Overmind: return (Cost93.EyeBleed, 10f, Crash93Kind.Collapse);
+                case Comp.Colossus: return (Cost93.Stagger, 18f, Crash93Kind.Heart);
+                case Comp.IronSkin: return (Cost93.None, 0f, Crash93Kind.None);
+                case Comp.Bloodhound: return (Cost93.Nosebleed, 20f, Crash93Kind.None);
+                case Comp.Painless: return (Cost93.None, 0f, Crash93Kind.None);
+                case Comp.StaticCharge: return (Cost93.Twitch, 6f, Crash93Kind.None);
+                case Comp.Featherweight: return (Cost93.Stagger, 14f, Crash93Kind.None);
+                case Comp.Rot: return (Cost93.CoughBlood, 9f, Crash93Kind.None);
+                case Comp.DeepSleep: return (Cost93.None, 0f, Crash93Kind.None);
+                case Comp.Juggernaut: return (Cost93.Stagger, 15f, Crash93Kind.Heart);
+                case Comp.BerserkerKing: return (Cost93.Roar, 10f, Crash93Kind.Exhausted);
+                case Comp.Wraith: return (Cost93.Twitch, 9f, Crash93Kind.Collapse);
+                case Comp.Hivemind: return (Cost93.EyeBleed, 12f, Crash93Kind.Collapse);
+                case Comp.BoneLord: return (Cost93.Seize, 14f, Crash93Kind.None);
+                case Comp.Magnet: return (Cost93.Twitch, 10f, Crash93Kind.None);
+                case Comp.Lazarus: return (Cost93.CoughBlood, 13f, Crash93Kind.Collapse);
+                case Comp.GravityWell: return (Cost93.Nosebleed, 10f, Crash93Kind.Exhausted);
+                case Comp.Mirror: return (Cost93.EyeBleed, 15f, Crash93Kind.None);
+                case Comp.Vampire: return (Cost93.Gasp, 11f, Crash93Kind.Collapse);
+                case Comp.Shockwave: return (Cost93.None, 0f, Crash93Kind.Exhausted);      // pays per blast (ShockCost93)
+                case Comp.SecondHeart93: return (Cost93.Stagger, 20f, Crash93Kind.None);   // arrhythmia
+                case Comp.Hemophage93: return (Cost93.None, 0f, Crash93Kind.None);         // pays in clots (below)
+                case Comp.Feral93: return (Cost93.Roar, 9f, Crash93Kind.Exhausted);
+                case Comp.GlassTitan93: return (Cost93.None, 0f, Crash93Kind.Heart);       // pays in bones (BrittleHit93)
+                case Comp.BloodBoil93: return (Cost93.Steam, 2f, Crash93Kind.Collapse);
+                case Comp.Marionette93: return (Cost93.Twitch, 1.6f, Crash93Kind.None);
             }
-            return (Cost93.None, 0f, Crash93.None);
+            return (Cost93.None, 0f, Crash93Kind.None);
         }
 
         static bool Super93(Comp c) => IsSerum(c);
@@ -137,15 +137,15 @@ namespace RageEngine
             var (_, _, crash) = CourseOf93(f.comp);
             switch (crash)
             {
-                case Crash93.Collapse:
+                case Crash93Kind.Collapse:
                     s.fatigue = 1f; AllowFall(s, 3f); Sink(s, Time.time); Speak(s, "pain");
                     Log($"{WhoIs(s)}: {CompName[(int)f.comp]} burns out - he collapses");
                     break;
-                case Crash93.Exhausted:
+                case Crash93Kind.Exhausted:
                     s.fatigue = 1f; s.exert54 = 1f; s.drunk = Mathf.Max(s.drunk, 0.5f); SetMelee(s, false, Time.time + 3f); Cost(s, Cost93.Nosebleed);
                     Log($"{WhoIs(s)}: {CompName[(int)f.comp]} burns out - spent");
                     break;
-                case Crash93.Heart:
+                case Crash93Kind.Heart:
                     if (HpFrac(c) < 0.3f && Random.value < 0.6f) { if (On("organs93")) try { OrganHit93(s, "RE_Organ_Heart", $"gave out ({CompName[(int)f.comp]} crash)"); } catch (System.Exception __ge) { Fail42("organs93", __ge); } }
                     else { s.fatigue = 1f; Cost(s, Cost93.Gasp); }
                     break;
