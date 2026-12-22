@@ -42,7 +42,7 @@ namespace RageEngine
         /// 0.74: the skin, scalp and hair that came out is a real piece of him - his own skin on the outside, meat on
         /// the underside. Often it stays hanging off the wound by a few tendons, swinging, until they tear;
         /// otherwise it's blown clean off.
-        void TornPiece74(NpcState s, RagdollPart head, HeadDeform.Piece p, Vector3 at, Vector3 outward, Vector3 throwDir)
+        GameObject TornPiece74(NpcState s, RagdollPart head, HeadDeform.Piece p, Vector3 at, Vector3 outward, Vector3 throwDir, float thick = 0.004f, float hangChance = 0.65f)
         {
             var c = s.creature;
             Vector3 mid = Vector3.zero; foreach (var v in p.v) mid += v; mid /= p.v.Count;
@@ -50,7 +50,7 @@ namespace RageEngine
             foreach (var v in p.v) verts.Add(v - mid);
             uvs.AddRange(p.uv);
             // the underside: the same skin pushed in a few millimetres, facing inward, in raw meat
-            int n = p.v.Count; Vector3 inward = -outward * 0.004f;
+            int n = p.v.Count; Vector3 inward = -outward * thick;
             foreach (var v in p.v) verts.Add(v - mid + inward);
             foreach (var u in p.uv) uvs.Add(u * 2.3f);
             var mesh = new Mesh { name = "RageEngine_TornScalp" };
@@ -63,6 +63,22 @@ namespace RageEngine
                 mesh.SetTriangles(p.tris[i], i, false);
                 var t = p.tris[i];
                 for (int k = 0; k + 2 < t.Count; k += 3) { under.Add(t[k] + n); under.Add(t[k + 2] + n); under.Add(t[k + 1] + n); }
+            }
+            if (thick > 0.006f)
+            {   // 0.93: a thick chunk has torn sides: the open edge joined to the underside, both ways round
+                var edges = new Dictionary<long, int>(); var dirE = new Dictionary<long, (int, int)>();
+                foreach (var t in p.tris) for (int k = 0; k + 2 < t.Count; k += 3) for (int q = 0; q < 3; q++)
+                {
+                    int ea = t[k + q], eb = t[k + (q + 1) % 3]; long key = ea < eb ? ((long)ea << 32) | (uint)eb : ((long)eb << 32) | (uint)ea;
+                    edges[key] = edges.TryGetValue(key, out int cnt) ? cnt + 1 : 1; dirE[key] = (ea, eb);
+                }
+                foreach (var kv in edges)
+                {
+                    if (kv.Value != 1) continue;
+                    var (ea, eb) = dirE[kv.Key];
+                    under.Add(ea); under.Add(eb + n); under.Add(eb); under.Add(ea); under.Add(ea + n); under.Add(eb + n);
+                    under.Add(ea); under.Add(eb); under.Add(eb + n); under.Add(ea); under.Add(eb + n); under.Add(ea + n);
+                }
             }
             mesh.SetTriangles(under, p.tris.Count, false);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
@@ -79,7 +95,7 @@ namespace RageEngine
             Object.Destroy(go, 90f);
 
             var headRb = head.physicBody != null ? head.physicBody.rigidBody : null;
-            bool hang = headRb != null && Random.value < 0.65f;
+            bool hang = headRb != null && Random.value < hangChance;
             if (hang)
             {
                 // a few tendons keep it on: it flops out of the wound and swings, and tears off if yanked hard
@@ -107,6 +123,7 @@ namespace RageEngine
                 rb.AddTorque(Random.insideUnitSphere * 12f, ForceMode.VelocityChange);
                 for (int i = 0; i < Random.Range(1, 3); i++) FibreT71(go.transform, mid + Random.insideUnitSphere * 0.01f, null, Vector3.zero, 0.0015f, null, -1f, true);
             }
+            return go;
         }
 
         static Transform HeadMeshBone73(RagdollPart head) => head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;

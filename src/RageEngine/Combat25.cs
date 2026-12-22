@@ -22,7 +22,7 @@ namespace RageEngine
     {
         public static bool punchThrough = false;                                    // 0.42: removed (feedback)
         public static bool neckSnaps = true;
-        public static float punchThroughSpeed = 6f;
+        public static float punchThroughSpeed = 5.5f;
 
         // ------------------------------------------------------------------ hit source
         static bool PlayerSource(CollisionInstance hit, out RagdollPart ppart, out Item pitem, out float speed)
@@ -63,6 +63,8 @@ namespace RageEngine
 
             // ---- punch-through (0.49: JoJo-style - he hangs on your arm until you pull it out)
             if (fist && Has(t, RagdollPart.Type.Torso) && dt == DamageType.Blunt && TryPunchThrough49(s, ppart, part, hit.contactPoint, dir, speed)) return;
+            { if (On("brittle93")) try { BrittleHit93(s, part, hit.contactPoint, speed, dt); } catch (System.Exception __ge) { Fail42("brittle93", __ge); } }
+            { if (On("chunk93")) try { ChunkHit93(s, part, hit.contactPoint, dir, speed, fist, kick, mass, dt); } catch (System.Exception __ge) { Fail42("chunk93", __ge); } }   // 0.93
 
             // ---- uppercut: a rising blow to the jaw
             bool rising = Vector3.Dot(dir, Vector3.up) > 0.45f;

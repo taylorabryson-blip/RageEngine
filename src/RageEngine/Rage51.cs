@@ -16,20 +16,14 @@ namespace RageEngine
         // ================================================================== switches (modular)
         public static bool keepStanding51 = true;
 
-        [ModOptionCategory("NPC AI", 2), ModOptionOrder(1)]
-        [ModOption("Smart NPCs", "They pick up weapons and call out where you are.", defaultValueIndex = 1)]
         public static bool smart51 = true;
 
-        [ModOptionCategory("NPC AI", 2), ModOptionOrder(5)]
-        [ModOption("Knife pulls", "A beaten unarmed man pulls a knife.", defaultValueIndex = 1)]
         public static bool knives51 = true;
 
-        [ModOptionCategory("Your moves", 4), ModOptionOrder(1)]
+        [ModOptionCategory("Your moves", 3), ModOptionOrder(2)]
         [ModOption("Chokes & neck snaps", "Hold his throat to choke him out. Press the trigger while holding to snap his neck.", defaultValueIndex = 1)]
         public static bool chokes51 = true;
 
-        [ModOptionCategory("Gore", 3), ModOptionOrder(8)]
-        [ModOption("Broken jaws", "A smashed jaw breaks and hangs.", defaultValueIndex = 1)]
         public static bool hangJaws51 = true;
 
         // ================================================================== voice lines by pattern (voice-pack aware)

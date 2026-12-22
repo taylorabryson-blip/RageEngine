@@ -20,16 +20,17 @@ using UnityEngine;
 
 namespace RageEngine
 {
-    internal enum Tox { None = -1, Neurotoxin, Paralytic, Hemotoxin, Sedative, Acid, Berserk, Terror }
+    internal enum Tox { None = -1, Neurotoxin, Paralytic, Hemotoxin, Sedative, Acid, Berserk, Terror, Cardiotoxin, Clotting, Necrosis, Capsaicin }   // 0.93: four new oils
 
     public sealed partial class RageEngineScript
     {
         const string CTX = "Rage Engine: Toxins";
-        static readonly string[] ToxName = { "Neurotoxin", "Paralytic", "Hemotoxin", "Sedative", "Acid", "Berserk", "Terror" };
+        static readonly string[] ToxName = { "Neurotoxin", "Paralytic", "Hemotoxin", "Sedative", "Acid", "Berserk", "Terror", "Cardiotoxin", "Clotting", "Necrosis", "Capsaicin" };
         static readonly Color[] ToxColor =
         {
             new Color(0.45f, 0.1f, 0.7f), new Color(0.95f, 0.85f, 0.1f), new Color(0.5f, 0.02f, 0.05f), new Color(0.15f, 0.35f, 0.95f),
             new Color(0.35f, 0.95f, 0.15f), new Color(1f, 0.08f, 0.05f), new Color(0.92f, 0.95f, 1f),
+            new Color(0.95f, 0.15f, 0.45f), new Color(0.3f, 0.05f, 0.02f), new Color(0.12f, 0.12f, 0.08f), new Color(1f, 0.4f, 0.02f),
         };
 
         public static bool toxinsKill = true;
@@ -190,6 +191,7 @@ namespace RageEngine
             s.toxPart = part; s.toxLocal = part.transform.InverseTransformPoint(point);
             Log($"{WhoIs(s)} poisoned: {ToxName[(int)t]} (dose {s.toxDose:0.0})");
             if (t == Tox.Hemotoxin) s.bleedRate += 0.35f * dose * bleedingRate;
+            if (t == Tox.Cardiotoxin) s.cardio93++;   // 0.93: every cut strains his heart
             if (t == Tox.Acid) { Stamp(c, point, 0.05f, "burn"); Sfx.Play("NRE_Fuse", part.transform, 0.45f, 0.7f); }
             MarkInjected(s, ToxColor[(int)t], point);
             // 0.57: he feels it go in - flinches, looks at it and grabs the spot
@@ -356,6 +358,9 @@ namespace RageEngine
                     if (fx) Convulse(s, 0.08f);                                                         // shaking
                     if (fx && Random.value < 0.2f) Scream(s, false);
                     if (t > 40f) { s.fleeing = false; EndToxin(s, "calms down"); }
+                    break;
+                default:
+                    { if (On("tox93")) try { TickTox93(s, tox, t, fx, now, wound); } catch (System.Exception __ge) { Fail42("tox93", __ge); } }
                     break;
             }
         }

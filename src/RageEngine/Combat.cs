@@ -210,6 +210,7 @@ namespace RageEngine
                 Sfx.PlayAt("NRE_BodyHit", point, Mathf.Clamp(0.5f + slam * 0.15f, 0.5f, 1f));
             }
             HeavyBlunt(s, part, point, dir, slam, true);
+            { if (On("chunk93")) try { ChunkSlam93(s, part, point, dir, slam); } catch (System.Exception __ge) { Fail42("chunk93", __ge); } }   // 0.93
             if (!dead)
             {
                 { if (On("bruises")) try { AddBruise(s, part, point, hit.contactNormal, slam); } catch (System.Exception __ge) { Fail42("bruises", __ge); } }

@@ -17,12 +17,8 @@ namespace RageEngine
         // ================================================================== settings
 
 
-        [ModOptionCategory("Combat", 1), ModOptionOrder(9)]
-        [ModOption("Put out fires", "Burning NPCs try to put themselves out.", defaultValueIndex = 1)]
         public static bool putOutFire50 = true;
 
-        [ModOptionCategory("Combat", 1), ModOptionOrder(5)]
-        [ModOption("Concussions", "Head blows add up: slower, dumber, dazed fighting.", defaultValueIndex = 1)]
         public static bool brain50 = true;
 
 

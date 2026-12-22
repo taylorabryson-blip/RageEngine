@@ -19,8 +19,6 @@ namespace RageEngine
     {
         const float BleedCap62 = 1f, ArteryCap62 = 5f;
 
-        [ModOptionCategory("Gore", 3), ModOptionOrder(2)]
-        [ModOption("Head shots", "Head shots blow chunks out of the head.", defaultValueIndex = 1)]
         public static bool headPop65 = true;
 
         // ================================================================== bullets
@@ -162,7 +160,7 @@ namespace RageEngine
                 if (s.clutching) s.clutchUntil = Time.time + Random.Range(1.5f, 3f);
                 var chest = ChestPart(c) ?? part;
                 string organ = OrganAt49(c, chest, p + dir * 0.06f, Region49(c, chest, p));
-                if (organ == "RE_Organ_Lung" && !s.bloodInAirway) { s.bloodInAirway = true; s.nextCoughTime = Time.time + Random.Range(1f, 2.5f); }
+                { if (On("organs93")) try { OrganHit93(s, organ, "shot"); } catch (System.Exception __ge) { Fail42("organs93", __ge); } }   // 0.93: heart shot = dead in seconds
             }
             s.pain = Mathf.Min(1f, s.pain + 0.5f * painIntensity);
             Scream(s, false);

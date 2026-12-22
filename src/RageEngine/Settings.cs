@@ -43,7 +43,7 @@ namespace RageEngine
 
         public static float knockdownForce = 5f;
 
-        [ModOptionCategory("Combat", 1), ModOptionOrder(2)]
+        [ModOptionCategory("Fighting", 1), ModOptionOrder(0)]
         [ModOption("NPC health", "Health of every NPC (100 = a normal man, 1000 max). 0 = the game's own.", defaultValueIndex = 12)]
         [ModOptionSlider]
         [ModOptionFloatValues(0f, 1000f, 25f)]

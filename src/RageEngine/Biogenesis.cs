@@ -28,7 +28,9 @@ namespace RageEngine
         // 0.43 serums (ailment-type syringes)
         IronSkin, Bloodhound, Painless, StaticCharge, Featherweight, Rot, DeepSleep,
         // 0.43 super serums (powers)
-        Juggernaut, BerserkerKing, Wraith, Hivemind, BoneLord, Magnet, Lazarus, GravityWell, Mirror, Vampire, Shockwave, Count
+        Juggernaut, BerserkerKing, Wraith, Hivemind, BoneLord, Magnet, Lazarus, GravityWell, Mirror, Vampire, Shockwave,
+        // 0.93 super serums, then 0.93 serums
+        SecondHeart93, Hemophage93, Feral93, GlassTitan93, BloodBoil93, Marionette93, Count
     }
 
     public sealed partial class RageEngineScript
@@ -37,11 +39,13 @@ namespace RageEngine
         internal static readonly string[] CompKey = { "Neurostatic", "Verdant", "CryoSleep", "AdrenalSurge", "Hallucinatory", "MotorShutdown",
             "X01_NightSoldier", "X02_HeroX", "X03_AdrenalOverload", "X04_Titan", "X05_Phantom", "X06_Phoenix", "X07_Ravager", "X08_Overmind", "X09_Colossus",
             "IronSkin", "Bloodhound", "Painless", "StaticCharge", "Featherweight", "Rot", "DeepSleep",
-            "X10_Juggernaut", "X11_BerserkerKing", "X12_Wraith", "X13_Hivemind", "X14_BoneLord", "X15_Magnet", "X16_Lazarus", "X17_GravityWell", "X18_Mirror", "X19_Vampire", "X20_Shockwave" };
+            "X10_Juggernaut", "X11_BerserkerKing", "X12_Wraith", "X13_Hivemind", "X14_BoneLord", "X15_Magnet", "X16_Lazarus", "X17_GravityWell", "X18_Mirror", "X19_Vampire", "X20_Shockwave",
+            "X21_SecondHeart", "X22_Hemophage", "X23_Feral", "X24_GlassTitan", "BloodBoil", "Marionette" };
         internal static readonly string[] CompName = { "Neurostatic", "Verdant Syndrome", "Cryo-Sleep", "Adrenal Surge", "Hallucinatory Syndrome", "Motor Shutdown",
             "Night Soldier", "Hero X", "Adrenal Overload", "Titan", "Phantom", "Phoenix", "Ravager", "Overmind", "Colossus",
             "Iron Skin", "Bloodhound", "Painless", "Static Charge", "Featherweight", "Rot", "Deep Sleep",
-            "Juggernaut", "Berserker King", "Wraith", "Hivemind", "Bone Lord", "Magnet", "Lazarus", "Gravity Well", "Mirror", "Vampire", "Shockwave" };
+            "Juggernaut", "Berserker King", "Wraith", "Hivemind", "Bone Lord", "Magnet", "Lazarus", "Gravity Well", "Mirror", "Vampire", "Shockwave",
+            "Second Heart", "Hemophage", "Feral", "Glass Titan", "Blood Boil", "Marionette" };
         internal static readonly Color[] CompLiquid =
         {
             new Color(0.2f, 0.9f, 1f), new Color(0.35f, 0.8f, 0.15f), new Color(0.6f, 0.85f, 1f), new Color(1f, 0.45f, 0.05f), new Color(0.95f, 0.2f, 0.85f), new Color(0.75f, 0.75f, 0.78f),
@@ -52,18 +56,22 @@ namespace RageEngine
             // 0.43 super serums
             new Color(0.45f, 0.42f, 0.4f), new Color(0.9f, 0.08f, 0.02f), new Color(0.15f, 0.15f, 0.2f), new Color(0.95f, 0.75f, 0.1f), new Color(0.92f, 0.9f, 0.82f), new Color(0.6f, 0.62f, 0.7f),
             new Color(1f, 0.95f, 0.7f), new Color(0.25f, 0.05f, 0.45f), new Color(0.75f, 0.95f, 1f), new Color(0.45f, 0f, 0.05f), new Color(1f, 0.6f, 0.2f),
+            // 0.93
+            new Color(0.85f, 0.05f, 0.2f), new Color(0.35f, 0.02f, 0.02f), new Color(0.55f, 0.35f, 0.15f), new Color(0.8f, 0.95f, 1f), new Color(1f, 0.3f, 0f), new Color(0.85f, 0.75f, 0.55f),
         };
         // X-series identity: eyes / aura (index = comp - NightSoldier)
         static readonly Color[] XEyes = { new Color(1f, 0.05f, 0.05f), Color.white, new Color(1f, 0.5f, 0f), new Color(1f, 0.95f, 0.1f), new Color(0.2f, 0.5f, 1f), new Color(0.1f, 1f, 0.2f), new Color(0.85f, 0f, 0.15f), new Color(0.65f, 0.1f, 1f), new Color(0.8f, 0.95f, 1f),
             Color.gray, Color.gray, Color.gray, Color.gray, Color.gray, Color.gray, Color.gray,                                  // (0.43 serums - not X-series)
             new Color(0.75f, 0.75f, 0.75f), new Color(1f, 0f, 0f), new Color(0.05f, 0.05f, 0.08f), new Color(1f, 0.85f, 0.1f), Color.white, new Color(0.7f, 0.75f, 0.9f),
-            new Color(1f, 0.95f, 0.6f), new Color(0.5f, 0.1f, 1f), new Color(0.6f, 0.95f, 1f), new Color(0.75f, 0f, 0f), new Color(1f, 0.55f, 0.1f) };
+            new Color(1f, 0.95f, 0.6f), new Color(0.5f, 0.1f, 1f), new Color(0.6f, 0.95f, 1f), new Color(0.75f, 0f, 0f), new Color(1f, 0.55f, 0.1f),
+            new Color(1f, 0.1f, 0.3f), new Color(0.6f, 0f, 0f), new Color(1f, 0.75f, 0.1f), new Color(0.85f, 1f, 1f), Color.gray, Color.gray };
         static readonly Color[] XAura = { new Color(0.45f, 0f, 0.02f), new Color(1f, 0.78f, 0.2f), new Color(1f, 0.3f, 0.05f), new Color(1f, 0.55f, 0.05f), new Color(0.55f, 0.8f, 1f), new Color(0.15f, 0.9f, 0.2f), new Color(0.75f, 0f, 0.1f), new Color(0.55f, 0.1f, 0.9f), new Color(0.3f, 0.5f, 1f),
             Color.gray, Color.gray, Color.gray, Color.gray, Color.gray, Color.gray, Color.gray,
             new Color(0.5f, 0.48f, 0.45f), new Color(0.9f, 0.05f, 0.02f), new Color(0.1f, 0.1f, 0.15f), new Color(1f, 0.8f, 0.2f), new Color(0.9f, 0.88f, 0.8f), new Color(0.55f, 0.6f, 0.75f),
-            new Color(1f, 0.95f, 0.65f), new Color(0.35f, 0.05f, 0.6f), new Color(0.65f, 0.9f, 1f), new Color(0.5f, 0f, 0.05f), new Color(1f, 0.5f, 0.15f) };
+            new Color(1f, 0.95f, 0.65f), new Color(0.35f, 0.05f, 0.6f), new Color(0.65f, 0.9f, 1f), new Color(0.5f, 0f, 0.05f), new Color(1f, 0.5f, 0.15f),
+            new Color(0.7f, 0.05f, 0.2f), new Color(0.35f, 0f, 0f), new Color(0.6f, 0.4f, 0.1f), new Color(0.7f, 0.9f, 1f), Color.gray, Color.gray };
 
-        internal static bool IsSerum(Comp c) => (c >= Comp.NightSoldier && c <= Comp.Colossus) || (c >= Comp.Juggernaut && c < Comp.Count);   // 0.43: new serums sit between the two X ranges
+        internal static bool IsSerum(Comp c) => (c >= Comp.NightSoldier && c <= Comp.Colossus) || (c >= Comp.Juggernaut && c <= Comp.GlassTitan93);   // 0.93: Blood Boil / Marionette are serums, not super   // 0.43: new serums sit between the two X ranges
 
         // ---------------------------------------------------------------- settings
         public static bool bioEnabled = true;
@@ -111,7 +119,7 @@ namespace RageEngine
         }
 
         // ---------------------------------------------------------------- per-NPC effects
-        internal sealed class BioFx { public Comp comp; public float start, dur, inten, dose; public int stage; public string outcome = ""; public bool used; }
+        internal sealed class BioFx { public Comp comp; public float start, dur, inten, dose; public int stage; public string outcome = ""; public bool used; public bool on93; public float next93; public int n93; }
 
         /// Apply a compound to an NPC (from an injection, or a wave spawn). dose 0..1 = how much of the syringe went in.
         void ApplyCompound(NpcState s, Comp comp, float dose, Vector3 site)
@@ -213,6 +221,7 @@ namespace RageEngine
                         SerumTick(s, f, t, k, dt, ref tough, ref pain, ref balance, ref speed, ref dmgTaken, ref react, ref painCap, ref regen, ref height, ref strength, ref flinch, ref noQuit, ref angry);
                         break;
                 }
+                Course93(s, f, t, k, dt, ref tough, ref pain, ref balance, ref speed, ref dmgTaken, ref react, ref painCap, ref regen, ref strength, ref flinch, ref noQuit, ref angry);   // 0.93
             }
 
             // ---- apply the aggregate (ratios against what we applied last time)
@@ -369,7 +378,8 @@ namespace RageEngine
         void EndFx(NpcState s, BioFx f)
         {
             Log($"{WhoIs(s)}: {CompName[(int)f.comp]} wears off");
-            if (s.bioSetCantStand && (f.comp == Comp.MotorShutdown || f.comp == Comp.HeroX))
+            { if (On("crash93")) try { Crash93(s, f); } catch (System.Exception __ge) { Fail42("crash93", __ge); } }
+            if (s.bioSetCantStand && (f.comp == Comp.MotorShutdown || f.comp == Comp.HeroX || f.comp == Comp.BloodBoil93))
             {
                 bool realInjury = s.spineBroken || (Has(s.brokenParts, LeftLegParts) && Has(s.brokenParts, RightLegParts));
                 if (!realInjury) s.cantStand = false;

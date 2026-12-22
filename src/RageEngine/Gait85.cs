@@ -21,8 +21,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Combat", 1), ModOptionOrder(4)]
-        [ModOption("Hurt walking", "Hurt, dazed or bleeding men sway, limp and stumble.", defaultValueIndex = 1)]
         public static bool gait85 = true;
 
         enum Gait85 { Normal, Unsteady, Staggering, Severe, Recovery }

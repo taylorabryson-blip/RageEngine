@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.92.1";
+        public const string Version = "0.93";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -21,6 +21,7 @@ namespace RageEngine
         {
             public Creature creature;
             public float gunHitAt76, crumpleUntil76; public bool crumpled76; public bool headLives78; public int gunHits90; public float lodNext90, lodLast90, hpMult90, fistAt90, hpCapAt90; public float gunHitDecay90, poison90, poisonShow90; public int armChunks90; public float headShotAt83, floorCheck83; public int armHurt84; public float armHurtUntil84, armNext84; public Transform tuck84; public int gait85, gaitSide85, gaitLast85 = -1; public float gaitNext85, gaitSpeed85 = 1f; public Vector3 gaitHeading85; public float limbRollAt87, limbShotAt87, legHitDecay87; public int legHits87;   // 0.76: shot dead - he drops where he stands
+            public int organs93, organsHit93; public float organDieAt93, organNext93, weak93, nextBloodVomit93; public bool breathless93, suffocating93, secondHeartUsed93; public int chunkCount93; public float nextChunk93, onsetRoar93, wipeNose93; public int cardio93;   // 0.93: organs
             public int gen54, life54; public bool deadSeen54;   // 0.54: which slot generation / which life of the body this state belongs to
             // 0.54 combat: exhaustion, defense beats, counters, recovery (Combat54.cs)
             public float exert54, lastExertAt54, lastAtk54, lastActive54, nextWinded54, nextGassed54, guardBreakUntil54, counterBoostUntil54, recoverUntil54, nextBeat54, counterAt54, counterHit54, lastCounter54;
@@ -471,6 +472,7 @@ namespace RageEngine
             s.buckleLegs = 0; s.buckleUntil = s.koDeathAt = s.pullDoneAt = s.nextPullTry = s.beckonUntil = s.nextInviteCheck = s.nextFlankStep = s.chargeUntil = s.nextDodge = s.pointAtUntil = s.nextFace = 0f;
             s.bioFx.Clear(); s.bioDirty = s.bioActive = s.bioNoQuit = s.bioSetCantStand = false; s.bioSealed = 0; s.bioIndicatorComp = s.bioXVisual = -1; s.bioVisualObjs.Clear(); s.bioIndicator = null; s.bioSite = null;
             s.bioLastTick = s.bioBaseHeight = s.bioNextPaint = s.bioNextHalluc = s.bioLastStandUntil = s.bioNextRestore = s.bioAllyBoostUntil = 0f; s.bioTough = s.bioPain = s.bioBalance = s.bioReact = s.bioStrength = s.bioFlinch = s.bioSpeed = s.bioDmg = s.bioHeight = 1f;
+            s.organs93 = s.organsHit93 = s.chunkCount93 = s.cardio93 = 0; s.organDieAt93 = s.organNext93 = s.weak93 = s.nextBloodVomit93 = s.nextChunk93 = s.onsetRoar93 = s.wipeNose93 = 0f; s.breathless93 = s.suffocating93 = s.secondHeartUsed93 = false;   // 0.93
             s.tox = -1; s.toxStage = s.toxFlags = 0; s.toxDose = s.toxStart = s.toxNext = s.hpK = s.heldUntil = s.grabY = 0f; s.hpScaled = false; s.toxPart = null;
             s.bruiseSpots.Clear(); s.woundSpots.Clear(); s.swellCount = 0; s.nextGroundBlood = 0f; s.skull = SkullIntegrity; s.followUntil = 0f; s.nextDefense = 0f; s.pool = null; s.defOrig = null; s.defPatched = false;
             ClearDrunk(s); ClearPressure(s); s.koWakeAt = 0f; s.fistsAt = -100f; s.koLimbs = 0;

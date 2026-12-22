@@ -6,26 +6,18 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Combat", 1), ModOptionOrder(8)]
-        [ModOption("Pain voices", "Screams, groans and agony from Rage Engine.", defaultValueIndex = 1)]
+        [ModOptionCategory("Fighting", 1), ModOptionOrder(3)]
+        [ModOption("Pain voices", "Screams, groans and agony.", defaultValueIndex = 1)]
         public static bool modVoices = true;
 
         public static bool fistFighting = false;                                  // 0.36: fisticuffs removed - unarmed NPCs are the game's again
 
-        [ModOptionCategory("Gore", 3), ModOptionOrder(5)]
-        [ModOption("Bones through skin", "Broken bones can push out through the skin.", defaultValueIndex = 1)]
         public static bool bonesOutOpt = true;
 
-        [ModOptionCategory("Gore", 3), ModOptionOrder(7)]
-        [ModOption("Face cave-in", "Repeated blows cave the face in.", defaultValueIndex = 1)]
         public static bool faceCaveOpt = true;
 
-        [ModOptionCategory("Combat", 1), ModOptionOrder(3)]
-        [ModOption("Knockouts", "A badly beaten man can be knocked out cold or pass out.", defaultValueIndex = 1)]
         public static bool knockouts = true;
 
-        [ModOptionCategory("Gore", 3), ModOptionOrder(9)]
-        [ModOption("Bruises", "Bruises and black eyes on the skin.", defaultValueIndex = 0)]
         public static bool bruiseMarks = false;
 
         public static ModOptionString[] perfValues = { new ModOptionString("Quality (Quest 3)", null, "q"), new ModOptionString("Balanced", null, "b"), new ModOptionString("Performance (Quest 2 / older)", null, "p") };

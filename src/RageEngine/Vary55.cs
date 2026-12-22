@@ -13,8 +13,6 @@ namespace RageEngine
     public partial class RageEngineScript
     {
         public static ModOptionString[] varyValues55 = { new ModOptionString("Dungeons", null, "dungeons"), new ModOptionString("Everywhere", null, "all"), new ModOptionString("Off", null, "off") };
-        [ModOptionCategory("NPC AI", 2), ModOptionOrder(7)]
-        [ModOption("Random stats", "Each NPC rolls Weak, Normal, Tough or Elite (health capped at 1000).", valueSourceName = nameof(varyValues55), defaultValueIndex = 0)]
         public static string vary55 = "dungeons";
 
         static readonly object VaryHandler55 = new object();

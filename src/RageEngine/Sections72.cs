@@ -12,12 +12,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Combat", 1), ModOptionOrder(0)]
-        [ModOption("Rage Engine NPCs", "Off: Rage Engine leaves NPC bodies, health and reactions alone.", defaultValueIndex = 1)]
         public static bool npcsOn72 = true;
 
-        [ModOptionCategory("Your moves", 4), ModOptionOrder(0)]
-        [ModOption("Your moves", "Off: no Rage Engine moves for your hands.", defaultValueIndex = 1)]
         public static bool youOn72 = true;
 
         sealed class Section72

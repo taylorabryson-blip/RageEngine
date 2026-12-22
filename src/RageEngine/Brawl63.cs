@@ -12,8 +12,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Combat", 1), ModOptionOrder(7)]
-        [ModOption("Fist fighting", "Unarmed NPCs put their fists up and fight.", defaultValueIndex = 1)]
         public static bool brawl63 = true;
 
         static ItemData fists63;

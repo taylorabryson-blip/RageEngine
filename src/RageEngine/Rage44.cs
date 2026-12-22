@@ -58,8 +58,6 @@ namespace RageEngine
     {
         // ------------------------------------------------------------------ settings
         public static ModOptionString[] wearValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Light", null, "1"), new ModOptionString("Medium", null, "2"), new ModOptionString("Heavy", null, "3") };
-        [ModOptionCategory("Combat", 1), ModOptionOrder(6)]
-        [ModOption("Injuries slow them", "How much wounds slow their movement, swings and guard.", valueSourceName = nameof(wearValues), defaultValueIndex = 2)]
         public static string injuryEffects = "2";
         static float WearK => injuryEffects == "0" ? 0f : injuryEffects == "1" ? 0.5f : injuryEffects == "3" ? 1.6f : 1f;
         static readonly object WearHandler = new object(), VomitHold = new object();

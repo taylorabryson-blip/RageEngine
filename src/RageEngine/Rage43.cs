@@ -23,8 +23,6 @@ namespace RageEngine
     {
         // ------------------------------------------------------------------ settings
         public static ModOptionString[] despValues = { new ModOptionString("Off", null, "0"), new ModOptionString("Subtle", null, "1"), new ModOptionString("Normal", null, "2"), new ModOptionString("Intense", null, "3") };
-        [ModOptionCategory("NPC AI", 2), ModOptionOrder(6)]
-        [ModOption("Desperation", "How often badly hurt men beg, back off or turn defiant.", valueSourceName = nameof(despValues), defaultValueIndex = 2)]
         public static string desperation = "2";
         static float DespK => desperation == "0" ? 0f : desperation == "1" ? 0.5f : desperation == "3" ? 1.8f : 1f;
 
@@ -207,7 +205,7 @@ namespace RageEngine
                     break;
                 case Comp.Shockwave:
                     strength *= 1.3f; balance *= 1.5f;
-                    if (pc != null && pd < 3.5f && now >= s.next43 && c.ragdoll.state == Ragdoll.State.Standing) { s.next43 = now + Random.Range(7f, 10f); { if (On("shockwave")) try { Shockwave43(s, pc); } catch (System.Exception __ge) { Fail42("shockwave", __ge); } } }
+                    if (pc != null && pd < 3.5f && now >= s.next43 && c.ragdoll.state == Ragdoll.State.Standing) { s.next43 = now + Random.Range(7f, 10f); { if (On("shockwave")) try { Shockwave43(s, pc); ShockCost93(s, f); } catch (System.Exception __ge) { Fail42("shockwave", __ge); } } }
                     break;
             }
         }

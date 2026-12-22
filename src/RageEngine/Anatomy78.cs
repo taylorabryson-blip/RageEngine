@@ -15,8 +15,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 3), ModOptionOrder(4)]
-        [ModOption("Organs & skeleton", "Real organs and bones inside every NPC.", defaultValueIndex = 1)]
+        [ModOptionCategory("Gore", 2), ModOptionOrder(2)]
+        [ModOption("Organs", "Real organs inside every NPC. Lose the heart and he's dead.", defaultValueIndex = 1)]
         public static bool anatomy78 = true;
 
         sealed class Bit78
@@ -41,7 +41,9 @@ namespace RageEngine
         }
         const int MaxBodies78 = 3;                                                // 0.86: lighter
 
-        static Material BitMat78(string name) => name.StartsWith("RE_Bone") ? BoneMat26() : organMat44(name);
+        static Material BitMat78(string name) => name.StartsWith("RE_Bone") ? BoneMat26() : organMat44(OrganTex93(name));
+        /// 0.93: the left lung and kidney share their right twin's texture.
+        internal static string OrganTex93(string name) => name == "RE_Organ_LungL" ? "RE_Organ_Lung" : name == "RE_Organ_KidneyL" ? "RE_Organ_Kidney" : name;
 
         // ------------------------------------------------------------------ building him
         Body78 Body78Of(NpcState s, bool make)
@@ -101,7 +103,7 @@ namespace RageEngine
         {
             { "RE_Organ_Brain", 0.165f }, { "RE_Bone_Skull", 0.2f }, { "RE_Bone_Jaw", 0.11f }, { "RE_Organ_Tongue", 0.085f }, { "RE_Organ_Trachea", 0.13f },
             { "RE_Organ_Esophagus", 0.25f }, { "RE_Organ_Thyroid", 0.05f }, { "RE_Organ_Aorta", 0.34f }, { "RE_Organ_Gallbladder", 0.085f }, { "RE_Organ_Pancreas", 0.16f },
-            { "RE_Organ_Colon", 0.26f }, { "RE_Organ_Appendix", 0.08f }, { "RE_Organ_Adrenal", 0.04f }, { "RE_Organ_Heart", 0.125f }, { "RE_Organ_Lung", 0.235f },
+            { "RE_Organ_Colon", 0.26f }, { "RE_Organ_Appendix", 0.08f }, { "RE_Organ_Adrenal", 0.04f }, { "RE_Organ_Heart", 0.125f }, { "RE_Organ_Lung", 0.235f }, { "RE_Organ_LungL", 0.245f }, { "RE_Organ_KidneyL", 0.11f },
             { "RE_Organ_Liver", 0.24f }, { "RE_Organ_Stomach", 0.22f }, { "RE_Organ_Spleen", 0.12f }, { "RE_Organ_Kidney", 0.11f }, { "RE_Organ_Intestine", 0.19f },
             { "RE_Organ_Bladder", 0.085f }, { "RE_Bone_Ribcage", 0.3f }, { "RE_Bone_Pelvis", 0.27f }, { "RE_Bone_Scapula", 0.15f }, { "RE_Bone_Patella", 0.045f },
             { "RE_Bone_Hand", 0.1f }, { "RE_Bone_Foot", 0.2f },
@@ -170,7 +172,7 @@ namespace RageEngine
             O("RE_Bone_Ribcage", 0.7f, 0f, 0f, 1.02f);
             O("RE_Organ_Heart", 0.69f, -0.02f, 0.03f, 0.95f);
             O("RE_Organ_Lung", 0.71f, 0.07f, -0.005f, 0.95f);
-            O("RE_Organ_Lung", 0.71f, -0.075f, -0.005f, 0.9f, true);
+            O("RE_Organ_LungL", 0.71f, -0.075f, -0.005f, 0.95f);   // 0.93: the real left lung, not a mirrored right one
             O("RE_Organ_Trachea", 0.9f, 0f, 0.03f);
             O("RE_Organ_Esophagus", 0.76f, 0f, -0.035f);
             O("RE_Organ_Aorta", 0.62f, -0.01f, -0.02f);
@@ -184,7 +186,7 @@ namespace RageEngine
             O("RE_Organ_Spleen", 0.53f, -0.1f, -0.035f, 0.85f);
             O("RE_Organ_Pancreas", 0.46f, -0.01f, -0.01f, 0.9f);
             O("RE_Organ_Kidney", 0.43f, 0.06f, -0.065f, 0.85f);
-            O("RE_Organ_Kidney", 0.45f, -0.06f, -0.065f, 0.85f, true);
+            O("RE_Organ_KidneyL", 0.45f, -0.06f, -0.065f, 0.85f);
             O("RE_Organ_Adrenal", 0.5f, 0.055f, -0.062f);
             O("RE_Organ_Adrenal", 0.51f, -0.055f, -0.062f, 1f, true);
             O("RE_Organ_Colon", 0.31f, 0f, 0.02f, 0.95f);
@@ -329,7 +331,7 @@ namespace RageEngine
                 if (x.go == null || x.loose) continue;
                 bool bone = !x.organ;
                 if (!bone && x.name != "RE_Organ_Brain" && (x.go.transform.position - p).sqrMagnitude < reach * reach) x.r.enabled = true;
-                if (len > 0f && x.r.enabled) { if (On("anatomy.hole")) try { HoleBit78(x, p, dir, len, Mathf.Max(0.008f, radius * 0.6f)); } catch (System.Exception __ge) { Fail42("anatomy.hole", __ge); } }
+                if (len > 0f && x.r.enabled) { if (On("anatomy.hole")) try { if (HoleBit78(x, p, dir, len, Mathf.Max(0.008f, radius * 0.6f)) && x.organ) OrganHit93(s, x.name, "shot through"); } catch (System.Exception __ge) { Fail42("anatomy.hole", __ge); } }
             }
         }
 
@@ -347,12 +349,12 @@ namespace RageEngine
         }
 
         /// The bullet goes through an organ or a bone too: its own copy loses what was in the bullet's way.
-        static void HoleBit78(Bit78 x, Vector3 p, Vector3 dir, float len, float rad)
+        static bool HoleBit78(Bit78 x, Vector3 p, Vector3 dir, float len, float rad)
         {
             var bounds = x.r.bounds;
             // quick: does the line pass near it at all?
             Vector3 cpt = p + dir * Mathf.Clamp(Vector3.Dot(bounds.center - p, dir), 0f, len);
-            if (bounds.SqrDistance(cpt) > rad * rad) return;
+            if (bounds.SqrDistance(cpt) > rad * rad) return false;
             var m = x.mf.sharedMesh;
             if (!x.holed) { m = Object.Instantiate(m); x.mf.sharedMesh = m; x.holed = true; }
             var tr = x.go.transform;
@@ -370,6 +372,7 @@ namespace RageEngine
                 keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]);
             }
             if (cut) m.triangles = keep.ToArray();
+            return cut;
         }
 
         /// Opened up far enough: what's right behind the wound falls out - organs slide out and hang by their vessels.
@@ -421,6 +424,7 @@ namespace RageEngine
                 }
             }
             Log($"{WhoIs(s)}: {x.name.Replace("RE_Organ_", "").Replace("RE_Bone_", "")} falls out");
+            if (x.organ) { if (On("organs93")) try { OrganLost93(s, x.name, "hanging out of him"); } catch (System.Exception __ge) { Fail42("organs93", __ge); } }
         }
 
         /// A torso part came clean off: everything in that part goes with it or falls out of it.

@@ -50,6 +50,12 @@ namespace RageEngine
             { 0f, 0.4f, 1f, 1.2f, 0f },      // Mirror
             { 3f, 0.2f, 1.15f, 1.3f, 0f },   // Vampire
             { 0f, 0.3f, 1f, 1.6f, 0f },      // Shockwave
+            { 2f, 0.35f, 1.05f, 1.4f, 0f },  // Second Heart (0.93)
+            { 4f, 0.3f, 1f, 1.1f, 0f },      // Hemophage (0.93)
+            { 0f, 0.2f, 1.35f, 1.7f, 0f },   // Feral (0.93)
+            { 0f, 0.65f, 0.9f, 2.3f, 0f },   // Glass Titan (0.93)
+            { 0f, 0f, 1.15f, 1.1f, 0f },     // Blood Boil (0.93)
+            { 0f, 0f, 1f, 1.2f, 0f },        // Marionette (0.93)
         };
 
         static readonly object SelfHandler = new object();

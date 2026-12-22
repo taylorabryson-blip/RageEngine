@@ -92,9 +92,13 @@ namespace RageEngine
         /// the bullet passes through are taken out of his own copy of the mesh. Returns how many renderers were cut.
         /// 0.92: the furthest the last Hole() cut reached from the bullet's line (metres).
         public static float LastHoleReach;
+        /// 0.93: set before Hole() to get the skin it cut out back in LastPiece (a torn-off chunk of him).
+        public static bool WantPiece;
         public static int Hole(Creature c, Vector3 entry, Vector3 dir, float radius, float length)
         {
             LastHoleReach = 0f;
+            bool want = WantPiece; WantPiece = false; LastPiece = null;
+            var piece = want ? new Piece() : null;
             if (c == null) return 0;
             int done = 0;
             if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
@@ -137,17 +141,24 @@ namespace RageEngine
                 int cut = 0;
                 var goneTris = new List<int>();
                 int capSubs = CapSubCount(swap);
+                Vector2[] pUv = want ? src.uv : null; var pMats = want ? r.sharedMaterials : null; var pMap = want ? new Dictionary<int, int>() : null;
                 for (int sm = 0; sm < src.subMeshCount - capSubs; sm++)
                 {
                     var tris = src.GetTriangles(sm);
                     var keep = new List<int>(tris.Length);
+                    List<int> pt = null;
+                    void Take(int k0) {
+                        if (!want) return;
+                        if (pt == null) { pt = new List<int>(); piece.tris.Add(pt); piece.mats.Add(sm < pMats.Length ? pMats[sm] : pMats.Length > 0 ? pMats[0] : null); }
+                        for (int q = 0; q < 3; q++) { int vi = tris[k0 + q]; if (!pMap.TryGetValue(vi, out int ni)) { ni = piece.v.Count; pMap[vi] = ni; piece.v.Add(wv[vi]); piece.uv.Add(pUv != null && vi < pUv.Length ? pUv[vi] : Vector2.zero); } pt.Add(ni); }
+                    }
                     for (int k = 0; k + 2 < tris.Length; k += 3)
                     {
                         int h = (hit[tris[k]] ? 1 : 0) + (hit[tris[k + 1]] ? 1 : 0) + (hit[tris[k + 2]] ? 1 : 0);
-                        if (h >= 2) { cut++; goneTris.Add(tris[k]); goneTris.Add(tris[k + 1]); goneTris.Add(tris[k + 2]); continue; }
+                        if (h >= 2) { cut++; goneTris.Add(tris[k]); goneTris.Add(tris[k + 1]); goneTris.Add(tris[k + 2]); Take(k); continue; }
                         // 0.83: small bullets - the triangle the bullet actually goes through always goes, however big
                         // it is (a pistol's hole used to be smaller than the mesh's triangles, so nothing was cut)
-                        if ((near[tris[k]] || near[tris[k + 1]] || near[tris[k + 2]]) && SegTri(a, b, wv[tris[k]], wv[tris[k + 1]], wv[tris[k + 2]])) { cut++; goneTris.Add(tris[k]); goneTris.Add(tris[k + 1]); goneTris.Add(tris[k + 2]); continue; }
+                        if ((near[tris[k]] || near[tris[k + 1]] || near[tris[k + 2]]) && SegTri(a, b, wv[tris[k]], wv[tris[k + 1]], wv[tris[k + 2]])) { cut++; goneTris.Add(tris[k]); goneTris.Add(tris[k + 1]); goneTris.Add(tris[k + 2]); Take(k); continue; }
                         keep.Add(tris[k]); keep.Add(tris[k + 1]); keep.Add(tris[k + 2]);
                     }
                     if (keep.Count != tris.Length) src.SetTriangles(keep, sm, false);
@@ -160,6 +171,7 @@ namespace RageEngine
                 done++;
             }
             Object.Destroy(baked);
+            if (want && piece.v.Count >= 3) LastPiece = piece;
             return done;
         }
 

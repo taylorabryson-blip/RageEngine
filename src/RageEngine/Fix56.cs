@@ -64,24 +64,7 @@ namespace RageEngine
         // ------------------------------------------------------------------ organs that matter
         /// Most of what spills out is for the look - he can live through it. A heart out kills him in a second or two;
         /// a lung out and he's drowning: hard breathing, then dead within half a minute.
-        void VitalOut56(NpcState s, string organ)
-        {
-            var c = s.creature; if (c == null || c.isKilled) return;
-            if (organ == "RE_Organ_Heart")
-            {
-                float wait = Random.Range(0.8f, 2f);
-                s.finalKill = true; s.cantStand = true;
-                Log($"{WhoIs(s)}: heart out - dead in {wait:0.0}s");
-                { if (On("heart56")) try { RageEngineScript.instance.StartCoroutine56(wait, () => { if (c != null && !c.isKilled) Guard("kill", () => c.Kill()); }); } catch (System.Exception __ge) { Fail42("heart56", __ge); } }
-            }
-            else if (organ == "RE_Organ_Lung")
-            {
-                s.bleedRate += 1.2f * bleedingRate; s.bloodInAirway = true; s.fatigue = 1f;
-                float wait = Random.Range(12f, 28f);
-                Log($"{WhoIs(s)}: lung out - drowning, dead in about {wait:0}s");
-                { if (On("lung56")) try { RageEngineScript.instance.StartCoroutine56(wait, () => { if (c != null && !c.isKilled) { if (s.creature == c) s.finalKill = true; Guard("kill", () => c.Kill()); } }); } catch (System.Exception __ge) { Fail42("lung56", __ge); } }
-            }
-        }
+        void VitalOut56(NpcState s, string organ) => OrganLost93(s, organ, "torn out");   // 0.93: one set of rules (Organs93)
 
         // a delayed call without a MonoBehaviour of our own (ThunderScript has none): checked from the frame
         static readonly List<(float at, System.Action fn)> later56 = new List<(float, System.Action)>();

@@ -11,8 +11,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPC AI", 2), ModOptionOrder(3)]
-        [ModOption("Dodging", "They duck, lean or step away from swings they see coming.", defaultValueIndex = 1)]
         public static bool dodge57 = true;
 
         /// 10x a second for NPCs fighting you, from Smart47.

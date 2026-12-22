@@ -15,8 +15,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Combat", 1), ModOptionOrder(1)]
-        [ModOption("Stay on their feet", "How hard NPCs are to put down. A healthy man takes punches standing - higher keeps them up longer into a beating.", defaultValueIndex = 3)]
+        [ModOptionCategory("Fighting", 1), ModOptionOrder(1)]
+        [ModOption("Stay on their feet", "How hard NPCs are to put down. Higher keeps them standing longer into a beating.", defaultValueIndex = 3)]
         [ModOptionSlider]
         [ModOptionFloatValues(0.25f, 3f, 0.25f)]
         public static float stayOnFeet = 1f;

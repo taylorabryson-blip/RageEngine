@@ -13,8 +13,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 3), ModOptionOrder(3)]
-        [ModOption("Guns take limbs", "Big rounds can take an arm or leg off.", defaultValueIndex = 1)]
         public static bool gunLimbs68 = true;
 
         static readonly Dictionary<string, int> variants68 = new Dictionary<string, int>();

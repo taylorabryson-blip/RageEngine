@@ -10,8 +10,8 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("NPC AI", 2), ModOptionOrder(0)]
-        [ModOption("Rage Engine AI", "Off: Rage Engine leaves NPC behaviour to the game.", defaultValueIndex = 1)]
+        [ModOptionCategory("Fighting", 1), ModOptionOrder(2)]
+        [ModOption("Smart NPCs", "They guard, dodge, tire, pick up weapons and fight like men. Off: the game's own AI.", defaultValueIndex = 1)]
         public static bool aiOn70 = true;
 
         static bool aiApplied70 = true;

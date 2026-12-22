@@ -17,8 +17,6 @@ namespace RageEngine
     {
         public static bool faceCave = true;
         public static bool bonesOut = true;
-        [ModOptionCategory("Gore", 3), ModOptionOrder(10)]
-        [ModOption("Rage Engine blood", "Our dark blood spray instead of the game's.", defaultValueIndex = 0)]
         public static bool ownBlood = false;
 
         static Material boneMat26, bloodMat26;

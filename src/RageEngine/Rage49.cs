@@ -24,16 +24,18 @@ namespace RageEngine
     {
         // ================================================================== settings
         public static ModOptionString[] goreSrcValues = { new ModOptionString("Full gore + organs, game's blood", null, "rage"), new ModOptionString("Off - no gore (AI only / other gore mod)", null, "other"), new ModOptionString("Full gore + organs + blood pools", null, "rageblood"), new ModOptionString("Just gore, no blood", null, "rage_noblood") };
-        [ModOptionCategory("Gore", 3), ModOptionOrder(0)]
+        [ModOptionCategory("Gore", 2), ModOptionOrder(0)]
         [ModOption("Gore", "Whose gore and blood: Rage Engine's, the game's, or another gore mod's.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
         public static string goreSource = "rage";
         internal static bool ExternalGore => goreSource == "other";
         internal static bool NoBlood67 => goreSource == "rage_noblood";                               // 0.67: gore without the blood
 
-        [ModOptionCategory("Your moves", 4), ModOptionOrder(2)]
+        [ModOptionCategory("Your moves", 3), ModOptionOrder(0)]
         [ModOption("Rip organs out", "Reach into an open wound and pull out what's inside.", defaultValueIndex = 1)]
         public static bool ripOrgans49 = true;
-        public static bool punchThrough49 = false;   // 0.57: removed
+        [ModOptionCategory("Your moves", 3), ModOptionOrder(1)]
+        [ModOption("Punch through", "A hard enough punch goes through his chest. Pull your arm out and what it went through comes with it.", defaultValueIndex = 1)]
+        public static bool punchThrough49 = true;   // 0.93: back - a real hole now
 
         // ================================================================== organs: where they sit
         /// 0 chest, 1 belly, 2 back
@@ -180,6 +182,7 @@ namespace RageEngine
                     if (Time.time - h.at < 0.5f && hand.grabbedHandle is HandleRagdoll) { var hh = hand; { if (On("ungrab")) try { hh.UnGrab(false); } catch (System.Exception __ge) { Fail42("ungrab", __ge); } } }   // the game grabbed his body too
                     continue;
                 }
+                if (pressed && hand.grabbedHandle == null) { bool took = false; var ph = hand; int pk = k; { if (On("pickup93")) try { took = PickUpPiece93(ph, pk, ph.grip != null ? ph.grip.position : ph.transform.position); } catch (System.Exception __ge) { Fail42("pickup93", __ge); } } if (took) continue; }   // 0.93: pick up loose pieces
                 if (!pressed || !ripOrgans49 || wounds49.Count == 0) continue;
                 Vector3 palm = hand.grip != null ? hand.grip.position : hand.transform.position;
                 Wound49 best = null; float bd = 0.13f * 0.13f;
@@ -291,19 +294,12 @@ namespace RageEngine
             if (breakHaptics) Haptics.Pulse(hand.side, 1f, 3);
             TryGet(c, out var s);
             if (s != null) { s.pain = 1f; s.bleedRate += 1.2f * bleedingRate; }
-            if (spine || name == "RE_Organ_Heart")
+            if (spine)
             {
-                if (s != null) { s.finalKill = true; s.dying = false; s.noGasp = spine; if (!spine) Scream(s, true); AllowFallAlways(s, 5f); }
-                if (spine) { if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } } }
-                else pendingKill49.Add((c, Time.time + Random.Range(0.8f, 2f), LifeOf54(c)));
+                if (s != null) { s.finalKill = true; s.dying = false; s.noGasp = true; AllowFallAlways(s, 5f); }
+                if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
             }
-            else if (s != null)
-            {
-                Scream(s, true);
-                if (name == "RE_Organ_Lung") Speak(s, "choke");
-                StartClutch(s, w.part, p, null, false, true); if (s.clutching) s.clutchUntil = Time.time + 4f;
-                if (Random.value < 0.35f) pendingKill49.Add((c, Time.time + Random.Range(4f, 9f), LifeOf54(c)));
-            }
+            else if (s != null) { if (On("organs93")) try { OrganLost93(s, name, "ripped out"); } catch (System.Exception __ge) { Fail42("organs93", __ge); } }   // 0.93: heart = dead now
             RageMoment(spine ? "spine ripped out" : "organ ripped out");
             Log($"{c.name}: {(spine ? "SPINE" : name.Substring(9).ToUpper())} RIPPED OUT by hand");
         }
@@ -344,6 +340,7 @@ namespace RageEngine
             public float start; public bool done; public float restoreAt;
             public readonly List<(Collider a, Collider b)> ignored = new List<(Collider, Collider)>();
             public Transform graspL, graspR;
+            public string organ93;   // 0.93: what your fist went through
         }
         static readonly List<Impale49> impales49 = new List<Impale49>();
 
@@ -383,6 +380,7 @@ namespace RageEngine
             Vector3 back = chest.transform.position + dir.normalized * 0.13f;
             Hole49(chest.transform, point, n);
             Hole49(chest.transform, back, -n);
+            { if (On("punch93")) try { PunchHole93(s, im, chest, point, dir.normalized, speed); } catch (System.Exception __ge) { Fail42("punch93", __ge); } }
             if (!ExternalGore)
             {
                 Stamp(c, point, 0.08f, "laceration_deep", 1f); Stamp(c, back, 0.1f, "laceration_deep", 1f);
@@ -518,6 +516,7 @@ namespace RageEngine
                 }
                 Sfx.Play("NRE_GoreTear", im.chest.transform, 1f); Sfx.Play("NRE_Squelch", im.chest.transform, 1f, 0.75f);
                 if (im.hand != null && breakHaptics) Haptics.Pulse(im.hand.side, 1f, 3);
+                { if (On("punch93")) try { PullOut93(im, front, n); } catch (System.Exception __ge) { Fail42("punch93", __ge); } }   // 0.93: it comes out in your fist
                 if (s != null) { s.finalKill = true; s.dying = false; AllowFallAlways(s, 5f); }
                 if (!c.isKilled) { if (On("kill")) try { c.Kill(); } catch (System.Exception __ge) { Fail42("kill", __ge); } }
                 Log($"{c.name}: you pull your arm out - he drops");
@@ -543,6 +542,7 @@ namespace RageEngine
         {
             if (impales49.Count > 0) { if (On("impale")) try { TickImpale49(); } catch (System.Exception __ge) { Fail42("impale", __ge); } }
             { if (On("rip")) try { TickRip49(); } catch (System.Exception __ge) { Fail42("rip", __ge); } }
+            { if (On("tear93")) try { TickTear93(); } catch (System.Exception __ge) { Fail42("tear93", __ge); } }
             if (pendingKill49.Count > 0) TickPendingKill49();
             { if (On("ai70")) try { Ai70(); } catch (System.Exception __ge) { Fail42("ai70", __ge); } }
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }

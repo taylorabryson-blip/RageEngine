@@ -10,8 +10,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 3), ModOptionOrder(1)]
-        [ModOption("Bullet holes", "Real entry and exit wounds you can see into.", defaultValueIndex = 1)]
         public static bool holes69 = true;
 
         static Mesh tunnel69;
