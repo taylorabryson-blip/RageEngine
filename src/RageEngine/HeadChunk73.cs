@@ -44,6 +44,9 @@ namespace RageEngine
         /// otherwise it's blown clean off.
         GameObject TornPiece74(NpcState s, RagdollPart head, HeadDeform.Piece p, Vector3 at, Vector3 outward, Vector3 throwDir, float thick = 0.004f, float hangChance = 0.65f)
         {
+            // 0.95: a piece is only what the wound took - anything stretched bigger is a broken cut, never a sheet of skin
+            if (p == null || p.v.Count < 3) return null;
+            { var bb = new Bounds(p.v[0], Vector3.zero); foreach (var q in p.v) bb.Encapsulate(q); if (bb.size.magnitude > 0.16f || (bb.center - at).magnitude > 0.1f) return null; }
             var c = s.creature;
             Vector3 mid = Vector3.zero; foreach (var v in p.v) mid += v; mid /= p.v.Count;
             var verts = new List<Vector3>(p.v.Count * 2); var uvs = new List<Vector2>(p.uv.Count * 2);

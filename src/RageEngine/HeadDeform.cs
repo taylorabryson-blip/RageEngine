@@ -375,7 +375,7 @@ namespace RageEngine
         static Vector3[] RefineAround(Mesh src, Vector3[] wv, Vector3 a, Vector3 b, float radius, int capSubs)
         {
             int vc = src.vertexCount;
-            if (vc != wv.Length || vc > 60000) return wv;
+            if (vc != wv.Length || vc > 60000 || src.blendShapeCount > 0) return wv;   // 0.95: never rebuild a face mesh (its expressions live in it)
             Vector3 ab = b - a; float abl = Mathf.Max(1e-8f, ab.sqrMagnitude);
             float reach = radius * 2.4f + 0.01f, reach2 = reach * reach, minEdge2 = (radius * 0.55f) * (radius * 0.55f);
             float D2(Vector3 w) { float t = Mathf.Clamp01(Vector3.Dot(w - a, ab) / abl); return (a + ab * t - w).sqrMagnitude; }
@@ -534,6 +534,16 @@ namespace RageEngine
             var all = new List<int>();
             for (int sm = 0; sm < src.subMeshCount; sm++) { var t = src.GetTriangles(sm); for (int k = 0; k + 2 < t.Length; k += 3) { all.Add(t[k]); all.Add(t[k + 2]); all.Add(t[k + 1]); } }
             m.SetTriangles(all, 0, true);
+            // 0.95: his face moves (talking, screaming, blinking) - the inside moves with it
+            int vc = src.vertexCount;
+            for (int s = 0; s < src.blendShapeCount; s++)
+                for (int f = 0; f < src.GetBlendShapeFrameCount(s); f++)
+                {
+                    var dv = new Vector3[vc]; var dn = new Vector3[vc]; var dt = new Vector3[vc];
+                    src.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                    for (int i = 0; i < vc; i++) dn[i] = -dn[i];
+                    m.AddBlendShapeFrame(src.GetBlendShapeName(s), src.GetBlendShapeFrameWeight(s, f), dv, dn, dt);
+                }
             return inverted[src] = m;
         }
 
@@ -568,6 +578,9 @@ namespace RageEngine
             if (outer == null) { Destroy(gameObject); return; }
             bool on = outer.enabled && outer.gameObject.activeInHierarchy;
             if (inner.enabled != on) inner.enabled = on;
+            if (!on || inner.sharedMesh == null) return;
+            int n = Mathf.Min(outer.sharedMesh != null ? outer.sharedMesh.blendShapeCount : 0, inner.sharedMesh.blendShapeCount);
+            for (int i = 0; i < n; i++) { float w = outer.GetBlendShapeWeight(i); if (inner.GetBlendShapeWeight(i) != w) inner.SetBlendShapeWeight(i, w); }
         }
     }
 }

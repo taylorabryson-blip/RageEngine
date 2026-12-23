@@ -369,8 +369,7 @@ namespace RageEngine
                 if ((a + ab * u - ctr).sqrMagnitude < rr * rr) { cut = true; continue; }
                 keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]);
             }
-            if (cut) m.triangles = keep.ToArray();
-            return cut;
+            return cut;   // 0.95: organs aren't cut open (a hole in one showed it was hollow) - the hit still counts
         }
 
         /// Opened up far enough: what's right behind the wound falls out - organs slide out and hang by their vessels.
@@ -378,15 +377,17 @@ namespace RageEngine
         {
             if (!anatomy78) return;
             var b = Body78Of(s, true); if (b == null) return;
-            int n = 0;
-            float reach = radius + 0.035f;
+            // 0.95: only gut slips out of a wound, and only a wound big enough for it - a lung or a heart doesn't come
+            // out through a hole an inch wide. (A torso torn clean apart still spills everything: SpillPart78.)
+            if (radius < 0.03f || Random.value > 0.6f) return;
+            float reach = radius + 0.02f;
             foreach (var x in b.bits)
             {
-                if (x.go == null || x.loose || (!x.organ && !bonesToo)) continue;
-                if (x.name == "RE_Organ_Brain" || x.name == "RE_Organ_Tongue") continue;              // they stay in the head
+                if (x.go == null || x.loose || !x.organ) continue;
+                if (x.name != "RE_Organ_Intestine" && x.name != "RE_Organ_Colon" && x.name != "RE_Organ_Gut" && x.name != "RE_Organ_Appendix") continue;
                 if (x.r.bounds.SqrDistance(p) > reach * reach) continue;
                 Loosen78(s, x, p, outward);
-                if (++n >= 3) break;
+                break;
             }
         }
 
