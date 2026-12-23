@@ -28,8 +28,8 @@ namespace RageEngine
         internal static bool ExternalGore => goreSource == "other";
         internal static bool NoBlood67 => goreSource == "rage_noblood";                               // 0.67: gore without the blood
 
-        public static bool ripOrgans49 = true;
-        public static bool punchThrough49 = true;   // 0.93: back - a real hole now
+        public static bool ripOrgans49 = false;   // 0.97: removed
+        public static bool punchThrough49 = false;   // 0.97: removed
 
         // ================================================================== organs: where they sit
         /// 0 chest, 1 belly, 2 back

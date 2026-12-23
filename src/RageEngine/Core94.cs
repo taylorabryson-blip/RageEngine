@@ -27,8 +27,10 @@ namespace RageEngine
         [ModOption("Blood", "Rage Engine's blood (spray, splatter on floors and walls, pools), or none from Rage Engine so a blood mod can do it.", valueSourceName = nameof(bloodValues94), defaultValueIndex = 0)]
         public static string blood94 = "rage";
 
+        /// 0.97: rebuilding his mesh round every hole - off (each rebuild is a full mesh re-upload: crash risk).
+        public static bool Refine94 = false;
         /// 0.94: the inside-out flesh lining (HeadDeform.MakeInner).
-        public static bool InnerFlesh94 = true;
+        public static bool InnerFlesh94 = false;   // 0.97: it showed through the skin - removed
         static readonly bool innerInit94 = (HeadDeform.InnerMat = () => organMat44("RE_InnerFlesh")) != null;
 
         /// Every frame, before anything reads them: the two switches drive the old settings.

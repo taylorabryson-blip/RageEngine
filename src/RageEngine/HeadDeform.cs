@@ -375,7 +375,7 @@ namespace RageEngine
         static Vector3[] RefineAround(Mesh src, Vector3[] wv, Vector3 a, Vector3 b, float radius, int capSubs)
         {
             int vc = src.vertexCount;
-            if (vc != wv.Length || vc > 60000 || src.blendShapeCount > 0) return wv;   // 0.95: never rebuild a face mesh (its expressions live in it)
+            if (!RageEngineScript.Refine94 || vc != wv.Length || vc > 60000 || src.blendShapeCount > 0) return wv;   // 0.95: never rebuild a face mesh (its expressions live in it)
             Vector3 ab = b - a; float abl = Mathf.Max(1e-8f, ab.sqrMagnitude);
             float reach = radius * 2.4f + 0.01f, reach2 = reach * reach, minEdge2 = (radius * 0.55f) * (radius * 0.55f);
             float D2(Vector3 w) { float t = Mathf.Clamp01(Vector3.Dot(w - a, ab) / abl); return (a + ab * t - w).sqrMagnitude; }

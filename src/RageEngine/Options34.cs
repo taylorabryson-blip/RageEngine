@@ -16,7 +16,7 @@ namespace RageEngine
 
         public static bool knockouts = true;
 
-        public static bool bruiseMarks = false;
+        public static bool bruiseMarks = true;   // 0.97: bruising stays
 
         public static ModOptionString[] perfValues = { new ModOptionString("Quality (Quest 3)", null, "q"), new ModOptionString("Balanced", null, "b"), new ModOptionString("Performance (Quest 2 / older)", null, "p") };
         public static string perfMode = "b";
