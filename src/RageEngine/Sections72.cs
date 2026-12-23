@@ -37,6 +37,7 @@ namespace RageEngine
         /// Per frame, after the AI switch: hold each switched-off tab at the game's own; restore it when it comes back.
         void Sections72Tick()
         {
+            Core94();
             var t = typeof(RageEngineScript);
             const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
             foreach (var sec in sections72)

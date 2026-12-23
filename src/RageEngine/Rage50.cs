@@ -17,9 +17,9 @@ namespace RageEngine
         // ================================================================== settings
 
 
-        public static bool putOutFire50 = true;
+        public static bool putOutFire50 = false;   // 0.94: AI
 
-        public static bool brain50 = true;
+        public static bool brain50 = false;   // 0.94: AI
 
 
         // ================================================================== Realism style: everything on, real pain

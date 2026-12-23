@@ -53,8 +53,6 @@ namespace RageEngine
         internal static bool OrgansOnly => rageMode == "organs";
 
         public static ModOptionString[] loadoutValues = { new ModOptionString("Game default", null, "0"), new ModOptionString("Mixed (some switch it up)", null, "1"), new ModOptionString("Anything in the game", null, "2") };
-        [ModOptionCategory("Fighting", 1), ModOptionOrder(4)]
-        [ModOption("NPC weapons", "What NPCs carry.", valueSourceName = nameof(loadoutValues), defaultValueIndex = 0)]
         public static string npcWeapons = "0";                                                   // 0.56: faction weapons by default
 
         // ================================================================== dynamic organs (also the whole of "organs only")

@@ -10,22 +10,20 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Fighting", 1), ModOptionOrder(2)]
-        [ModOption("Smart NPCs", "They guard, dodge, tire, pick up weapons and fight like men. Off: the game's own AI.", defaultValueIndex = 1)]
-        public static bool aiOn70 = true;
+        public static bool aiOn70 = false;   // 0.94: off for good
 
         static bool aiApplied70 = true;
         static Dictionary<string, object> aiSaved70;
         // the On() systems that are behaviour, not gore
-        static readonly HashSet<string> AiSystems70 = new HashSet<string> { "rnas", "adapt", "awareness", "defense", "groundfight", "invite", "steady" };
+        static readonly HashSet<string> AiSystems70 = new HashSet<string> { "rnas", "adapt", "awareness", "defense", "groundfight", "invite" };   // 0.94: "steady" is Euphoria - it stays
         internal static bool AiBlocked70(string feature) => !aiOn70 && AiSystems70.Contains(feature);
 
         static readonly string[] AiFields70 = { nameof(defense54), nameof(exhaustion54), nameof(dodge57),
-            nameof(desperation), nameof(smart51), nameof(knives51), nameof(vary55), nameof(npcGuns60), nameof(npcWeapons), nameof(brawl63), nameof(keepStanding51) };
+            nameof(desperation), nameof(smart51), nameof(knives51), nameof(vary55), nameof(npcGuns60), nameof(npcWeapons), nameof(brawl63) };
         static readonly Dictionary<string, object> AiOff70 = new Dictionary<string, object> {
             { nameof(defense54), false }, { nameof(exhaustion54), false }, { nameof(dodge57), false },
             { nameof(desperation), "0" }, { nameof(smart51), false }, { nameof(knives51), false }, { nameof(vary55), "off" }, { nameof(npcGuns60), "0" }, { nameof(npcWeapons), "0" },
-            { nameof(brawl63), false }, { nameof(keepStanding51), false } };
+            { nameof(brawl63), false } };
 
         static readonly Dictionary<string, System.Reflection.FieldInfo> fields70 = new Dictionary<string, System.Reflection.FieldInfo>();
         /// 0.77: settings fields looked up once, not every frame.

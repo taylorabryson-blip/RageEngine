@@ -20,8 +20,6 @@ namespace RageEngine
 
         public static bool knives51 = true;
 
-        [ModOptionCategory("Your moves", 3), ModOptionOrder(2)]
-        [ModOption("Chokes & neck snaps", "Hold his throat to choke him out. Press the trigger while holding to snap his neck.", defaultValueIndex = 1)]
         public static bool chokes51 = true;
 
         public static bool hangJaws51 = true;

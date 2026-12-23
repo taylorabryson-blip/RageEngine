@@ -74,9 +74,23 @@ namespace RageEngine
             // ---- the way in
             bool onSkin = SkinPaint.SurfaceAt(c, entry, dir, out var ePos, out var eN, out bool eCloth);
             if (!onSkin) { ePos = entry; Vector3 o = entry - part.transform.position; eN = o.sqrMagnitude > 1e-6f ? o.normalized : -dir; }
-            float rin = big ? Random.Range(0.011f, 0.015f) : Random.Range(0.0065f, 0.0085f);
+            // 0.94: every bullet opens him - and a shotgun up close blows a crater out of him
+            var gun94 = PlayerGunItem65();
+            string gname94 = gun94 != null ? (gun94.data.id + " " + gun94.data.displayName).ToLowerInvariant() : "";
+            bool shotgun94 = gname94.Contains("shotgun") || gname94.Contains("scatter") || gname94.Contains("blunderbuss");
+            float range94 = gun94 != null ? Vector3.Distance(gun94.transform.position, ePos) : 10f;
+            bool blast94 = shotgun94 && range94 < 3f;
+            float rin = blast94 ? Random.Range(0.028f, 0.042f) * Mathf.Lerp(1.3f, 0.8f, range94 / 3f) : big ? Random.Range(0.016f, 0.022f) : Random.Range(0.010f, 0.013f);
             int cutIn = 0;
-            if (big) cutIn = HeadDeform.Hole(c, ePos, dir, rin * 0.9f, 0.1f);                      // a big round really opens him
+            HeadDeform.WantPiece = blast94;
+            cutIn = HeadDeform.Hole(c, ePos, dir, rin, blast94 ? 0.16f : 0.12f);
+            var inPiece94 = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
+            if (cutIn > 0)
+            {
+                if (Has(part.type, RagdollPart.Type.Torso)) { if (On("anatomy.open")) try { Open78(s, ePos, rin, dir, 0f); } catch (System.Exception __ge) { Fail42("anatomy.open", __ge); } }
+                if (inPiece94 != null) { if (On("blast94")) try { TornPiece74(s, part, inPiece94, ePos, eN, (-dir + eN + Random.insideUnitSphere * 0.5f).normalized, 0.014f, 0f); } catch (System.Exception __ge) { Fail42("blast94", __ge); } }
+                if (blast94) { if (On("blast94")) try { SpawnGoreModels(ePos, (-dir * 0.4f + eN).normalized, "RE_FleshChunk", Random.Range(2, 4), organMat44("RE_FleshChunk"), 1.6f, c); for (int i = 0; i < 3; i++) RageEngineScript.Blood(part.transform); } catch (System.Exception __ge) { Fail42("blast94", __ge); } }
+            }
             WoundPlug92(s, part, ePos, eN, cutIn > 0 ? Mathf.Clamp(Mathf.Max(rin * 1.9f, HeadDeform.LastHoleReach * 1.15f), 0f, 0.05f) : rin, cutIn > 0, 0.05f);
             Stamp(c, ePos, rin * 4.2f, "gunshot_entry", 1f);
             if (eCloth) Stamp(c, ePos, rin * 3f, "bullet_cloth", 1f, true);
@@ -85,8 +99,14 @@ namespace RageEngine
             {
                 bool outOn = SkinPaint.SurfaceAt(c, exit, -dir, out var xPos, out var xN, out bool xCloth);
                 if (!outOn) { xPos = exit; Vector3 o = exit - part.transform.position; xN = o.sqrMagnitude > 1e-6f ? o.normalized : dir; }
-                float rout = big ? Random.Range(0.022f, 0.032f) : Random.Range(0.012f, 0.017f);
+                float rout = blast94 ? Random.Range(0.045f, 0.065f) : big ? Random.Range(0.028f, 0.04f) : Random.Range(0.017f, 0.024f);
+                HeadDeform.WantPiece = true;
                 int cutOut = HeadDeform.Hole(c, xPos + dir * 0.004f, -dir, rout * 0.85f, 0.09f);
+                var outPiece94 = HeadDeform.LastPiece; HeadDeform.LastPiece = null;
+                // 0.94: what the bullet tore out of him flies out of the exit - a real piece of him, his own skin on it
+                if (cutOut > 0 && outPiece94 != null) { if (On("exit94")) try { TornPiece74(s, part, outPiece94, xPos, xN, (dir * 2f + xN + Random.insideUnitSphere * 0.4f).normalized, 0.012f, 0f); } catch (System.Exception __ge) { Fail42("exit94", __ge); } }
+                if (cutOut > 0) { if (On("exit94")) try { SpawnGoreModels(xPos, dir, "RE_FleshChunk", blast94 ? Random.Range(3, 5) : big ? Random.Range(1, 3) : 1, organMat44("RE_FleshChunk"), 1.4f, c); } catch (System.Exception __ge) { Fail42("exit94", __ge); } }
+                { if (On("wall94")) try { WallBlood94(xPos, dir, blast94 ? 0.75f : big ? 0.5f : 0.32f, c); } catch (System.Exception __ge) { Fail42("wall94", __ge); } }
                 // the cut follows his triangles, so the lip is made big enough to cover its edge
                 WoundPlug92(s, part, xPos, xN, cutOut > 0 ? Mathf.Clamp(Mathf.Max(rout * 1.7f, HeadDeform.LastHoleReach * 1.15f), 0f, 0.065f) : rout, cutOut > 0, Vector3.Distance(entry, exit) * 0.4f + 0.03f);
                 Stamp(c, xPos, rout * 3.4f, "gunshot_exit", 1f);

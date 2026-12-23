@@ -11,8 +11,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 2), ModOptionOrder(1)]
-        [ModOption("Chunks", "Hard hits, slams and yanks can tear chunks out of a man. A chunk alone never kills.", defaultValueIndex = 1)]
         public static bool chunks93 = true;
 
         const int MaxChunksPerMan93 = 10;

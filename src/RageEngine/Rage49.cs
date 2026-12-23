@@ -24,17 +24,11 @@ namespace RageEngine
     {
         // ================================================================== settings
         public static ModOptionString[] goreSrcValues = { new ModOptionString("Full gore + organs, game's blood", null, "rage"), new ModOptionString("Off - no gore (AI only / other gore mod)", null, "other"), new ModOptionString("Full gore + organs + blood pools", null, "rageblood"), new ModOptionString("Just gore, no blood", null, "rage_noblood") };
-        [ModOptionCategory("Gore", 2), ModOptionOrder(0)]
-        [ModOption("Gore", "Whose gore and blood: Rage Engine's, the game's, or another gore mod's.", valueSourceName = nameof(goreSrcValues), defaultValueIndex = 0)]
         public static string goreSource = "rage";
         internal static bool ExternalGore => goreSource == "other";
         internal static bool NoBlood67 => goreSource == "rage_noblood";                               // 0.67: gore without the blood
 
-        [ModOptionCategory("Your moves", 3), ModOptionOrder(0)]
-        [ModOption("Rip organs out", "Reach into an open wound and pull out what's inside.", defaultValueIndex = 1)]
         public static bool ripOrgans49 = true;
-        [ModOptionCategory("Your moves", 3), ModOptionOrder(1)]
-        [ModOption("Punch through", "A hard enough punch goes through his chest. Pull your arm out and what it went through comes with it.", defaultValueIndex = 1)]
         public static bool punchThrough49 = true;   // 0.93: back - a real hole now
 
         // ================================================================== organs: where they sit

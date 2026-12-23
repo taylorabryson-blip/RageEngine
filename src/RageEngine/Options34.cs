@@ -6,8 +6,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Fighting", 1), ModOptionOrder(3)]
-        [ModOption("Pain voices", "Screams, groans and agony.", defaultValueIndex = 1)]
         public static bool modVoices = true;
 
         public static bool fistFighting = false;                                  // 0.36: fisticuffs removed - unarmed NPCs are the game's again
@@ -21,8 +19,6 @@ namespace RageEngine
         public static bool bruiseMarks = false;
 
         public static ModOptionString[] perfValues = { new ModOptionString("Quality (Quest 3)", null, "q"), new ModOptionString("Balanced", null, "b"), new ModOptionString("Performance (Quest 2 / older)", null, "p") };
-        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(1)]
-        [ModOption("Performance", "Fewer extras in big fights for a smoother frame rate.", valueSourceName = nameof(perfValues), defaultValueIndex = 1)]
         public static string perfMode = "b";
 
         internal static int PerfTracked => perfMode == "p" ? 6 : perfMode == "q" ? 20 : 12;

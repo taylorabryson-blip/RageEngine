@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "0.93";
+        public const string Version = "0.94";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -21,7 +21,7 @@ namespace RageEngine
         {
             public Creature creature;
             public float gunHitAt76, crumpleUntil76; public bool crumpled76; public bool headLives78; public int gunHits90; public float lodNext90, lodLast90, hpMult90, fistAt90, hpCapAt90; public float gunHitDecay90, poison90, poisonShow90; public int armChunks90; public float headShotAt83, floorCheck83; public int armHurt84; public float armHurtUntil84, armNext84; public Transform tuck84; public int gait85, gaitSide85, gaitLast85 = -1; public float gaitNext85, gaitSpeed85 = 1f; public Vector3 gaitHeading85; public float limbRollAt87, limbShotAt87, legHitDecay87; public int legHits87;   // 0.76: shot dead - he drops where he stands
-            public int organs93, organsHit93; public float organDieAt93, organNext93, weak93, nextBloodVomit93; public bool breathless93, suffocating93, secondHeartUsed93; public int chunkCount93; public float nextChunk93, onsetRoar93, wipeNose93; public int cardio93;   // 0.93: organs
+            public int organs93, organsHit93; public float organDieAt93, organNext93, weak93, nextBloodVomit93; public bool breathless93, suffocating93, secondHeartUsed93; public int chunkCount93, gunRound94; public float nextChunk93, onsetRoar93, wipeNose93; public int cardio93;   // 0.93: organs
             public int gen54, life54; public bool deadSeen54;   // 0.54: which slot generation / which life of the body this state belongs to
             // 0.54 combat: exhaustion, defense beats, counters, recovery (Combat54.cs)
             public float exert54, lastExertAt54, lastAtk54, lastActive54, nextWinded54, nextGassed54, guardBreakUntil54, counterBoostUntil54, recoverUntil54, nextBeat54, counterAt54, counterHit54, lastCounter54;
@@ -606,14 +606,14 @@ namespace RageEngine
             var c = part.ragdoll.creature;
             lastHandled = hit;
             ClassifyHit34(hit);
-            if (!TryGet(c, out var s) || s.knockedOutUntil > 0f) return;
+            if (!TryGet(c, out var s)) return;
             { bool ig = false; { if (On("ignore47")) try { ig = Ignore47(s, hit); } catch (System.Exception __ge) { Fail42("ignore47", __ge); } } if (ig) return; }
             var t = part.type;
             HeadDeform.Block = false;
             float severity = HitSeverity(hit);
             { float sv = severity; { if (On("toughen")) try { sv = Toughen(s, hit, sv); } catch (System.Exception __ge) { Fail42("toughen", __ge); } } severity = sv; }
             bool gunHit = s.gunShot60 == Time.frameCount; if (!gunHit) { if (On("gun60.is")) try { gunHit = IsGunHit60(hit); } catch (System.Exception __ge) { Fail42("gun60.is", __ge); } }
-            if (gunHit) { s.gunCalm60 = Time.time + 0.45f; s.gunHitAt76 = Time.time; { if (On("gun61.after")) try { GunAfter61(s, part); } catch (System.Exception __ge) { Fail42("gun61.after", __ge); } } severity = Mathf.Min(severity, 1.25f); }   // 0.61: a bullet is a wound, not a bomb
+            if (gunHit) { s.gunCalm60 = Time.time + 0.45f; s.gunHitAt76 = Time.time; { var srb94 = hit.sourceCollider != null ? hit.sourceCollider.attachedRigidbody : null; s.gunRound94 = srb94 != null ? srb94.GetInstanceID() : 0; } { if (On("gun61.after")) try { GunAfter61(s, part); } catch (System.Exception __ge) { Fail42("gun61.after", __ge); } } severity = Mathf.Min(severity, 1.25f); }   // 0.61: a bullet is a wound, not a bomb
             if (gunHit)                                                                       // 0.90: the first bullet wounds, it doesn't fold him up -
             {                                                                                 // each shot that follows (within a few seconds) lands harder
                 if (Time.time > s.gunHitDecay90) s.gunHits90 = 0;

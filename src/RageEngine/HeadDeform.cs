@@ -10,7 +10,7 @@ namespace RageEngine
 {
     internal static class HeadDeform
     {
-        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; public Vector3[] rest; public List<Material> capMats; public Material[] origMats; public int skin; public float lastCap = -10f; }
+        sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; public Vector3[] rest; public List<Material> capMats; public Material[] origMats; public int skin; public float lastCap = -10f; public GameObject inner; }
         static readonly Dictionary<Creature, List<Swap>> swaps = new Dictionary<Creature, List<Swap>>();
         static bool loggedUnreadable;
 
@@ -55,6 +55,7 @@ namespace RageEngine
                     copy.name = r.sharedMesh.name + "_RageEngineCrushed";
                     swap = new Swap { r = r, original = r.sharedMesh, copy = copy };
                     list.Add(swap);
+                    MakeInner(swap);   // 0.94: the inside of him
                     src = copy;
                 }
                 var v = src.vertices;
@@ -136,11 +137,28 @@ namespace RageEngine
                     copy.name = r.sharedMesh.name + "_RageEngineHoles";
                     swap = new Swap { r = r, original = r.sharedMesh, copy = copy };
                     list.Add(swap);
+                    MakeInner(swap);   // 0.94: the inside of him
                     src = copy;
+                }
+                int capSubs = CapSubCount(swap);
+                // 0.94: his triangles are bigger than a bullet hole - split them up round the hole first, so the hole is round
+                // and the size of the wound, not the shape of whatever triangle happened to be there
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    Vector3[] nwv = null;
+                    { var s0 = src; var w0 = wv; RageEngineScript.Guard("refine94", () => nwv = RefineAround(s0, w0, a, b, radius, capSubs)); }
+                    if (nwv == null || nwv == wv) break;
+                    wv = nwv; hit = new bool[wv.Length]; near = new bool[wv.Length];
+                    for (int i = 0; i < wv.Length; i++)
+                    {
+                        Vector3 w = wv[i]; float t = Mathf.Clamp01(Vector3.Dot(w - a, ab) / abl);
+                        float rr = r2 * (0.75f + 0.5f * Mathf.PerlinNoise(w.x * 140f, w.z * 140f + w.y * 70f));
+                        float d2 = (a + ab * t - w).sqrMagnitude;
+                        hit[i] = d2 < rr; near[i] = d2 < near2;
+                    }
                 }
                 int cut = 0;
                 var goneTris = new List<int>();
-                int capSubs = CapSubCount(swap);
                 Vector2[] pUv = want ? src.uv : null; var pMats = want ? r.sharedMaterials : null; var pMap = want ? new Dictionary<int, int>() : null;
                 for (int sm = 0; sm < src.subMeshCount - capSubs; sm++)
                 {
@@ -155,6 +173,12 @@ namespace RageEngine
                     for (int k = 0; k + 2 < tris.Length; k += 3)
                     {
                         int h = (hit[tris[k]] ? 1 : 0) + (hit[tris[k + 1]] ? 1 : 0) + (hit[tris[k + 2]] ? 1 : 0);
+                        if (h == 1 || (h == 0 && (near[tris[k]] || near[tris[k + 1]] || near[tris[k + 2]])))
+                        {   // 0.94: judged by its middle - a round hole, not a jagged one
+                            Vector3 cc = (wv[tris[k]] + wv[tris[k + 1]] + wv[tris[k + 2]]) / 3f; float ct = Mathf.Clamp01(Vector3.Dot(cc - a, ab) / abl);
+                            float crr = r2 * (0.75f + 0.5f * Mathf.PerlinNoise(cc.x * 140f, cc.z * 140f + cc.y * 70f));
+                            if ((a + ab * ct - cc).sqrMagnitude < crr) h = 2;
+                        }
                         if (h >= 2) { cut++; goneTris.Add(tris[k]); goneTris.Add(tris[k + 1]); goneTris.Add(tris[k + 2]); Take(k); continue; }
                         // 0.83: small bullets - the triangle the bullet actually goes through always goes, however big
                         // it is (a pistol's hole used to be smaller than the mesh's triangles, so nothing was cut)
@@ -240,9 +264,10 @@ namespace RageEngine
                     copy.name = r.sharedMesh.name + "_RageEngineChunked";
                     swap = new Swap { r = r, original = r.sharedMesh, copy = copy };
                     list.Add(swap);
+                    MakeInner(swap);   // 0.94: the inside of him
                     src = copy;
                 }
-                if (swap != null && swap.gone == null) swap.gone = new bool[src.vertexCount];
+                if (swap != null && (swap.gone == null || swap.gone.Length != src.vertexCount)) { var g0 = swap.gone; swap.gone = new bool[src.vertexCount]; if (g0 != null) System.Array.Copy(g0, swap.gone, Mathf.Min(g0.Length, swap.gone.Length)); }   // 0.94: holes can add vertices
                 if (nh > 0)
                 {
                     int cr = 0;
@@ -338,8 +363,211 @@ namespace RageEngine
                 if (sw.r != null && sw.original != null) sw.r.sharedMesh = sw.original;
                 if (sw.r != null && sw.origMats != null) sw.r.sharedMaterials = sw.origMats;
                 if (sw.copy != null) Object.Destroy(sw.copy);
+                if (sw.inner != null) Object.Destroy(sw.inner);
             }
             swaps.Remove(c);
+        }
+
+        // ---------------------------------------------------------------- 0.94: splitting his triangles round a hole
+        /// Splits every triangle near the hole (and the edges they share, so there are no cracks) into smaller ones.
+        /// New vertices take the average of their edge: position, normal, uv, skin weights, face shapes. Returns the
+        /// world positions of all vertices (old + new), or the same array if nothing needed splitting.
+        static Vector3[] RefineAround(Mesh src, Vector3[] wv, Vector3 a, Vector3 b, float radius, int capSubs)
+        {
+            int vc = src.vertexCount;
+            if (vc != wv.Length || vc > 60000) return wv;
+            Vector3 ab = b - a; float abl = Mathf.Max(1e-8f, ab.sqrMagnitude);
+            float reach = radius * 2.4f + 0.01f, reach2 = reach * reach, minEdge2 = (radius * 0.55f) * (radius * 0.55f);
+            float D2(Vector3 w) { float t = Mathf.Clamp01(Vector3.Dot(w - a, ab) / abl); return (a + ab * t - w).sqrMagnitude; }
+            int subs = src.subMeshCount - capSubs;
+            var tris = new int[subs][];
+            var split = new Dictionary<long, int>();
+            for (int sm = 0; sm < subs; sm++)
+            {
+                var t = tris[sm] = src.GetTriangles(sm);
+                for (int k = 0; k + 2 < t.Length; k += 3)
+                {
+                    int i0 = t[k], i1 = t[k + 1], i2 = t[k + 2];
+                    Vector3 p0 = wv[i0], p1 = wv[i1], p2 = wv[i2];
+                    bool close = D2(p0) < reach2 || D2(p1) < reach2 || D2(p2) < reach2 || D2((p0 + p1 + p2) / 3f) < reach2 || SegTri(a, b, p0, p1, p2);
+                    if (!close) continue;
+                    if ((p1 - p0).sqrMagnitude < minEdge2 && (p2 - p1).sqrMagnitude < minEdge2 && (p0 - p2).sqrMagnitude < minEdge2) continue;
+                    split[EKey(i0, i1)] = -1; split[EKey(i1, i2)] = -1; split[EKey(i2, i0)] = -1;
+                }
+            }
+            if (split.Count == 0) return wv;
+            // ---- read everything
+            var V = new List<Vector3>(); src.GetVertices(V);
+            var N = new List<Vector3>(); src.GetNormals(N); bool hasN = N.Count == vc;
+            var T = new List<Vector4>(); src.GetTangents(T); bool hasT = T.Count == vc;
+            var C = new List<Color>(); src.GetColors(C); bool hasC = C.Count == vc;
+            var UV = new List<Vector4>[4];
+            for (int ch = 0; ch < 4; ch++) { var l = new List<Vector4>(); src.GetUVs(ch, l); UV[ch] = l.Count == vc ? l : null; }
+            var BW = new List<BoneWeight>(src.boneWeights); bool hasBW = BW.Count == vc;
+            var bind = src.bindposes;
+            int nShapes = src.blendShapeCount;
+            var shapes = new List<(string name, List<(float w, Vector3[] dv, Vector3[] dn, Vector3[] dt)> frames)>();
+            for (int s = 0; s < nShapes; s++)
+            {
+                var fr = new List<(float, Vector3[], Vector3[], Vector3[])>();
+                for (int f = 0; f < src.GetBlendShapeFrameCount(s); f++)
+                {
+                    var dv = new Vector3[vc]; var dn = new Vector3[vc]; var dt = new Vector3[vc];
+                    src.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                    fr.Add((src.GetBlendShapeFrameWeight(s, f), dv, dn, dt));
+                }
+                shapes.Add((src.GetBlendShapeName(s), fr));
+            }
+            var W = new List<Vector3>(wv);
+            var keys = new List<long>(split.Keys);
+            var mids = new List<(int, int)>();
+            foreach (var key in keys)
+            {
+                int i0 = (int)(key >> 32), i1 = (int)(key & 0xffffffff);
+                int ni = V.Count; split[key] = ni; mids.Add((i0, i1));
+                V.Add((V[i0] + V[i1]) * 0.5f); W.Add((W[i0] + W[i1]) * 0.5f);
+                if (hasN) N.Add(((N[i0] + N[i1]) * 0.5f).normalized);
+                if (hasT) { var tt = (T[i0] + T[i1]) * 0.5f; var t3 = new Vector3(tt.x, tt.y, tt.z).normalized; T.Add(new Vector4(t3.x, t3.y, t3.z, T[i0].w)); }
+                if (hasC) C.Add(Color.Lerp(C[i0], C[i1], 0.5f));
+                for (int ch = 0; ch < 4; ch++) if (UV[ch] != null) UV[ch].Add((UV[ch][i0] + UV[ch][i1]) * 0.5f);
+                if (hasBW) BW.Add(MixWeights(BW[i0], BW[i1]));
+            }
+            // ---- re-triangulate (1, 2 or 3 split edges per triangle; no T-junctions)
+            var newTris = new List<int>[subs];
+            for (int sm = 0; sm < subs; sm++)
+            {
+                var t = tris[sm]; var o = newTris[sm] = new List<int>(t.Length + 64);
+                for (int k = 0; k + 2 < t.Length; k += 3)
+                {
+                    int A = t[k], B = t[k + 1], Cc = t[k + 2];
+                    int mab = split.TryGetValue(EKey(A, B), out int x1) ? x1 : -1, mbc = split.TryGetValue(EKey(B, Cc), out int x2) ? x2 : -1, mca = split.TryGetValue(EKey(Cc, A), out int x3) ? x3 : -1;
+                    int n = (mab >= 0 ? 1 : 0) + (mbc >= 0 ? 1 : 0) + (mca >= 0 ? 1 : 0);
+                    void Add(int p, int q, int r) { o.Add(p); o.Add(q); o.Add(r); }
+                    if (n == 0) Add(A, B, Cc);
+                    else if (n == 3) { Add(A, mab, mca); Add(mab, B, mbc); Add(mca, mbc, Cc); Add(mab, mbc, mca); }
+                    else if (n == 1)
+                    {
+                        if (mab >= 0) { Add(A, mab, Cc); Add(mab, B, Cc); }
+                        else if (mbc >= 0) { Add(A, B, mbc); Add(A, mbc, Cc); }
+                        else { Add(A, B, mca); Add(mca, B, Cc); }
+                    }
+                    else
+                    {
+                        if (mab >= 0 && mbc >= 0) { Add(mab, B, mbc); Add(A, mab, mbc); Add(A, mbc, Cc); }
+                        else if (mbc >= 0 && mca >= 0) { Add(mbc, Cc, mca); Add(A, B, mbc); Add(A, mbc, mca); }
+                        else { Add(A, mab, mca); Add(mab, B, Cc); Add(mab, Cc, mca); }
+                    }
+                }
+            }
+            var capTris = new int[capSubs][];
+            for (int k = 0; k < capSubs; k++) capTris[k] = src.GetTriangles(subs + k);
+            // ---- write it back
+            int total = src.subMeshCount;
+            src.Clear(false);
+            if (V.Count > 65000) src.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            src.SetVertices(V);
+            if (hasN) src.SetNormals(N);
+            if (hasT) src.SetTangents(T);
+            if (hasC) src.SetColors(C);
+            for (int ch = 0; ch < 4; ch++) if (UV[ch] != null) src.SetUVs(ch, UV[ch]);
+            if (hasBW) src.boneWeights = BW.ToArray();
+            src.bindposes = bind;
+            src.subMeshCount = total;
+            for (int sm = 0; sm < subs; sm++) src.SetTriangles(newTris[sm], sm, false);
+            for (int k = 0; k < capSubs; k++) src.SetTriangles(capTris[k], subs + k, false);
+            src.ClearBlendShapes();
+            int add = V.Count - vc;
+            foreach (var (name, frames) in shapes)
+                foreach (var (w, dv, dn, dt) in frames)
+                {
+                    var v2 = new Vector3[V.Count]; var n2 = new Vector3[V.Count]; var t2 = new Vector3[V.Count];
+                    System.Array.Copy(dv, v2, vc); System.Array.Copy(dn, n2, vc); System.Array.Copy(dt, t2, vc);
+                    for (int m = 0; m < add; m++) { var (i0, i1) = mids[m]; v2[vc + m] = (dv[i0] + dv[i1]) * 0.5f; n2[vc + m] = (dn[i0] + dn[i1]) * 0.5f; t2[vc + m] = (dt[i0] + dt[i1]) * 0.5f; }
+                    src.AddBlendShapeFrame(name, w, v2, n2, t2);
+                }
+            src.RecalculateBounds();
+            return W.ToArray();
+        }
+
+        static BoneWeight MixWeights(BoneWeight p, BoneWeight q)
+        {
+            var d = new Dictionary<int, float>();
+            void Put(int i, float w) { if (w <= 0f) return; d[i] = (d.TryGetValue(i, out float o) ? o : 0f) + w * 0.5f; }
+            Put(p.boneIndex0, p.weight0); Put(p.boneIndex1, p.weight1); Put(p.boneIndex2, p.weight2); Put(p.boneIndex3, p.weight3);
+            Put(q.boneIndex0, q.weight0); Put(q.boneIndex1, q.weight1); Put(q.boneIndex2, q.weight2); Put(q.boneIndex3, q.weight3);
+            var l = new List<KeyValuePair<int, float>>(d); l.Sort((x, y) => y.Value.CompareTo(x.Value));
+            float sum = 0f; for (int i = 0; i < l.Count && i < 4; i++) sum += l[i].Value; if (sum <= 0f) sum = 1f;
+            var r = new BoneWeight();
+            if (l.Count > 0) { r.boneIndex0 = l[0].Key; r.weight0 = l[0].Value / sum; }
+            if (l.Count > 1) { r.boneIndex1 = l[1].Key; r.weight1 = l[1].Value / sum; }
+            if (l.Count > 2) { r.boneIndex2 = l[2].Key; r.weight2 = l[2].Value / sum; }
+            if (l.Count > 3) { r.boneIndex3 = l[3].Key; r.weight3 = l[3].Value / sum; }
+            return r;
+        }
+
+        // ---------------------------------------------------------------- 0.94: the inside of him
+        // His body is a shell: cut a hole in it and you looked through a window at the inside of nothing. Now the first
+        // time a part of him is opened, a second copy of that mesh is put on the same skeleton turned inside out, in raw
+        // meat. From outside it can't be seen (it faces inwards); through any hole you see wet red flesh lining him, with
+        // his organs in it - never daylight. It moves with him like his skin does.
+        static readonly Dictionary<Mesh, Mesh> inverted = new Dictionary<Mesh, Mesh>();
+        public static System.Func<Material> InnerMat;
+
+        static bool InnerWanted(SkinnedMeshRenderer r)
+        {
+            string n = r.name.ToLowerInvariant();
+            return !(n.Contains("hair") || n.Contains("beard") || n.Contains("eye") || n.Contains("lash") || n.Contains("mouth") || n.Contains("teeth") || n.Contains("tongue") || n.Contains("vfx") || n.Contains("brow"));
+        }
+
+        static Mesh Inverted(Mesh src)
+        {
+            if (inverted.TryGetValue(src, out var m) && m != null) return m;
+            if (!src.isReadable) return null;
+            m = new Mesh { name = src.name + "_RageEngineInside" };
+            if (src.vertexCount > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.vertices = src.vertices;
+            var nr = src.normals; for (int i = 0; i < nr.Length; i++) nr[i] = -nr[i];
+            if (nr.Length == src.vertexCount) m.normals = nr;
+            var uv = src.uv; if (uv.Length == src.vertexCount) m.uv = uv;
+            m.boneWeights = src.boneWeights;
+            m.bindposes = src.bindposes;
+            var all = new List<int>();
+            for (int sm = 0; sm < src.subMeshCount; sm++) { var t = src.GetTriangles(sm); for (int k = 0; k + 2 < t.Length; k += 3) { all.Add(t[k]); all.Add(t[k + 2]); all.Add(t[k + 1]); } }
+            m.SetTriangles(all, 0, true);
+            return inverted[src] = m;
+        }
+
+        static void MakeInner(Swap sw)
+        {
+            if (!RageEngineScript.InnerFlesh94 || sw.inner != null || sw.r == null || sw.original == null || !InnerWanted(sw.r)) return;
+            RageEngineScript.Guard("inner94", () =>
+            {
+                var mesh = Inverted(sw.original); if (mesh == null) return;
+                var go = new GameObject("RageEngine_Inside");
+                go.transform.SetParent(sw.r.transform.parent, false);
+                go.transform.localPosition = sw.r.transform.localPosition; go.transform.localRotation = sw.r.transform.localRotation; go.transform.localScale = sw.r.transform.localScale;
+                var ir = go.AddComponent<SkinnedMeshRenderer>();
+                ir.bones = sw.r.bones; ir.rootBone = sw.r.rootBone; ir.sharedMesh = mesh;
+                ir.localBounds = sw.r.localBounds; ir.updateWhenOffscreen = false;
+                ir.quality = sw.r.quality;
+                ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; ir.receiveShadows = false;
+                var mat = InnerMat != null ? InnerMat() : null; if (mat != null) ir.sharedMaterial = mat;
+                go.AddComponent<RageEngine.InnerFollow94>().Set(sw.r, ir);
+                sw.inner = go;
+            });
+        }
+    }
+
+    /// Keeps the inside on and off with his own renderer (LODs, hidden bodies, despawn).
+    public sealed class InnerFollow94 : MonoBehaviour
+    {
+        SkinnedMeshRenderer outer, inner;
+        public void Set(SkinnedMeshRenderer o, SkinnedMeshRenderer i) { outer = o; inner = i; }
+        void LateUpdate()
+        {
+            if (outer == null) { Destroy(gameObject); return; }
+            bool on = outer.enabled && outer.gameObject.activeInHierarchy;
+            if (inner.enabled != on) inner.enabled = on;
         }
     }
 }

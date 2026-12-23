@@ -15,8 +15,6 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript
     {
-        [ModOptionCategory("Gore", 2), ModOptionOrder(2)]
-        [ModOption("Organs", "Real organs inside every NPC. Lose the heart and he's dead.", defaultValueIndex = 1)]
         public static bool anatomy78 = true;
 
         sealed class Bit78

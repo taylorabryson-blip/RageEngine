@@ -26,9 +26,9 @@ namespace RageEngine
             float now = Time.time;
             if (now > nextTidy78)
             {
-                nextTidy78 = now + 5f;
-                drop78.Clear(); foreach (var kv in seen78) if (now - kv.Value > 20f) drop78.Add(kv.Key); foreach (var k in drop78) seen78.Remove(k);
-                drop78.Clear(); foreach (var kv in handled78) if (now - kv.Value > 5f) drop78.Add(kv.Key); foreach (var k in drop78) handled78.Remove(k);
+                nextTidy78 = now + 0.25f;   // 0.94: guns re-use (pool) their bullets - a round seen before is a new round soon after
+                drop78.Clear(); foreach (var kv in seen78) if (now - kv.Value > 0.3f) drop78.Add(kv.Key); foreach (var k in drop78) seen78.Remove(k);
+                drop78.Clear(); foreach (var kv in handled78) if (now - kv.Value > 0.5f) drop78.Add(kv.Key); foreach (var k in drop78) handled78.Remove(k);
             }
             if (!PlayerGun61()) { if (rounds78.Count > 0) rounds78.Clear(); pending78.Clear(); return; }
             if (pending78.Count > 64) pending78.Clear();
@@ -46,7 +46,8 @@ namespace RageEngine
                     var col = near78[i]; var rb = col != null ? col.attachedRigidbody : null;
                     if (rb == null) continue;
                     int id = rb.GetInstanceID();
-                    if (rounds78.ContainsKey(id) || seen78.ContainsKey(id)) continue;
+                    if (rounds78.ContainsKey(id)) continue;
+                    if (seen78.ContainsKey(id) && rb.velocity.sqrMagnitude < 9f) continue;   // 0.94: a pooled round that was lying idle is fired again - follow it
                     if (col.bounds.size.magnitude > 0.3f || rb.GetComponentInParent<Creature>() != null || rb.GetComponentInParent<RagdollPart>() != null) { seen78[id] = now; continue; }
                     var it = rb.GetComponentInParent<Item>();
                     if (it == g || (it != null && (it.mainHandler != null || it.holder != null || it.isTelekinesisGrabbed))) { seen78[id] = now; continue; }
@@ -101,7 +102,7 @@ namespace RageEngine
             handled78[roundId] = Time.time;
             var c = part.ragdoll.creature;
             if (!TryGet(c, out var s)) return;
-            if (Time.time - s.gunHitAt76 < 0.05f) return;                                              // the game already counted this one
+            if (s.gunRound94 == roundId && Time.time - s.gunHitAt76 < 0.05f) return;                    // 0.94: the game already counted THIS round (every pellet of a shotgun counts)
             var ci = new CollisionInstance();
             var ds = ci.damageStruct; ds.damageType = DamageType.Pierce; ds.damage = 20f; ds.hitRagdollPart = part; ds.pushLevel = 0; ci.damageStruct = ds;
             ci.contactPoint = at; ci.contactNormal = normal.sqrMagnitude > 0.1f ? normal : -dir; ci.impactVelocity = dir * 8f; ci.intensity = 1f;
@@ -121,7 +122,7 @@ namespace RageEngine
         {
             if (hit == synth78) { synthSeen78 = true; return false; }
             var rb = hit.sourceCollider != null ? hit.sourceCollider.attachedRigidbody : null;
-            return rb != null && handled78.ContainsKey(rb.GetInstanceID());
+            return rb != null && handled78.TryGetValue(rb.GetInstanceID(), out float at) && Time.time - at < 0.25f;   // 0.94: only this flight, not the next time the gun re-uses it
         }
 
         // ------------------------------------------------------------------ blood burst
