@@ -334,6 +334,7 @@ namespace RageEngine
             if (On("poison90")) try { TickPoison90(s, tn); } catch (System.Exception e) { Fail42("poison90", e); }
             if (On("agony90")) try { TickAgony90(s, tn); } catch (System.Exception e) { Fail42("agony90", e); }
             if (On("organs93")) try { TickOrgans93(s, tn); } catch (System.Exception e) { Fail42("organs93", e); }
+            if (On("shot95")) try { TickShot95(s, tn); } catch (System.Exception e) { Fail42("shot95", e); }
             if (On("serum25")) try { TickSerum25(s, tn); } catch (System.Exception e) { Fail42("serum25", e); }
             if (On("groundfight")) try { TickGroundFight(s, tn); } catch (System.Exception e) { Fail42("groundfight", e); }
             if (On("tick28")) try { Tick28(s, tn); } catch (System.Exception e) { Fail42("tick28", e); }

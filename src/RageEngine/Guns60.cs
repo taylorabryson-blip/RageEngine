@@ -186,7 +186,7 @@ namespace RageEngine
                 var v = p.physicBody.velocity;
                 Vector3 h = new Vector3(v.x, 0f, v.z) * k;                                                       // sideways momentum dies away
                 float y = v.y > 0f ? v.y * k : v.y;                                                              // he can't be lifted, only fall
-                if (h.sqrMagnitude > 0.9f * 0.9f) h = h.normalized * 0.9f;
+                if (h.sqrMagnitude > 1.6f * 1.6f) h = h.normalized * 1.6f;   // 0.95: the killing shot still turns and carries him a little
                 p.physicBody.velocity = new Vector3(h.x, y, h.z);
                 p.physicBody.angularVelocity *= k;
             }
