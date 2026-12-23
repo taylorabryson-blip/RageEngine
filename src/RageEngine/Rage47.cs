@@ -102,13 +102,11 @@ namespace RageEngine
                 if (Time.time - last < 6f || Random.value > 0.45f + 0.2f * (severity - 1.1f)) return;
                 chestOpen47[c] = Time.time;
                 Stamp(c, p, 0.07f, "rib_wound", 1f);
-                string o = OrganAt49(c, chest, p, Region49(c, chest, p));                              // 0.49: what's actually behind the cut
-                if (o == null) { Stamp(c, p, 0.06f, "torn_flesh", 1f); return; }                       // 0.61: nothing behind a shoulder
-                SpawnGoreModels(p + outDir * 0.05f, outDir + Vector3.down * 0.35f, o, 1, organMat44(o), 0.9f, c);   // 0.53: out of the body like 0.48
-                if (s != null) { if (On("vital56")) try { VitalOut56(s, o); } catch (System.Exception __ge) { Fail42("vital56", __ge); } }                                    // 0.56: losing a heart or lung kills
+                Stamp(c, p, 0.06f, "torn_flesh", 1f);                                                    // 0.97: no organs - an opened chest is meat and blood
+                SpawnGoreModels(p + outDir * 0.05f, outDir + Vector3.down * 0.35f, "RE_FleshChunk", 2, organMat44("RE_FleshChunk"), 0.9f, c);                                    // 0.56: losing a heart or lung kills
                 Sfx.Play("NRE_GoreTear", part.transform, 1f); Sfx.Play("NRE_Squelch", part.transform, 0.8f, 0.9f);
                 if (s != null) { s.bleedRate += 0.4f * bleedingRate; s.pain = 1f; Scream(s, true); }
-                Log($"{c.name}: chest cut open - {o.Substring(9).ToLower()} out");
+                Log($"{c.name}: chest cut open");
                 return;
             }
             if (blast)
@@ -120,10 +118,7 @@ namespace RageEngine
                 for (int i = 0; i < n; i++)
                 {
                     Vector3 q = p + Random.insideUnitSphere * 0.08f;                                     // 0.61: only what's around the blow
-                    string o = OrganAt49(c, chest, i == 0 ? p : q, Region49(c, chest, q));
-                    if (o == null) continue;
-                    SpawnGoreModels(p + outDir * 0.05f, outDir + Random.insideUnitSphere * 0.5f, o, 1, organMat44(o), 1.1f, c);
-                    if (s != null && i == 0) { var oo = o; { if (On("vital56")) try { VitalOut56(s, oo); } catch (System.Exception __ge) { Fail42("vital56", __ge); } } }
+                    SpawnGoreModels(p + outDir * 0.05f, outDir + Random.insideUnitSphere * 0.5f, "RE_FleshChunk", 1, organMat44("RE_FleshChunk"), 1.1f, c);   // 0.97: meat, not organs
                 }
                 Stamp(c, p, 0.09f, "torn_flesh", 1f);
                 Sfx.Play("NRE_GoreTear", part.transform, 1f);
@@ -158,17 +153,9 @@ namespace RageEngine
                 Scream(s, true);
             }
             {
-                // 0.56: more of what's in a belly comes with it - stomach, liver, spleen, kidney, bladder by where the cut is
+                // 0.97: just guts - a loop of intestine comes out with it, nothing else
                 var ch2 = ChestPart(c) ?? part; Vector3 ov = Vector3.ProjectOnPlane(p - ch2.transform.position, c.transform.up); if (ov.sqrMagnitude < 1e-4f) ov = c.transform.forward; ov.Normalize();
-                int extra = severity >= 1.3f ? 2 : 1; if (perfMode == "p") extra = 1;
-                string first = OrganAt49(c, ch2, p, 1, true); if (first == "RE_Organ_Gut") first = "RE_Organ_Intestine";
-                for (int k = 0; k < extra; k++)
-                {
-                    Vector3 q = p + Random.insideUnitSphere * 0.06f;                                     // 0.61: its neighbours, not any organ
-                    string o = k == 0 ? first : OrganAt49(c, ch2, q, 1);
-                    if (o == null || o == "RE_Organ_Heart" || o == "RE_Organ_Lung" || o == "RE_Organ_Gut") continue;
-                    var oo = o; { if (On("organ49")) try { Organ49(oo, q, ov, c, 0.5f); } catch (System.Exception __ge) { Fail42("organ49", __ge); } }
-                }
+                { if (On("organ49")) try { Organ49("RE_Organ_Intestine", p + Random.insideUnitSphere * 0.04f, ov, c, 0.5f); } catch (System.Exception __ge) { Fail42("organ49", __ge); } }
             }
             Log($"{c.name}: GUTTED - his insides come out");
         }

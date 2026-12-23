@@ -280,7 +280,6 @@ namespace RageEngine
             s.bleedRate += 0.6f * bleedingRate; s.pain = 1f;
             StartClutch(s, part, p, null, false, true); if (s.clutching) s.clutchUntil = Time.time + 5f;
             Scream(s, true);
-            if (severity >= 1.5f) { string o2 = OrganAt49(c, chest, p + c.transform.up * 0.06f, 1); if (o2 != null && o2 != "RE_Organ_Gut" && o2 != "RE_Organ_Intestine") SpawnGoreModels(p, c.transform.forward + Vector3.down * 0.3f, o2, 1, organMat44(o2), 0.4f, c); }   // 0.61: what's next to the wound
             Log($"{WhoIs(s)}: GUTTED - his insides come out");
         }
 
