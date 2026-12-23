@@ -13,6 +13,8 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         public static ModOptionString[] barShowValues = { new ModOptionString("Off", null, "off"), new ModOptionString("Only when hurt", null, "hurt"), new ModOptionString("Enemies", null, "enemies"), new ModOptionString("Everyone", null, "all") };
+        [ModOptionCategory("Rage Engine", 0), ModOptionOrder(2)]
+        [ModOption("Health bars", "Health bars over NPC heads.", valueSourceName = nameof(barShowValues), defaultValueIndex = 2)]
         public static string barShow52 = "enemies";
 
         public static ModOptionString[] barStyleValues = { new ModOptionString("Classic", null, "classic"), new ModOptionString("Slim", null, "slim"), new ModOptionString("Segmented", null, "seg"), new ModOptionString("Souls", null, "souls"), new ModOptionString("Warlord", null, "warlord") };
