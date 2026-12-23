@@ -16,6 +16,7 @@
 using ThunderRoad;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using Effect = ThunderRoad.BrainModuleHitReaction.PushBehaviour.Effect;
 
 namespace RageEngine
 {
