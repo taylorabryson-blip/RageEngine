@@ -68,6 +68,7 @@ namespace RageEngine
         bool SpineShrug(NpcState s, RagdollPart part, Vector3 point) => default;
         void TickSerum25(NpcState s, float now) { }
         void ClearLab(NpcState s) { }
+        void ForgetCarve75(NpcState s) { }
         void TickLab(NpcState s, float now) { }
         public static string labColor = "Auto (blend)";
         void ClearFibres71(NpcState s) { }
