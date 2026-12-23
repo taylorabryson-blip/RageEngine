@@ -19,7 +19,7 @@ namespace RageEngine
             new ModOptionString("Rage Engine", null, "rage"), new ModOptionString("Another core mod", null, "other"),
             new ModOptionString("Both", null, "both"), new ModOptionString("Off", null, "off") };
         [ModOptionCategory("Rage Engine", 0), ModOptionOrder(0)]
-        [ModOption("Core", "Whose gore: Rage Engine's, another core mod's, both at once, or none. The serums and toxins work either way.", valueSourceName = nameof(coreValues94), defaultValueIndex = 0)]
+        [ModOption("Core", "Whose gore: Rage Engine's, another core mod's, both at once, or none. Euphoria reactions and health bars work either way.", valueSourceName = nameof(coreValues94), defaultValueIndex = 0)]
         public static string core94 = "rage";
 
         public static ModOptionString[] bloodValues94 = { new ModOptionString("Rage Engine's", null, "rage"), new ModOptionString("A blood mod's", null, "mod") };
