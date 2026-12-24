@@ -96,7 +96,8 @@ namespace RageEngine
                 if (inPiece94 != null) { if (On("blast94")) try { TornPiece74(s, part, inPiece94, ePos, eN, (-dir + eN + Random.insideUnitSphere * 0.5f).normalized, 0.014f, 0f); } catch (System.Exception __ge) { Fail42("blast94", __ge); } }
                 if (blast94) { if (On("blast94")) try { SpawnGoreModels(ePos, (-dir * 0.4f + eN).normalized, "RE_FleshChunk", Random.Range(2, 4), organMat44("RE_FleshChunk"), 1.6f, c); for (int i = 0; i < 3; i++) RageEngineScript.Blood(part.transform); } catch (System.Exception __ge) { Fail42("blast94", __ge); } }
             }
-            WoundPlug92(s, part, ePos, eN, cutIn > 0 ? Mathf.Clamp(Mathf.Max(rin * 1.9f, HeadDeform.LastHoleReach * 1.15f), 0f, 0.05f) : rin * (blast94 ? 1.6f : 1.25f), cutIn > 0 || blast94 || big, blast94 ? 0.09f : 0.05f);
+            // 1.0: decals only - no wound models on him
+
             Stamp(c, ePos, rin * 4.2f, "gunshot_entry", 1f);
             if (eCloth) Stamp(c, ePos, rin * 3f, "bullet_cloth", 1f, true);
             // ---- the way out
@@ -122,7 +123,8 @@ namespace RageEngine
                 if (cutOut > 0) { if (On("exit94")) try { SpawnGoreModels(xPos, dir, "RE_FleshChunk", blast94 ? Random.Range(3, 5) : big ? Random.Range(1, 3) : 1, organMat44("RE_FleshChunk"), 1.4f, c); } catch (System.Exception __ge) { Fail42("exit94", __ge); } }
                 { if (On("wall94")) try { WallBlood94(xPos, dir, blast94 ? 0.75f : big ? 0.5f : 0.32f, c); } catch (System.Exception __ge) { Fail42("wall94", __ge); } }
                 // the cut follows his triangles, so the lip is made big enough to cover its edge
-                WoundPlug92(s, part, xPos, xN, cutOut > 0 ? Mathf.Clamp(Mathf.Max(rout * 1.7f, HeadDeform.LastHoleReach * 1.15f), 0f, 0.065f) : rout * 1.35f, true, Vector3.Distance(entry, exit) * 0.4f + 0.03f);   // 0.98: a round torn crater, never a cut-out triangle
+                // 1.0: decals only - no wound models
+
                 Stamp(c, xPos, rout * 3.4f, "gunshot_exit", 1f);
                 if (xCloth) Stamp(c, xPos, rout * 2.5f, "bullet_cloth", 1f, true);
                 if (cutOut > 0 || blast94 || big)

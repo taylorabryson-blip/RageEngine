@@ -348,7 +348,19 @@ namespace RageEngine
             Sfx.Play("NRE_Squelch", head.transform, 1f, 0.8f);
             Sfx.PlayAt("NRE_GoreTear", hp, 0.9f);
             Transform mesh = head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
-            if (mesh != null)
+            // 1.0: the head comes off the game's own way first - the neck keeps the game's stump (spine, windpipe, meat)
+            //      and only the head that came off bursts. Nothing is squeezed out of his neck any more.
+            bool off10 = false;
+            { if (On("pop.slice")) try { var nk10 = PartOf(c, RagdollPart.Type.Neck);
+                if (head.sliceAllowed && !head.isSliced) off10 = head.TrySlice();
+                if (!off10 && nk10 != null && nk10.sliceAllowed && !nk10.isSliced) off10 = nk10.TrySlice();
+                if (off10 && nk10 != null && !nk10.isSliced) { s.boneMeshes.Add(BoneMesh.Attach(nk10, hp - Vector3.up * 0.02f, Vector3.up, "RE_Bone_Vertebra")); Dangle68(nk10, hp - Vector3.up * 0.03f, Random.Range(3, 6), s); }
+              } catch (System.Exception __ge) { Fail42("pop.slice", __ge); } }
+            if (mesh != null && off10)
+            {
+                var small10 = mesh.localScale * 0.02f; mesh.localScale = small10; crushedHeads.Add((mesh, small10));
+            }
+            else if (mesh != null)
             {
                 if (s.headMesh == null) { s.headMesh = mesh; s.headScale = HeadScale61(c, mesh); }
                 Vector3 small = s.headScale * 0.04f;

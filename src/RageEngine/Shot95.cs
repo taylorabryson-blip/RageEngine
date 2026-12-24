@@ -86,7 +86,7 @@ namespace RageEngine
                 ShoveBody(s, flat, j / 70f * 1.4f);
             }
             if (arm) Loosen(s, LimbOf(t), 0.85f, 0.6f);
-            if (leg) BuckleLeg(s, Has(t, LeftLegParts) ? RagdollPart.Type.LeftLeg : RagdollPart.Type.RightLeg, Mathf.Clamp(0.6f * hard, 0.5f, 1.3f));
+            // 1.0: no more shoving his knee into the floor (it pinned men to the ground and stretched the leg)
             s.balance = Mathf.Max(0.3f, s.balance - 0.12f * sev);
             s.pain = Mathf.Max(s.pain, 0.8f);
 
@@ -117,8 +117,7 @@ namespace RageEngine
             if (s.downStage95 != 0) return;
             s.downStage95 = 1; s.downAt95 = now; s.downDir95 = flat;
             AllowFallAlways(s, 3f);
-            BuckleLeg(s, RagdollPart.Type.LeftLeg, 1.3f); BuckleLeg(s, RagdollPart.Type.RightLeg, 1.3f);
-            Sink(s, now);
+            // 1.0: no forced knee drop / sink - he goes over, he isn't pushed into the ground
             Loosen(s, RagdollPart.Type.Torso | RagdollPart.Type.Neck | RagdollPart.Type.Head, 0.7f, 0.6f);
             LoseGrip(s, 2f);
             Scream(s, true);
@@ -149,7 +148,7 @@ namespace RageEngine
                         AllowFallAlways(s, 4f);
                         bool ok = false; Guard("shot95.fall", () => { c.ragdoll.SetState(Ragdoll.State.Destabilized); ok = true; });
                         if (ok) PushBody(c, s.downDir95 * 0.8f, 1.2f);
-                        if (ok) { if (On("mocap98")) try { var lp = s.lastShotPart95; bool lg = lp != null && Has(lp.type, LegParts); var g98 = PlayerGunItem65(); bool sg = g98 != null && (g98.data.id + g98.data.displayName).ToLowerInvariant().Contains("shotgun");
+                        if (ok && MocapAlive10) { if (On("mocap98")) try { var lp = s.lastShotPart95; bool lg = lp != null && Has(lp.type, LegParts); var g98 = PlayerGunItem65(); bool sg = g98 != null && (g98.data.id + g98.data.displayName).ToLowerInvariant().Contains("shotgun");
                             MocapDown98(s, sg ? Clips98.BlownBack : lg ? Clips98.DeathCrouchHead : Clips98.Dying, 0.8f); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }
                         s.writheUntil95 = now + Random.Range(4f, 9f) * Mathf.Lerp(1.4f, 0.8f, HpFrac(c));
                     }

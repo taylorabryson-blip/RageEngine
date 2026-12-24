@@ -148,6 +148,10 @@ namespace RageEngine
     public sealed partial class RageEngineScript
     {
         internal static bool mocap98 = true;
+        /// 1.0: captured falls only for the dead. A living man is never pulled toward a pose (it pinned men to the ground).
+        internal static bool MocapAlive10 = false;
+        /// 1.0: no holes or chunks cut out of his head mesh (dents and the full head burst stay).
+        internal static bool NoHeadMesh10 = true;
 
         // ---------------------------------------------------------------- deaths and knock-downs (physics)
         /// Shot dead: which capture, from where the bullet came and what it hit.
@@ -201,7 +205,7 @@ namespace RageEngine
             float t = Time.time - s.flinchAt98;
             if (c == null || c.isKilled || c.ragdoll == null || c.ragdoll.state != Ragdoll.State.Standing || t > s.flinchLen98) { s.flinch98 = null; return; }
             var an = c.animator; if (an == null || !an.isHuman) { s.flinch98 = null; return; }
-            float w = 0.85f * Mathf.Clamp01(t / 0.06f) * Mathf.Clamp01((s.flinchLen98 - t) / 0.3f); if (w <= 0f) return;
+            float w = 0.5f * Mathf.Clamp01(t / 0.06f) * Mathf.Clamp01((s.flinchLen98 - t) / 0.3f); if (w <= 0f) return;
             k.At(t, s.flinchMirror98, fd98);
             Vector3 fwd = c.transform.forward; fwd.y = 0f; var face = Quaternion.LookRotation(fwd.normalized);
             Vector3 W(int i) => face * fd98[i];
@@ -211,8 +215,7 @@ namespace RageEngine
             var uaR = T(HumanBodyBones.RightUpperArm); var faR = T(HumanBodyBones.RightLowerArm); var haR = T(HumanBodyBones.RightHand);
             var spine = T(HumanBodyBones.Spine);
             if (chest == null || neck == null || head == null || uaL == null || uaR == null) { s.flinch98 = null; return; }
-            if (spine != null && spine != chest) Point98(spine, chest.position, W(1), w * 0.7f);
-            Frame98(chest, uaR.position - uaL.position, neck.position - chest.position, W(2), W(3), w);
+            Frame98(chest, uaR.position - uaL.position, neck.position - chest.position, W(2), W(3), w * 0.5f);   // 1.0: no spine bend - his weight stays over his feet
             Point98(neck, head.position + (head.position - neck.position), W(4), w * 0.7f);
             if (faL != null && haL != null && !s.clutching) { Point98(uaL, faL.position, W(5), w); Point98(faL, haL.position, W(6), w); }
             if (faR != null && haR != null && !HoldsWeapon98(c)) { Point98(uaR, faR.position, W(7), w); Point98(faR, haR.position, W(8), w); }

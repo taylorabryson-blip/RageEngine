@@ -41,7 +41,7 @@ namespace RageEngine
             // ---- the hole
             // 0.90: a bullet clipping the edge of an arm or a shoulder tears a chunk out of it
             bool armPart = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm), chunk90 = false;
-            if (armPart && !ExternalGore && !(Tank(s) && !Mega90()) && (graze || Mathf.Abs(Vector3.Dot(dir, outward)) < 0.45f))
+            if (!NoHeadMesh10 && armPart && !ExternalGore && !(Tank(s) && !Mega90()) && (graze || Mathf.Abs(Vector3.Dot(dir, outward)) < 0.45f))
             {
                 bool took = false;
                 float cr92 = Random.Range(0.02f, 0.03f);

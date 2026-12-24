@@ -197,6 +197,7 @@ namespace RageEngine
             // 0.98: a shotgun up close, or a heavy round point-blank: the head goes like a watermelon
             if (!s.headLives78 && ((shotgun && dist < 2.5f) || (big && kind != 0 && dist < 1.2f) || (shotgun && dist < 5f && Random.value < 0.5f)))
             { HeadPop49(s, head, entry, dir); Mist79(hc, dir, 2.5f); RageMoment("head blown apart"); return true; }
+            if (NoHeadMesh10) return false;     // 1.0: no mesh cut out of his head - decals, spray, bone and brain at the exit (Bullet62)
             // close-range shotgun: the side it hits is torn away as well
             if (shotgun && dist < 4f)
             {
@@ -232,7 +233,7 @@ namespace RageEngine
         /// From CrushHead: a heavy blow that doesn't crush the whole skull still knocks a piece of it out.
         void BluntChunk73(NpcState s, RagdollPart head, Vector3 point, Vector3 dir, float severity)
         {
-            if (!headPop65 || s.headPopped49 || head == null) return;
+            if (!headPop65 || s.headPopped49 || head == null || NoHeadMesh10) return;
             Vector3 o = (point - head.transform.position).sqrMagnitude > 1e-6f ? (point - head.transform.position).normalized : -dir;
             float k = Mathf.Clamp01((severity / Mathf.Max(1f, headCrushForce) - 1.15f) / 0.45f);
             HeadChunk73(s, head, point, o, (o + dir * 0.3f).normalized, Mathf.Lerp(0.035f, 0.055f, k));

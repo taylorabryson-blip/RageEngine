@@ -88,7 +88,7 @@ namespace RageEngine
             s.koLimbs = s.limpParts;
             AllowFallAlways(s, 10f);
             { if (On("ko")) try { c.ragdoll.SetState(Ragdoll.State.Destabilized); } catch (System.Exception __ge) { Fail42("ko", __ge); } }
-            { if (On("mocap98")) try { MocapDown98(s, Clips98.KnockedOut, 0.7f); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }   // 0.98: out cold, the captured way
+            if (MocapAlive10) { if (On("mocap98")) try { MocapDown98(s, Clips98.KnockedOut, 0.7f); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }   // 0.98: out cold, the captured way
             MakeLimp(s, ArmParts | LegParts);
             Loosen(s, RagdollPart.Type.Head | RagdollPart.Type.Neck | RagdollPart.Type.Torso, 0.95f, 30f);
             s.eyesShutUntil = float.MaxValue; if (!livingEyes.Contains(s)) livingEyes.Add(s);
