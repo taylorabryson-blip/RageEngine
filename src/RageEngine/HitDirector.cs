@@ -448,7 +448,7 @@ namespace RageEngine
             foreach (var p in rag.parts)
             {
                 if (p == null || p.physicBody == null) continue;
-                if (p.transform.position.y < groundY + 0.02f) { p.physicBody.velocity = Vector3.up * 2.5f; lifted++; }
+                p.physicBody.velocity = new Vector3(0f, 1.6f, 0f); lifted++;                           // 1.1: all of him together - lifting only the parts below the floor pulled limbs out of their joints
             }
             Log($"{c.name}: was stuck in the ground - lifted {lifted} parts out");
         }

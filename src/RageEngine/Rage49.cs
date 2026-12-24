@@ -542,6 +542,8 @@ namespace RageEngine
             { if (On("sections72")) try { Sections72Tick(); } catch (System.Exception __ge) { Fail42("sections72", __ge); } }
             if (HeadDeform.CapWall == null) { if (On("caps84")) try { HeadDeform.CapWall = organMat44("RE_FleshChunk"); HeadDeform.CapBottom = organMat44("RE_MuscleStrip"); HeadDeform.CapSkull = SkullMat(); HeadDeform.CapBrain = BrainMat(); } catch (System.Exception __ge) { Fail42("caps84", __ge); } }
             if ((Time.frameCount % 3) == 0 && Time.timeSinceLevelLoad > 8f) { if (On("trickle87")) try { BoneModels.Trickle(); Sfx.Trickle(); } catch (System.Exception __ge) { Fail42("trickle87", __ge); } }   // 0.87: load the rest quietly
+            { if (On("warm11")) try { Warm11(); } catch (System.Exception __ge) { Fail42("warm11", __ge); } }
+            { if (On("skin11")) try { Skin11(); } catch (System.Exception __ge) { Fail42("skin11", __ge); } }
             { if (On("holster82")) try { TickHolster82(); } catch (System.Exception __ge) { Fail42("holster82", __ge); } }
             { if (On("safety79")) try { TickSafety79(); } catch (System.Exception __ge) { Fail42("safety79", __ge); } }
             { if (On("mist79")) try { TickMist79(); } catch (System.Exception __ge) { Fail42("mist79", __ge); } }

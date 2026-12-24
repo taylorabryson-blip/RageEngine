@@ -36,7 +36,7 @@ namespace RageEngine
                 string p = System.IO.Path.Combine(dir, name);
                 if (!System.IO.File.Exists(p)) return null;
                 var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, name = name };
-                if (!t.LoadImage(System.IO.File.ReadAllBytes(p), false)) return null;
+                if (!t.LoadImage(System.IO.File.ReadAllBytes(p), true)) return null;
                 return t;
             }
             catch (System.Exception e) { Debug.LogWarning("[RageEngine] texture " + name + ": " + e.Message); return null; }

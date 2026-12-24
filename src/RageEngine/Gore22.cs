@@ -19,38 +19,44 @@ namespace RageEngine
 {
     internal static class GoreTex
     {
+        // 1.1: every wound picture used to be read on the FIRST hit, all 148 in one go, with a second copy kept in memory.
+        // On the Quest that froze the game long enough to be killed. Now they're read one per frame after the map has
+        // loaded, without the second copy; a hit that comes earlier reads only the one picture it needs.
         static readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-        static bool loaded;
+        static readonly Dictionary<string, string> files = new Dictionary<string, string>(); static readonly List<string> todo = new List<string>();
+        static bool indexed;
 
-        static void Load()
+        static void Index()
         {
-            if (loaded) return;
-            loaded = true;
-            try
-            {
-                string dir = System.IO.Path.Combine(RageEngineScript.modFolder ?? "", "Textures", "Gore");
-                if (!System.IO.Directory.Exists(dir)) { RageEngineScript.Log("gore textures: folder missing"); return; }
-                foreach (var f in System.IO.Directory.GetFiles(dir, "*.png"))
-                {
-                    var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
-                    if (t.LoadImage(System.IO.File.ReadAllBytes(f))) { t.name = System.IO.Path.GetFileNameWithoutExtension(f); tex[t.name] = t; }
-                }
-                RageEngineScript.Log($"gore textures loaded: {tex.Count}");
-            }
-            catch (System.Exception e) { RageEngineScript.Log("gore textures: " + e.Message); }
+            if (indexed) return; indexed = true;
+            string dir = System.IO.Path.Combine(RageEngineScript.modFolder ?? "", "Textures", "Gore");
+            if (!System.IO.Directory.Exists(dir)) { RageEngineScript.Log("gore textures: folder missing"); return; }
+            foreach (var f in System.IO.Directory.GetFiles(dir, "*.png")) { var n = System.IO.Path.GetFileNameWithoutExtension(f); files[n] = f; todo.Add(n); }
+            RageEngineScript.Log($"gore textures found: {files.Count}");
         }
+        static Texture2D Read(string n)
+        {
+            if (tex.TryGetValue(n, out var t)) return t; if (!files.TryGetValue(n, out var f)) return null; t = null;
+            try { t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, name = n }; if (!t.LoadImage(System.IO.File.ReadAllBytes(f), true)) t = null; else t.name = n; }
+            catch (System.Exception e) { RageEngineScript.Log("gore texture " + n + ": " + e.Message); t = null; }
+            return tex[n] = t;
+        }
+        /// One picture per call. True while there's more to read.
+        internal static bool Trickle() { Index(); while (todo.Count > 0) { var n = todo[todo.Count - 1]; todo.RemoveAt(todo.Count - 1); if (!tex.ContainsKey(n)) { Read(n); return true; } } return false; }
 
         /// A random variant: Pick("laceration") -> laceration_1..4. Null if none.
         public static Texture2D Pick(string prefix)
         {
-            Load();
-            Texture2D found = null; int n = 0;
-            foreach (var kv in tex)
-                if (kv.Key.StartsWith(prefix + "_") && char.IsDigit(kv.Key[prefix.Length + 1]) && Random.Range(0, ++n) == 0) found = kv.Value;
-            return found;
+            Index(); Texture2D found = null; string any = null; int n = 0, m = 0;
+            foreach (var k in files.Keys)
+            {
+                if (k.Length <= prefix.Length + 1 || !k.StartsWith(prefix + "_") || !char.IsDigit(k[prefix.Length + 1])) continue;
+                if (Random.Range(0, ++m) == 0) any = k; if (tex.TryGetValue(k, out var t) && t != null && Random.Range(0, ++n) == 0) found = t;
+            }
+            return found != null ? found : any != null ? Read(any) : null;
         }
 
-        public static Texture2D Get(string name) { Load(); return tex.TryGetValue(name, out var t) ? t : null; }
+        public static Texture2D Get(string name) { Index(); return Read(name); }
 
         static readonly Dictionary<string, Texture2D> meshTex = new Dictionary<string, Texture2D>();
         public static Texture2D MeshTex(string file)
@@ -60,7 +66,7 @@ namespace RageEngine
             try
             {
                 string p = System.IO.Path.Combine(RageEngineScript.modFolder ?? "", "Textures", file);
-                if (System.IO.File.Exists(p)) { t = new Texture2D(2, 2); t.LoadImage(System.IO.File.ReadAllBytes(p)); t.anisoLevel = 4; t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Repeat; }
+                if (System.IO.File.Exists(p)) { t = new Texture2D(2, 2); t.LoadImage(System.IO.File.ReadAllBytes(p), true); t.anisoLevel = 4; t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Repeat; }
             }
             catch { }
             return meshTex[file] = t;
@@ -350,7 +356,7 @@ namespace RageEngine
             Transform mesh = head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
             // 1.0: the head comes off the game's own way first - the neck keeps the game's stump (spine, windpipe, meat)
             //      and only the head that came off bursts. Nothing is squeezed out of his neck any more.
-            bool off10 = false; NeckStump10 stump10 = null;
+            using var step11 = new Step11("pop.slice"); bool off10 = false; NeckStump10 stump10 = null;
             { if (On("pop.slice")) try { var nk10 = PartOf(c, RagdollPart.Type.Neck);
                 stump10 = PlanNeck10(s, head);
                 if (head.sliceAllowed && !head.isSliced) off10 = head.TrySlice();

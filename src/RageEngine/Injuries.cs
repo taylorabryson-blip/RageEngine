@@ -44,7 +44,7 @@ namespace RageEngine
             // from a solid hit. A normal punch / light weapon hit never breaks anything.
             bool held = grabBreaks && PlayerHolding(s, part);
             float tough = boneToughness * 0.8f;                                        // 0.78: bones go a bit easier
-            if (EnvironmentHit(hit) && severity < 4f * tough) return;                    // 0.22: tripping / falling over doesn't snap bones
+            if (EnvironmentHit(hit)) return;                    // 0.22: tripping / falling over doesn't snap bones
             var c = s.creature;
 
             if (Has(t, RagdollPart.Type.Head))
@@ -236,6 +236,7 @@ namespace RageEngine
         /// Opens the joint limits so the broken limb bends in ways a healthy one can't.
         static void LoosenJoint(RagdollPart part)
         {
+            if (part != null) return;                                                 // 1.1: joints keep their limits - opening them up let the limb come apart
             var j = part.characterJoint;
             if (j == null) return;
             RememberLimits(j);

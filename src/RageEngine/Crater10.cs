@@ -45,7 +45,7 @@ namespace RageEngine
         {
             var c = s.creature; if (c == null || part == null || part.isSliced || ExternalGore || s.craters10.Count >= 5 || craterFrame10 == Time.frameCount) return false;
             if (Near10(s.craters10, part, at, R * 0.9f) != null) return false;                       // that bit is already gone
-            craterFrame10 = Time.frameCount; float clock = Time.realtimeSinceStartup;
+            craterFrame10 = Time.frameCount; using var step11 = new Step11("crater10"); float clock = Time.realtimeSinceStartup;
             bool head = Has(part.type, RagdollPart.Type.Head); var box = new Bounds(at, Vector3.one * (R + D) * 2.4f);
             var all = new List<Work10>(); var baked = new Mesh();
             try
@@ -53,7 +53,7 @@ namespace RageEngine
                 foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     if (r == null || !r.enabled || r.sharedMesh == null || !r.bounds.Intersects(box)) continue;
-                    var src = r.sharedMesh; if (!src.isReadable || src.vertexCount > 40000) continue;
+                    var src = r.sharedMesh; if (!src.isReadable || src.vertexCount > 40000) { Log($"chunk: '{r.name}' can't be cut ({(src.isReadable ? "too big" : "locked mesh")})"); continue; }
                     r.BakeMesh(baked, true); var bv = baked.vertices; if (bv.Length != src.vertexCount) continue;
                     var w = new Work10 { r = r, src = src, st = new Carve.Store(), dist = float.MaxValue }; var st = w.st; var m = r.transform.localToWorldMatrix;
                     string nm = r.name.ToLowerInvariant(); w.hair = nm.Contains("hair") || nm.Contains("lash") || nm.Contains("brow") || nm.Contains("beard") || nm.Contains("eye") || nm.Contains("teeth") || nm.Contains("mouth");
@@ -82,7 +82,7 @@ namespace RageEngine
             }
             finally { Destroy10(baked); }
             Work10 main = null; foreach (var w in all) if (!w.hair && (main == null || w.dist < main.dist)) main = w;      // the layer the round really went through
-            if (main == null || !main.cut.closed || main.cut.capT.Count == 0) { Log($"{WhoIs(s)}: chunk skipped on his {part.type} ({(main == null ? "no mesh there" : "edge wouldn't close")})"); return false; }
+            if (main == null || !main.cut.closed || main.cut.capT.Count == 0) { Log($"{WhoIs(s)}: chunk SKIPPED on his {part.type} ({(main == null ? "no mesh there" : "edge wouldn't close")})"); return false; }
 
             foreach (var w in all) Write10(c, w);
             // ---- what's underneath
@@ -99,7 +99,7 @@ namespace RageEngine
                 if (head && tex == "RE_CraterHead") { SpawnGoreModels(at, throwDir, "RE_Skull_Frag", Random.Range(2, 5), SkullMat(), 1.3f, c); SpawnGoreModels(at, throwDir, "RE_Brain", Random.Range(1, 3), BrainMat(), 1.1f, c); }
                 else SpawnGoreModels(at, throwDir, "RE_BoneChip", Random.Range(1, 4), organMat44("RE_BoneChip"), 1.3f, c);
             } catch (System.Exception __ge) { Fail42("crater.fx", __ge); } }
-            Log($"{WhoIs(s)}: a {R * 200f:0} cm chunk out of his {part.type} ({(Time.realtimeSinceStartup - clock) * 1000f:0} ms)");
+            Log($"{WhoIs(s)}: a {R * 200f:0} cm chunk out of his {part.type} ({(Time.realtimeSinceStartup - clock) * 1000f:0} ms{(main.cut.patched ? ", patched rim" : "")})");
             return true;
         }
         static void Destroy10(Object o) { if (o != null) Object.Destroy(o); }
@@ -147,10 +147,10 @@ namespace RageEngine
         /// A shot to the head that didn't take the whole head: the chunk, by gun, range and angle. True = the head is gone after all.
         bool HeadCrater10(NpcState s, RagdollPart head, Vector3 entry, Vector3 dir, bool shotgun, bool big, float dist)
         {
-            var c = s.creature; if (!SkinPaint.SurfaceAt(c, entry, dir, out var p, out var n, out _)) return false;
+            var c = s.creature; if (!SkinPaint.SurfaceAt(c, entry, dir, out var p, out var n, out _)) { p = entry; n = entry - head.transform.position; n = n.sqrMagnitude > 1e-6f ? n.normalized : -dir; }
             Vector3 mid = head.transform.position; bool through = ExitPoint62(head, entry, dir, out var ex); float path = through ? (ex - entry).magnitude : 0.2f;
             Vector3 at = p, o = n; float R;
-            if (shotgun) { if (dist > 7f) return false; R = Mathf.Lerp(0.055f, 0.034f, (dist - 2.5f) / 4.5f); }
+            if (shotgun) { R = Mathf.Lerp(0.055f, 0.034f, Mathf.Clamp01((dist - 2.5f) / 6f)); }
             else if (path < 0.09f || -Vector3.Dot(dir, n) < 0.45f)
             {   // the corner of his head: that corner goes
                 Vector3 q = through ? (entry + ex) * 0.5f : p, away = q - (mid + (c.centerEyes != null ? c.centerEyes.up : Vector3.up) * 0.06f); away = away.sqrMagnitude > 1e-6f ? away.normalized : n;
@@ -158,7 +158,8 @@ namespace RageEngine
             }
             else
             {   // clean through: small hole in, the back of his head comes out
-                if (!through || !SkinPaint.SurfaceAt(c, ex, -dir, out var xp, out var xn, out _)) return false;
+                if (!through) ex = entry + dir * 0.17f;
+                if (!SkinPaint.SurfaceAt(c, ex, -dir, out var xp, out var xn, out _)) { xp = ex; xn = ex - mid; xn = xn.sqrMagnitude > 1e-6f ? xn.normalized : dir; }
                 at = xp; o = xn; R = big ? Random.Range(0.044f, 0.056f) : Random.Range(0.025f, 0.033f);
             }
             var e = c.centerEyes; Vector3 up = e != null ? e.up : head.transform.up; bool face = e != null && Vector3.Dot(at - e.position, up) < -0.015f;

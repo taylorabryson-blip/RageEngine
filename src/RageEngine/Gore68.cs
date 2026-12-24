@@ -84,6 +84,7 @@ namespace RageEngine
             chance *= 0.7f;
             if (Random.value > chance) return false;
             bool ok = false;
+            using var step11 = new Step11("gun.slice");
             if (part.sliceAllowed) { if (On("gun.slice")) try { ok = part.TrySlice(); } catch (System.Exception __ge) { Fail42("gun.slice", __ge); } }
             if (!ok) return false;                                                                    // 1.0: never squeeze a part that's still on him (that stretched his whole leg)
             TissueBurst68(p, dir, shotgun ? 3f : 2f, s.creature, true);

@@ -45,6 +45,7 @@ namespace RageEngine
         public static void Flush()
         {
             if (later.Count == 0) return;
+            using var step11 = new Step11("stamp");
             var jobs = later.ToArray(); later.Clear();
             foreach (var j in jobs)
             {

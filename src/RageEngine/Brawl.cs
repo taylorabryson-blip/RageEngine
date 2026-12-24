@@ -68,9 +68,7 @@ namespace RageEngine
             s.buckleLegs = Has(t, LeftLegParts) ? LeftLegParts : RightLegParts;
             s.buckleUntil = Time.time + 0.35f + 0.6f * k;
             s.coreUntil = Mathf.Max(s.coreUntil, s.buckleUntil);
-            foreach (var p in c.ragdoll.parts)
-                if (p != null && p.physicBody != null && Has(s.buckleLegs, p.type) && IsLowerSegment(p))
-                    p.physicBody.AddForce((c.transform.forward * 0.6f + Vector3.down) * (1.5f + 3f * k), ForceMode.Impulse);   // knee drives down and forward
+            // 1.1: the knee isn't shoved any more, the leg only goes weak
             if (k > 0.9f && !s.brave) Stagger(s, -c.transform.forward, Effect.StaggerLight, t);   // 0.21: catches himself on the other leg
             if (debugLog) Log($"{WhoIs(s)}'s {(s.buckleLegs == LeftLegParts ? "left" : "right")} knee buckles ({k:0.00})");
         }
@@ -170,7 +168,6 @@ namespace RageEngine
             Scream(s, true);
             Loosen(s, RagdollPart.Type.Torso | RagdollPart.Type.Head | RagdollPart.Type.Neck | ArmParts, 0.65f, 0.7f);
             s.coreUntil = Mathf.Max(s.coreUntil, Time.time + 0.9f);
-            part.physicBody?.AddForce(Random.onUnitSphere * 2.5f, ForceMode.Impulse);
             c.ragdoll.headPart?.physicBody?.AddForce((Vector3.up * 0.3f - c.transform.forward) * 2f, ForceMode.Impulse);   // head thrown back in the scream
             SetMelee(s, false, Time.time + 1.5f);
             s.pain = 1f;

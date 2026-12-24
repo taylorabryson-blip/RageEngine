@@ -59,6 +59,7 @@ namespace RageEngine
         void OnRagdollSliced(RagdollPart part, EventTime time)
         {
             if (!modEnabled || time != EventTime.OnEnd || part == null || part.ragdoll == null) return;
+            Watch11(part.ragdoll.creature, 6f);
             { if (On("dismember")) try { HandleSlice(part); } catch (System.Exception __ge) { Fail42("dismember", __ge); } }
         }
 

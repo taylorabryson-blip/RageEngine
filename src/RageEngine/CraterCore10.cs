@@ -17,7 +17,7 @@ namespace RageEngine
         {
             public List<int>[] keep, gone;                                              // per submesh
             public readonly List<Vector3> capV = new List<Vector3>(); public readonly List<Vector2> capU = new List<Vector2>(); public readonly List<int> capT = new List<int>();
-            public float edge; public bool closed; public int pieces;
+            public float edge; public bool closed, patched; public int pieces;
         }
 
         // value noise -1..1
@@ -164,9 +164,35 @@ namespace RageEngine
             float sum = 0f; foreach (var l in loops) sum += Round(l);
             loops.Sort((a, b) => Round(b).CompareTo(Round(a)));
             res.edge = loops.Count > 0 ? Round(loops[0]) : 0f;
-            if (res.edge < 3f * R || sum < .93f * total) return res;                       // can't be closed cleanly
+            if (res.edge < 3f * R || sum < .93f * total)
+            {   // 1.1: clothes over skin, open cloth, odd head meshes - the edge isn't one clean ring. Take the outermost cut
+                // point in every direction round the hole and hang the wound from those instead of skipping the chunk.
+                var rim = Rim(wp, P, outward, R); if (rim == null) return res;
+                res.patched = true; res.edge = Round(rim); Close(res, rim, wp, P, outward, R, D, seed, head, true); res.closed = true; return res;
+            }
             for (int i = 0; i < loops.Count && i < 20; i++) if (i == 0 || Round(loops[i]) > .0015f) Close(res, loops[i], wp, P, outward, R, D, seed, head, i == 0);
             res.closed = true; return res;
+        }
+
+        static List<int> Rim(List<Vector3> wp, Vector3 P, Vector3 o, float R)
+        {
+            const int N = 44; Vector3 ax = Math.Abs(o.y) < .9f ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0);
+            Vector3 x = Nrm(new Vector3(ax.y * o.z - ax.z * o.y, ax.z * o.x - ax.x * o.z, ax.x * o.y - ax.y * o.x)), y = new Vector3(o.y * x.z - o.z * x.y, o.z * x.x - o.x * x.z, o.x * x.y - o.y * x.x);
+            var rad = new float[N]; var hgt = new float[N]; var have = new bool[N]; int full = 0;
+            foreach (var w in wp)
+            {
+                Vector3 d = w - P; float h = Dot(d, o), a = Dot(d, x), b = Dot(d, y), r = (float)Math.Sqrt(a * a + b * b); if (h < -R * 1.4f || r < R * .25f) continue;     // the far side of him
+                int k = (int)((Math.Atan2(b, a) / (2 * Math.PI) + 1.0) * N) % N; if (have[k] && hgt[k] >= h) continue; if (!have[k]) full++; have[k] = true; hgt[k] = h; rad[k] = r;
+            }
+            if (full < N / 3) return null;
+            var l = new List<int>();
+            for (int k = 0; k < N; k++)
+            {
+                float r = rad[k], h = hgt[k];
+                if (!have[k]) { int a = 1, b = 1; while (!have[(k - a + N) % N]) a++; while (!have[(k + b) % N]) b++; if (a + b > N / 3) return null; float t = a / (float)(a + b); r = rad[(k - a + N) % N] * (1 - t) + rad[(k + b) % N] * t; h = hgt[(k - a + N) % N] * (1 - t) + hgt[(k + b) % N] * t; }
+                double th = (k + .5) / N * 2 * Math.PI; l.Add(wp.Count); wp.Add(P + x * (r * (float)Math.Cos(th)) + y * (r * (float)Math.Sin(th)) + o * h);
+            }
+            return l;
         }
 
         static void Close(Cut res, List<int> loop, List<Vector3> wp, Vector3 P, Vector3 outward, float R, float D, int seed, bool head, bool main)

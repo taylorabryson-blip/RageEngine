@@ -10,7 +10,7 @@ namespace RageEngine
 {
     public sealed partial class RageEngineScript : ThunderScript
     {
-        public const string Version = "1.0";
+        public const string Version = "1.1";
         const int MaxTracked = 20;
         const float ScanInterval = 0.5f;
         const float TickInterval = 0.05f;
@@ -185,11 +185,11 @@ namespace RageEngine
             }
             else
             {
-                NoteError42(feature);
+                NoteError42(feature); Trace11.Line("ERROR in " + feature + ": " + e);
                 if (debugLog) Debug.LogWarning($"[RageEngine] {feature}: {e.GetType().Name} {e.Message}");
             }
         }
-        internal static void Log(string msg) { if (debugLog) Debug.Log("[RageEngine] " + msg); }
+        internal static void Log(string msg) { Trace11.Line(msg); if (debugLog) Debug.Log("[RageEngine] " + msg); }
 
         // ---------------- lifecycle ----------------
         public override void ScriptLoaded(ModManager.ModData modData)
@@ -198,6 +198,7 @@ namespace RageEngine
             instance = this;
             try { modFolder = modData.fullPath; } catch { }
             myModData = modData;
+            { try { Trace11.Open(Version); } catch { } }
             { if (On("sounds")) try { Sfx.LoadAll(modFolder); } catch (System.Exception __ge) { Fail42("sounds", __ge); } }
             { if (On("textures")) try { TexGen.LoadFiles(modFolder); } catch (System.Exception __ge) { Fail42("textures", __ge); } }
             { if (On("models")) try { BoneModels.Load(modFolder); } catch (System.Exception __ge) { Fail42("models", __ge); } }
@@ -298,6 +299,7 @@ namespace RageEngine
             base.ScriptLateUpdate();
             if (!modEnabled) return;
             if (!OrgansOnly) { if (On("life54")) try { Flush54(); } catch (System.Exception __ge) { Fail42("life54", __ge); } }
+            { if (On("joints11")) try { Joints11(); } catch (System.Exception __ge) { Fail42("joints11", __ge); } }
             { if (On("jaw")) try { LateUpdateJaws(); } catch (System.Exception __ge) { Fail42("jaw", __ge); } }
             { if (On("eyes")) try { LateUpdateCorpses(); } catch (System.Exception __ge) { Fail42("eyes", __ge); } }
             { if (On("faces")) try { LateUpdateFaces(); } catch (System.Exception __ge) { Fail42("faces", __ge); } }
@@ -599,7 +601,10 @@ namespace RageEngine
             if (time == EventTime.OnStart) { { if (On("gun60.start")) try { GunHitStart60(hit); } catch (System.Exception __ge) { Fail42("gun60.start", __ge); } } return; }      // 0.60: bullets don't push
             if (time != EventTime.OnEnd) return;
             if (OrgansOnly) { { if (On("organs")) try { OrganOnlyHit47(hit); } catch (System.Exception __ge) { Fail42("organs", __ge); } } return; }
+            if (hitDepth11 > 1) return;                                                                // 1.1: a hit that causes a hit that causes a hit... ends here
+            hitDepth11++;
             { if (On("hit")) try { HandleHit(hit); } catch (System.Exception __ge) { Fail42("hit", __ge); } }
+            hitDepth11--;
         }
 
         void HandleHit(CollisionInstance hit)
@@ -608,6 +613,8 @@ namespace RageEngine
             if (part == null || part.ragdoll == null) return;
             if (AlreadyShot78(hit)) return;                                                             // 0.78: Rage Engine counted that round itself
             var c = part.ragdoll.creature;
+            if (hit != synth78 && hit.damageStruct.damageType == DamageType.Blunt && EnvironmentHit(hit)) return;   // 1.1: bumping into the floor, a wall or something lying about is not a wound
+            using var step11 = new Step11("hit");
             lastHandled = hit;
             ClassifyHit34(hit);
             if (!TryGet(c, out var s)) return;

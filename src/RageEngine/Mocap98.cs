@@ -124,7 +124,7 @@ namespace RageEngine
 
         static void Limb(RagdollPart a, RagdollPart b, Vector3 want, float w) { if (a != null && b != null) Turn(a, b.transform.position - a.transform.position, want, w); }
 
-        const float Kp = 320f, Kd = 30f, Max = 600f;
+        const float Kp = 150f, Kd = 18f, Max = 180f;
         static void Turn(RagdollPart p, Vector3 cur, Vector3 want, float w)
         {
             var rb = p.physicBody; if (rb == null || cur.sqrMagnitude < 1e-6f) return;
