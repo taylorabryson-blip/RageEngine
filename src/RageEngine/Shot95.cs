@@ -71,7 +71,8 @@ namespace RageEngine
             float sev = Mathf.Clamp(0.7f * hard * where, 0.5f, 2.2f);
             if (trunk || head)
             {
-                Loosen(s, head ? RagdollPart.Type.Head | RagdollPart.Type.Neck | RagdollPart.Type.Torso : RagdollPart.Type.Torso | RagdollPart.Type.Neck | RagdollPart.Type.Head, Mathf.Clamp(0.45f + 0.2f * sev, 0.5f, 0.9f), 0.35f + 0.15f * sev);
+                // 1.0: only what was hit goes weak, and it's back in 0.8 s - the rest of him keeps standing
+                Loosen(s, head ? RagdollPart.Type.Head | RagdollPart.Type.Neck : RagdollPart.Type.Torso, head ? 0.9f : Mathf.Clamp(0.25f + 0.12f * sev, 0.3f, 0.5f), 0.8f);
                 s.coreUntil = Mathf.Max(s.coreUntil, now + 0.6f);
                 // which way the hit turns him: off-centre spins him round, a low hit folds him over it
                 var chest = ChestPart(c);
@@ -85,23 +86,23 @@ namespace RageEngine
                 }
                 ShoveBody(s, flat, j / 70f * 1.4f);
             }
-            if (arm) Loosen(s, LimbOf(t), 0.85f, 0.6f);
+            if (arm) Loosen(s, LimbOf(t), 0.95f, 0.8f);
             // 1.0: no more shoving his knee into the floor (it pinned men to the ground and stretched the leg)
-            s.balance = Mathf.Max(0.3f, s.balance - 0.12f * sev);
+            s.balance = Mathf.Max(0.45f, s.balance - 0.06f * sev);
             s.pain = Mathf.Max(s.pain, 0.8f);
 
             // ---- arms out for balance once he's reeling
             if (s.shotMeter95 > 0.45f) { Loosen(s, ArmParts, 0.55f, 0.7f); s.flail95 = now + 0.7f; }
 
             // ---- the steps
-            if (s.shotMeter95 >= 1f || (leg && s.shotMeter95 >= 0.75f) || (shotgun && range < 3f && trunk) || hp < 0.18f)
+            if (s.shotMeter95 >= 2.2f || (leg && s.shotMeter95 >= 1.8f) || (shotgun && range < 2f && trunk && hp < 0.6f))   // 1.0: he stays on his feet until he really can't
             { GoDown95(s, flat); return; }
             if (now >= s.nextStagger)
             {
                 s.nextStagger = now + (s.shotMeter95 > 0.6f ? 0.35f : 0.7f);
-                var e = s.shotMeter95 > 0.65f || big || (shotgun && range < 8f) ? Effect.StaggerFull : s.shotMeter95 > 0.35f ? Effect.StaggerMedium : Effect.StaggerLight;
+                var e = s.shotMeter95 > 1.3f || (shotgun && range < 4f) ? Effect.StaggerFull : s.shotMeter95 > 0.5f || big ? Effect.StaggerMedium : Effect.StaggerLight;
                 Stagger(s, flat, e, head ? RagdollPart.Type.Head : leg ? LimbOf(t) : RagdollPart.Type.Torso);
-                MaybeStumble(s, flat, 1f + 2f * s.shotMeter95);
+                if (s.shotMeter95 > 1f) MaybeStumble(s, flat, 1f + s.shotMeter95);
             }
             // ---- 0.98: the flinch, motion-captured (upper body only - his feet stay his own)
             { if (On("mocap98")) try { MocapFlinch98(s, big || (shotgun && range < 8f) || s.shotMeter95 > 0.6f || head, dir); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }

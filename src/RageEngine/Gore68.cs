@@ -98,7 +98,7 @@ namespace RageEngine
         {
             var c = s.creature;
             Transform mesh = part.meshBone != null ? part.meshBone : part.bone != null ? part.bone.mesh : null;
-            if (mesh != null) { var small = mesh.localScale * 0.02f; mesh.localScale = small; crushedHeads.Add((mesh, small)); }
+            if (HideCut10(part)) { } else if (mesh != null) { var small = mesh.localScale * 0.02f; mesh.localScale = small; crushedHeads.Add((mesh, small)); }
             Vector3 o = (dir + Random.insideUnitSphere * 0.4f).normalized;
             SpawnGoreModels(p, o, "RE_FleshChunk", Random.Range(6, 11), organMat44("RE_FleshChunk"), 2f, c);
             SpawnGoreModels(p, o, "RE_BoneChip", Random.Range(4, 8), organMat44("RE_BoneChip"), 2.2f, c);

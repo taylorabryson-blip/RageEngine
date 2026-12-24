@@ -96,7 +96,7 @@ namespace RageEngine
             bool armoured = (head || neck) && Tank(s) && !Mega90();
             if (armoured)
             {
-                { if (On("bullet.tank")) try { HeadDeform.Hole(c, p, dir, 0.007f, 0.025f); AddBleed62(s, part, p, 0.15f, false); s.daze = Mathf.Max(s.daze, 0.5f); } catch (System.Exception __ge) { Fail42("bullet.tank", __ge); } }
+                { if (On("bullet.tank")) try { Stamp(c, p, 0.03f, "gunshot_entry", 1f); AddBleed62(s, part, p, 0.15f, false); s.daze = Mathf.Max(s.daze, 0.5f); } catch (System.Exception __ge) { Fail42("bullet.tank", __ge); } }
                 if (Time.time >= s.nextShrugLog) { s.nextShrugLog = Time.time + 2f; Log($"{WhoIs(s)}: head shot - the serum holds"); }
                 return;
             }
@@ -146,13 +146,13 @@ namespace RageEngine
             if (Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot))
             {
                 s.legWounded = true;
-                Loosen(s, Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot) ? RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot : RagdollPart.Type.RightLeg | RagdollPart.Type.RightFoot, 0.75f, 0.9f);
+                Loosen(s, Has(t, RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot) ? RagdollPart.Type.LeftLeg | RagdollPart.Type.LeftFoot : RagdollPart.Type.RightLeg | RagdollPart.Type.RightFoot, 0.4f, 0.8f);
                 SetMelee(s, false, Time.time + 0.9f);
             }
             else if (Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm | RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand))
             {
                 Side side = Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand) ? Side.Left : Side.Right;
-                Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.8f, 1.2f);
+                Loosen(s, side == Side.Left ? RagdollPart.Type.LeftArm | RagdollPart.Type.LeftHand : RagdollPart.Type.RightArm | RagdollPart.Type.RightHand, 0.95f, 0.8f);
             }
             else if (torso)
             {

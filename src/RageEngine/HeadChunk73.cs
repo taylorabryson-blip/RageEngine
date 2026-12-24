@@ -197,7 +197,12 @@ namespace RageEngine
             // 0.98: a shotgun up close, or a heavy round point-blank: the head goes like a watermelon
             if (!s.headLives78 && ((shotgun && dist < 2.5f) || (big && kind != 0 && dist < 1.2f) || (shotgun && dist < 5f && Random.value < 0.5f)))
             { HeadPop49(s, head, entry, dir); Mist79(hc, dir, 2.5f); RageMoment("head blown apart"); return true; }
-            if (NoHeadMesh10) return false;     // 1.0: no mesh cut out of his head - decals, spray, bone and brain at the exit (Bullet62)
+            if (NoHeadMesh10)
+            {   // 1.0: the chunk that round takes (Crater10), the decal and the kill follow in Bullet62
+                bool all10 = false; { if (On("crater10")) try { all10 = HeadCrater10(s, head, entry, dir, shotgun, big, dist); } catch (System.Exception __ge) { Fail42("crater10", __ge); } }
+                if (all10 && !s.headLives78) { HeadPop49(s, head, entry, dir); return true; }
+                return false;
+            }
             // close-range shotgun: the side it hits is torn away as well
             if (shotgun && dist < 4f)
             {

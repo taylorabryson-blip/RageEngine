@@ -21,6 +21,10 @@ jobs:
         run: |
           set -o pipefail
           dotnet build build/RageEngine.csproj -c Release -o out -clp:NoSummary 2>&1 | tee build.log
+      - name: Chunk test (the mod's own code on a test head)
+        run: |
+          set -o pipefail
+          dotnet run --project test/CraterTest -c Release -- test/CraterTest/head.bin /tmp/crater.bin 2>&1 | tee -a build.log
       - name: Package the mod
         if: success()
         run: |
@@ -78,5 +82,6 @@ jobs:
           git config user.name "rage-engine-ci"; git config user.email "ci@users.noreply.github.com"
           mkdir -p /tmp/log && cp build.log /tmp/log/ 2>/dev/null || echo "no log" > /tmp/log/build.log
           echo "${{ job.status }} $(date -u) $GITHUB_SHA" > /tmp/log/status.txt
+          cp /tmp/crater.bin /tmp/log/ 2>/dev/null || true
           [ -f out/RageEngine.dll ] && cp out/RageEngine.dll /tmp/log/ || true
           git checkout --orphan ci-log && git rm -rqf . && cp /tmp/log/* . && git add -A && git commit -qm "build log $GITHUB_SHA" && git push -f origin ci-log

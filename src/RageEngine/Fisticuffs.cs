@@ -103,10 +103,12 @@ namespace RageEngine
                 }
             }
             else if (s.downSince49 <= 0f || Time.time - s.downSince49 > 1.1f || Time.time < s.lowDrop49) return;    // 0.92: a longer window to catch him
+            // 1.0: only while his hips are still up. Switching a man who's already low to "standing" put his legs through the floor.
+            { var rt10 = rag.rootPart; if (rt10 == null) return; if (Physics.Raycast(rt10.transform.position + Vector3.up * 0.05f, Vector3.down, out var gh10, 2f, ~0, QueryTriggerInteraction.Ignore) && gh10.collider.GetComponentInParent<Creature>() == null && gh10.distance < 0.68f) return; }
             bool fistFight = Time.time - s.fistAt90 < 2f;
             if (!Grounded521(c) && !(fistFight && Time.time - s.downSince49 > 0.25f)) return;   // 0.52.1: never mid-air (0.92: a punched man is caught anyway after a beat)
             if (Time.time - s.blockWindowStart > 3f) { s.blockWindowStart = Time.time; s.blockedFalls = 0; }
-            if (++s.blockedFalls > (fistFight ? 8 : 4)) return;
+            if (++s.blockedFalls > 8) return;
             { if (On("antifall")) try { rag.SetState(Ragdoll.State.Standing); } catch (System.Exception __ge) { Fail42("antifall", __ge); } }
             s.prevState = Ragdoll.State.Standing; s.downSince49 = 0f;
             Log($"{c.name}: kept on his feet");

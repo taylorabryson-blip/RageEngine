@@ -44,7 +44,8 @@ namespace RageEngine
             // wounds
             public bool leftArmDead, rightArmDead, legWounded; public float eyeBloodUntil;
             public Transform clutchAnchor; public Vector3 clutchBase; public Side clutchSide;
-            public Clip98 flinch98; public float flinchAt98, flinchLen98; public bool flinchMirror98;   // 0.98
+            internal readonly List<Spot10> stages10 = new List<Spot10>(), craters10 = new List<Spot10>(); public float headLoss10;   // 1.0
+            internal Clip98 flinch98; public float flinchAt98, flinchLen98; public bool flinchMirror98;   // 0.98
             public bool clutching, clutchWipe; public float clutchUntil, nextReclutch;
             // choke
             public float chokeTime, knockedOutUntil, nextChokeFx;
@@ -629,26 +630,28 @@ namespace RageEngine
             else { if (On("bleed62")) try { Bleed62(s, hit, part, false); } catch (System.Exception __ge) { Fail42("bleed62", __ge); } }
             if (gunHit) { if (On("shot95")) try { Shot95(s, part, hit.contactPoint, hit.impactVelocity.sqrMagnitude > 0.1f ? hit.impactVelocity.normalized : -hit.contactNormal); } catch (System.Exception __ge) { Fail42("shot95", __ge); } }   // 0.95: Euphoria gunshot reactions
             else { if (On("reactions")) try { ApplyImpactReaction(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("reactions", __ge); } }
-            { if (On("injuries")) try { ApplyInjuries(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("injuries", __ge); } }
-            { if (On("pressure")) try { PressureHit(s, part, hit.contactPoint, hit.damageStruct.damageType, severity); } catch (System.Exception __ge) { Fail42("pressure", __ge); } }
+            // 1.0: a bullet makes its own wound and its own reaction (above). The melee chain - bones breaking, muscles cut
+            // through, pressure points, limbs shoved along - no longer runs on top of it: that folded legs and dropped men.
+            if (!gunHit) { if (On("injuries")) try { ApplyInjuries(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("injuries", __ge); } }
+            if (!gunHit) { if (On("pressure")) try { PressureHit(s, part, hit.contactPoint, hit.damageStruct.damageType, severity); } catch (System.Exception __ge) { Fail42("pressure", __ge); } }
             if (!gunHit) { if (On("woundpaint")) try { PaintWound(s, hit, part, severity); } catch (System.Exception __ge) { Fail42("woundpaint", __ge); } }
             { if (On("toxin")) try { ToxinHit(s, hit, part); } catch (System.Exception __ge) { Fail42("toxin", __ge); } }
             { if (On("perk56")) try { Perk56(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("perk56", __ge); } }
             { if (On("self57")) try { SelfHit57(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("self57", __ge); } }
             { if (On("device")) try { DeviceHit(s, hit, part); } catch (System.Exception __ge) { Fail42("device", __ge); } }
-            { if (On("gore25")) try { Gore25Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("gore25", __ge); } }
-            { if (On("gore42")) try { Gore42Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("gore42", __ge); } }
-            { if (On("bio43")) try { Bio43Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("bio43", __ge); } }
-            { if (On("combat25")) try { Combat25Hit(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("combat25", __ge); } }
-            if (!c.isKilled) { if (On("follow")) try { StartFollow(s, push); } catch (System.Exception __ge) { Fail42("follow", __ge); } }
-            { if (On("wounds")) try { ApplyWounds(s, hit, part, t); } catch (System.Exception __ge) { Fail42("wounds", __ge); } }
-            { if (On("director")) try { DirectReaction(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("director", __ge); } }
+            if (!gunHit) { if (On("gore25")) try { Gore25Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("gore25", __ge); } }
+            if (!gunHit) { if (On("gore42")) try { Gore42Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("gore42", __ge); } }
+            if (!gunHit) { if (On("bio43")) try { Bio43Hit(s, hit, part, t, severity); } catch (System.Exception __ge) { Fail42("bio43", __ge); } }
+            if (!gunHit) { if (On("combat25")) try { Combat25Hit(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("combat25", __ge); } }
+            if (!gunHit && !c.isKilled) { if (On("follow")) try { StartFollow(s, push); } catch (System.Exception __ge) { Fail42("follow", __ge); } }
+            if (!gunHit) { if (On("wounds")) try { ApplyWounds(s, hit, part, t); } catch (System.Exception __ge) { Fail42("wounds", __ge); } }
+            if (!gunHit) { if (On("director")) try { DirectReaction(s, hit, part, t, push); } catch (System.Exception __ge) { Fail42("director", __ge); } }
             s.rnasDirty = true;
             NoteHit(s, t);
             if (hit.damageStruct.damageType != DamageType.Blunt || severity > 1.2f) s.scarMask |= (int)t;
             { if (On("allies")) try { AlliesSeeHurt(s, severity); } catch (System.Exception __ge) { Fail42("allies", __ge); } }
             if (s.surrendered) { if (On("surrender")) try { SurrenderBetrayed(s); } catch (System.Exception __ge) { Fail42("surrender", __ge); } }
-            { if (On("agony")) try { AgonyCheck(s, severity); } catch (System.Exception __ge) { Fail42("agony", __ge); } }
+            if (!gunHit) { if (On("agony")) try { AgonyCheck(s, severity); } catch (System.Exception __ge) { Fail42("agony", __ge); } }
             { if (On("sound")) try { HitSound(s, hit, part); } catch (System.Exception __ge) { Fail42("sound", __ge); } }
             if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("drunk")) try { AddDrunk(s, t, severity); } catch (System.Exception __ge) { Fail42("drunk", __ge); } }
             if (hit.damageStruct.damageType == DamageType.Blunt) { if (On("bruises")) try { AddBruise(s, part, hit.contactPoint, hit.contactNormal, severity); } catch (System.Exception __ge) { Fail42("bruises", __ge); } }

@@ -356,6 +356,9 @@ namespace RageEngine
         }
 
         /// 0.75: his own editable copy of this renderer's mesh (made once, shared by every kind of damage).
+        /// 1.0: his mesh was rebuilt (a chunk came out) - notes about the old vertices are worthless now.
+        internal static void Rebuilt10(Creature c, SkinnedMeshRenderer r) { if (c != null && swaps.TryGetValue(c, out var l)) { var sw = l.Find(x => x.r == r); if (sw != null) { sw.gone = null; sw.rest = null; } } }
+
         public static Mesh Editable(Creature c, SkinnedMeshRenderer r)
         {
             if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }

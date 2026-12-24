@@ -44,7 +44,7 @@ namespace RageEngine
         }
 
         // ---------------------------------------------------------------- vertex store (every channel a mesh has)
-        sealed class Store
+        internal sealed class Store
         {
             public List<Vector3> pos = new List<Vector3>(), nrm = new List<Vector3>(), world = new List<Vector3>();
             public List<Vector4> tan = new List<Vector4>();

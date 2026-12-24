@@ -221,6 +221,7 @@ namespace ThunderRoad
         public RagdollPart parentPart;
         public PhysicBody physicBody;
         public Ragdoll ragdoll;
+        public Transform slicedMeshRoot; public virtual void GetSlicePositionAndDirection(out Vector3 position, out Vector3 direction) { position = default; direction = default; }
         public bool isSliced; public bool sliceAllowed; public bool TrySlice() { return false; }
         public CharacterJoint characterJoint;
         public Ragdoll.Bone bone;

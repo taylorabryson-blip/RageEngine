@@ -350,13 +350,15 @@ namespace RageEngine
             Transform mesh = head.meshBone != null ? head.meshBone : head.bone != null ? head.bone.mesh : null;
             // 1.0: the head comes off the game's own way first - the neck keeps the game's stump (spine, windpipe, meat)
             //      and only the head that came off bursts. Nothing is squeezed out of his neck any more.
-            bool off10 = false;
+            bool off10 = false; NeckStump10 stump10 = null;
             { if (On("pop.slice")) try { var nk10 = PartOf(c, RagdollPart.Type.Neck);
+                stump10 = PlanNeck10(s, head);
                 if (head.sliceAllowed && !head.isSliced) off10 = head.TrySlice();
                 if (!off10 && nk10 != null && nk10.sliceAllowed && !nk10.isSliced) off10 = nk10.TrySlice();
-                if (off10 && nk10 != null && !nk10.isSliced) { s.boneMeshes.Add(BoneMesh.Attach(nk10, hp - Vector3.up * 0.02f, Vector3.up, "RE_Bone_Vertebra")); Dangle68(nk10, hp - Vector3.up * 0.03f, Random.Range(3, 6), s); }
+                if (!off10 && stump10 != null) Log("neck: the game refused the cut - the stump covers it instead");
               } catch (System.Exception __ge) { Fail42("pop.slice", __ge); } }
-            if (mesh != null && off10)
+            if (off10 && HideCut10(head)) { }                                       // the head that came off is gone; its pieces are below
+            else if (mesh != null && off10)
             {
                 var small10 = mesh.localScale * 0.02f; mesh.localScale = small10; crushedHeads.Add((mesh, small10));
             }
@@ -378,7 +380,6 @@ namespace RageEngine
             TissueBurst68(hp, outv, 3f, c, true);                                                        // 0.68
             var nk = PartOf(c, RagdollPart.Type.Neck); if (nk != null) for (int f71 = 0; f71 < 6; f71++) Fibre71(nk, hp - Vector3.up * 0.04f + Random.insideUnitSphere * 0.03f, null, Vector3.zero, Random.Range(0.0013f, 0.0025f), s, -1f, Random.value < 0.4f);
             SpawnChunks(hp, Vector3.ProjectOnPlane(Random.onUnitSphere, Vector3.up).normalized, 6, 3.5f, 1f, c, true);
-            for (int i = 0; i < 6; i++) RageEngineScript.Blood(head.transform);
             var neck = PartOf(c, RagdollPart.Type.Neck);
             if (neck != null) for (int i = 0; i < 4; i++) RageEngineScript.Blood(neck.transform);
             GroundBlood(hp, "blood_ground_splat", 1.2f, c);
