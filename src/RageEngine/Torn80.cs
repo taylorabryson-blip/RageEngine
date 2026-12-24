@@ -47,6 +47,7 @@ namespace RageEngine
             for (int i = crushedHeads.Count - 1; i >= 0; i--) { var t = crushedHeads[i].t; if (t == null) { crushedHeads.RemoveAt(i); continue; } if (t.IsChildOf(c.transform)) { t.localScale = Vector3.one; crushedHeads.RemoveAt(i); } }   // 0.98: was putting the CRUSHED size back on the next man
             HeadDeform.Restore(c);
             SkinPaint.Restore(c);
+            ForgetMocap98(c);
             ForgetSkin(c);
             foreach (var t in c.GetComponentsInChildren<Transform>(true))
             {

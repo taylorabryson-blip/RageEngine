@@ -44,6 +44,7 @@ namespace RageEngine
             // wounds
             public bool leftArmDead, rightArmDead, legWounded; public float eyeBloodUntil;
             public Transform clutchAnchor; public Vector3 clutchBase; public Side clutchSide;
+            public Clip98 flinch98; public float flinchAt98, flinchLen98; public bool flinchMirror98;   // 0.98
             public bool clutching, clutchWipe; public float clutchUntil, nextReclutch;
             // choke
             public float chokeTime, knockedOutUntil, nextChokeFx;
@@ -301,6 +302,7 @@ namespace RageEngine
             { if (On("faces")) try { LateUpdateFaces(); } catch (System.Exception __ge) { Fail42("faces", __ge); } }
             { if (On("eyes2")) try { LateUpdateLivingEyes(); } catch (System.Exception __ge) { Fail42("eyes2", __ge); } }
             { if (On("gore")) try { LateUpdateCrushedHeads(); } catch (System.Exception __ge) { Fail42("gore", __ge); } }
+            { if (On("mocap98")) try { LateMocap98(); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }
             { if (On("frame49")) try { Frame49(); } catch (System.Exception __ge) { Fail42("frame49", __ge); } }
             { if (On("bars52")) try { LateUpdateBars52(); } catch (System.Exception __ge) { Fail42("bars52", __ge); } }
             if (eyeHides49.Count > 0) { if (On("eyehide49")) try { LateUpdateEyeHides49(); } catch (System.Exception __ge) { Fail42("eyehide49", __ge); } }

@@ -160,6 +160,8 @@ namespace RageEngine
             {
                 if (s.gunHitAt76 <= 0f || now - s.gunHitAt76 > 0.6f) return;
                 if (DeathsHandledElsewhere) { s.crumpled76 = true; s.crumpleUntil76 = 0f; return; }   // 0.90: a death mod (Realistic Deaths...) plays the fall
+                bool mo98 = false; { if (On("mocap98")) try { mo98 = MocapDeath98(s); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }
+                if (mo98) { s.crumpled76 = true; s.crumpleUntil76 = 0f; return; }                       // 0.98: he falls the way the capture falls
                 s.crumpled76 = true; s.crumpleUntil76 = now + Random.Range(0.6f, 0.9f);
                 // 0.90: no forced knee fold (it jack-knifed them like a lawn chair) - he just goes, the way he was standing
                 // 0.84: not every man falls the same way

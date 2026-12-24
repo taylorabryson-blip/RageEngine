@@ -103,6 +103,8 @@ namespace RageEngine
                 Stagger(s, flat, e, head ? RagdollPart.Type.Head : leg ? LimbOf(t) : RagdollPart.Type.Torso);
                 MaybeStumble(s, flat, 1f + 2f * s.shotMeter95);
             }
+            // ---- 0.98: the flinch, motion-captured (upper body only - his feet stay his own)
+            { if (On("mocap98")) try { MocapFlinch98(s, big || (shotgun && range < 8f) || s.shotMeter95 > 0.6f || head, dir); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }
             // ---- a hand to the wound, a beat later
             if (!arm) { s.clutchAt95 = now + Random.Range(0.25f, 0.45f); }
             if (Random.value < 0.7f) Scream(s, s.shotMeter95 > 0.5f);
@@ -147,6 +149,8 @@ namespace RageEngine
                         AllowFallAlways(s, 4f);
                         bool ok = false; Guard("shot95.fall", () => { c.ragdoll.SetState(Ragdoll.State.Destabilized); ok = true; });
                         if (ok) PushBody(c, s.downDir95 * 0.8f, 1.2f);
+                        if (ok) { if (On("mocap98")) try { var lp = s.lastShotPart95; bool lg = lp != null && Has(lp.type, LegParts); var g98 = PlayerGunItem65(); bool sg = g98 != null && (g98.data.id + g98.data.displayName).ToLowerInvariant().Contains("shotgun");
+                            MocapDown98(s, sg ? Clips98.BlownBack : lg ? Clips98.DeathCrouchHead : Clips98.Dying, 0.8f); } catch (System.Exception __ge) { Fail42("mocap98", __ge); } }
                         s.writheUntil95 = now + Random.Range(4f, 9f) * Mathf.Lerp(1.4f, 0.8f, HpFrac(c));
                     }
                     break;

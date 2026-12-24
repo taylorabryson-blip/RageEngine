@@ -401,6 +401,7 @@ namespace ThunderRoad
     public class Creature : ThunderEntity
     {
         public Mana mana;
+        public Animator animator;
         public void Despawn(float delay) { }
         public void Teleport(Vector3 position, Quaternion rotation) { }
         public bool HasSkill(string id) => false;
