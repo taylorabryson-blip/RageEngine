@@ -613,7 +613,7 @@ namespace RageEngine
             if (part == null || part.ragdoll == null) return;
             if (AlreadyShot78(hit)) return;                                                             // 0.78: Rage Engine counted that round itself
             var c = part.ragdoll.creature;
-            if (hit != synth78 && hit.damageStruct.damageType == DamageType.Blunt && EnvironmentHit(hit)) return;   // 1.1: bumping into the floor, a wall or something lying about is not a wound
+            if (hit != synth78 && hit.sourceCollider != null && hit.damageStruct.damageType == DamageType.Blunt && EnvironmentHit(hit)) return;   // 1.1: bumping into the floor, a wall or something lying about is not a wound
             using var step11 = new Step11("hit");
             lastHandled = hit;
             ClassifyHit34(hit);
