@@ -181,7 +181,7 @@ namespace RageEngine
             // pocks the head around it (each pellet used to tear its own chunk, so one blast took the whole head)
             if (Time.time - s.headShotAt83 < 0.15f)
             {
-                { if (On("headshot.pellet")) try { HeadDeform.Hole(c, entry, dir, 0.008f, 0.04f); Stamp(c, entry, 0.02f, "bullet_entry", 1f); } catch (System.Exception __ge) { Fail42("headshot.pellet", __ge); } }
+                { if (On("headshot.pellet")) try { BloodBurst78(entry, -dir, head.transform, 0.5f, c); Stamp(c, entry, 0.02f, "bullet_entry", 1f); } catch (System.Exception __ge) { Fail42("headshot.pellet", __ge); } }
                 return true;
             }
             s.headShotAt83 = Time.time;
@@ -194,6 +194,9 @@ namespace RageEngine
             Vector3 hc = head.transform.position;
             HeadDeform.Block = false;
             bool popped = false;
+            // 0.98: a shotgun up close, or a heavy round point-blank: the head goes like a watermelon
+            if (!s.headLives78 && ((shotgun && dist < 2.5f) || (big && kind != 0 && dist < 1.2f) || (shotgun && dist < 5f && Random.value < 0.5f)))
+            { HeadPop49(s, head, entry, dir); Mist79(hc, dir, 2.5f); RageMoment("head blown apart"); return true; }
             // close-range shotgun: the side it hits is torn away as well
             if (shotgun && dist < 4f)
             {

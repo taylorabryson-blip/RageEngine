@@ -59,9 +59,11 @@ namespace RageEngine
             if (!known || f == null) return;
             if (f.jaw != null) f.jaw.localRotation = f.jawRot;
             for (int e = 0; e < f.eyes.Length; e++) if (f.eyes[e] != null) { f.eyes[e].localRotation = f.eyeRot[e]; f.eyes[e].localScale = f.eyeScale[e]; }
-            if (f.head != null) f.head.localScale = f.headScale;
-            if (f.hasIris) try { c.SetColor(f.iris, Creature.ColorModifier.EyesIris, true); } catch { }
-            for (int i = 0; i < f.shapes.Count; i++) if (f.shapes[i].Key != null) f.shapes[i].Key.SetBlendShapeWeight(f.shapes[i].Value, f.shapeW[i]);
+            if (f.head != null && f.head.localScale.sqrMagnitude < 0.5f) f.head.localScale = Vector3.one;   // only undo a crush
+            for (int i = 0; i < f.shapes.Count; i++) if (f.shapes[i].Key != null) f.shapes[i].Key.SetBlendShapeWeight(f.shapes[i].Value, 0f);
+            // 0.98: no more forcing the LAST man's iris / face onto this one. Forget him and read this man fresh.
+            faces61.Remove(c);
+            Face61(c);
         }
 
         internal static Quaternion JawRest61(Creature c) { var f = Face61(c); return f != null && f.jaw == c.jaw && f.jaw != null ? f.jawRot : c.jaw.localRotation; }

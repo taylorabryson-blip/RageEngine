@@ -334,7 +334,7 @@ namespace RageEngine
             NpcState s = null;
             int active = 0; for (int i = 0; i < MaxTracked; i++) if (pool[i].active) active++;
             if (active >= PerfTracked) return;                                         // 0.34: performance mode
-            for (int i = 0; i < MaxTracked; i++) if (!pool[i].active) { s = pool[i]; break; }
+            for (int i = 0; i < MaxTracked; i++) if (!pool[i].active) { pool[i] = new NpcState(); s = pool[i]; break; }   // 0.98: every man gets a brand-new state - nothing carried over from the last one
             if (s == null) return;
             Reset(s);
             { if (On("fresh80")) try { Fresh80(c); } catch (System.Exception __ge) { Fail42("fresh80", __ge); } }   // 0.80: a new man never wears the last one's wounds

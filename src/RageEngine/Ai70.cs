@@ -15,7 +15,8 @@ namespace RageEngine
         static bool aiApplied70 = true;
         static Dictionary<string, object> aiSaved70;
         // the On() systems that are behaviour, not gore
-        static readonly HashSet<string> AiSystems70 = new HashSet<string> { "rnas", "adapt", "awareness", "defense", "groundfight", "invite" };   // 0.94: "steady" is Euphoria - it stays
+        static readonly HashSet<string> AiSystems70 = new HashSet<string> { "rnas", "adapt", "awareness", "defense", "groundfight", "invite",
+            "navigation", "group", "footwork", "pointat", "charge", "float", "clip" };   // 0.98: nothing of ours steers, spaces, flanks, lifts or drops a walking man any more - the game walks him   // 0.94: "steady" is Euphoria - it stays
         internal static bool AiBlocked70(string feature) => !aiOn70 && AiSystems70.Contains(feature);
 
         static readonly string[] AiFields70 = { nameof(defense54), nameof(exhaustion54), nameof(dodge57),

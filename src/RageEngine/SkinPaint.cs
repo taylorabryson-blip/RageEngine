@@ -185,7 +185,13 @@ namespace RageEngine
             var mat = r.sharedMaterial;
             if (mat == null) return null;
             if (!painted.TryGetValue(c, out var list)) { list = new List<Painted>(); painted[c] = list; }
-            foreach (var x in list) if (x.mat == mat) return x;
+            for (int k = list.Count - 1; k >= 0; k--)
+            {
+                var x = list[k]; if (x.mat != mat) continue;
+                if (x.mat.GetTexture(x.prop) == x.rt) return x;
+                if (x.rt != null) { x.rt.Release(); Object.Destroy(x.rt); }              // 0.98: game re-dressed him - start fresh from his new skin
+                list.RemoveAt(k);
+            }
             if (!mat.name.Contains("(Instance)")) { mat = r.material; }                // never paint a material other NPCs share
             string prop = null; Texture tex = null;
             foreach (var n in AlbedoNames) if (mat.HasProperty(n) && mat.GetTexture(n) != null) { prop = n; tex = mat.GetTexture(n); break; }
@@ -256,7 +262,7 @@ namespace RageEngine
             if (c == null || !painted.TryGetValue(c, out var list)) return;
             foreach (var p in list)
             {
-                if (p.mat != null) p.mat.SetTexture(p.prop, p.original);
+                if (p.mat != null && p.mat.GetTexture(p.prop) == p.rt) p.mat.SetTexture(p.prop, p.original);   // 0.98: never put an old face texture on a re-dressed body
                 if (p.rt != null) { p.rt.Release(); Object.Destroy(p.rt); }
             }
             painted.Remove(c);

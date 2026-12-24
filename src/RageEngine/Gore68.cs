@@ -61,7 +61,7 @@ namespace RageEngine
         /// From BulletWound62: does this shot take the limb off?
         bool GunLimb68(NpcState s, RagdollPart part, Vector3 p, Vector3 dir)
         {
-            if (!gunLimbs68 || part == null || !part.sliceAllowed || part.isSliced) return false;
+            if (!gunLimbs68 || part == null || part.isSliced) return false;
             if (Tank(s) && !Mega90()) return false;                                                   // 0.90: super soldiers keep their limbs
             var t = part.type;
             if (!Has(t, RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm | RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg | RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot)) return false;
@@ -74,7 +74,8 @@ namespace RageEngine
             float dist = pc != null ? Vector3.Distance(pc.transform.position, p) : 10f;
             float chance = shotgun ? Mathf.Lerp(0.75f, 0.15f, Mathf.InverseLerp(3f, 12f, dist))
                          : kind == 2 ? 0.5f : kind == 1 ? 0.25f : bigPistol ? 0.15f : 0.04f;
-            if (Has(t, RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot)) chance *= 1.3f;   // thin, comes off easier
+            bool extremity = Has(t, RagdollPart.Type.LeftHand | RagdollPart.Type.RightHand | RagdollPart.Type.LeftFoot | RagdollPart.Type.RightFoot);
+            if (extremity) chance = shotgun ? Mathf.Lerp(1.4f, 0.5f, Mathf.InverseLerp(2f, 10f, dist)) : kind != 0 || bigPistol ? 0.9f : 0.45f;   // 0.98: a hand is small - a real round wrecks it
             // 0.87: one roll per blast (every pellet used to roll - a shotgun took a leg off nearly every time), and legs
             // are thick: they hold on far more often than arms
             if (Time.time - s.limbRollAt87 < 0.2f) return false;
@@ -83,11 +84,31 @@ namespace RageEngine
             chance *= 0.7f;
             if (Random.value > chance) return false;
             bool ok = false;
-            { if (On("gun.slice")) try { ok = part.TrySlice(); } catch (System.Exception __ge) { Fail42("gun.slice", __ge); } }
-            if (!ok) return false;
+            if (part.sliceAllowed) { if (On("gun.slice")) try { ok = part.TrySlice(); } catch (System.Exception __ge) { Fail42("gun.slice", __ge); } }
+            if (!ok && !extremity) return false;
             TissueBurst68(p, dir, shotgun ? 3f : 2f, s.creature, true);
+            if (extremity) { if (On("melon98")) try { Watermelon98(s, part, p, dir, shotgun); } catch (System.Exception __ge) { Fail42("melon98", __ge); } }
             Log($"{WhoIs(s)}: {t} BLOWN OFF by the shot");
             return true;
+        }
+
+        /// 0.98: a hand or foot that takes a real round doesn't come off clean - it bursts. What's left of it
+        /// collapses to nothing and the pieces fly: meat, bone, skin, a red mist and blood up the wall.
+        void Watermelon98(NpcState s, RagdollPart part, Vector3 p, Vector3 dir, bool shotgun)
+        {
+            var c = s.creature;
+            Transform mesh = part.meshBone != null ? part.meshBone : part.bone != null ? part.bone.mesh : null;
+            if (mesh != null) { var small = mesh.localScale * 0.02f; mesh.localScale = small; crushedHeads.Add((mesh, small)); }
+            Vector3 o = (dir + Random.insideUnitSphere * 0.4f).normalized;
+            SpawnGoreModels(p, o, "RE_FleshChunk", Random.Range(6, 11), organMat44("RE_FleshChunk"), 2f, c);
+            SpawnGoreModels(p, o, "RE_BoneChip", Random.Range(4, 8), organMat44("RE_BoneChip"), 2.2f, c);
+            SpawnGoreModels(p, o, "RE_SkinFlap", Random.Range(1, 3), organMat44("RE_SkinFlap"), 1.6f, c);
+            SpawnGoreModels(p, o, "RE_MuscleStrip", Random.Range(1, 3), organMat44("RE_MuscleStrip"), 1.6f, c);
+            Mist79(p, o, 2.4f); Mist79(p, -o + Vector3.up * 0.5f, 1.2f);
+            BloodBurst78(p, o, part.transform, 2f, c);
+            for (int i = 0; i < 3; i++) WallBlood94(p, o, shotgun ? 0.7f : 0.5f, c);
+            Sfx.PlayAt("NRE_GoreTear", p, 1f); Sfx.PlayAt("NRE_Squelch", p, 1f); Sfx.PlayAt("NRE_BoneCrunch", p, 0.9f);
+            Log($"{WhoIs(s)}: {part.type} BURST");
         }
     }
 }

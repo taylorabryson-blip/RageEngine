@@ -11,6 +11,19 @@ namespace RageEngine
     internal static class HeadDeform
     {
         sealed class Swap { public SkinnedMeshRenderer r; public Mesh original, copy; public bool[] gone; public Vector3[] rest; public List<Material> capMats; public Material[] origMats; public int skin; public float lastCap = -10f; public GameObject inner; }
+
+        // 0.98: the game re-dresses pooled bodies. A swap whose copy is no longer on the renderer belongs to a dead
+        // life - throw it away, never put its old face back.
+        static Swap Live(List<Swap> list, SkinnedMeshRenderer r)
+        {
+            var sw = list.Find(x => x.r == r);
+            if (sw == null) return null;
+            if (r != null && r.sharedMesh == sw.copy) return sw;
+            if (sw.copy != null) Object.Destroy(sw.copy);
+            if (sw.inner != null) Object.Destroy(sw.inner);
+            list.Remove(sw);
+            return null;
+        }
         static readonly Dictionary<Creature, List<Swap>> swaps = new Dictionary<Creature, List<Swap>>();
         static bool loggedUnreadable;
 
@@ -29,7 +42,7 @@ namespace RageEngine
                 int hi = -1;
                 for (int i = 0; i < bones.Length; i++) if (bones[i] == headBone) { hi = i; break; }
                 if (hi < 0) continue;
-                var swap = list.Find(x => x.r == r);
+                var swap = Live(list, r);
                 Mesh src = swap != null ? swap.copy : r.sharedMesh;
                 if (!src.isReadable)
                 {
@@ -108,7 +121,7 @@ namespace RageEngine
             foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (r == null || r.sharedMesh == null || !r.enabled) continue;
-                var swap = list.Find(x => x.r == r);
+                var swap = Live(list, r);
                 Mesh src = swap != null ? swap.copy : r.sharedMesh;
                 if (!src.isReadable) { if (!loggedUnreadable) { loggedUnreadable = true; RageEngineScript.Log($"mesh {src.name} is not readable - no hole"); } continue; }
                 if (!r.bounds.Intersects(new Bounds((a + b) * 0.5f, new Vector3(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y), Mathf.Abs(b.z - a.z)) + Vector3.one * radius * 2f))) continue;
@@ -230,7 +243,7 @@ namespace RageEngine
                 var bones = r.bones; int hi = -1;
                 for (int i = 0; i < bones.Length; i++) if (bones[i] == headBone) { hi = i; break; }
                 if (hi < 0) continue;
-                var swap = list.Find(x => x.r == r);
+                var swap = Live(list, r);
                 Mesh src = swap != null ? swap.copy : r.sharedMesh;
                 if (!src.isReadable) { if (!loggedUnreadable) { loggedUnreadable = true; RageEngineScript.Log($"head mesh {src.name} is not readable - no head chunks"); } continue; }
                 var bw = src.boneWeights;
@@ -338,7 +351,7 @@ namespace RageEngine
         /// 0.78: the mesh he had before any damage.
         public static Mesh Original(Creature c, SkinnedMeshRenderer r)
         {
-            if (swaps.TryGetValue(c, out var list)) { var sw = list.Find(x => x.r == r); if (sw != null) return sw.original; }
+            if (swaps.TryGetValue(c, out var list)) { var sw = Live(list, r); if (sw != null) return sw.original; }
             return r.sharedMesh;
         }
 
@@ -346,7 +359,7 @@ namespace RageEngine
         public static Mesh Editable(Creature c, SkinnedMeshRenderer r)
         {
             if (!swaps.TryGetValue(c, out var list)) { list = new List<Swap>(); swaps[c] = list; }
-            var swap = list.Find(x => x.r == r);
+            var swap = Live(list, r);
             if (swap != null) { if (r.sharedMesh != swap.copy) r.sharedMesh = swap.copy; return swap.copy; }
             var copy = Object.Instantiate(r.sharedMesh); copy.name = r.sharedMesh.name + "_RageEngine";
             list.Add(new Swap { r = r, original = r.sharedMesh, copy = copy });
@@ -360,8 +373,9 @@ namespace RageEngine
             if (c == null || !swaps.TryGetValue(c, out var list)) return;
             foreach (var sw in list)
             {
-                if (sw.r != null && sw.original != null) sw.r.sharedMesh = sw.original;
-                if (sw.r != null && sw.origMats != null) sw.r.sharedMaterials = sw.origMats;
+                bool ours = sw.r != null && sw.r.sharedMesh == sw.copy;                  // 0.98: only undo what is still ours
+                if (ours && sw.original != null) sw.r.sharedMesh = sw.original;
+                if (ours && sw.origMats != null) sw.r.sharedMaterials = sw.origMats;
                 if (sw.copy != null) Object.Destroy(sw.copy);
                 if (sw.inner != null) Object.Destroy(sw.inner);
             }
