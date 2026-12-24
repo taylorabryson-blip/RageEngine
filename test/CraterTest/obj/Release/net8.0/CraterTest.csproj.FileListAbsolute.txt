@@ -1,0 +1,16 @@
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/bin/Release/net8.0/CraterTest
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/bin/Release/net8.0/CraterTest.deps.json
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/bin/Release/net8.0/CraterTest.runtimeconfig.json
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/bin/Release/net8.0/CraterTest.dll
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/bin/Release/net8.0/CraterTest.pdb
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.GeneratedMSBuildEditorConfig.editorconfig
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.AssemblyInfoInputs.cache
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.AssemblyInfo.cs
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.csproj.CoreCompileInputs.cache
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.sourcelink.json
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.dll
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/refint/CraterTest.dll
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.pdb
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.genruntimeconfig.cache
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/ref/CraterTest.dll
+/home/runner/work/RageEngine/RageEngine/test/CraterTest/obj/Release/net8.0/CraterTest.csproj.Up2Date

@@ -1,0 +1,73 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/RageEngine.csproj (in 751 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  RageEngine -> /home/runner/work/RageEngine/RageEngine/out/RageEngine.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.21
+case 0: R 3.6cm verts +337 cap 1800 open edge before 38.5mm after 40.5mm facing out
+case 1: R 4.5cm verts +220 cap 1970 open edge before 38.5mm after 46.1mm facing out
+case 2: R 5.5cm verts +111 cap 1575 open edge before 38.5mm after 38.5mm facing out
+case 3: R 3.2cm verts +434 cap 2040 open edge before 38.5mm after 38.5mm facing out
+case 4: R 3.5cm verts +367 cap 1845 open edge before 38.5mm after 38.5mm facing out
+case 5: R 4.0cm verts +191 cap 1380 open edge before 38.5mm after 38.5mm facing out
+case 6: R 3.4cm verts +433 cap 1980 open edge before 38.5mm after 38.9mm facing out
+case 7: R 2.6cm verts +478 cap 2040 open edge before 38.5mm after 38.5mm facing out
+case 8: R 3.2cm verts +373 cap 1890 open edge before 38.5mm after 38.5mm facing out
+case 9: R 5.1cm verts +133 cap 1845 open edge before 38.5mm after 38.5mm facing out
+case 10: R 2.7cm verts +471 cap 2010 open edge before 38.5mm after 38.5mm facing out
+case 11: R 2.7cm verts +396 cap 1710 open edge before 38.5mm after 38.5mm facing out
+case 12: R 5.3cm verts +121 cap 1665 open edge before 38.5mm after 38.5mm facing out
+case 13: R 2.5cm verts +424 cap 1770 open edge before 38.5mm after 41.1mm facing out
+case 14: R 3.5cm verts +323 cap 1650 open edge before 38.5mm after 48.4mm facing out
+case 15: R 4.7cm verts +212 cap 2250 open edge before 38.5mm after 38.5mm facing out
+case 16: R 3.5cm verts +352 cap 1740 open edge before 38.5mm after 39.3mm facing out
+case 17: R 3.2cm verts +477 cap 2205 open edge before 38.5mm after 31.4mm facing out
+case 18: R 5.1cm verts +140 cap 1950 open edge before 38.5mm after 38.5mm facing out
+case 19: R 5.4cm verts +210 cap 2830 open edge before 38.5mm after 51.5mm facing out
+case 20: R 4.6cm verts +172 cap 1785 open edge before 38.5mm after 38.5mm facing out
+case 21: R 4.5cm verts +182 cap 1770 open edge before 38.5mm after 38.5mm facing out
+case 22: R 3.7cm verts +422 cap 2355 open edge before 38.5mm after 30.7mm facing out
+case 23: R 5.0cm verts +172 cap 2160 open edge before 38.5mm after 42.4mm facing out
+case 24: R 5.4cm verts +122 cap 1755 open edge before 38.5mm after 38.5mm facing out
+case 25: R 3.0cm verts +395 cap 675 open edge before 38.5mm after 394.1mm facing out
+   patched rim, widest gap 3.6mm
+case 26: R 4.2cm verts +261 cap 1740 open edge before 38.5mm after 38.5mm facing out
+case 27: R 3.7cm verts +319 cap 1650 open edge before 38.5mm after 38.5mm facing out
+case 28: R 5.4cm verts +137 cap 2025 open edge before 38.5mm after 38.5mm facing out
+case 29: R 3.1cm verts +553 cap 2195 open edge before 38.5mm after 38.5mm facing out
+case 30: R 2.7cm verts +411 cap 1635 open edge before 38.5mm after 38.5mm facing out
+case 31: R 4.1cm verts +358 cap 2505 open edge before 38.5mm after 44.5mm facing out
+case 32: R 2.8cm verts +403 cap 1785 open edge before 38.5mm after 38.5mm facing out
+case 33: R 2.7cm verts +453 cap 1920 open edge before 38.5mm after 38.5mm facing out
+case 34: R 5.4cm verts +188 cap 2535 open edge before 38.5mm after 38.5mm facing out
+case 35: R 4.6cm verts +159 cap 1575 open edge before 38.5mm after 38.5mm facing out
+case 36: R 3.7cm verts +413 cap 2275 open edge before 38.5mm after 46.0mm facing out
+case 37: R 4.6cm verts +230 cap 2290 open edge before 38.5mm after 41.5mm facing out
+case 38: R 3.0cm verts +397 cap 1665 open edge before 38.5mm after 38.5mm facing out
+case 39: R 3.2cm verts +390 cap 1875 open edge before 38.5mm after 38.5mm facing out
+case 40: R 3.6cm verts +312 cap 1740 open edge before 38.5mm after 52.5mm facing out
+case 41: R 5.4cm verts +126 cap 1845 open edge before 38.5mm after 38.5mm facing out
+case 42: R 5.1cm verts +129 cap 1680 open edge before 38.5mm after 38.5mm facing out
+case 43: R 4.7cm verts +141 cap 1635 open edge before 38.5mm after 48.7mm facing out
+case 44: R 2.7cm verts +480 cap 2040 open edge before 38.5mm after 38.9mm facing out
+case 45: R 5.1cm verts +196 cap 1155 open edge before 38.5mm after 732.9mm facing out
+   patched rim, widest gap 3.6mm
+layered 10: left whole
+LAYERED TEST: 45/46 cut (43 with a patched rim), widest gap 5.6mm
+CRATER TEST: 46/46 cut and sealed, 0 left whole, 0 bad, 3.9 ms each
+NRE_ScreamM: 6 takes from https://freesound.org/s/325548/
+NRE_ScreamM: 5 takes from https://freesound.org/s/530471/
+NRE_ScreamM: 1 takes from https://freesound.org/s/180351/
+NRE_AgonyM: 8 takes from https://freesound.org/s/344681/
+NRE_ScreamF: 3 takes from https://freesound.org/s/482818/
+NRE_ScreamF: 1 takes from https://freesound.org/s/30279/
+NRE_AgonyF: 5 takes from https://freesound.org/s/482820/
+NRE_AgonyF: 4 takes from https://freesound.org/s/482819/
+NRE_PainF: 3 takes from https://freesound.org/s/482820/
+added 36 NRE_ScreamM_17.wav NRE_ScreamM_18.wav NRE_ScreamM_19.wav NRE_ScreamM_20.wav NRE_ScreamM_21.wav NRE_ScreamM_22.wav NRE_ScreamM_23.wav NRE_ScreamM_24.wav NRE_ScreamM_25.wav NRE_ScreamM_26.wav NRE_ScreamM_27.wav NRE_ScreamM_28.wav NRE_AgonyM_1.wav NRE_AgonyM_2.wav NRE_AgonyM_3.wav NRE_AgonyM_4.wav NRE_AgonyM_5.wav NRE_AgonyM_6.wav NRE_AgonyM_7.wav NRE_AgonyM_8.wav NRE_ScreamF_11.wav NRE_ScreamF_12.wav NRE_ScreamF_13.wav NRE_ScreamF_14.wav NRE_AgonyF_1.wav NRE_AgonyF_2.wav NRE_AgonyF_3.wav NRE_AgonyF_4.wav NRE_AgonyF_5.wav NRE_AgonyF_6.wav NRE_AgonyF_7.wav NRE_AgonyF_8.wav NRE_AgonyF_9.wav NRE_PainF_8.wav NRE_PainF_9.wav NRE_PainF_10.wav
+81
+-rw-r--r-- 1 runner runner 26122477 Dec 24 20:32 RageEngine-1.1.zip
