@@ -165,7 +165,7 @@ namespace RageEngine
             loops.Sort((a, b) => Round(b).CompareTo(Round(a)));
             res.edge = loops.Count > 0 ? Round(loops[0]) : 0f;
             if (res.edge < 3f * R || sum < .93f * total) return res;                       // can't be closed cleanly
-            for (int i = 0; i < loops.Count && i < 6; i++) if (i == 0 || Round(loops[i]) > .006f) Close(res, loops[i], wp, P, outward, R, D, seed, head, i == 0);
+            for (int i = 0; i < loops.Count && i < 20; i++) if (i == 0 || Round(loops[i]) > .0015f) Close(res, loops[i], wp, P, outward, R, D, seed, head, i == 0);
             res.closed = true; return res;
         }
 
@@ -195,8 +195,8 @@ namespace RageEngine
             for (int j = 0; j < rows - 1; j++)
                 for (int i = 0; i < n; i++)
                 {
-                    int a = b0 + j * w + i; res.capT.Add(a); res.capT.Add(a + w + 1); res.capT.Add(a + 1);
-                    if (j < rows - 2) { res.capT.Add(a); res.capT.Add(a + w); res.capT.Add(a + w + 1); }
+                    int a = b0 + j * w + i; res.capT.Add(a); res.capT.Add(a + 1); res.capT.Add(a + w + 1);
+                    if (j < rows - 2) { res.capT.Add(a); res.capT.Add(a + w + 1); res.capT.Add(a + w); }
                 }
         }
     }

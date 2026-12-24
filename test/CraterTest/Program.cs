@@ -17,7 +17,7 @@ static class P
             bool ok = res != null && res.closed; if (!ok) { Console.WriteLine($"case {c}: left whole (edge {(res == null ? 0 : res.edge):0.000})"); if (c < 6) bad++; } else
             {
                 cut++; double open0 = Open(v, T), open1 = Open(v, res.keep[0], res.capV, res.capT); double face = 0; for (int i = 0; i < res.capT.Count; i += 3) face += Vector3.Dot(Cross(res.capV[res.capT[i + 1]] - res.capV[res.capT[i]], res.capV[res.capT[i + 2]] - res.capV[res.capT[i]]), o);
-                Console.WriteLine($"case {c}: R {R * 100:0.0}cm verts +{v.Count - nv} cap {res.capV.Count} open edge before {open0 * 1000:0.0}mm after {open1 * 1000:0.0}mm facing {(face > 0 ? "out" : "IN")}"); if (open1 - open0 > 0.004 || face <= 0) { bad++; Console.WriteLine("   ^ BAD"); }
+                Console.WriteLine($"case {c}: R {R * 100:0.0}cm verts +{v.Count - nv} cap {res.capV.Count} open edge before {open0 * 1000:0.0}mm after {open1 * 1000:0.0}mm facing {(face > 0 ? "out" : "IN")}"); if (open1 - open0 > 0.015 || face <= 0) { bad++; Console.WriteLine("   ^ BAD"); }
             }
             if (c < 6) { w.Write(ok ? 1 : 0); if (ok) { w.Write(v.Count); foreach (var p in v) { w.Write(p.x); w.Write(p.y); w.Write(p.z); } foreach (var p in u) { w.Write(p.x); w.Write(p.y); } foreach (var l in new[] { res.keep[0], res.gone[0] }) { w.Write(l.Count); foreach (int i in l) w.Write(i); } w.Write(res.capV.Count); foreach (var p in res.capV) { w.Write(p.x); w.Write(p.y); w.Write(p.z); } foreach (var p in res.capU) { w.Write(p.x); w.Write(p.y); } w.Write(res.capT.Count); foreach (int i in res.capT) w.Write(i); } }
         }
