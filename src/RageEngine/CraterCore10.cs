@@ -176,7 +176,7 @@ namespace RageEngine
 
         static List<int> Rim(List<Vector3> wp, Vector3 P, Vector3 o, float R, List<Vector3> seen)
         {
-            const int N = 44; var who = new int[N]; Vector3 ax = Math.Abs(o.y) < .9f ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0);
+            int N = Math.Min(84, Math.Max(40, (int)(R * 1500f))); var who = new int[N]; Vector3 ax = Math.Abs(o.y) < .9f ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0);
             Vector3 x = Nrm(new Vector3(ax.y * o.z - ax.z * o.y, ax.z * o.x - ax.x * o.z, ax.x * o.y - ax.y * o.x)), y = new Vector3(o.y * x.z - o.z * x.y, o.z * x.x - o.x * x.z, o.x * x.y - o.y * x.x);
             var rad = new float[N]; var hgt = new float[N]; var have = new bool[N]; int full = 0;
             for (int wi = 0; wi < wp.Count; wi++)
