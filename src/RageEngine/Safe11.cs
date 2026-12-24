@@ -95,7 +95,7 @@ namespace RageEngine
                 if (gap < (rag.isGrabbed || rag.isTkGrabbed ? 0.14f : 0.05f)) continue;             // held by you: he may stretch a little
                 if (gap > 1.5f && !h.lost) { h.lost = true; Trace11.Line($"{h.part.type} was {gap:0.0} m away from him"); }
                 h.part.transform.position += to; h.part.physicBody.velocity = h.parent.physicBody.velocity;
-                foreach (var m in b.c.GetComponents<MocapDrive98>()) Destroy(m);                            // the fall that was playing lets go of him
+                foreach (var m in b.c.GetComponents<MocapDrive98>()) Object.Destroy(m);                            // the fall that was playing lets go of him
                 b.skinUntil = Mathf.Max(b.skinUntil, Time.time + 1f);
                 if (Time.time > b.nextLog) { b.nextLog = Time.time + 1f; Trace11.Line($"{h.part.type} had come {gap * 100f:0} cm out of its joint - put back (joint {(h.joint == null ? "gone" : "there")})"); }
             }
