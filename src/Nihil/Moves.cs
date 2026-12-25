@@ -19,6 +19,7 @@ namespace Nihil
                 case NihilScript.Gesture.Left: Ball(both); break;
                 case NihilScript.Gesture.Right: Reap(both, head); break;
                 case NihilScript.Gesture.Up: if (!RiseReaped(head)) Eclipse(head); break;
+                case NihilScript.Gesture.Push: if (ball != null) break; Abilities.Liberation(null, head, people: true, items: true); NihilScript.Haptic(NihilScript.left, 1f); NihilScript.Haptic(NihilScript.right, 1f); break;   // everything comes back out
             }
         }
 
@@ -49,6 +50,7 @@ namespace Nihil
                 domain.radius = domainRadius; domain.on = active;
                 if (!active) domain = null;
             }
+            if (active) SwallowItems(domainAt, domainRadius);
             if (active && now >= domainNextGrab)
             {
                 domainNextGrab = now + 0.2f;
@@ -76,6 +78,8 @@ namespace Nihil
                 var s = sinking[c];
                 if (c != null)
                 {
+                    // swallowed: the body is gone, the person is kept in the darkness (bring them back with Liberation)
+                    NihilScript.Guard("domain.soul", () => Powers.AddSoul(c));
                     NihilScript.Guard("domain.kill", () => { if (!c.isKilled) c.Kill(); });
                     RestoreBody(c);
                     NihilScript.Guard("domain.despawn", () => c.Despawn(0f));
@@ -112,6 +116,23 @@ namespace Nihil
             NihilScript.Log("hole opened");
             return h;
         }
+        /// Loose objects inside a black hole slide to its middle and are swallowed into the darkness.
+        internal static void SwallowItems(Vector3 at, float radius)
+        {
+            if (Item.allActive == null || radius < 0.3f) return;
+            var me = Powers.Me;
+            foreach (var it in new List<Item>(Item.allActive))
+            {
+                if (it == null || it.physicBody == null || !it.gameObject.activeInHierarchy || it.IsHanded() || Abilities.IsDarkWeapon(it)) continue;
+                if (it.GetComponentInParent<Creature>() != null) continue;
+                var p = it.transform.position; var flat = new Vector3(p.x - at.x, 0f, p.z - at.z);
+                if (flat.magnitude > radius || Mathf.Abs(p.y - at.y) > 1.5f) continue;
+                if (flat.magnitude < 0.8f) { Abilities.AbsorbItem(it, at); continue; }
+                var want = -flat.normalized * 3f + Vector3.down * 0.5f;
+                it.physicBody.AddForce((want - it.physicBody.velocity) * 0.2f, ForceMode.VelocityChange);
+            }
+        }
+
         static void TickHoles(float now)
         {
             for (int i = holes.Count - 1; i >= 0; i--)
@@ -120,6 +141,7 @@ namespace Nihil
                 bool open = now < h.until;
                 h.fx.radius = open ? Mathf.MoveTowards(h.fx.radius, h.r, Time.unscaledDeltaTime * 8f) : 0f; h.fx.on = open;
                 if (!open) { holes.RemoveAt(i); continue; }
+                SwallowItems(h.at, h.fx.radius);
                 if (Creature.allActive == null) continue;
                 foreach (var c in Creature.allActive)
                 {
@@ -396,6 +418,7 @@ namespace Nihil
             readonly Fx.Layer swell = new Fx.Layer("DomainSwell", Fx.Blend.Alpha, false, new Color(0.035f, 0.035f, 0.04f, 0.9f));
             readonly Fx.Layer glint = new Fx.Layer("DomainGlint", Fx.Blend.Alpha, false, new Color(0.55f, 0.56f, 0.58f, 1f));
             readonly Fx.Layer fog = new Fx.Layer("DomainFog", Fx.Blend.Alpha, false, Fx.Smoke);
+            readonly Fx.Layer arms = new Fx.Layer("DomainArms", Fx.Blend.Alpha, false, Fx.Void);
             internal Vector3 center; internal float radius; internal bool on;
             float show, t;
             struct Puff { public float ang, r, size, h, speed; public int cell; }
@@ -405,7 +428,7 @@ namespace Nihil
                 t += dt;
                 show = Mathf.MoveTowards(show, on ? 1f : 0f, dt * 2f);
                 pool.Clear(); swell.Clear(); glint.Clear(); fog.Clear();
-                if ((show <= 0f && !on) || cam == null) { pool.Build(cam, 0); swell.Build(cam, 0); glint.Build(cam, 0); fog.Build(cam, 0); if (!on) dead = true; return; }
+                if ((show <= 0f && !on) || cam == null) { pool.Build(cam, 0); swell.Build(cam, 0); glint.Build(cam, 0); fog.Build(cam, 0); arms.Build(cam, 0); if (!on) dead = true; return; }
                 float r = Mathf.Max(radius, 0.01f);
                 var surf = center + Vector3.up * 0.04f; var flat = Quaternion.Euler(90f, 0f, 0f);
                 pool.Add(new Fx.Q { p = surf, w = r * 2.15f, h = r * 2.15f, uv = Fx.Cell(Fx.Disc), flat = true, orient = flat });
@@ -436,9 +459,27 @@ namespace Nihil
                     var at = center + new Vector3(Mathf.Cos(p.ang), 0f, Mathf.Sin(p.ang)) * p.r * r + Vector3.up * (p.h + Mathf.Sin(t + i) * 0.08f);
                     fog.Add(new Fx.Q { p = at, w = p.size, h = p.size * 0.5f, uv = Fx.Cell(Fx.PuffA + p.cell), rot = t * 0.15f + i });
                 }
-                pool.Build(cam, show); swell.Build(cam, show); glint.Build(cam, show * 0.55f); fog.Build(cam, show * 0.9f);
+                // arms of darkness reaching up out of the edge, swaying, as if feeling for something to pull down
+                arms.Clear();
+                int nArms = Mathf.Clamp((int)(r * 1.6f), 4, 18);
+                for (int a = 0; a < nArms; a++)
+                {
+                    float ang = a * 6.283f / nArms + Mathf.Sin(t * 0.3f + a) * 0.2f;
+                    var root = center + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r * Mathf.Lerp(0.75f, 0.98f, Mathf.Repeat(a * 0.37f, 1f));
+                    float hgt = Mathf.Lerp(0.6f, 1.6f, Mathf.Repeat(a * 0.61f, 1f)) * (0.7f + 0.3f * Mathf.Sin(t * 1.7f + a * 2f));
+                    var prev = root;
+                    for (int j = 1; j <= 7; j++)
+                    {
+                        float k = j / 7f;
+                        var sway = new Vector3(Mathf.Sin(t * 2f + a + k * 3f), 0f, Mathf.Cos(t * 1.6f + a * 1.3f + k * 2f)) * 0.25f * k;
+                        var p = root + Vector3.up * hgt * k + sway - (root - center).normalized * k * 0.4f;
+                        arms.Add(new Fx.Q { p = (p + prev) * 0.5f, w = Mathf.Lerp(0.28f, 0.06f, k), h = Vector3.Distance(p, prev) + 0.12f, uv = Fx.Cell(j < 6 ? Fx.PuffA + 1 : Fx.TongueThin), along = true, dir = p - prev });
+                        prev = p;
+                    }
+                }
+                pool.Build(cam, show); swell.Build(cam, show); glint.Build(cam, show * 0.55f); fog.Build(cam, show * 0.9f); arms.Build(cam, show);
             }
-            internal override void Destroy() { pool.Destroy(); swell.Destroy(); glint.Destroy(); fog.Destroy(); }
+            internal override void Destroy() { pool.Destroy(); swell.Destroy(); glint.Destroy(); fog.Destroy(); arms.Destroy(); }
         }
 
         /// The black sun: a black disc high in the sky with a boiling black corona, and the whole world dimmed.

@@ -1,4 +1,4 @@
-// Nihil Force 0.7 - the new abilities.
+// Nihil Force - abilities (1.0: Dark Matter, Liberation and the darkness counter are the live ones; the 0.7 extras below are kept but unbound).
 //  Darkness hand: Eruption (up), Dark Spear shot (push), a spear of darkness to hold (second charge + swipe right),
 //                 absorbing objects (the pull takes swords, props, anything) for the Army hand to throw.
 //  Army hand:     Void Slash (swipe right), Launch (hold out: everything you absorbed flies where you look),
@@ -266,17 +266,131 @@ namespace Nihil
             NihilScript.Haptic(hs, 0.9f);
         }
 
-        // ------------------------------------------------------------------ the souls on your Army wrist
+
+        // ------------------------------------------------------------------ Dark Matter: push your hand out, a ball of compressed darkness flies
+        sealed class Matter : Fx.Effect
+        {
+            readonly Fx.Orb orb; Vector3 pos, vel; float t, crushT = -1f; readonly float radius; readonly bool swallow;
+            readonly List<Creature> caught = new List<Creature>();
+            internal Matter(Vector3 from, Vector3 v, int level) { pos = from; vel = v; radius = level >= 2 ? 8f : 5f; swallow = level >= 2; orb = Fx.Add(new Fx.Orb { scale = level >= 2 ? 3.2f : 2.4f, on = true, charge = 1f, pos = from }); }
+            internal override void Late(float dt, Camera cam)
+            {
+                t += dt;
+                if (crushT < 0f)
+                {
+                    var step = vel * dt; float dist = step.magnitude; bool hit = t > 3f;
+                    var me = Powers.Me;
+                    if (!hit && dist > 0f)
+                        foreach (var h in Physics.SphereCastAll(pos, 0.25f, step / dist, dist, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            if (h.collider == null) continue;
+                            var hc = h.collider.GetComponentInParent<Creature>();
+                            if (hc != null && (hc == me || Powers.IsRisen(hc))) continue;
+                            var hi = h.collider.GetComponentInParent<Item>(); if (hi != null && hi.IsHanded()) continue;
+                            pos = h.point; hit = true; break;
+                        }
+                    if (!hit) { pos += step; if (Creature.allActive != null) foreach (var c in Creature.allActive) if (Powers.Enemy(c) && Vector3.Distance(Powers.Center(c), pos) < 1.2f) { hit = true; break; } }
+                    orb.pos = pos;
+                    if (!hit) return;
+                    // it lands: everything around is dragged into one point
+                    crushT = 0f; orb.pull = 1f; orb.scale *= 1.6f;
+                    Sfx.PlayAt("NF_Pull", pos, 1f);
+                    if (Creature.allActive != null)
+                        foreach (var c in new List<Creature>(Creature.allActive))
+                        {
+                            if (!Powers.Valid(c) || Powers.IsRisen(c) || Vector3.Distance(Powers.Center(c), pos) > radius) continue;
+                            caught.Add(c); var cc = c;
+                            NihilScript.Guard("matter.ragdoll", () => cc.ragdoll.SetState(Ragdoll.State.Destabilized));
+                        }
+                    return;
+                }
+                crushT += dt;
+                foreach (var c in caught)
+                {
+                    if (c == null || c.ragdoll?.parts == null) continue;
+                    foreach (var part in c.ragdoll.parts)
+                    {
+                        if (part == null || part.physicBody == null) continue;
+                        var to = pos - part.transform.position; var want = to.normalized * Mathf.Min(14f, to.magnitude * 5f);
+                        part.physicBody.AddForce((want - part.physicBody.velocity) * 0.25f + Vector3.up * 9.81f * dt, ForceMode.VelocityChange);
+                    }
+                }
+                if (crushT < 1f) return;
+                // crushed: hurt and dropped, or (second charge) swallowed whole
+                foreach (var c in caught)
+                {
+                    if (c == null || !Powers.Valid(c)) continue;
+                    var cc = c;
+                    if (swallow) Powers.AbsorbSoul(cc, pos, quiet: true);
+                    else NihilScript.Guard("matter.hurt", () => { if (!cc.isKilled) cc.Damage(30f); });
+                }
+                var pts = new List<Vector3>(); for (int i = 0; i < 12; i++) pts.Add(pos + Random.insideUnitSphere * 1.2f);
+                Fx.Add(new Fx.AshBurst(pts, 2f));
+                Sfx.PlayAt("NF_Dust", pos, 1f);
+                orb.on = false; orb.dead = true; dead = true;
+                NihilScript.Log($"dark matter: {caught.Count} crushed{(swallow ? " and swallowed" : "")}");
+            }
+            internal override void Destroy() { if (orb != null) { orb.on = false; orb.dead = true; } }
+        }
+
+        internal static void DarkMatter(NihilScript.HandState hs, Transform head)
+        {
+            var dir = Vector3.Slerp(hs.vel.normalized, head.forward, 0.6f).normalized;
+            Fx.Add(new Matter(hs.orbPos + dir * 0.3f, dir * 22f, hs.level));
+            Sfx.PlayAt("NF_Ignite", hs.orbPos, 1f);
+            NihilScript.Haptic(hs, 0.9f);
+        }
+
+        // ------------------------------------------------------------------ Liberation: everything you swallowed comes back out
+        sealed class Portal : Fx.Effect
+        {
+            readonly Fx.Orb orb; readonly Vector3 at, dir; float t, next; readonly bool people, items; int released;
+            internal Portal(Vector3 at, Vector3 dir, bool people, bool items) { this.at = at; this.dir = dir; this.people = people; this.items = items; orb = Fx.Add(new Fx.Orb { scale = 4.5f, on = true, charge = 1f, pos = at, pull = 0.5f }); }
+            internal override void Late(float dt, Camera cam)
+            {
+                t += dt; orb.pos = at;
+                bool more = (items && stored.Count > 0) || (people && Powers.pool.Count > 0 && Powers.RisenCount < 12);
+                if (!more || t > 6f) { if (t > next + 0.5f || t > 6f) { orb.on = false; orb.dead = true; dead = true; NihilScript.Log($"liberation: {released} released"); } return; }
+                if (t < next) return;
+                if (items && stored.Count > 0)
+                {
+                    next = t + 0.07f;
+                    var id = stored[stored.Count - 1]; stored.RemoveAt(stored.Count - 1);
+                    var data = Catalog.GetData<ItemData>(id, false); if (data == null) return;
+                    var d = (dir + Random.insideUnitSphere * 0.12f).normalized; released++;
+                    NihilScript.Guard("liberation.item", () => data.SpawnAsync(it => { if (it?.physicBody == null) return; it.physicBody.velocity = d * 30f; Fx.Add(new Fx.Flame(it.transform, Vector3.zero, 0.05f, 0.6f)); }, at + d * 0.4f, Quaternion.LookRotation(d)));
+                    return;
+                }
+                next = t + 0.3f;
+                var s = Powers.pool[Powers.pool.Count - 1]; Powers.pool.RemoveAt(Powers.pool.Count - 1); released++;
+                var feet = at - Vector3.up * 1.2f + Random.insideUnitSphere * 0.6f; feet.y = at.y - 1.2f;
+                Powers.SpawnRisen(s, feet, Quaternion.LookRotation(Vector3.ProjectOnPlane(dir, Vector3.up)).eulerAngles.y, army: true);
+                var pts = new List<Vector3>(); for (int i = 0; i < 5; i++) pts.Add(feet + Vector3.up * (0.3f + i * 0.35f)); Fx.Add(new Fx.AshBurst(pts, 0.6f));
+                Sfx.PlayAt("NF_Rise", at, 0.8f);
+            }
+            internal override void Destroy() { if (orb != null) { orb.on = false; orb.dead = true; } }
+        }
+
+        internal static void Liberation(NihilScript.HandState hs, Transform head, bool people, bool items)
+        {
+            if ((!items || stored.Count == 0) && (!people || Powers.pool.Count == 0)) { if (hs != null) NihilScript.Haptic(hs, 0.15f); return; }
+            var fwd = head.forward; var at = head.position + fwd * 1.8f + Vector3.down * 0.3f;
+            Fx.Add(new Portal(at, fwd, people, items));
+            Sfx.PlayAt("NF_Pull", at, 1f); Sfx.PlayAt("NF_Ignite", at, 1f);
+            if (hs != null) NihilScript.Haptic(hs, 1f);
+        }
+
+        // ------------------------------------------------------------------ the darkness counter on your wrist
         static readonly Dictionary<int, Fx.Sprite> soulLayers = new Dictionary<int, Fx.Sprite>();
-        static Fx.Sprite band;
+        static Fx.Sprite band, specks;
         static float spin;
         static void TickWrist()
         {
-            var cam = Fx.Cam; var hs = ArmyHand; var hand = hs.hand;
-            if (hand == null) { var me = Powers.Me; if (me != null) hand = NihilScript.IsDarkness(NihilScript.right) ? me.handLeft : me.handRight; }
-            foreach (var l in soulLayers.Values) l.Begin(); band?.Begin();
-            int n = Mathf.Min(Powers.pool.Count, 16);
-            if (hand != null && cam != null && n > 0)
+            var cam = Fx.Cam; RagdollHand hand = null;
+            { var me = Powers.Me; if (me != null) hand = NihilScript.wrist == "right" ? me.handRight : me.handLeft; }
+            foreach (var l in soulLayers.Values) l.Begin(); band?.Begin(); specks?.Begin();
+            int n = Mathf.Min(Powers.pool.Count, 16), m = Mathf.Min(stored.Count, 20);
+            if (hand != null && cam != null && (n > 0 || m > 0))
             {
                 var elbow = hand.parentPart != null ? hand.parentPart.transform.position : hand.transform.position - hand.transform.forward * 0.25f;
                 var wrist = Vector3.Lerp(hand.transform.position, elbow, 0.22f);
@@ -297,15 +411,22 @@ namespace Nihil
                     layer.Add(new Fx.Q { p = p, w = 0.022f * pulse, h = 0.022f * pulse, uv = Fx.Cell(Fx.Spark) });
                     band.Add(new Fx.Q { p = p, w = 0.03f, h = 0.03f, uv = Fx.Cell(Fx.PuffA + 2) });
                 }
+                // swallowed objects: grey specks on a second, tighter ring nearer the hand
+                if (specks == null) specks = new Fx.Sprite("WristItems", Fx.Blend.Alpha, false, new Color(0.6f, 0.6f, 0.62f, 0.9f));
+                var w2 = Vector3.Lerp(wrist, hand.transform.position, 0.35f);
+                for (int i = 0; i < m; i++)
+                {
+                    float ang = -spin * 1.3f + i * Mathf.PI * 2f / m;
+                    specks.Add(new Fx.Q { p = w2 + (a * Mathf.Cos(ang) + b2 * Mathf.Sin(ang)) * 0.045f, w = 0.009f, h = 0.009f, uv = Fx.Cell(Fx.Block) });
+                }
             }
-            foreach (var l in soulLayers.Values) l.End(cam, 1f); band?.End(cam, 1f);
+            foreach (var l in soulLayers.Values) l.End(cam, 1f); band?.End(cam, 1f); specks?.End(cam, 1f);
         }
 
         // ------------------------------------------------------------------ frame
         internal static void Tick(Transform head)
         {
             NihilScript.Guard("weapons", TickWeapons);
-            NihilScript.Guard("launch", () => TickLaunch(head));
             NihilScript.Guard("wrist", TickWrist);
         }
         internal static void Clear()

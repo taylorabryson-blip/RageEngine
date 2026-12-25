@@ -23,7 +23,7 @@ namespace Nihil
         }
 
         static readonly Dictionary<NihilScript.HandState, float> floorTime = new Dictionary<NihilScript.HandState, float>();
-        static Moves.Hole sink; static Vector3 sinkAt;
+        static Moves.Hole sink; static Vector3 sinkAt;   // the Black Hole under your hand
         static readonly Dictionary<Creature, bool> dragged = new Dictionary<Creature, bool>();
         static float armyCool;
 
@@ -42,25 +42,18 @@ namespace Nihil
             floorTime.TryGetValue(hs, out var t); t = on ? t + dt : 0f; floorTime[hs] = t;
             if (isRight)
             {
-                // the Darkness hand on the floor: a sinkhole opens in front of you and drags everyone nearby into it
+                // a hand on the floor: the Black Hole. Darkness spreads out from your hand across the ground for as long as
+                // you hold it there, and everything standing in it - people, bodies, objects - sinks into it and is kept.
                 bool pulling = on && t > 0.25f;
                 if (pulling)
                 {
-                    var me = Powers.Me; var flat = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-                    if (sink == null || Time.unscaledTime > sink.until) sink = Moves.OpenHole(me.transform.position + flat * 2.2f + Vector3.up * 0.02f, 3.5f, 1f);
+                    var me = Powers.Me;
+                    var at = hs.orbPos; at.y = me.transform.position.y + 0.02f;
+                    float max = hs.level >= 2 ? 12f : 8f;
+                    if (sink == null || Time.unscaledTime > sink.until) { sink = Moves.OpenHole(at, 1f, 1f); }
+                    sink.r = Mathf.Min(max, sink.r + dt * 3.2f);
                     sink.until = Time.unscaledTime + 0.6f;                       // stays open while your hand is down
                     sinkAt = sink.at;
-                    if (Creature.allActive != null)
-                        foreach (var c in Creature.allActive)
-                        {
-                            if (!Powers.Valid(c) || Powers.IsRisen(c) || dragged.ContainsKey(c)) continue;
-                            if (!c.isKilled && c.factionId == Powers.PlayerFaction) continue;
-                            if (Vector3.Distance(c.transform.position, sinkAt) > 16f || Mathf.Abs(c.transform.position.y - sinkAt.y) > 3f) continue;
-                            var cc = c;
-                            NihilScript.Guard("ground.ragdoll", () => cc.ragdoll.SetState(Ragdoll.State.Destabilized));
-                            NihilScript.Guard("ground.fear", () => { if (!cc.isKilled) cc.brain?.instance?.GetModule<BrainModuleFear>(false)?.Panic(4f); });
-                            dragged[c] = true;
-                        }
                     NihilScript.Haptic(hs, 0.2f);
                 }
                 else { sink = null; dragged.Clear(); }
@@ -177,6 +170,9 @@ namespace Nihil
                 if (Vector3.Distance(hand.transform.position, hit.contactPoint) > 0.45f) continue;
                 var local = part.transform.InverseTransformPoint(hit.contactPoint);
                 Fx.Add(new Fx.Flame(part.transform, local, 0.06f, 5f));
+                // the darkness kills their magic on contact and drags them into the blow
+                NihilScript.Guard("fist.drain", () => Powers.DrainOnTouch(c));
+                if (part.physicBody != null) { var into = (hand.transform.position - part.transform.position).normalized; part.physicBody.AddForce(into * 3f, ForceMode.VelocityChange); }
                 scorches.Add(new Scorch { c = c, until = Time.unscaledTime + 4f });
                 Sfx.PlayAt("NF_Ignite", hit.contactPoint, 0.6f);
                 return;

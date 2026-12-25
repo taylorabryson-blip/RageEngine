@@ -281,6 +281,18 @@ namespace Nihil
                     var j = (right * Mathf.Sin(spin * 3.1f + i * 2f) + up * Mathf.Cos(spin * 2.7f + i * 1.3f)) * rad * 0.18f;
                     dark.Add(new Q { p = pos + j, w = rad * 2.6f, h = rad * 2.6f, uv = Cell(PuffA), rot = spin * (i % 2 == 0 ? 1f : -1f) + i });
                 }
+                // the vortex: arms of darkness spiralling into the palm, like smoke drawn down a drain
+                for (int arm = 0; arm < 3; arm++)
+                    for (int j = 0; j < 7; j++)
+                    {
+                        float u = j / 7f;
+                        float ang = spin * 1.6f + arm * 2.094f + u * 4.2f;
+                        float rr = rad * (0.7f + u * 3.4f) * (1f - pull * 0.3f);
+                        var off = (right * Mathf.Cos(ang) + up * Mathf.Sin(ang)) * rr + fwd * (u * rad * 0.6f);
+                        var tangent = (right * -Mathf.Sin(ang) + up * Mathf.Cos(ang));
+                        var q = new Q { p = pos + off, w = rad * (1.2f - u * 0.5f), h = rad * (2.2f + u), uv = Cell(PuffA + Mathf.Min(5, 1 + (int)(u * 4f))), along = true, dir = tangent - off.normalized * 0.6f };
+                        if (j < 4) dark.Add(q); else smoke.Add(q);
+                    }
                 // fog swirling around it, thick and boiling
                 int want = Mathf.RoundToInt(Mathf.Lerp(14f, 26f, c) * (1f + pull * 0.5f));
                 while (swirl.Count < want)
@@ -441,14 +453,46 @@ namespace Nihil
                 {
                     float k = Mathf.Repeat(i / (float)n + t, 1f);
                     var sway = Vector3.Cross(d.normalized, Vector3.up) * Mathf.Sin(k * 9f + t * 4f) * 0.08f * (1f - k);
-                    var p = Vector3.Lerp(from, to, k * k) + sway;
+                    var axis = d / len; var n1 = Vector3.Cross(axis, Vector3.up); if (n1.sqrMagnitude < 0.01f) n1 = Vector3.Cross(axis, Vector3.right); n1.Normalize(); var n2 = Vector3.Cross(axis, n1);
+                    var core = Vector3.Lerp(from, to, k * k) + sway;
                     float s = Mathf.Lerp(0.2f, 0.05f, k);
-                    dark.Add(new Q { p = p, w = s, h = s * 2.2f, uv = Cell(PuffA + 1 + (i % 3)), along = true, dir = d });
+                    for (int strand = 0; strand < 2; strand++)
+                    {
+                        float a = k * 14f - t * 6f + strand * Mathf.PI;
+                        var p = core + (n1 * Mathf.Cos(a) + n2 * Mathf.Sin(a)) * Mathf.Lerp(0.14f, 0.03f, k);
+                        dark.Add(new Q { p = p, w = s * 0.8f, h = s * 2.2f, uv = Cell(PuffA + 1 + (i % 3)), along = true, dir = d });
+                    }
                 }
                 if (Random.value < 0.35f) { var p = Vector3.Lerp(from, to, R(0.1f, 0.9f)); stat.Add(new Q { p = p, w = R(0.12f, 0.3f), h = 0.02f, uv = NoiseUv() }); }
                 dark.Build(cam, Mathf.Clamp01(strength)); stat.Build(cam, Mathf.Clamp01(strength) * 0.4f);
             }
             internal override void Destroy() { dark.Destroy(); stat.Destroy(); }
+        }
+
+        // ---------------------------------------------------------- the Black Vortex grip: darkness coiled round the held limb
+        internal sealed class Choke : Effect
+        {
+            readonly Layer dark = new Layer("Choke", Blend.Alpha, false, Void);
+            readonly Layer smoke = new Layer("ChokeSmoke", Blend.Alpha, false, Smoke);
+            readonly Transform at; bool stopping; float t, fade = 1f;
+            internal Choke(Transform target) { at = target; }
+            internal void Stop() => stopping = true;
+            internal override void Late(float dt, Camera cam)
+            {
+                t += dt; if (stopping || at == null) fade -= dt * 3f;
+                dark.Clear(); smoke.Clear();
+                if (fade <= 0f || cam == null) { dark.Build(cam, 0); smoke.Build(cam, 0); dead = true; return; }
+                var c = at.position;
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = t * 5f + i * 0.5236f;
+                    var off = new Vector3(Mathf.Cos(a), Mathf.Sin(t * 3f + i) * 0.4f, Mathf.Sin(a)) * 0.13f;
+                    dark.Add(new Q { p = c + off, w = 0.06f, h = 0.12f, uv = Cell(PuffA + 1 + i % 2), along = true, dir = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a)) });
+                    if (i % 3 == 0) smoke.Add(new Q { p = c + off * 1.4f + Vector3.up * (0.05f + Mathf.Repeat(t + i, 1f) * 0.3f), w = 0.12f, h = 0.12f, uv = Cell(PuffA + 3), rot = t + i });
+                }
+                dark.Build(cam, fade); smoke.Build(cam, fade * 0.8f);
+            }
+            internal override void Destroy() { dark.Destroy(); smoke.Destroy(); }
         }
 
         // ---------------------------------------------------------- a single layer of quads (X-ray parts, danger rings)

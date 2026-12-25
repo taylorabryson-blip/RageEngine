@@ -13,12 +13,12 @@ namespace Nihil
         [ModOptionCategory(Cat, 0), ModOptionOrder(0)]
         [ModOption("Max risen", "How many risen can follow you at once. Raising one more sends the oldest back to the void.", valueSourceName = nameof(maxValues), defaultValueIndex = 2)]
         public static string maxRisen = "3";
-        public static ModOptionString[] handValues = { new ModOptionString("Right hand pulls, left hand commands", null, "right"), new ModOptionString("Left hand pulls, right hand commands", null, "left") };
+        public static ModOptionString[] wristValues = { new ModOptionString("Left wrist", null, "left"), new ModOptionString("Right wrist", null, "right") };
         [ModOptionCategory(Cat, 0), ModOptionOrder(1)]
-        [ModOption("Hands", "Which hand is the Darkness hand (pull, absorb, spear, disintegrate) and which is the Army hand (summon, frenzy, void slash, launch).", valueSourceName = nameof(handValues), defaultValueIndex = 0)]
-        public static string hands = "right";
-        /// The Darkness hand pulls, absorbs and attacks; the other hand commands the army.
-        internal static bool IsDarkness(HandState hs) => (hs.side == ThunderRoad.Side.Right) == (hands != "left");
+        [ModOption("Darkness counter", "Which wrist shows what you've swallowed: a pale light per person, a grey speck per object.", valueSourceName = nameof(wristValues), defaultValueIndex = 0)]
+        public static string wrist = "left";
+        /// 1.0: both hands carry the same darkness.
+        internal static bool IsDarkness(HandState hs) => true;
 
         internal static int MaxRisen => int.TryParse(maxRisen, out var n) && n > 0 ? n : 3;
     }
