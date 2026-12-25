@@ -1,0 +1,50 @@
+  Determining projects to restore...
+  Restored /home/runner/work/RageEngine/RageEngine/build/Nihil.csproj (in 616 ms).
+  ThunderRoad -> /home/runner/work/RageEngine/RageEngine/out/ThunderRoad.dll
+  Nihil -> /home/runner/work/RageEngine/RageEngine/out/Nihil.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.53
+ok: spell, tree, crystal, kit
+total 5984
+drwxr-xr-x 2 runner runner    4096 Dec 25 02:07 .
+drwxr-xr-x 7 runner runner    4096 Dec 25 02:07 ..
+-rw-r--r-- 1 runner runner  414152 Dec 25 02:07 NF_Command.wav
+-rw-r--r-- 1 runner runner  652902 Dec 25 02:07 NF_Dust.wav
+-rw-r--r-- 1 runner runner 1890976 Dec 25 02:07 NF_Hum.wav
+-rw-r--r-- 1 runner runner  499302 Dec 25 02:07 NF_Ignite.wav
+-rw-r--r-- 1 runner runner  761486 Dec 25 02:07 NF_Pull.wav
+-rw-r--r-- 1 runner runner  964744 Dec 25 02:07 NF_Rise.wav
+-rw-r--r-- 1 runner runner  384102 Dec 25 02:07 NF_SightOff.wav
+-rw-r--r-- 1 runner runner  537702 Dec 25 02:07 NF_SightOn.wav
+Archive:  NihilForce-1.0.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-25 02:07   NihilForce/
+      368  2026-12-25 02:07   NihilForce/SOUND_CREDITS.md
+     3106  2026-12-25 02:07   NihilForce/README_NihilForce.md
+        0  2026-12-25 02:07   NihilForce/Sounds/
+   964744  2026-12-25 02:07   NihilForce/Sounds/NF_Rise.wav
+   384102  2026-12-25 02:07   NihilForce/Sounds/NF_SightOff.wav
+   414152  2026-12-25 02:07   NihilForce/Sounds/NF_Command.wav
+   761486  2026-12-25 02:07   NihilForce/Sounds/NF_Pull.wav
+   537702  2026-12-25 02:07   NihilForce/Sounds/NF_SightOn.wav
+   652902  2026-12-25 02:07   NihilForce/Sounds/NF_Dust.wav
+  1890976  2026-12-25 02:07   NihilForce/Sounds/NF_Hum.wav
+   499302  2026-12-25 02:07   NihilForce/Sounds/NF_Ignite.wav
+      592  2026-12-25 02:07   NihilForce/manifest.json
+   126976  2026-12-25 02:07   NihilForce/Nihil.dll
+        0  2026-12-25 02:07   NihilForce/Items/
+     6655  2026-12-25 02:07   NihilForce/Items/Item_Crystal_CrystalNihilT1.json
+        0  2026-12-25 02:07   NihilForce/Containers/
+     2908  2026-12-25 02:07   NihilForce/Containers/Container_CrystalHuntStartingEquipmentNihil.json
+        0  2026-12-25 02:07   NihilForce/SkillTrees/
+     1466  2026-12-25 02:07   NihilForce/SkillTrees/SkillTree_NihilForce.json
+   111259  2026-12-25 02:07   NihilForce/thumbnail.png
+        0  2026-12-25 02:07   NihilForce/Spells/
+     7915  2026-12-25 02:07   NihilForce/Spells/Spell_Nihil.json
+---------                     -------
+  6366611                     23 files

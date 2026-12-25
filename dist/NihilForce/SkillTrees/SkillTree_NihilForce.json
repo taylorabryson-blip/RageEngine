@@ -1,0 +1,38 @@
+{
+  "$type": "ThunderRoad.SkillTreeData, ThunderRoad",
+  "id": "NihilForce",
+  "sensitiveContent": "None",
+  "sensitiveFilterBehaviour": "Discard",
+  "version": 0,
+  "groupPath": null,
+  "localizationGroupID": null,
+  "displayName": "Nihil Force",
+  "description": "The power of nothing. Hold it out: Black Vortex drags them to your hand and holds them (push to throw, swipe down to slam, grip to swallow). Hand on the floor: Black Hole swallows everything around you. Push: Dark Matter. Swipe left: Liberation spits out what you swallowed. Swipe up: one swallowed person rises for you (second charge: all). Swipe right: disintegrate. Both hands yanked back: drag everyone in front of you to your feet. Merge and push: full Liberation.",
+  "maxTier": 0,
+  "showInInfuser": true,
+  "color": {
+    "r": 0.03,
+    "g": 0.03,
+    "b": 0.035,
+    "a": 1.0
+  },
+  "emissionColor": {
+    "r": 0.25,
+    "g": 0.25,
+    "b": 0.27,
+    "a": 1.0
+  },
+  "orbPitch": 1.0,
+  "costMultiplier": 1.0,
+  "crystalItemId": "CrystalNihilT1",
+  "orbIconAddress": "Bas.Ui.SkillTree.Icons[Body]",
+  "infuserTopParticleAddress": "Bas.Particle.Infuser.Body",
+  "infuserBeamAudioAddress": "Bas.AudioClip.Infuser.Beam.Body",
+  "musicAddress": "Bas.AudioClip.SkillTree.Music.Body",
+  "videoAddress": "Bas.Video.Infuser.Body",
+  "iconEnabledAddress": "Bas.Ui.SkillTree.Icons[Body_ButtonColor]",
+  "iconDisabledAddress": "Bas.Ui.SkillTree.Icons[Body_Button]",
+  "tierBlockers": [
+    "Nihil"
+  ]
+}
