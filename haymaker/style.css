@@ -47,3 +47,5 @@ main>*{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:transla
 @media(max-width:859px){.edit>.shot:has(.view){position:sticky;top:0;z-index:4;background:#1b1c1f;margin:0 -18px;padding:0 18px 12px;gap:10px}.shot .panel:has(.view){padding:8px}.shot .view{aspect-ratio:16/8}.shot .mid{margin:6px 0 0;font-size:14px}}
 @media(min-width:860px){.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:859px){.edit>.shot:not(:has(.view)){display:contents}.edit>.shot:not(:has(.view))>.panel{order:3}.tabs .btn:last-child:nth-child(3n+1){grid-column:1/-1}}
+.nums{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 6px 0;font-size:14px;color:var(--dim)}.nums b{color:#6fe08a}.big{padding:14px 0 2px}.dev small{color:var(--dim)}.val.here{color:#6fe08a}.sub{margin:0 0 14px;color:var(--gold);font-size:19px;text-transform:uppercase}#devs .row:last-child{margin-bottom:0}.top>.btn:last-child{min-width:76px}
+@media(max-width:859px){.top:has(.saved){flex-wrap:wrap}.top:has(.saved) h2{order:5;flex:1 1 100%}.top .saved{margin-left:auto}}
