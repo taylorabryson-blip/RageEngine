@@ -120,7 +120,7 @@ function pLink(){
   code&&!admin?el('details',{class:'panel'},el('summary',{class:'dim'},'I run the mod list'),el('div',{class:'stack',style:'margin-top:16px'},w,btn('Unlock checking',async()=>{try{await api('hm_claim',{code,word:w.value});admin=true;go('approve')}catch(e){say(e.message)}}))):null));drawDevs();
 }
 // ---- things a mod brings along: its own weapon, pictures and sounds
-const KEEP={};async function fetchFile(id){if(KEEP[id])return KEEP[id];const b=await api('hm_get_file',{id});if(!b)throw Error('That file is gone');return KEEP[id]=un64(b)}
+const KEEP={};async function fetchFile(id){if(KEEP[id])return KEEP[id];const b=await api('hm_get_file',{id});if(!b||!b.data)throw Error('That file is gone');return KEEP[id]=un64(b.data)}
 async function keepFile(kind,u){const r=await api('hm_put_file',{code,kind,data:b64(u)});KEEP[r.id]=u;return r.id}
 function extras(r,m,draw){
  const o=[],card=(t,d,...b)=>el('div',{class:'row own'},el('div',{},el('b',{},t),d?el('small',{},d):null),el('div',{class:'fullw acts2'},b)),drop=k=>btn('Remove',()=>{m[k]='';edited(r,m);draw()},'small');
