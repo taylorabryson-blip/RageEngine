@@ -37,12 +37,12 @@ const tidyCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),dash=c=>c
 function show(...k){const p=$('#page');p.replaceChildren(...k.filter(Boolean));bar()}
 function bar(){
  const L=$('#linkBtn'),h=devices.filter(d=>d.kind==='headset').sort((a,b)=>a.ago-b.ago)[0],live=code&&h&&h.ago<40&&!down;L.textContent=!code?'Link headset':down?'Offline':live?'Live':'Linked';L.className='btn small '+(live?'go':'');L.onclick=()=>go('link');
- const N=[['mods','My mods'],['make','Make'],['online','Online']];if(admin)N.push(['approve','Check']);
- $('#nav').replaceChildren(...N.map(([v,t])=>btn(t,()=>go(v),view===v||['edit','build','glove','wtex','efx','imp','draw'].includes(view)&&v==='mods'?'go':'')));
+ const N=[['mods','My mods'],['make','Make'],['online','Online']];if(admin)N.push([may('check')||may('take')?'approve':'team','Manage'+(waiting?' ('+waiting+')':'')]);
+ $('#nav').replaceChildren(...N.map(([v,t])=>btn(t,()=>go(v),view===v||t.startsWith('Manage')&&['approve','team'].includes(view)||['edit','build','glove','wtex','efx','imp','draw'].includes(view)&&v==='mods'?'go':'')));
 }
-function go(v,x){if(v==='draw')backTo=view==='draw'?backTo:view;if(timer){clearTimeout(timer);timer=0;push()}view=v;turn++;scrollTo(0,0);({mods:pMods,make:pMake,online:()=>pOnline(x||'',0),approve:pApprove,link:pLink,edit:pEdit,build:pBuild,glove:()=>pTex('gtex'),wtex:()=>pTex('wtex'),efx:()=>designer('efx'),imp:()=>designer('imp'),draw:pDraw})[v]()}
+function go(v,x){if(v==='draw')backTo=view==='draw'?backTo:view;if(timer){clearTimeout(timer);timer=0;push()}view=v;turn++;scrollTo(0,0);({mods:pMods,make:pMake,online:()=>pOnline(x||'',0),approve:pApprove,team:pTeam,link:pLink,edit:pEdit,build:pBuild,glove:()=>pTex('gtex'),wtex:()=>pTex('wtex'),efx:()=>designer('efx'),imp:()=>designer('imp'),draw:pDraw})[v]()}
 const wait=()=>show(el('div',{class:'spin',role:'img','aria-label':'Loading'}));
-async function load(){const r=await api('hm_hello',{code,device,name:who});mine=r.mods;admin=r.admin;devices=r.devices;rev=r.rev;down=0}
+async function load(){const r=await api('hm_hello',{code,device,name:who});mine=r.mods;admin=r.admin;role=r.role||'';can=r.can||[];waiting=r.waiting||0;devices=r.devices;rev=r.rev;down=0}
 const ago=s=>s<40?'Here now':s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago';
 const day=t=>t?new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric',...(new Date(t*1000).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}):'';
 const downs=n=>(n||0).toLocaleString()+(n===1?' download':' downloads');
@@ -105,19 +105,18 @@ async function pOnline(find,page){
 }
 async function pApprove(){
  const t=turn;wait();let L;try{L=await api('hm_waiting',{code})}catch(e){if(t===turn)show(el('div',{class:'panel empty'},e.message));return}if(t!==turn)return;
- const do_=(r,ok)=>async()=>{try{await api('hm_judge',{code,mod_id:r.id,ok});say(ok?'Everyone can see it now':'Taken off');go('approve')}catch(e){say(e.message)}};
- show(el('div',{class:'top'},el('h2',{},'Check mods from others')),L.length?el('div',{class:'cards'},L.map(r=>card(r,null,el('div',{class:'acts'},r.state==='waiting'?btn('Share it',do_(r,true),'go'):null,btn(r.state==='waiting'?'No':'Take down',do_(r,false),'bad'))))):el('div',{class:'panel empty'},'Nothing is waiting.'));
+ const do_=(r,ok)=>async()=>{try{await api('hm_judge',{code,mod_id:r.id,ok});say(ok?'Everyone can see it now':'Taken off');waiting=Math.max(0,waiting-(r.state==='waiting'?1:0));go('approve')}catch(e){say(e.message)}};
+ show(manageTop('approve'),L.length?el('div',{class:'cards',style:'margin-top:22px'},L.map(r=>card(r,null,el('div',{class:'acts'},r.state==='waiting'?btn('Share it',do_(r,true),'go'):null,r.state==='waiting'?btn('No',do_(r,false),'bad'):sureBtn('Take down','Sure? Tap again',do_(r,false),'bad'))))):el('div',{class:'panel empty',style:'margin-top:22px'},'Nothing is waiting.'));
 }
 function pLink(){
  view='link';const i=el('input',{type:'text',class:'code',placeholder:'XXXX-XXXX-XXXX',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Code from the headset',oninput:()=>{i.value=dash(tidyCode(i.value));if(!code&&tidyCode(i.value).length===12)ok()},onkeydown:e=>{if(e.key==='Enter')ok()}});
  const ok=async()=>{const c=tidyCode(i.value);if(c.length!==12)return say('The code has 12 letters and numbers');const was=code;code=c;try{await load();store.set('code',c);const h=devices.some(d=>d.kind==='headset')||mine.length;if(h){go('mods');say('Linked')}else{pLink();say('No headset has used that code yet. Check it letter by letter')}pulse()}catch(e){code=was;say(e.message)}};
  let sure=0;const fresh=btn('Make a new code',async()=>{if(!sure){sure=1;fresh.textContent='Sure? Others get shut out';setTimeout(()=>{sure=0;fresh.textContent='Make a new code'},5000);return}fresh.disabled=true;try{clearTimeout(timer);timer=0;await push();const r=await api('hm_new_code',{code,device});code=r.code;store.set('code',code);await load();pLink();say('New code. Your headset switches over by itself')}catch(e){fresh.disabled=false;say(e.message)}},'wide');
- const w=el('input',{type:'text',placeholder:'Owner word',autocomplete:'off','aria-label':'Owner word'});
  show(el('div',{class:'top'},el('h2',{},code?'Your link':'Link your headset')),el('div',{class:'stack'},
-  code?el('div',{class:'panel stack'},el('div',{class:'code big'},dash(code)),el('div',{class:'two',style:'margin:0'},btn('Copy code',async()=>{try{await navigator.clipboard.writeText(dash(code));say('Copied')}catch{say(dash(code))}},'small'),btn('Unlink here',()=>{code='';mine=[];devices=[];admin=false;store.set('code','');go('link')},'small bad')),fresh,el('p',{class:'dim',style:'margin:0'},'Anyone with this code can change your mods. A new code shuts everyone else out, and your headset follows by itself.')):
+  code?el('div',{class:'panel stack'},el('div',{class:'code big'},dash(code)),el('div',{class:'two',style:'margin:0'},btn('Copy code',async()=>{try{await navigator.clipboard.writeText(dash(code));say('Copied')}catch{say(dash(code))}},'small'),btn('Unlink here',()=>{code='';mine=[];devices=[];admin=false;role='';can=[];waiting=0;store.set('code','');go('link')},'small bad')),fresh,el('p',{class:'dim',style:'margin:0'},'Anyone with this code can change your mods. A new code shuts everyone else out, and your headset follows by itself.')):
   el('div',{class:'panel stack'},el('ol',{},el('li',{},'Put the headset on and open Haymaker.'),el('li',{},'Press MODS, then PHONE.'),el('li',{},'Type the code here.')),i,btn('Link',ok,'go wide')),
   code?el('div',{class:'panel'},el('h3',{class:'sub'},'Connected'),el('div',{id:'devs'})):null,
-  code&&!admin?el('details',{class:'panel'},el('summary',{class:'dim'},'I run the mod list'),el('div',{class:'stack',style:'margin-top:16px'},w,btn('Unlock checking',async()=>{try{await api('hm_claim',{code,word:w.value});admin=true;go('approve')}catch(e){say(e.message)}}))):null));drawDevs();
+  wordBox()));drawDevs();
 }
 // ---- things a mod brings along: its own weapon, pictures and sounds
 const KEEP={};async function fetchFile(id){if(KEEP[id])return KEEP[id];const b=await api('hm_get_file',{id});if(!b||!b.data)throw Error('That file is gone');return KEEP[id]=un64(b.data)}

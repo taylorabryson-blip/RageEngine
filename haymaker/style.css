@@ -60,3 +60,7 @@ main>*{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:transla
 @media(min-width:860px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}.drawbox{max-width:380px}}
 @media(max-width:859px){.edit>.shot:has(.stage){position:sticky;top:0;z-index:4;background:#1b1c1f;margin:0 -18px;padding:8px 18px 12px}.edit>.shot:has(.stage){display:grid!important}.panel>div>.stage{position:sticky;top:6px;z-index:3}}
 .pick{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
+.code.long{font-size:clamp(16px,5vw,26px)!important;letter-spacing:1px;overflow-wrap:anywhere;line-height:1.5;user-select:all;-webkit-user-select:all}
+.warn{box-shadow:inset 0 3px 0 var(--gold)}
+summary{cursor:pointer}
+.fullw:empty{display:none}
