@@ -13,6 +13,7 @@ let upBtn=null,topEl=null;addEventListener('DOMContentLoaded',()=>{upBtn=el('but
 function topOf(){return document.body.classList.contains('ed')?(topEl&&topEl.isConnected?topEl:null):document.scrollingElement}
 function unstick(){if(!document.body.classList.contains('ed'))return;if(scrollY)scrollTo(0,0);for(const e of[document.body,$('main')])if(e&&e.scrollTop)e.scrollTop=0}
 document.addEventListener('scroll',e=>{const t=e.target===document?document.scrollingElement:e.target;if(t!==document.scrollingElement&&!t.classList?.contains('pane'))return;topEl=t;upBtn?.classList.toggle('on',t.scrollTop>260)},{capture:true,passive:true});
+document.addEventListener('gesturestart',e=>{if(document.body.classList.contains('ed')&&!e.target.closest('.view,.pad,.stage'))e.preventDefault()},{passive:false});
 document.addEventListener('focusout',()=>setTimeout(unstick,60));addEventListener('orientationchange',()=>setTimeout(unstick,200));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!document.activeElement?.matches('input,textarea'))unstick()});
 document.addEventListener('click',()=>setTimeout(()=>{const p=topOf();upBtn?.classList.toggle('on',!!p&&p.scrollTop>260)},380));
 function showEd(...k){show(...k);document.body.classList.add('ed')}
