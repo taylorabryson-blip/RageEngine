@@ -38,11 +38,11 @@ const pics={};function from565(b){if(pics[b.slice(0,60)+b.length+b.slice(-200)])
 const tidyCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),dash=c=>c.replace(/(.{4})(?=.)/g,'$1-');
 function show(...k){document.body.classList.remove('ed');const p=$('#page');p.replaceChildren(...k.filter(Boolean));bar()}
 function bar(){
- const L=$('#linkBtn'),h=devices.filter(d=>d.kind==='headset').sort((a,b)=>a.ago-b.ago)[0],live=code&&h&&h.ago<40&&!down;L.textContent=!code?'Link headset':down?'Offline':live?'Live':'Linked';L.className='btn small '+(live?'go':'');L.onclick=()=>go('link');
+ const L=$('#linkBtn'),h=devices.filter(d=>d.kind==='headset').sort((a,b)=>a.ago-b.ago)[0],live=code&&h&&h.ago<40&&!down;L.textContent=!code?'Link':down?'Offline':live?'Live':'Linked';L.className='btn small '+(live?'go':'');L.onclick=()=>go('link');$('#helpBtn').onclick=()=>go('help');$('#helpBtn').className='btn small'+(view==='help'?' go':'');
  const N=[['mods','Mods'],['make','Make'],['library','Library'],['online','Online']];document.body.dataset.view=view;if(admin)N.push([may('check')||may('take')?'approve':'team','Manage'+(waiting?' ('+waiting+')':'')]);
  $('#nav').replaceChildren(...N.map(([v,t])=>btn(t,()=>go(v),view===v||t.startsWith('Manage')&&['approve','team'].includes(view)||['edit','build','glove','wtex','take','draw','map','body'].includes(view)&&v==='mods'?'go':'')));
 }
-function go(v,x){if(v==='draw')backTo=view==='draw'?backTo:view;if(timer){clearTimeout(timer);timer=0;push()}view=v;turn++;scrollTo(0,0);({mods:pMods,make:pMake,online:()=>pOnline(x||'',0),approve:pApprove,team:pTeam,link:pLink,edit:pEdit,build:pBuild,glove:()=>pTex('gtex'),wtex:()=>pTex('wtex'),take:()=>pTake(),draw:pDraw,map:pMap,body:pBody,library:pLibrary})[v]()}
+function go(v,x){if(v==='draw')backTo=view==='draw'?backTo:view;if(timer){clearTimeout(timer);timer=0;push()}view=v;turn++;scrollTo(0,0);({mods:pMods,make:pMake,online:()=>pOnline(x||'',0),approve:pApprove,team:pTeam,link:pLink,help:()=>pHelp(x??-1),edit:pEdit,build:pBuild,glove:()=>pTex('gtex'),wtex:()=>pTex('wtex'),take:()=>pTake(),draw:pDraw,map:pMap,body:pBody,library:pLibrary})[v]()}
 const wait=()=>show(el('div',{class:'spin',role:'img','aria-label':'Loading'}));
 async function load(){const r=await api('hm_hello',{code,device,name:who});mine=r.mods;admin=r.admin;role=r.role||'';can=r.can||[];waiting=r.waiting||0;devices=r.devices;rev=r.rev;down=0}
 const ago=s=>s<40?'Here now':s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago';
@@ -120,7 +120,7 @@ function pLink(){
   code?el('div',{class:'panel stack'},el('div',{class:'code big'},dash(code)),el('div',{class:'two',style:'margin:0'},btn('Copy code',async()=>{try{await navigator.clipboard.writeText(dash(code));say('Copied')}catch{say(dash(code))}},'small'),btn('Unlink here',()=>{code='';mine=[];devices=[];admin=false;role='';can=[];waiting=0;store.set('code','');go('link')},'small bad')),fresh,el('p',{class:'dim',style:'margin:0'},'Anyone with this code can change your mods. A new code shuts everyone else out, and your headset follows by itself.')):
   el('div',{class:'panel stack'},el('ol',{},el('li',{},'Put the headset on and open Haymaker.'),el('li',{},'Press MODS, then PHONE.'),el('li',{},'Type the code here.')),i,btn('Link',ok,'go wide')),
   code?el('div',{class:'panel'},el('h3',{class:'sub'},'Connected'),el('div',{id:'devs'})):null,
-  wordBox()));drawDevs();
+  code?null:btn('New here? See how it works',()=>go('help',0),'wide'),wordBox()));drawDevs();
 }
 // ---- things a mod brings along: its own weapon, pictures and sounds
 const KEEP={};async function fetchFile(id){if(KEEP[id])return KEEP[id];const b=await api('hm_get_file',{id});if(!b||!b.data)throw Error('That file is gone');return KEEP[id]=un64(b.data)}
