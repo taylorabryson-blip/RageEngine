@@ -19,7 +19,11 @@ document.addEventListener('click',()=>setTimeout(()=>{const p=topOf();upBtn?.cla
 function showEd(...k){show(...k);document.body.classList.add('ed')}
 // ---- sounds
 const SFX={};let hush=store0('hush')==='1';function store0(k){try{return localStorage.getItem('hm_'+k)||''}catch{return''}}
-function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback';const a=audio();if(a.state!=='running')a.resume?.()}catch{}} // heard even when the ring switch of an iPhone is off
+let deaf=0;function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback';const a=audio();if(a.state!=='running'){a.resume?.();
+ // after the phone was somewhere else its sound can stay dead for good: then a new one takes over
+ clearTimeout(deaf);const t0=a.currentTime;deaf=setTimeout(()=>{if(AC===a&&(a.state!=='running'||a.currentTime===t0)&&!document.hidden){AC=null;try{a.close()}catch{}audio().resume?.()}},260)}}catch{}} // heard even when the ring switch of an iPhone is off
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=1;else if(AC)wake()});addEventListener('pageshow',()=>{if(AC)wake()});
+for(const n of['pointerdown','touchend','keydown'])addEventListener(n,()=>{if(!AC)return;if(away){away=0;const a=AC;if(a.state!=='running'||a._t===a.currentTime){AC=null;try{a.close()}catch{}}}wake()},{capture:true,passive:true});
 async function sfxLoad(n){if(!SFX[n])SFX[n]=(async()=>{const b=await(await fetch('snd/'+n+'.mp3?v=1')).arrayBuffer();return audio().decodeAudioData(b)})().catch(()=>{SFX[n]=null});return SFX[n]}
 async function sfx(n,vol=1){if(hush)return;try{const b=await sfxLoad(n),a=audio();if(!b)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=b;s.connect(g).connect(a.destination);s.start();window.heard=(window.heard||0)+1}catch{}}
 const OWNS=['psnd','snd2','snd3','snd4'],ownKey=p=>OWNS[p>12?p-12:0],isOwn=p=>p===0||p>12;
