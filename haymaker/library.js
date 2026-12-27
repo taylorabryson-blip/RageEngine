@@ -3,11 +3,18 @@
 // ---- pages next to each other: slide with a finger or tap a name
 function swiper(names,make,at,on,cls=''){
  const strip=el('div',{class:'strip '+cls,role:'tablist'}),pager=el('div',{class:'pager '+cls}),panes=names.map((n,i)=>el('div',{class:'pane',role:'tabpanel','aria-label':n}));let cur=Math.max(0,Math.min(names.length-1,at)),quiet=0;
- const chips=names.map((n,i)=>{const b=btn(n,()=>S.go(i),'small '+(i===cur?'go':'off'));b.setAttribute('role','tab');return b}),paint=()=>{chips.forEach((b,i)=>{b.className='btn small '+(i===cur?'go':'off');b.setAttribute('aria-selected',i===cur)});const b=chips[cur];if(strip.clientWidth)strip.scrollTo({left:b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:'smooth'})};
+ const chips=names.map((n,i)=>{const b=btn(n,()=>{if(i===cur&&panes[i].scrollTop>4)panes[i].scrollTo({top:0,behavior:'smooth'});else S.go(i)},'small '+(i===cur?'go':'off'));b.setAttribute('role','tab');return b}),paint=()=>{chips.forEach((b,i)=>{b.className='btn small '+(i===cur?'go':'off');b.setAttribute('aria-selected',i===cur)});const b=chips[cur];if(strip.clientWidth)strip.scrollTo({left:b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:'smooth'})};
  const S={strip,pager,panes,chips,get at(){return cur},fill(i=cur){const y=panes[i].scrollTop;panes[i].replaceChildren(...[make(i)].flat(3).filter(Boolean));panes[i].scrollTop=y},go(i,fast){cur=i;quiet=Date.now()+(fast?0:450);paint();on&&on(i);S.fill(i);pager.scrollTo({left:i*pager.clientWidth,behavior:fast?'instant':'smooth'})}};
- let t=0;pager.addEventListener('scroll',e=>{if(e.target!==pager)return;clearTimeout(t);t=setTimeout(()=>{if(!pager.clientWidth)return;const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur&&Date.now()>quiet){cur=i;paint();on&&on(i);S.fill(i)}},90)});
+ let t=0;pager.addEventListener('scroll',e=>{if(e.target!==pager)return;if(pager.scrollTop)pager.scrollTop=0;clearTimeout(t);t=setTimeout(()=>{if(!pager.clientWidth)return;const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur&&Date.now()>quiet){cur=i;paint();on&&on(i);S.fill(i)}},90)});
  new ResizeObserver(()=>{pager.scrollTo({left:cur*pager.clientWidth,behavior:'instant'});paint()}).observe(pager);
  strip.append(...chips);pager.append(...panes);names.forEach((n,i)=>S.fill(i));return S}
+// ---- always a way back up: phones can leave the page pushed up after the keyboard closes
+let upBtn=null,topEl=null;addEventListener('DOMContentLoaded',()=>{upBtn=el('button',{class:'toTop','aria-label':'Back to the top',onclick:()=>{const p=topOf();p&&p.scrollTo({top:0,behavior:'smooth'});scrollTo(0,0)}},'\u25B2');document.body.append(upBtn)});
+function topOf(){return document.body.classList.contains('ed')?(topEl&&topEl.isConnected?topEl:null):document.scrollingElement}
+function unstick(){if(!document.body.classList.contains('ed'))return;if(scrollY)scrollTo(0,0);for(const e of[document.body,$('main')])if(e&&e.scrollTop)e.scrollTop=0}
+document.addEventListener('scroll',e=>{const t=e.target===document?document.scrollingElement:e.target;if(t!==document.scrollingElement&&!t.classList?.contains('pane'))return;topEl=t;upBtn?.classList.toggle('on',t.scrollTop>260)},{capture:true,passive:true});
+document.addEventListener('focusout',()=>setTimeout(unstick,60));addEventListener('orientationchange',()=>setTimeout(unstick,200));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!document.activeElement?.matches('input,textarea'))unstick()});
+document.addEventListener('click',()=>setTimeout(()=>{const p=topOf();upBtn?.classList.toggle('on',!!p&&p.scrollTop>260)},380));
 function showEd(...k){show(...k);document.body.classList.add('ed')}
 // ---- sounds
 const SFX={};let hush=store0('hush')==='1';function store0(k){try{return localStorage.getItem('hm_'+k)||''}catch{return''}}
