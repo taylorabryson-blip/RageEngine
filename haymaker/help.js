@@ -38,7 +38,7 @@ const HELP=[
   ['Ready moves and sounds','READY MOVES adds a finished move you can change. In a Sound box, tap the name to open the sound library.'],
   ['Pick a map','MODS, then MAPS. Or in the game itself: Sandbox, MAP, and go one past the holodeck. A map mod that you switch on is picked by itself.']]],
  ['Fight a friend','Two headsets, over the internet',null,[
-  ['You both need v2.4 or newer','The headset gets it by itself. It says so under MODS, NEWS.'],
+  ['You both need v2.4 or newer','The headset gets it by itself when you open the game with internet, and restarts the game from the main menu.'],
   ['Go somewhere quiet','Both start a sandbox without enemies. Then hold both thumbsticks in for a second to open MODS, and press OPEN next to MULTIPLAYER.'],
   ['One opens a room','He reads out the five letters. The other one presses TYPE A CODE.'],
   ['Pick who you are','HE SEES YOU AS: our fighters, the models of your mods, or anyone from the game you have fought before.'],
