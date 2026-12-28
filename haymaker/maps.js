@@ -1,6 +1,6 @@
 'use strict';
 // Custom maps: draw one from blocks, or bring a 3D file made in Unity, Blender or anything that exports .glb. Out comes the one small file the headset reads.
-const MU=.25,MAPMAX=690000;
+const MU=.25,MAPMAX=1150000;
 // ---- textures drawn here, 256 dots each, dark and warm like the game
 const noiseTex=(x,a,seed)=>{const d=x.getImageData(0,0,256,256);for(let i=0;i<65536;i++){const n=(prnd(i*7+seed)-.5)*a+(prnd((i>>10)*31+(i&255>>2)*17+seed)-.5)*a*.5;for(let k=0;k<3;k++)d.data[i*4+k]+=n}x.putImageData(d,0,0)};
 const PAINT={

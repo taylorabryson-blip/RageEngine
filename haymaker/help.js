@@ -32,6 +32,22 @@ const HELP=[
   ['Add another move','Press + New. "When this, do that" asks two questions and you are done.','new'],
   ['Try it','The dummy at the top shows it to you before you put the headset on.'],
   ['Switch it on','ON at the top. Now it is in your game.']]],
+ ['Make a gun or a sword that shoots','Bullets, rockets, beams, slashes',()=>go('make'),[
+  ['Pick a start','Press Make. Pistol, Machine gun, Shotgun, Blaster and Sword slashes work right away. Make your own gun lets you build the gun first.'],
+  ['Build the gun','Pick what it is, then change the parts, the size and the colors. Or press 3D file and bring your own model, then choose A gun.','gun'],
+  ['Choose what flies out','In Nodes, tap the box called Bullet. Change what flies, how fast, how big, how much it hurts, how many at once, and how many shots before it reloads.','shot'],
+  ['Any move can shoot','Press the round + and open Shoot. It can come from your fists, your eyes, your weapon, the sky, or from an enemy.'],
+  ['In the game','Squeeze to grab the gun, pull the trigger of that hand to shoot.']]],
+ ['Make an enemy with powers','His look, his attacks, his animations',()=>go('make'),[
+  ['Pick Heavyweight, Street fighter, or Your own enemy','Two of them are ready to fight. You can open and change all of it.'],
+  ['Bring a 3D model','.glb, .fbx, .dae, .vrm, .obj, or a .zip. It keeps its details up close.','foe'],
+  ['Or start from the rig','Download the rig, open it in Blender, change or replace the body and keep the bones. Export as .glb and bring it back. Models from the game itself are not ours to give out, so the rig has the same bones instead.'],
+  ['Give him an attack','In Nodes, When: An enemy does it, every few seconds. Under it: an animation, a beam, fire, anything.']]],
+ ['Bring your own animations','From Mixamo or Blender',()=>go('make'),[
+  ['On mixamo.com','It is free. Pick an animation, press Download. Format: FBX Binary. With or without skin, both work.'],
+  ['Here','Open your mod, then Enemies, then Animation 1, then Choose file. Any phone or computer works.','anim'],
+  ['From Blender','Export as .glb with the animation in it. The usual bone names work: Mixamo, Rigify, Unreal and Unity.'],
+  ['Decide when','The piece Animation plays it. Put damage, sounds or shots next to it so it becomes a real attack. Up to 4 in one mod.']]],
  ['Make a meter','Fill it, then something big happens',()=>go('make'),[
   ['Press + New, then A meter','It is in Moves of any mod.','new'],
   ['Three questions','What fills it, what happens, and when it goes off. Then press Make it.','meter'],
@@ -66,7 +82,7 @@ function pHelp(k=-1){
 // the two installers. Neither has any of the game in it: both add to the copy that person bought
 const inQuest=/OculusBrowser|Quest/.test(navigator.userAgent);
 function pGet(){
- scrollTo(0,0);const dl=(f,t,c)=>el('a',{class:'btn '+c,href:'get/'+f+'?v=220',download:f},t),A=el('div',{class:'panel stack'},el('h3',{class:'sub'},'In the headset'),el('p',{style:'margin:0'},'No computer, no phone. Download it with the browser on your Quest.'),el('p',{class:'dim',style:'margin:0'},'New, so tell us if it does not work for you. It erases your progress in the game.'),inQuest?dl('Haymaker-Mod-Installer.apk','Download (6 MB)','go wide'):el('div',{class:'note',style:'margin:0'},'Open this page in the browser on your Quest to download it there.'),inQuest?null:dl('Haymaker-Mod-Installer.apk','Download here anyway','small'),btn('Show me how',()=>pHelp(1),'small')),
+ scrollTo(0,0);const dl=(f,t,c)=>el('a',{class:'btn '+c,href:'get/'+f+'?v=230',download:f},t),A=el('div',{class:'panel stack'},el('h3',{class:'sub'},'In the headset'),el('p',{style:'margin:0'},'No computer, no phone. Download it with the browser on your Quest.'),el('p',{class:'dim',style:'margin:0'},'New, so tell us if it does not work for you. It erases your progress in the game.'),inQuest?dl('Haymaker-Mod-Installer.apk','Download (6 MB)','go wide'):el('div',{class:'note',style:'margin:0'},'Open this page in the browser on your Quest to download it there.'),inQuest?null:dl('Haymaker-Mod-Installer.apk','Download here anyway','small'),btn('Show me how',()=>pHelp(1),'small')),
  B=el('div',{class:'panel stack'},el('h3',{class:'sub'},'With a Windows computer'),el('p',{style:'margin:0'},'Needs a USB cable. Keeps your progress.'),dl('Haymaker-Mod-Menu.zip','Download the zip (5 MB)',inQuest?'small':'go wide'),btn('Show me how',()=>pHelp(2),'small'));
  show(el('div',{class:'top'},btn('Back',()=>pHelp(),'small'),el('h2',{},'Get the mod menu')),el('div',{class:'stack'},A,B,el('p',{class:'dim'},'You need your own Haymaker VR from the store, normal or experimental, any version. The game itself is not in these files. This is a fan project. It is free, and it is not made by or connected to the makers of Haymaker or Meta.'),el('p',{class:'dim'},'The mod menu updates itself. Only files signed by its makers are used. While you play it sends a random number, its version and how long you play, so its makers can see how many people play. No name and nothing else. You can switch both off in the headset: MODS, then What\'s new. Versions before 2.2 are counted while the phone link is on.')));
 }
