@@ -32,6 +32,28 @@ const HELP=[
   ['Add another move','Press + New. "When this, do that" asks two questions and you are done.','new'],
   ['Try it','The dummy at the top shows it to you before you put the headset on.'],
   ['Switch it on','ON at the top. Now it is in your game.']]],
+ ['Make everything in the headset','No phone needed',null,[
+  ['Open a mod','In the game: MODS, tap a mod, then NODES, then OPEN THE NODES. Or press MAKE MOD first.'],
+  ['The same boxes as here','Green is when it starts, the boxes under it are what happens, with the waits between them. Tap one to change everything about it.'],
+  ['Ready moves and sounds','READY MOVES adds a finished move you can change. In a Sound box, tap the name to open the sound library.'],
+  ['Pick a map','MODS, then MAPS. Or in the game itself: Sandbox, MAP, and go one past the holodeck. A map mod that you switch on is picked by itself.']]],
+ ['Fight a friend','Two headsets, over the internet',null,[
+  ['You both need v2.4 or newer','The headset gets it by itself. It says so under MODS, NEWS.'],
+  ['Go somewhere quiet','Both start a sandbox without enemies. Then hold both thumbsticks in for a second to open MODS, and press OPEN next to MULTIPLAYER.'],
+  ['One opens a room','He reads out the five letters. The other one presses TYPE A CODE.'],
+  ['Pick who you are','HE SEES YOU AS: our fighters, the models of your mods, or anyone from the game you have fought before.'],
+  ['Only with people you know','The headsets talk straight to each other, so the other one could find out your internet address. If it does not connect, try the same Wi-Fi.']]],
+ ['Hit or miss, air, crouch, tags','One move that ends in different ways',()=>go('make'),[
+  ['Take a ready one','In Nodes press + New and pick Hit or miss, or Air, crouch, stand. Then change what happens.','if'],
+  ['Ask a question','Press the + where the question goes, open Rules, and pick If it landed, If in the air, If you crouch, If you are hurt, or If a move is active.'],
+  ['Yes and no','Everything under the question happens when it is true. Tap the red no to pick or make the move that plays instead, like a miss with its own sound and effect.'],
+  ['Tags','A tag is a note only your mod sees. Put one on yourself or on the one you hit, then ask for it in any move. That is how you build modes you switch on and off, or a mark that blows up on the next punch.'],
+  ['Test it','Press Try it. In the box of the question you can set what the preview should take as true.']]],
+ ['Take the map apart','Doors, sinks, mirrors, shelves',null,[
+  ['Hit it','Mirrors and windows break with one punch. Sinks, toilets and boxes take two, doors three. Weapons, shots, thrown things and people flying into them count too.','break'],
+  ['Rip it off','Squeeze the grip on a door or a sink and pull hard. It comes off in your hand and hits like a weapon until it falls apart.'],
+  ['Broken glass','A piece of glass drops to the floor. Pick it up. One stab finishes them, then it is gone.'],
+  ['Your own maps','Crates, tables, shelves and glass that you put on your map break as well.']]],
  ['Make a gun or a sword that shoots','Bullets, rockets, beams, slashes',()=>go('make'),[
   ['Pick a start','Press Make. Pistol, Machine gun, Shotgun, Blaster and Sword slashes work right away. Make your own gun lets you build the gun first.'],
   ['Build the gun','Pick what it is, then change the parts, the size and the colors. Or press 3D file and bring your own model, then choose A gun.','gun'],
