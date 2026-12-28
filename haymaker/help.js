@@ -10,9 +10,9 @@ const HELP=[
   ['Own the game','You need Haymaker VR from the store, installed and started once. This site never gives out the game itself, only what is added to it.'],
   ['Turn on developer mode','In the Meta Horizon app on your phone: your headset, Headset settings, Developer mode. Meta asks you to sign up as a developer first. That is free. Restart the headset after.'],
   ['Plug it into a Windows computer','Use a USB cable that carries data. Put the headset on and press Allow.'],
-  ['Run Mod Menu Installer','It saves your progress first, adds the mod menu to your own copy of the game, and puts your progress back.'],
+  ['Unzip the download, then run Mod Menu Installer','Right click the zip and pick Extract All. It does not work from inside the zip, or without the data folder next to it. It saves your progress first, takes your own copy of the game from your Quest and adds the mod menu to it, and puts your progress back.'],
   ['Done','From now on you never need the computer for making, changing or adding mods. Only a new version of the mod menu needs the cable again.'],
-  ['Where is the installer?','It is not open for everyone yet. Ask whoever gave you this page.']]],
+  ['Where is the installer?','It is not on this page yet. Ask whoever gave you this page for the zip.']]],
  ['No computer?','What works with only a phone',null,[
   ['With any phone','Making mods, maps, weapons and sounds, switching them on and off, adding mods from others. All of that is this page plus Wi-Fi, and iPhone and Android both work.'],
   ['The one thing a phone cannot do yet','The first install. Borrow a Windows computer for it, once. A friend, a school or a library one is fine if it lets you run the installer. After that you do not need it.'],
