@@ -26,12 +26,19 @@ function wake(){try{const s=navigator.audioSession;if(s&&s.type!=='playback')s.t
  try{const now=performance.now();let a=AC;if(a){const run=a.state==='running';if(run&&a.currentTime!==a._c)a._bad=0;else if(!a._bad)a._bad=now;a._c=a.currentTime;
    if(a.state==='closed'||a._bad&&now-a._bad>1500){AC=null;try{a.close()}catch{}}}
   a=audio();if(a.state!=='running'){if(!a._bad)a._bad=now;const p=a.resume&&a.resume();p&&p.catch&&p.catch(()=>{})}
-  if(!a._on){a._on=1;const q=a.createBufferSource();q.buffer=a.createBuffer(1,1,22050);q.connect(a.destination);q.start()}}catch{}}
+  if(!a._on){a._on=1;const q=a.createBufferSource();q.buffer=a.createBuffer(1,1,22050);q.connect(a.destination);q.start()}
+  const c0=a.currentTime;clearTimeout(a._w);a._w=setTimeout(()=>{a._mute=a.state==='running'&&a.currentTime===c0},350)}catch{}try{bless()}catch{}}
 for(const n of['touchend','click','keydown'])addEventListener(n,()=>{if(AC)wake()},{capture:true,passive:true});
+// the second way: ordinary players, each opened inside a tap, for phones whose sound engine sleeps, is stuck or was taken away
+const POOL=[];let quiet='';
+function wav(u8,rate){const n=u8.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),t=(o,x)=>[...x].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));t(0,'RIFF');d.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);t(36,'data');d.setUint32(40,n*2,true);for(let i=0;i<n;i++)d.setInt16(44+i*2,u8[i]*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function bless(){if(POOL.length)return;quiet=wav(new Float32Array(800),8000);for(let i=0;i<8;i++){const p=new Audio();p.preload='auto';p.playsInline=true;p.src=quiet;const q=p.play();q&&q.catch&&q.catch(()=>{});POOL.push(p)}}
+let poolN=0;function plain(src,vol=1){if(!POOL.length)bless();const p=POOL[poolN++%POOL.length];try{p.pause();p.src=src;p.volume=Math.max(0,Math.min(1,vol));const q=p.play();window.plainN=(window.plainN||0)+1;return q&&q.catch?q.catch(()=>{}):q}catch{}}
+const alive=a=>a.state==='running'&&!a._mute;
 async function sfxLoad(n){if(!SFX[n])SFX[n]=(async()=>{const b=await(await fetch('snd/'+n+'.mp3?v=1')).arrayBuffer();return audio().decodeAudioData(b)})().catch(()=>{SFX[n]=null});return SFX[n]}
-async function sfx(n,vol=1){if(hush)return;try{const b=await sfxLoad(n),a=audio();if(!b||a.state==='closed')return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=b;s.connect(g).connect(a.destination);s.start();window.heard=(window.heard||0)+1}catch{}}
+async function sfx(n,vol=1){if(hush)return;const file='snd/'+n+'.mp3?v=1';try{window.heard=(window.heard||0)+1;if(!alive(audio())){sfxLoad(n);return plain(file,vol)}const b=await sfxLoad(n),a=audio();if(!b||!alive(a))return plain(file,vol);const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=b;s.connect(g).connect(a.destination);s.start()}catch{plain(file,vol)}}
 const OWNS=['psnd','snd2','snd3','snd4'],ownKey=p=>OWNS[p>12?p-12:0],isOwn=p=>p===0||p>12;
-async function ownSfx(id){if(hush||!id)return;try{playSound(await fetchFile(id));window.heard=(window.heard||0)+1}catch{}}
+async function ownSfx(id,vol=1){if(hush||!id)return;try{playSound(await fetchFile(id),vol);window.heard=(window.heard||0)+1}catch{}}
 // ---- the library
 const GROUPS=[['Sounds',['hsnd','ssnd','psnd']],['Glove pictures',['gtex']],['Weapon pictures',['wtex']],['Drawings',['ipic']],['Weapons',['wmesh']],['Enemies',['body']],['Maps',['map']]],groupOf=k=>GROUPS.find(g=>g[1].includes(k))||GROUPS[0];
 let shelf=null;async function getShelf(fresh){if(!shelf||fresh)shelf=await api('hm_library',{code});return shelf}
