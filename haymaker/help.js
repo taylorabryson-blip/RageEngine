@@ -13,13 +13,13 @@ const HELP=[
   ['Start Haymaker Mod Installer','It is in your library, in the Unknown Sources list. It reads the Haymaker you own and makes a modded copy.','app'],
   ['Three buttons','Make it, remove the normal game, install the modded one. Removing the normal game erases your progress on this headset. If you want to keep it, use a computer.','app2'],
   ['Done','Open Haymaker. MODS is right under SANDBOX.'],
-  ['Which version of Haymaker?','Any. Normal or experimental, it does not matter. The mod menu fits itself to the Haymaker on your headset. After a game update from the store, just make it again. If it ever says it could not fit itself, send us a picture of that screen.']]],
+  ['Which version of Haymaker?','Any. Normal or experimental, it does not matter. The mod menu fits itself to the Haymaker on your headset. After a game update from the store, just make it again. The mod menu itself updates on its own. If it ever says it could not fit itself, send us a picture of that screen.']]],
  ['Install it with a computer','Windows and a cable. Keeps your progress',()=>pGet(),[
   ['Own the game','You need Haymaker VR from the store, installed and started once.'],
   ['Turn on developer mode','In the Meta Horizon app on your phone: your headset, Headset settings, Developer mode. If Meta asks you to sign up as a developer, do that first. Restart the headset after.'],
   ['Plug it into the computer','Use a USB cable that carries data. Put the headset on and press Allow.'],
   ['Unzip the download, then run Mod Menu Installer','Right click the zip and pick Extract All. It does not work from inside the zip, or without the data folder next to it. It saves your progress first, takes your own copy of the game from your Quest, adds the mod menu to it, and puts your progress back.'],
-  ['Done','You only need the computer again for a new version of the mod menu.']]],
+  ['Done','You are done with the computer. New versions of the mod menu come by themselves from now on.']]],
  ['Link your phone','A code from the headset',()=>go('link'),[
   ['Open Haymaker','On the main menu press MODS, then PHONE.','code'],
   ['Type the code here','Press Link at the top of this page and type the 12 letters and numbers.'],
@@ -27,7 +27,7 @@ const HELP=[
   ['Keep the code to yourself','Whoever has it can change your mods. Make a new code on the same page and everyone else is shut out.']]],
  ['Make your first mod','When this happens, do that',()=>go('make'),[
   ['Pick a start','Press Make and tap one. It works right away.'],
-  ['Open Moves','Every move is a line of boxes. The green one is when it starts. Under it is what happens.','node'],
+  ['Open Nodes','Everything the mod does is a box here, and you can open every one. The blue ones are always on. The rest is a line of boxes for each move. The green one is when it starts. Under it is what happens.','node'],
   ['Tap a box to change it','Hold a box to move it somewhere else. The round + adds something.'],
   ['Add another move','Press + New. "When this, do that" asks two questions and you are done.','new'],
   ['Try it','The dummy at the top shows it to you before you put the headset on.'],
@@ -60,13 +60,13 @@ const HELP=[
 let helpAt=-1;
 function pHelp(k=-1){
  helpAt=k;scrollTo(0,0);const t=HELP[k];
- if(!t)return show(el('div',{class:'top'},el('h2',{},'How to')),btn('Get the mod menu',()=>pGet(),'go wide'),el('div',{class:'things hlp',style:'margin-top:14px'},HELP.map(([n,d],i)=>el('button',{type:'button',class:'panel hc',onclick:()=>pHelp(i)},el('b',{},n),el('small',{},d)))));
+ if(!t)return show(el('div',{class:'top'},el('h2',{},'How to')),btn('Get the mod menu',()=>pGet(),'go wide'),el('div',{style:'height:12px'}),btn('What\'s new',()=>go('news'),'wide'),el('div',{class:'things hlp',style:'margin-top:14px'},HELP.map(([n,d],i)=>el('button',{type:'button',class:'panel hc',onclick:()=>pHelp(i)},el('b',{},n),el('small',{},d)))));
  const next=HELP[k+1];show(el('div',{class:'top'},btn('Back',()=>pHelp(),'small'),el('h2',{},t[0])),el('ol',{class:'steps'},t[3].map(([h,d,pic,to])=>el('li',{class:'panel'},el('b',{},h),el('p',{},d),pic?el('img',{src:'img/h_'+pic+'.jpg?v=1',alt:'',loading:'lazy'}):null,to?btn(to[0],()=>to[1]===-2?pGet():pHelp(to[1]),'small'):null))),el('div',{class:'acts2'},t[2]?btn('Take me there',t[2],'go'):null,next?btn('Next: '+next[0],()=>pHelp(k+1)):btn('All topics',()=>pHelp())));
 }
 // the two installers. Neither has any of the game in it: both add to the copy that person bought
 const inQuest=/OculusBrowser|Quest/.test(navigator.userAgent);
 function pGet(){
- scrollTo(0,0);const dl=(f,t,c)=>el('a',{class:'btn '+c,href:'get/'+f+'?v=210',download:f},t),A=el('div',{class:'panel stack'},el('h3',{class:'sub'},'In the headset'),el('p',{style:'margin:0'},'No computer, no phone. Download it with the browser on your Quest.'),el('p',{class:'dim',style:'margin:0'},'New, so tell us if it does not work for you. It erases your progress in the game.'),inQuest?dl('Haymaker-Mod-Installer.apk','Download (6 MB)','go wide'):el('div',{class:'note',style:'margin:0'},'Open this page in the browser on your Quest to download it there.'),inQuest?null:dl('Haymaker-Mod-Installer.apk','Download here anyway','small'),btn('Show me how',()=>pHelp(1),'small')),
+ scrollTo(0,0);const dl=(f,t,c)=>el('a',{class:'btn '+c,href:'get/'+f+'?v=220',download:f},t),A=el('div',{class:'panel stack'},el('h3',{class:'sub'},'In the headset'),el('p',{style:'margin:0'},'No computer, no phone. Download it with the browser on your Quest.'),el('p',{class:'dim',style:'margin:0'},'New, so tell us if it does not work for you. It erases your progress in the game.'),inQuest?dl('Haymaker-Mod-Installer.apk','Download (6 MB)','go wide'):el('div',{class:'note',style:'margin:0'},'Open this page in the browser on your Quest to download it there.'),inQuest?null:dl('Haymaker-Mod-Installer.apk','Download here anyway','small'),btn('Show me how',()=>pHelp(1),'small')),
  B=el('div',{class:'panel stack'},el('h3',{class:'sub'},'With a Windows computer'),el('p',{style:'margin:0'},'Needs a USB cable. Keeps your progress.'),dl('Haymaker-Mod-Menu.zip','Download the zip (5 MB)',inQuest?'small':'go wide'),btn('Show me how',()=>pHelp(2),'small'));
- show(el('div',{class:'top'},btn('Back',()=>pHelp(),'small'),el('h2',{},'Get the mod menu')),el('div',{class:'stack'},A,B,el('p',{class:'dim'},'You need your own Haymaker VR from the store, normal or experimental, any version. The game itself is not in these files. This is a fan project. It is free, and it is not made by or connected to the makers of Haymaker or Meta.')));
+ show(el('div',{class:'top'},btn('Back',()=>pHelp(),'small'),el('h2',{},'Get the mod menu')),el('div',{class:'stack'},A,B,el('p',{class:'dim'},'You need your own Haymaker VR from the store, normal or experimental, any version. The game itself is not in these files. This is a fan project. It is free, and it is not made by or connected to the makers of Haymaker or Meta.'),el('p',{class:'dim'},'The mod menu updates itself. Only files signed by its makers are used. While you play it sends a random number, its version and how long you play, so its makers can see how many people play. No name and nothing else. You can switch both off in the headset: MODS, then What\'s new.')));
 }

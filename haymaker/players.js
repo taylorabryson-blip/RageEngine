@@ -1,0 +1,30 @@
+'use strict';
+// For the owner only: who is playing, and the updates the headsets get by themselves
+const span=s=>s<60?'Under a minute':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(s<36000?1:0)+' h',num=n=>(n||0).toLocaleString();
+function chart(title,L,lab,tip){
+ const max=Math.max(1,...L.map(q=>q.n)),W=600,H=170,w=W/L.length,note=el('p',{class:'dim',style:'margin:8px 0 0;min-height:1.3em'},tip(L.at(-1)));
+ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${W} ${H+24}`);s.setAttribute('role','img');s.setAttribute('aria-label',title);s.setAttribute('class','ch');
+ const add=(t,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);if(x!=null)e.textContent=x;s.append(e);return e};
+ add('line',{x1:0,y1:H,x2:W,y2:H,stroke:'#55585f'});add('text',{x:0,y:14,fill:'#a4a6ae','font-size':15},num(max));
+ const bars=L.map((q,i)=>{const h=q.n?Math.max(4,q.n/max*(H-26)):0;return add('rect',{x:i*w+1,y:H-h,width:Math.max(1,w-2),height:h,rx:2,fill:'#f3a51c'})});
+ for(const i of[0,Math.floor(L.length/2),L.length-1])add('text',{x:i?i===L.length-1?W:i*w+w/2:0,y:H+19,fill:'#a4a6ae','font-size':15,'text-anchor':i?i===L.length-1?'end':'middle':'start'},lab(L[i]));
+ const at=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(L.length-1,Math.floor((e.clientX-b.left)/b.width*L.length)));bars.forEach((r,k)=>r.setAttribute('fill',k===i?'#ffffff':'#f3a51c'));note.textContent=tip(L[i])};s.addEventListener('pointerdown',at);s.addEventListener('pointermove',at);
+ return el('div',{class:'panel'},el('h3',{class:'sub'},title),s,note)}
+let playT=0;
+async function pPlayers(){
+ clearTimeout(playT);const t=turn;if(!document.querySelector('.pl0'))wait();let D;try{D=await api('hm_players',{code})}catch(e){if(t===turn)show(manageTop('players'),el('div',{class:'panel empty',style:'margin-top:22px'},/find the function/i.test(e.message)?'Player counting is not switched on yet.':e.message));return}if(t!==turn)return;
+ const y=scrollY,hour=q=>new Date(q.t*1000).toLocaleString(undefined,{weekday:'short',hour:'numeric'}),dd=q=>new Date(q.t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'}),big=(n,l,c)=>el('div',{class:'st '+(c||'')},el('b',{},num(n)),el('span',{},l)),vers=q=>q.name?'v'+String(q.name).replace(/^v/,''):q.build?'Build '+q.build:'Unknown';
+ show(manageTop('players'),el('div',{class:'stack pl0',style:'margin-top:22px'},
+  el('div',{class:'stats'},big(D.now,'Playing now',D.now?'live':''),big(D.today,'Last 24 hours'),big(D.week,'Last 7 days'),big(D.all,'All players'),big(D.peak,'Most at once'),big(D.fresh,'New this week')),
+  chart('Most playing at once, last 2 days',D.hours,hour,q=>hour(q)+': '+num(q.n)),chart('Players a day, last 30 days',D.days,dd,q=>dd(q)+': '+num(q.n)),
+  el('div',{class:'panel'},el('h3',{class:'sub'},'Which version they have'),D.vers.length?D.vers.map(q=>el('div',{class:'row'},el('b',{},vers(q)),el('span',{class:'val'},num(q.n)+(q.n===1?' player':' players')))):el('p',{class:'dim',style:'margin:0'},'Nobody yet.')),
+  el('div',{class:'panel'},el('h3',{class:'sub'},'Everyone'),D.list.length?D.list.map(p=>el('div',{class:'row dev'},el('div',{},el('b',{},'Player '+p.no),el('small',{},vers(p)+', first played '+day(p.made)),el('small',{},span(p.secs)+' in '+num(p.starts)+(p.starts===1?' visit':' visits'))),el('span',{class:'val '+(p.ago<150?'here':'')},p.ago<150?'Playing now':ago(p.ago)))):el('p',{class:'dim',style:'margin:0'},'Nobody yet. Players show up when they start a game with the new mod menu.')),
+  el('p',{class:'dim'},'Players are numbers, not names. A headset sends a random number, its mod menu version and how long it played. Anyone can switch that off in the headset, under What\'s new.')));
+ scrollTo(0,y);playT=setTimeout(()=>view==='players'&&!document.hidden?pPlayers():0,20000)}
+async function pUpdates(){
+ const t=turn;wait();let D;try{D=await api('hm_players',{code})}catch(e){if(t===turn)show(manageTop('updates'),el('div',{class:'panel empty',style:'margin-top:22px'},/find the function/i.test(e.message)?'Updates are not switched on yet.':e.message));return}if(t!==turn)return;
+ show(manageTop('updates'),el('div',{class:'stack',style:'margin-top:22px'},el('p',{class:'dim',style:'margin:0'},'Headsets fetch the newest one that is out, by themselves, and it starts the next time they open the game.'),
+  D.updates.length?D.updates.map((u,i)=>{const has=D.vers.find(v=>v.build===u.build),n=el('textarea',{maxlength:880,rows:6,'aria-label':'What is new'});n.value=u.notes;const set=async(live,msg)=>{await api('hm_update_set',{code,build:u.build,title:u.title,notes:n.value,live});say(msg);go('updates')};
+   return el('div',{class:'panel stack'},el('div',{class:'row',style:'margin:0'},el('div',{},el('b',{},'v'+u.ver.replace(/^v/,'')),el('small',{},day(u.made)+', '+(u.bytes/1048576).toFixed(0)+' MB, '+num(has?.n)+(has?.n===1?' player has it':' players have it'))),el('span',{class:'tag '+(u.live?'ok':'')},u.live?'Out':'Held back')),el('label',{class:'f'},'What is new, one thing on each line',n),el('div',{class:'acts2'},btn('Save the notes',()=>set(u.live,'Saved').catch(oops),'small'),u.live?sureBtn('Hold it back','Sure? Tap again',()=>set(false,'Nobody new gets it now'),'small bad'):sureBtn('Send it out','Sure? Everyone gets it',()=>set(true,'It is out'),'small go')))}):el('div',{class:'panel empty'},'No updates yet.')))}
+// for everyone: what changed, like in an app store
+async function pNews(){const t=turn;view='news';wait();let L=[];try{L=await api('hm_updates')}catch{}if(t!==turn)return;show(el('div',{class:'top'},btn('Back',()=>go('help'),'small'),el('h2',{},'What\'s new')),el('div',{class:'stack'},L.length?L.map(u=>el('div',{class:'panel'},el('h3',{class:'sub'},'v'+u.ver.replace(/^v/,'')),el('p',{class:'dim',style:'margin:0 0 10px'},day(u.made)),el('ul',{class:'nw1'},u.notes.split('\n').filter(Boolean).map(q=>el('li',{},q))))):el('div',{class:'panel empty'},'Nothing here yet.')))}

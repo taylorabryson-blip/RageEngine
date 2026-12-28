@@ -4,7 +4,7 @@ const CAN={check:['Check mods','Say yes or no to mods from other people'],take:[
 let role='',can=[],waiting=0;
 const may=w=>role==='owner'||can.includes(w),dash4=c=>c.replace(/(.{4})(?=.)/g,'$1-'),cleanWord=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,24);
 const oops=e=>say(e.message);
-function manageTop(on){const t=[];if(may('check')||may('take'))t.push(['approve','Check mods'+(waiting?' ('+waiting+')':'')]);t.push(['team','Team']);return el('div',{},el('div',{class:'top'},el('h2',{},'Manage')),el('div',{class:'two'},t.map(([v,n])=>btn(n,()=>go(v),'small '+(on===v?'go':'off')))))}
+function manageTop(on){const t=[];if(may('check')||may('take'))t.push(['approve','Check mods'+(waiting?' ('+waiting+')':'')]);t.push(['team','Team']);if(role==='owner')t.push(['players','Players'],['updates','Updates']);return el('div',{},el('div',{class:'top'},el('h2',{},'Manage')),el('div',{class:'two'},t.map(([v,n])=>btn(n,()=>go(v),'small '+(on===v?'go':'off')))))}
 // two taps for anything that is hard to undo
 function sureBtn(t,ask,f,c){let s=0;const b=btn(t,async()=>{if(!s){s=1;b.textContent=ask;setTimeout(()=>{s=0;b.textContent=t},5000);return}b.disabled=true;try{await f()}catch(e){b.disabled=false;oops(e)}},c);return b}
 function secret(title,word,lines,done){show(el('div',{class:'top'},el('h2',{},title)),el('div',{class:'stack'},el('div',{class:'panel stack'},el('div',{class:'code big long'},dash4(word)),btn('Copy',async()=>{try{await navigator.clipboard.writeText(dash4(word));say('Copied')}catch{say('Hold your finger on it to copy')}},'go wide'),...lines.map(l=>el('p',{style:'margin:0'},l)),btn('Done',done,'wide'))))}
