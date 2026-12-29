@@ -25,23 +25,24 @@ function describe(m,n=158){const O=[],by={};
  const A=[...O.map(q=>[q[0],q[1]]),...P].sort((a,b)=>b[0]-a[0]);let s='';for(const[,t]of A)if(!s.includes(t)&&(s+' '+t).trim().length<=n)s=(s+' '+t).trim();return s}
 // ---- the picture: the name says what it is about, the nodes help out
 const S_TH=[['shop bodega store market',{map:'bodega'}],['bathroom toilet restroom',{map:'bathroom'}],['washroom',{map:'washroom'}],
- ['fire burn burning flame flames blaze hell inferno lava phoenix dragon hot ember sun solar magma dabura demon devil fireball',{bg:['#a8320c','#1c0703'],big:3,c:[0xFFD040,0xFF4A00],e:[0,1,40,55,46,24,30,20]}],
+ ['fire burn burning flame flames blaze hell inferno lava phoenix dragon hot ember sun solar magma demon devil fireball',{bg:['#a8320c','#1c0703'],big:3,c:[0xFFD040,0xFF4A00],e:[0,1,40,55,46,24,30,20]}],
  ['ice frost frozen freeze cold snow winter glacier blizzard arctic',{bg:['#1c5f96','#04111f'],big:9,c:[0xE0F8FF,0x50A8E8],e:[2,5,40,30,34,40,70,30]}],
  ['thunder lightning storm shock volt electric zeus thor spark bolt raiden',{bg:['#3a3f9c','#080a20'],big:2,c:[0xF2F6FF,0x4A78FF],e:[5,0,34,60,46,20,50,40]}],
  ['shadow dark darkness night void ghost phantom reaper death grave ninja black abyss',{bg:['#3b1c5c','#07030e'],big:10,c:[0xB06BFF,0x0A0410],e:[1,4,40,60,36,24,50,10]}],
  ['wind tornado hurricane twister cyclone air',{bg:['#3c6e78','#081416'],big:4,c:[0xE4F2F4,0x7FA6AE],e:[0,3,36,60,34,30,40,60]}],
  ['fly flying flight sky viltrumite viltrum hero super wings angel jet',{bg:['#2a6fc0','#081a33'],pose:'fly',big:15,c:[0xFFFFFF,0x8FD0FF],e:[1,6,20,40,26,24,50,0]}],
- ['space portal warp cosmic star galaxy dimension teleport alien',{bg:['#4a1f8c','#08031c'],big:5,c:[0x40E0FF,0x9A30FF],e:[2,7,36,40,36,30,50,40]}],
+ ['infinity gauntlet snap space portal warp cosmic star galaxy dimension teleport alien',{bg:['#4a1f8c','#08031c'],big:5,c:[0x40E0FF,0x9A30FF],e:[2,7,36,40,36,30,50,40]}],
  ['earth ground quake rock titan mountain smash crush giant golem stone',{bg:['#7a5a2c','#140c04'],pose:'upper',big:1,c:[0x2A1A12,0xFF6A00],e:[4,1,34,60,44,24,90,50]}],
  ['time slow clock rewind matrix stop pause',{bg:['#1a7a86','#03161a'],big:15,clock:1,c:[0xE8FCFF,0x40C8D8],e:[1,8,24,30,30,30,50,0]}],
  ['glitch hack cyber robot neon digital virus',{bg:['#0f5a50','#120418'],big:12,c:[0x20FFE0,0xFF2060],e:[4,0,40,50,40,20,50,30]}],
  ['blood kill slaughter carnage rip gore brutal savage murder',{bg:['#8c1014','#160203'],big:7,c:[0xFF4A3A,0x5C0A0E],e:[1,0,40,60,40,24,90,0]}],
- ['energy ki aura power wave saiyan beam god holy light rage ultra',{bg:['#b07a14','#1c0f02'],big:13,c:[0xFFFFFF,0xFFC030],e:[0,9,44,60,44,26,30,10]}],
+ ['dabura karaba domain energy ki aura power wave saiyan beam god holy light rage ultra',{bg:['#b07a14','#1c0f02'],big:13,c:[0xFFFFFF,0xFFC030],e:[0,9,44,60,44,26,30,10]}],
  ['bomb boom explosion explode rocket nuke blast grenade',{bg:['#a84a10','#1a0903'],big:14,c:[0xFFE060,0xFF5010],e:[4,0,44,80,44,24,80,50]}],
  ['water ocean wave sea tsunami rain aqua',{bg:['#125f9c','#03101e'],big:7,c:[0xDDF3FF,0x2F9BFF],e:[1,1,44,60,40,26,80,0]}],
  ['gold golden king champion royal tyson boxer boxing champ',{bg:['#a07a1c','#170f02'],big:8,c:[0xFFF6C0,0xFFD040],e:[2,5,34,30,30,40,60,30]}],
  ['poison toxic acid venom snake slime',{bg:['#3f7a1c','#081204'],big:6,c:[0xD8FF70,0x4FB02A],e:[1,1,40,40,40,30,40,0]}],
  ['punch fist hit combo impact flash knockout ko uppercut jab barrage',{bg:['#a8281c','#1a0504'],big:7,pose:'punch',c:[0xFFFFFF,0xFFD070],e:[0,0,44,80,44,16,60,40]}],
+ ['black flash zone cursed jujutsu',{bg:['#6a0c14','#040205'],big:2,pose:'punch',c:[0xFFFFFF,0xD8141C],e:[5,0,40,70,50,18,55,60]}],
  ['cut slice slash blade katana sword samurai knife',{bg:['#2c4a5c','#060c12'],big:11,slash:1,c:[0xFFFFFF,0x9FE4FF],e:[0,6,30,60,34,18,60,30]}]];
 const S_BYBIG={},S_IMG={},s_img=n=>S_IMG[n]=S_IMG[n]||new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete S_IMG[n];no(Error('no picture'))};i.src='img/'+n});
 const s_hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
