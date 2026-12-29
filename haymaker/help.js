@@ -61,7 +61,7 @@ const HELP=[
   ['Any move can shoot','Press the round + and open Shoot. It can come from your fists, your eyes, your weapon, the sky, or from an enemy.'],
   ['In the game','Squeeze to grab the gun, pull the trigger of that hand to shoot.']]],
  ['Make an enemy with powers','His look, his attacks, his animations',()=>go('make'),[
-  ['Pick Heavyweight, Street fighter, or Your own enemy','Two of them are ready to fight. You can open and change all of it.'],
+  ['Pick Your own enemy','He looks like the people of the game until you bring a model of your own.'],
   ['Bring a 3D model','.glb, .fbx, .dae, .vrm, .obj, or a .zip. It keeps its details up close.','foe'],
   ['Or start from the rig','Download the rig, open it in Blender, change or replace the body and keep the bones. Export as .glb and bring it back. Models from the game itself are not ours to give out, so the rig has the same bones instead.'],
   ['Give him an attack','In Nodes, When: An enemy does it, every few seconds. Under it: an animation, a beam, fire, anything.']]],
